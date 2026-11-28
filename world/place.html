@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscar Basaula</title>
+<meta name="theme-color" content="#111416">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- The places behind the world's doors 6-9 (site.js → world.doors, world.destinations): one template, each place in
+     its own palette, its content picked from site.js. ?id=<id> picks the place; ?framed=1 is the world's in-world frame
+     (no back link; Esc asks the parent to close). Same structure as hangar.html. -->
+<style>
+:root{--bg:#111416;--panel:#1b2329;--line:#2e3b44;--ink:#e6ecee;--mu:#94a3ab;--ac:#b6f04a;--on:#111416;--mono:"Geist Mono",ui-monospace,Consolas,monospace;--sys:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sys);-webkit-font-smoothing:antialiased}
+body{min-height:100vh}
+.rule{height:4px;background:var(--ac)}
+.wrap{max-width:980px;margin:0 auto;padding:40px 24px 64px}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:32px}
+h1{margin:0;font:600 44px/1 var(--mono);letter-spacing:-.02em;text-transform:uppercase}
+.back{margin-left:auto;padding:9px 16px;border:2px solid var(--ac);border-radius:999px;color:var(--ac);font:600 14px var(--sys);text-decoration:none;transition:background .2s,color .2s}
+.back:hover,.back:focus-visible{background:var(--ac);color:var(--on)}
+.framed .back{display:none}
+.framed header{margin-top:44px}
+.wait .card{animation-play-state:paused}
+section{margin-top:40px}
+section:first-of-type{margin-top:0}
+.label{margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--mu);font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.card{position:relative;padding:22px 22px 20px;border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:6px;background:var(--panel);opacity:0;transform:translateY(16px);animation:in .5s cubic-bezier(.4,1.6,.65,1) forwards}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.18s}
+@keyframes in{to{opacity:1;transform:none}}
+.tag{margin:0 0 8px;color:var(--ac);font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.card h2,.card h3{margin:0 0 8px;font:700 21px/1.25 var(--sys)}
+.card h3{font-size:18px}
+.card a{color:inherit;text-decoration-color:var(--ac);text-underline-offset:3px}
+.text{margin:0;color:var(--ink);opacity:.82}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.chips li{padding:3px 9px;border:1px solid var(--line);border-radius:4px;color:var(--mu);font:12px var(--mono)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;margin:0 0 16px;border:1px solid var(--line);border-radius:6px;background:var(--line);overflow:hidden}
+.stats div{padding:16px 18px;background:var(--panel)}
+.stats b{display:block;color:var(--ac);font:600 30px/1.1 var(--mono)}
+.stats span{display:block;margin-top:6px;color:var(--mu);font-size:13px;line-height:1.35}
+.code{margin:0 0 6px;color:var(--mu);font:12px var(--mono);letter-spacing:.04em}
+.record{margin:0;padding:0;list-style:none}
+.record li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.record li:first-child{padding-top:0}
+.record time{color:var(--mu);font:13px/1.6 var(--mono)}
+.record p{margin:0;opacity:.88}
+.record strong{opacity:1}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:600 14px var(--sys);text-decoration:none;transition:border-color .2s,background .2s,color .2s}
+.links a::after{content:"↗";color:var(--ac)}
+.links a:hover,.links a:focus-visible{border-color:var(--ac);background:var(--ac);color:var(--on)}
+.links a:hover::after,.links a:focus-visible::after{color:var(--on)}
+.live{display:block;width:100%;height:70vh;min-height:420px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+@media (max-width:560px){h1{font-size:32px}.wrap{padding:28px 16px 48px}.record li{grid-template-columns:1fr;gap:4px}.stats b{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.card{animation:none;opacity:1;transform:none}.back,.links a{transition:none}}
+</style>
+</head>
+<body>
+<div class="rule"></div>
+<div class="wrap">
+  <header><h1 id="title"></h1><a class="back" id="back" href="index.html"></a></header>
+  <main id="main"></main>
+</div>
+<script src="../site.js"></script>
+<script>
+(() => {
+  const S = window.FLIGHT_SITE || {}, W = S.world || {}, home = S.home || {}
+  const q = new URLSearchParams(location.search), id = q.get('id') || '', framed = q.get('framed') === '1'
+  const DS = W.destinations || {}, D = Object.prototype.hasOwnProperty.call(DS, id) ? DS[id] : null
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  const toParent = type => { if(parent === window) return; try { parent.postMessage({ type, id }, /^https?:/.test(location.origin) ? location.origin : '*') } catch(e) {} }
+  const close = () => framed ? toParent('portal-close') : (location.href = document.getElementById('back').href)
+  addEventListener('keydown', e => { if(e.key === 'Escape') close() })
+  if(framed) document.documentElement.classList.add('framed', 'wait')
+  // in the frame the cards come in once the parent's white light has faded (portal-shown), or after 2.5 s
+  const shown = () => document.documentElement.classList.remove('wait')
+  if(framed) { addEventListener('message', e => { if(e.source === parent && e.data && e.data.type === 'portal-shown') shown() }); setTimeout(shown, 2500) }
+  if(!D) { close(); return }
+
+  // the palette; text on the accent is black or white, whichever reads
+  const P = D.palette || {}, root = document.documentElement.style
+  for(const k of [ 'bg', 'panel', 'line', 'ink', 'mu', 'ac' ]) if(P[k]) root.setProperty('--' + k, P[k])
+  if(P.ac) { const n = parseInt(P.ac.slice(1), 16), l = (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; root.setProperty('--on', l > 0.55 ? '#111' : '#fff') }
+  if(P.bg) document.querySelector('meta[name=theme-color]').content = P.bg
+
+  document.title = [ D.title, S.name ].filter(Boolean).join(' · ')
+  document.getElementById('title').textContent = D.title || ''
+  const back = document.getElementById('back')
+  back.textContent = (W.portal && W.portal.back) || (W.hangar && W.hangar.back) || ''
+  back.href = 'index.html#from-' + encodeURIComponent(id)
+
+  // links from site.js are written from the site root; this page sits in world/. Links to the world itself are dropped
+  // (you are in it), and in the frame outside pages open in a new tab, since most refuse to be framed.
+  const url = h => !h ? '' : /^[a-z]+:/i.test(h) || h.startsWith('/') || h.startsWith('#') ? h : /^world\/(index\.html)?$/.test(h) ? '' : '../' + h
+  const out = h => /^https?:/i.test(h) && framed ? ' target="_blank" rel="noopener"' : ''
+  const link = (h, inner) => { const u = url(h); return u ? `<a href="${esc(u)}"${out(u)}>${inner}</a>` : inner }
+  const chips = c => (c || []).length ? `<ul class="chips">${c.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
+  const label = t => t ? `<h2 class="label">${esc(t)}</h2>` : ''
+
+  const projects = (D.projects || []).map(t => (home.projects || []).find(p => p.title === t)).filter(Boolean)
+  const items = (home.sections || []).flatMap(s => s.items || [])
+  const record = (D.record || []).map(t => items.find(i => i.lead === t)).filter(Boolean)
+  const bench = (D.bench || []).map(t => ((S.matrix || {}).items || []).find(m => m.title === t)).filter(Boolean)
+  const F = D.pipeline && S.flagships && S.flagships.feature
+  const html = []
+
+  if(projects.length) html.push(`<section><div class="grid">${projects.map(p => `<article class="card">
+      <p class="tag">${esc(p.tag)}</p><h2>${link(p.href, esc(p.title))}</h2>
+      <p class="text">${bold(p.text)}</p>${chips(p.chips)}</article>`).join('')}</div></section>`)
+
+  if(D.live && D.live.href) html.push(`<section><iframe class="live" src="${esc(url(D.live.href))}" title="${esc(D.title)}" loading="lazy"></iframe></section>`)
+
+  if(F) html.push(`<section>${label(F.layersTitle)}
+      ${(F.stats || []).length ? `<div class="stats">${F.stats.map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('')}</div>` : ''}
+      <div class="grid">${(F.layers || []).map(l => `<article class="card"><p class="code">${esc(l.code)}</p><h3>${esc(l.title)}</h3>
+      <p class="text">${bold(l.text)}</p>${chips(l.chips)}</article>`).join('')}</div></section>`)
+
+  if(record.length) html.push(`<section><ul class="record">${record.map(i => `<li><time>${esc(i.when)}</time>
+      <p>${link(i.href, `<strong>${esc(i.lead)}</strong>`)} ${bold(i.text)}</p></li>`).join('')}</ul></section>`)
+
+  if(bench.length) html.push(`<section><div class="grid">${bench.map(m => `<article class="card">
+      <p class="tag">${esc(m.status || m.category)}</p><h3>${esc(m.title)}</h3>
+      <p class="text">${bold(m.text)}</p>${chips(m.chips)}</article>`).join('')}</div></section>`)
+
+  if((D.links || []).length) html.push(`<section><div class="links">${D.links.filter(l => l.href).map(l => `<a href="${esc(url(l.href))}"${out(url(l.href))}>${esc(l.label)}</a>`).join('')}</div></section>`)
+
+  document.getElementById('main').innerHTML = html.join('')
+  addEventListener('load', () => toParent('portal-ready'))
+})()
+</script>
+</body>
+</html>
