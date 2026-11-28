@@ -56,7 +56,14 @@ kept read-only in `../vendor/folio-2025/` for reference.
     the jet.
   - `?skip=1` or `#skip` opens the world at once.
   - The camera follows his zoom: 0.6 → 0.3 while the disc waits, then out to 0 (the 42 m cap) for play.
-- `Places.js`: wayfinding. A floating label (the stations' sprite style) over the computer, the jet, the truck, the
+- `Places.js` (28 Nov): every place, door and the name shows far out as a 16 px round marker in its colour, which
+  opens into its one-word label as you close in (ranges by mode: foot 60/30/14 m, truck 120/55/22, glide 220/110/60,
+  jet 320/160/80). Hidden places show only a '?' (45/70/100/120 m); found, the '?' shrinks and the label pops with
+  his InteractivePoints timing. In the truck and the glider a marker ahead but off screen waits at the screen's edge
+  on the line toward it. Markers hide while a panel, the map, the desk, the room or a door transition is up.
+  `places.addPlace({ id, name, color, lift, at(out), spot(), find })` registers more. `places.here()` is the glider
+  while gliding (so is `Modes.activePosition()`). Tick 10.
+- Older notes on `Places.js`: wayfinding. A floating label (the stations' sprite style) over the computer, the jet, the truck, the
   race start and the blimp, hidden during the opening. An arrow at the screen's edge points to what the current quest
   needs (`site.js` → `world.quests[i].at`; "people" means the nearest one not met yet).
 - `Map.js` (class `IslandMap`): M or the Map button. The island is drawn once on a canvas from our own `height()`,
@@ -154,7 +161,13 @@ kept read-only in `../vendor/folio-2025/` for reference.
   - A tick marks a done step, and the next message follows.
   - The words are in `site.js` → `world`. Each step ends when its achievement unlocks, and steps already done are
     skipped.
-- `Letters.js`: the name from `site.js` in 3 m block letters by the airstrip, after his LandingArea letters. It uses
+- `Letters.js` (28 Nov): the name is orange, OSCAR stacked on BASAULA, across the runway at `WALL.x = −92`, 20 m out
+  of the hangar, where the jet is still on its wheels at about 25 m/s. The hit test is the jet's body box; every pass
+  above 6 m/s calls `Explosions.blast()` (a big fireball, four along the wall, letters thrown at 0.8 of the jet's
+  speed, shake, a roll kick, sparks, a boom and 0.9 s of bullet time). While the jet waits in the hangar the name
+  stands again 5 s after a hit. `fireball()` takes an optional fourth argument (ground height, strength, silent).
+  `Explosions.explode` now pushes every dynamic body (it looped over the Map's entries, not its values, before).
+- Older notes on `Letters.js`: the name from `site.js` in 3 m block letters by the airstrip, after his LandingArea letters. It uses
   our own 5×7 block font. Each letter is a sleeping Rapier body with one cuboid per run of blocks, lighter than the
   truck (about 1.2 against 2.5), so the truck or the walker can knock it over. The jet is not a Rapier body: within
   5 m it wakes a letter and throws it along its velocity, and the truck does the same within 2.8 m on top of the
@@ -169,8 +182,7 @@ kept read-only in `../vendor/folio-2025/` for reference.
 - `Room.js`: the cabin out in the hills (found by exploring), the room under the island, and the doors to the other sites.
   - Walk up to a door and a sign slides up from the bottom: a tab ("Door 1"), the name and a "Go in" button, E or
     Enter. Its structure follows husam.world's exit sign, measured from his CSS (a tab over a framed panel, a
-    key-capped button, a spring in from below); the colours and type are ours. A circle in the door's colour grows
-    from the door with the name, his wipe's idea, then the callback runs.
+    key-capped button, a spring in from below); the colours and type are ours. Going in is `Portal.js` (below).
   - The cabin's door leads to the room, `room.glb` 400 m under the start disc, so it never shows from the island. A
     fixed orbit camera looks in over the open corner; drag nudges it, the wheel zooms a little. Look keeps one
     daylight and a dark background there; the shadows follow the room.
@@ -178,8 +190,45 @@ kept read-only in `../vendor/folio-2025/` for reference.
     and opens a panel: Projects (`home.projects`), Papers (the `home` items listed in `world.room.papers`) and
     Contact (`contact`). On wide screens the panel docks right and the thing sits in the left half. The computer
     reuses `Desk.js` (`use({ screen, scale, back })`), so the live CV lies on the room's screen.
-  - The other doors set `location.href` to Falcon Bullets, the coaching matcher and the CS-37 site. Words:
-    `site.js` → `world.doors`, `world.room`.
+  - One door per `site.js` → `world.doors` entry, any number. The one without `href` is the cabin. `hangar` keeps its
+    side door on the old hangar's back wall (−18, −89.4). Every other door takes the next `Stage.HIDDEN_SPOTS.doors`
+    spot in site.js order. lab, garage, mission and studio each get a building of their own (`place-*.glb`): its
+    `Panel` is tinted the door's colour, its `Inside` is renamed `dark`, and its `Glow*` parts are drawn unlit. The
+    leaf, knob and `dark` are moved under a `Doorway` anchor on the door axis, which is what Portal.js aims at.
+  - Going through a door is `Portal.js` (below); the circle wipe and its big name are gone. Doors open only on foot.
+    `quests.mark('door')` fires once a project door's page is actually showing.
+  - The room also has: the laptop (Building), the trophy (Honors), the model jet (the `world.hangar.projects`), the
+    poster (a crop of `assets/world-hero.webp`, opens `world.room.poster`), the radio (a synthesized tune; the radio
+    bobs) and a clock whose hands show the visitor's time. These are carved out of `room.glb` at load. The room
+    camera starts at zoom 0.78 and settles out while the white fades. Words: `site.js` → `world.doors`, `world.room`.
+- `Portal.js` + `portal.css`: through a door. The robot walks to the door's front and faces it; the camera blends over
+  1.1 s from play to just behind and above its head, the lens opening 25° → 50°; the door swings 100° in round a hinge
+  found from the model (the side away from `knob`); a light card fills the doorway (the `dark` backing hidden) and a
+  white glow grows from the doorway's place on screen until the screen is white. At full white: `inside()` (the
+  room), a full-screen frame (`?framed=1`, one back button, waits for `portal-ready` up to 3 s), or `navigate()`
+  (github.com refuses frames). The white then fades over 0.7 s, and framed pages are sent `portal-shown` so their
+  cards come in as it fades. Out: Esc, the back button, `portal-close` from the page, or browser Back: a 0.28 s
+  white flash, you stand at the door facing out, the camera eases back and the door shuts. No text at any point.
+  `busy` and `open` are public; markers and the minimap hide while either is true. Reduced motion: no camera move.
+  Tick order 5. While a frame is open the island renders 1 frame in 30 and its sound is suspended.
+- `place.html?id=<id>`: the places behind doors 6–9 (RF lab, garage, mission control, studio). One template; palette
+  and content from `site.js` → `world.destinations` (project titles, record leads, bench titles, the ADS-B pipeline,
+  outside links). `?framed=1`: no back link, the header clears the world's back button, Esc posts `portal-close`,
+  outside links open in a new tab, cards wait for `portal-shown`. `hangar.html` speaks the same messages.
+- `Hangar.js`: the two-storey start hangar (`starthangar.glb`) at the runway's west end, `HANGAR` in Stage.js
+  (y 0.64, so the floor never flickers against the ground). You start in the office upstairs; E opens its door
+  (hinge at the `OfficeDoor` origin); stairs go down past the truck bay to the jet on the lead-in line; the computer
+  is on a platform a few steps up at the back. Roof, near wall and truck door fade (a whole-part dither) whenever you
+  are inside; the office front when upstairs or under the mezzanine; the mezzanine when under it. `Modes.start` calls
+  `hangar.prepare()` before the shader compile. The roll-up `TruckDoor` (origin at its top edge, rolls by y scale)
+  opens in 1.3 s while the truck is driven within 9 m, and its collider is off while it is up; a paved driveway runs
+  from it onto the airfield. Tick order 8.
+- `Lanterns.js`: his `Lanterns.js` with our own lantern: about 29 standing lanterns either side of every ground-level
+  door, beside each person and round the plaza. Sleeping dynamic cuboids (mass 0.1) you knock over, a metal clink
+  (his hitMetal curve), glass that glows at night; each returns to its spot 40 s after it last moved once you are
+  30 m away. Two InstancedMeshes. Tick 4.5.
+- `TabTitle.js`: his `Title.js`: the tab title scrolls as you move, the player by mode and a tree every 18 slots.
+  Words and emoji: `site.js` → `world.title` (remove it to keep the page's own title). Tick 14.
 - `Stations.js`: the five résumé people, labels, rings, and coin pickup.
 - `Modes.js`: on foot, driving or flying. What E does, getting in and out, locking input while a panel is open.
 - `Hud.js`: "Just the CV" (top right, opens `../index.html`), sound toggle, controls, the E prompt, the speech bubble, résumé panels, toasts, flight
@@ -222,6 +271,17 @@ kept read-only in `../vendor/folio-2025/` for reference.
   - 900 flower clusters in meadow patches
   - 29 lamp posts along the paths and by each station; their heads glow at night (`look.nightUniform`, bright
     enough for bloom)
+- `Foliage.js` → `GroundLeaves`: his `World/Leaves.js` on the CPU with his numbers: 512 fallen leaves (256 on touch)
+  pushed by the truck, the walker and a low jet, lifted, damped and wrapped round the camera; every explosion blows
+  them. Hidden on the sea, wet sand, the start hangar's floor, and when the camera is 30 m or more off the ground.
+- Sound by surface: `Walker.surface()` gives grass, paved, floor or sand, and `Sound.step` changes with it. His truck
+  `wheelsOnFloor` loops (pebbles, brake/slide rub), his spring squeaks on landing, a metal clink for lanterns.
+- `CarVisual.js` landing: on a real drop the body pitches and rolls on a `tilt` group (the wheels compensate so they
+  stay on the ground), with his camera roll kick and a leaf blast.
+- `Jet.js` (28 Nov): waits in the hangar at HANGAR + (−1, −3) on the runway centreline, rolls on the hangar floor
+  height, stays in its bay on the ground (hz −7..−1), and its chase camera is held inside the hangar until past the
+  mezzanine. Its words come from `site.js` → `world.jet`; crash reasons are lowercase ids. The runway respawn is at
+  x −70, past the name.
 - `Grass.js`: about 42k blades (14k on low quality) wrapped around the camera focus in a TSL vertex shader. They
   sway in the wind and bend away from the walker or the truck. Terrain height and a grass mask (roads, plaza,
   runway, sand, water and house floors are bare) are baked at load into a 384² half-float texture, in about 90 ms.
@@ -264,6 +324,16 @@ multiplies it in.
   a model jet among them), `Phone`, `Chair` (sways), `Lamp`, `Steam` (an empty; Room.js puffs steam there).
 - `cabin.glb` (1.0 MB): a log cabin with a gable roof, a chimney, lit windows and a `Door`
 - `doorway.glb` (0.1 MB): a free-standing door frame on a step, the door ajar; Room.js tints `Panel` per site
+- `starthangar.glb` (2.3 MB): the two-storey start hangar. Every part's colour is baked into the vertex colours with
+  one white material, 11 draw calls. Nodes: Floor, Shell, WallNear, TruckDoor (origin at its top edge), Roof (with
+  `Lamps`), Mezzanine, OfficeFront, OfficeDoor (origin at the hinge), Stairs, Platform. Rebuild:
+  `blender -b --factory-startup -P tools/blender-scripts/bake_models.py -- world/models starthangar`
+  (`SH_PREVIEW=<dir>` also writes two renders).
+- `place-lab.glb`, `place-garage.glb`, `place-mission.glb`, `place-studio.glb`: the four project buildings (an RF lab
+  with a tracking dish and an ADS-B mast, a drone garage with a landing pad and a quadcopter, mission control with
+  screens and a radome, a studio with ARIA's hologram), each with `Panel`, `knob`, `Inside` and `Glow*` parts, by
+  `tools/blender-scripts/bake_places.py`:
+  `tools/blender/blender-4.5.17-windows-x64/blender.exe -b --factory-startup -P tools/blender-scripts/bake_places.py -- world/models`
 - `arch.glb` (1.3 MB): a unit sea arch (radius 1, tube 0.2, legs thickened like `Course.js`'s collision shape),
   painted rock and moss, scaled to each arch
 

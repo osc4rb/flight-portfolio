@@ -2,7 +2,10 @@
    (forward = +x). It follows his VisualVehicle.js (Bruno Simon, MIT): the wheels spin, steer and ride their own
    suspension, the tyres leave tracks (Tracks.js), boost leaves two glowing trails, the blinkers blink while you
    steer, the stop lights light when you brake and the reverse lights when you back up. Ours adds headlights with
-   beams and a pool of light on the ground, and a roof light bar; all of it glows at night (Look's nightUniform). */
+   beams and a pool of light on the ground, and a roof light bar; all of it glows at night (Look's nightUniform).
+   Landings: his spring squeaks whenever more than one wheel has just touched (Player.js), and on a real drop ours
+   squashes the body, pitches its nose down and rolls it toward the slide on springs, gives the camera his roll kick
+   (View.roll.kick, as his explosions do), rings dust, shakes, and blows the ground leaves out (Foliage.js). */
 import * as THREE from 'three/webgpu'
 import { uniform, color, uv, float, normalView, positionViewDirection } from 'three/tsl'
 import { Game } from '../engine/Game.js'
@@ -31,10 +34,14 @@ export class CarVisual
         this.spin = 0
         this.steer = 0
         this.squash = new Spring(200, 10)
+        this.pitch = new Spring(160, 9)          // landing kick: nose down (rad about the chassis z)
+        this.roll = new Spring(140, 8)           // ... and a roll toward the side it was sliding (rad about x)
+        this.tilt = new THREE.Group()            // the body tilts on this; beams, the pool and trails stay on the chassis
         this.dustT = 0
         this.blink = { t: 0, on: false }
         this.night = uniform(0)
         this.game.scene.add(this.group)
+        this.group.add(this.tilt)
 
         const src = this.game.stage.models.truck
         if(src) this.setModel(src.scene.clone(true))
@@ -70,7 +77,7 @@ export class CarVisual
         model.position.set(0, - REST - WHEEL_Z, 0)                       // built in metres: wheel centres on the physics wheels
         holder.quaternion.setFromUnitVectors(fwd, new THREE.Vector3(1, 0, 0))   // model forward -> chassis +x
         model.traverse(c => { if(c.isMesh) { c.castShadow = true; c.receiveShadow = true } })
-        this.group.add(holder)
+        this.tilt.add(holder)
         this.holder = holder
         this.model = model
 
@@ -83,7 +90,7 @@ export class CarVisual
             const p = w.position.clone().applyQuaternion(holder.quaternion)
             let best = 0
             items.forEach((it, i) => { if(it.basePosition.distanceTo(new THREE.Vector3(p.x, 0, p.z)) < items[best].basePosition.distanceTo(new THREE.Vector3(p.x, 0, p.z))) best = i })
-            return { node: w, base: w.quaternion.clone(), baseY: w.position.y, lift: 0, physical: best, front: /front/i.test(w.name), axle }
+            return { node: w, base: w.quaternion.clone(), baseY: w.position.y, lift: 0, physical: best, front: /front/i.test(w.name), axle, cx: p.x, cz: p.z }
         })
     }
 
@@ -159,16 +166,24 @@ export class CarVisual
 
         // landing squash, and dust from the back wheels when it digs in
         const j = g.juice
+        if(v.wheels && v.wheels.justTouchedCount > 1) g.sound && g.sound.springs(v.wheels.justTouchedCount)   // his Player.js
         if(v.wheels && v.wheels.justTouchedCount >= 2 && this.wasAir > 0.25)
         {
             const k = Math.min(1, this.wasAir / 1.2)
             this.squash.kick(- 3 - k * 6)
-            if(j) { j.ring(v.position.clone().setY(v.position.y - 0.9), 10 + Math.round(k * 10), '#e9dfc6', 4 + k * 3); j.shake(0.1 + k * 0.35) }
+            this.pitch.kick(- (0.5 + k * 1.3))
+            const side = new THREE.Vector3(0, 0, 1).applyQuaternion(v.quaternion), lat = v.velocity && g.ticker.deltaScaled > 0 ? v.velocity.dot(side) / g.ticker.deltaScaled : 0
+            this.roll.kick(Math.max(- 1, Math.min(1, lat / 5)) * (0.4 + k * 1.1))
+            const ground = v.position.clone().setY(v.position.y - 0.9)
+            if(j) { j.ring(ground, 10 + Math.round(k * 10), '#e9dfc6', 4 + k * 3); j.shake(0.1 + k * 0.35) }
+            if(k > 0.25 && g.view.roll) g.view.roll.kick(k * 0.5)
+            const leaves = g.ambience && g.ambience.leaves; if(leaves) leaves.explode(ground, 2.5 + k * 3, 6 + k * 10)
             g.sound && g.sound.land(k)
         }
         this.wasAir = v.wheels && v.wheels.inContactCount === 0 ? (this.wasAir || 0) + dt : 0
         const sq = Math.max(- 0.18, Math.min(0.15, this.squash.update(dt) * 0.25))
         if(this.holder) this.holder.scale.set(1 + sq * 0.4, 1 + sq, 1 + sq * 0.4)
+        this.tilt.rotation.set(Math.max(- 0.12, Math.min(0.12, this.roll.update(dt))), 0, Math.max(- 0.15, Math.min(0.1, this.pitch.update(dt))))
         const driving = g.mode === 'drive'
         if(j && driving && v.wheels && v.wheels.inContactCount >= 2)
         {
@@ -193,7 +208,8 @@ export class CarVisual
             const len = pw && pw.inContact && pw.suspensionLength != null ? pw.suspensionLength : 0.88
             const lift = Math.max(- 0.36, Math.min(0.3, REST - len))
             w.lift += (lift - w.lift) * Math.min(1, 25 * g.ticker.deltaScaled)
-            w.node.position.y = w.baseY + w.lift
+            // the body's landing tilt (this.tilt) would lift or sink the wheels with it: take it back out of each wheel
+            w.node.position.y = w.baseY + w.lift - (w.cx * Math.sin(this.tilt.rotation.z) - w.cz * Math.sin(this.tilt.rotation.x))
             qs.setFromAxisAngle(w.axle, - this.spin)
             qy.setFromAxisAngle(up, w.front ? this.steer : 0)
             w.node.quaternion.copy(w.base).premultiply(qs).premultiply(qy)

@@ -1,10 +1,12 @@
 /* Walker.js — the person you play on foot: a Kenney character (CC0) on a Rapier kinematic character controller.
    Ours, in the style of the engine: runs on the same ticker (deltaScaled), reads the same Inputs actions, and hands
-   the camera its position the way folio-2025's Player does for the car. */
+   the camera its position the way folio-2025's Player does for the car. Footsteps sound by what is underfoot (grass,
+   paved, floor boards, sand), read from the grass mask Grass.js bakes; the ground leaves read `velocity`. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { Inputs } from '../engine/Inputs/Inputs.js'
 import { Spring } from './Juice.js'
+import { R_LAND, HANGAR } from './Stage.js'
 
 export class Walker
 {
@@ -15,6 +17,7 @@ export class Walker
         this.velocityY = 0
         this.yaw = 0
         this.speed = 0
+        this.velocity = new THREE.Vector3()        // m/s, from the last move (Foliage.js GroundLeaves pushes leaves with it)
         this.grounded = false
         this.active = true
         this.squash = new Spring(260, 13)        // + stretches tall, - squashes flat
@@ -104,6 +107,27 @@ export class Walker
         this.current = name
     }
 
+    // what the feet are on: 'floor' (standing on something above the terrain: a hangar storey, a step), 'grass',
+    // 'sand' (the beach) or 'paved' (roads, the plaza, the runway, house floors: no grass in Grass.js's mask)
+    surface()
+    {
+        const f = this.feet(), st = this.game.stage, h = st.height(f.x, f.z)
+        if(f.y - 0.1 - h > 0.35) return 'floor'
+        const hx = f.x - HANGAR.x, hz = f.z - HANGAR.z
+        if(hx > - 11.5 && hx < 13.5 && hz > - 12.5 && hz < 12.5) return 'paved'          // the start hangar's concrete floor and apron (Hangar.js)
+        const map = this.game.grass && this.game.grass.map, img = map && map.image
+        let grass
+        if(img && img.data)
+        {
+            const TE = 210, n = img.width                                       // TE must match Grass.js and Stage.js
+            const i = Math.floor((f.x + TE) / (2 * TE) * n), j = Math.floor((f.z + TE) / (2 * TE) * n)
+            if(i < 0 || j < 0 || i >= n || j >= n) return 'sand'
+            grass = THREE.DataUtils.fromHalfFloat(img.data[(i + j * n) * 4 + 1]) > 0.05
+        }
+        else grass = !st.nearRoad(f.x, f.z, 4.8)
+        return grass ? 'grass' : h < 0.2 || (h < 0.9 && Math.hypot(f.x, f.z) > R_LAND - 6) ? 'sand' : 'paved'     // Grass.js's sand test
+    }
+
     feet() { return new THREE.Vector3(this.position.x, this.position.y - this.half - this.radius + 0.1, this.position.z) }
 
     // put the walker somewhere (getting out of a vehicle, respawning)
@@ -153,7 +177,7 @@ export class Walker
 
     update()
     {
-        if(!this.active) { if(this.mixer) this.mixer.update(this.game.ticker.delta); return }
+        if(!this.active) { this.velocity.set(0, 0, 0); if(this.mixer) this.mixer.update(this.game.ticker.delta); return }
         const dt = this.game.ticker.deltaScaled, a = this.game.inputs.actions, locked = this.game.modes && this.game.modes.locked
         let { dir, mag } = locked ? { dir: null, mag: 0 } : this.readMove()
         if(dir) this.target = null                                     // any key or stick cancels click-to-go
@@ -193,6 +217,7 @@ export class Walker
         const p = this.body.translation()
         const next = { x: p.x + m.x, y: p.y + m.y, z: p.z + m.z }
         this.body.setNextKinematicTranslation(next)
+        if(dt > 0) this.velocity.set(m.x / dt, m.y / dt, m.z / dt)
         const wasGrounded = this.grounded, fall = this.velocityY
         this.grounded = this.controller.computedGrounded()
         if(!this.grounded) this.airTime += dt
@@ -231,7 +256,7 @@ export class Walker
             if(this.stepPhase >= 1)
             {
                 this.stepPhase -= 1
-                snd && snd.step(this.speed > 3.6)
+                snd && snd.step(this.speed > 3.6, this.surface(), this.speed)
                 if(j && this.speed > 3.6) j.dust(this.feet(), 2, { size: 0.3, up: 0.3, spread: 0.4, life: 0.5 })
             }
         }

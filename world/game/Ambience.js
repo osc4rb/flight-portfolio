@@ -2,12 +2,15 @@
    PoleLights (Bruno Simon, MIT: the ideas; this code is ours):
    - wind lines: thin white streaks that sweep past near the camera, curling a little, fading in and out
    - leaves: now and then a leaf lets go of a tree near you and drifts down (Juice particles)
+   - ground leaves: his Leaves.js (Foliage.js GroundLeaves), pushed by the truck, the walker, a low jet and every
+     explosion (Explosions.explode is wrapped here so his leaves.explode runs with it)
    - flowers: small tufts of colour scattered through the grass, instanced
    - lamps: posts along the paths whose heads glow at night (bright enough for the bloom pass) */
 import * as THREE from 'three/webgpu'
 import { uniform, color, mix, uv, smoothstep, float } from 'three/tsl'
 import { Game } from '../engine/Game.js'
 import { rng, STATION_SPOTS } from './Stage.js'
+import { GroundLeaves } from './Foliage.js'
 
 const LINES = 6, SEG = 24
 
@@ -20,6 +23,7 @@ export class Ambience
         this.setWindLines()
         this.setFlowers()
         this.setLamps()
+        this.setGroundLeaves()
         this.leafT = 0
         this.game.ticker.events.on('tick', () => this.update(), 8.7)
     }
@@ -129,9 +133,24 @@ export class Ambience
         this.lamps = { poles, glow, spots }
     }
 
+    // ---------------------------------------------------------------- ground leaves
+    setGroundLeaves()
+    {
+        try { this.leaves = new GroundLeaves(this.game) } catch(e) { console.warn('leaves', e); return }
+        // his Explosions.explode calls leaves.explode(coordinates, radius); ours is wrapped once to do the same
+        const ex = this.game.explosions
+        if(ex && ex.explode && !ex.explode.leaves)
+        {
+            const explode = ex.explode.bind(ex), leaves = this.leaves
+            ex.explode = (coordinates, radius, ...rest) => { leaves.explode(coordinates, radius === undefined ? 7 : radius); return explode(coordinates, radius, ...rest) }
+            ex.explode.leaves = true
+        }
+    }
+
     update()
     {
         const g = this.game, dt = g.ticker.delta
+        if(this.leaves) this.leaves.update()
         const on = g.mode !== 'fly'
         this.lineFade.value += ((on ? 1 : 0) - this.lineFade.value) * Math.min(1, dt * 3)
         for(const L of this.lines) this.updateLine(L, dt)

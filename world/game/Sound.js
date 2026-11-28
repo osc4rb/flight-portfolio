@@ -1,8 +1,10 @@
 /* Sound.js — every sound in the world is made here with WebAudio, from oscillators and noise. No sound files, so
-   nothing to license. The context starts on the first key or tap (browsers require a gesture). M toggles mute; the
+   nothing to license. The context starts on the first key or tap (browsers require a gesture). N toggles mute; the
    choice is kept in localStorage on this device only.
-   One-shots: step, jump, land, coin (rising with a streak), talk blips (one voice per person), pop, hit, honk,
-   brick clonk, chime, the opening reveal. Loops: truck engine, jet engine, wind. */
+   One-shots: steps (by surface: grass, paved, floor boards, sand), jump, land, coin (rising with a streak), talk blips
+   (one voice per person), pop, hit, honk, brick clonk, chime, the opening reveal, the truck's spring squeaks on a
+   landing, a lantern's metal clink. Loops: truck engine, wheels on the ground and the brake rub (his Player.js
+   wheelsOnFloor group, measured), jet engine, wind. */
 import { Game } from '../engine/Game.js'
 
 const KEY = 'world-sound'
@@ -81,12 +83,28 @@ export class Sound
     }
 
     // ---------------------------------------------------------------- one-shots
-    step(run)
+    // a footstep, once per stride (Walker's cadence makes the walking loop). Pitch and level follow the speed; grass is
+    // the softest, paved ground a sharp tap, floor boards a hollow knock, sand a dry crunch
+    step(run, surface = 'grass', speed = run ? 5.2 : 2.6)
     {
         if(!this.ok) return
-        const r = 0.85 + Math.random() * 0.3
-        this.burst({ type: 'bandpass', f0: 1400 * r, f1: 500 * r, q: 0.9, d: run ? 0.07 : 0.06, peak: run ? 0.11 : 0.07 })
-        this.tone({ type: 'sine', f0: 120 * r, f1: 70, d: 0.05, peak: 0.08 })
+        const k = Math.min(1, speed / 5.2), r = (0.88 + k * 0.24) * (0.94 + Math.random() * 0.12), loud = 0.65 + k * 0.5
+        if(surface === 'paved')
+        {
+            this.burst({ type: 'bandpass', f0: 2600 * r, f1: 1100 * r, q: 1.4, d: 0.045, peak: 0.085 * loud })
+            this.tone({ type: 'sine', f0: 170 * r, f1: 85, d: 0.045, peak: 0.07 * loud })
+        }
+        else if(surface === 'floor')
+        {
+            this.tone({ type: 'triangle', f0: 230 * r, f1: 150 * r, d: 0.07, peak: 0.06 * loud })
+            this.burst({ type: 'bandpass', f0: 1500 * r, q: 2, d: 0.03, peak: 0.05 * loud })
+        }
+        else if(surface === 'sand') this.burst({ type: 'lowpass', f0: 1300 * r, f1: 400 * r, q: 0.6, d: 0.09, peak: 0.06 * loud, rate: 0.7 })
+        else
+        {
+            this.burst({ type: 'bandpass', f0: 1000 * r, f1: 380 * r, q: 0.8, d: 0.07, peak: 0.05 * loud })
+            this.tone({ type: 'sine', f0: 95 * r, f1: 55, d: 0.05, peak: 0.035 * loud })
+        }
     }
     jump() { if(!this.ok) return; this.tone({ type: 'triangle', f0: 260, f1: 620, a: 0.005, d: 0.16, peak: 0.16 }); this.burst({ type: 'highpass', f0: 2000, d: 0.08, peak: 0.05 }) }
     land(k = 0.5)
@@ -144,6 +162,33 @@ export class Sound
         this.tone({ type: 'sine', f0: 55, f1: 110, a: 1.2, d: 1, peak: 0.16 })
         ;[ 392, 587, 784, 1175 ].forEach((f, i) => this.tone({ type: 'triangle', f0: f, a: 0.02, d: 1.8, peak: 0.055, delay: 1.25 + i * 0.07 }))
     }
+    // the truck's springs when its wheels touch down again (his Player.js spring1 + spring2: played when more than one
+    // wheel just touched; volume 0.05 + n x 0.02 and 0.05 + n x 0.1, rate 1-1.1 and 0.9-1.3, anti-spam 1 s and 0.2 s)
+    springs(n = 2)
+    {
+        if(!this.ok) return
+        if(this.gate('spring1', 1000))
+        {
+            const v = 0.05 + n * 0.02, r = 1 + Math.random() * 0.1
+            this.tone({ type: 'sine', f0: 1150 * r, f1: 1550 * r, a: 0.01, d: 0.1, peak: v * 0.45 })
+            this.tone({ type: 'sine', f0: 1450 * r, f1: 950 * r, a: 0.01, d: 0.12, peak: v * 0.35, delay: 0.08 })
+        }
+        if(this.gate('spring2', 200))
+        {
+            const v = 0.05 + n * 0.1, r = 0.9 + Math.random() * 0.4
+            for(const [ m, p ] of [ [ 1, 0.5 ], [ 2.76, 0.3 ], [ 5.4, 0.18 ] ]) this.tone({ type: 'triangle', f0: 190 * r * m, f1: 150 * r * m, a: 0.004, d: 0.28, peak: v * 0.3 * p })
+            this.burst({ type: 'bandpass', f0: 3200 * r, q: 3, d: 0.04, peak: v * 0.12 })
+        }
+    }
+    // a lantern knocked about (his hitMetal group): a short bright clink, louder with the force (k 0..1)
+    metal(k = 0.5)
+    {
+        if(!this.ok || !this.gate('metal', 100)) return                      // his antiSpam 0.1 s
+        const f = 1300 * (0.9 + Math.random() * 0.2)                          // his rate 0.9-1.1
+        this.tone({ type: 'triangle', f0: f, f1: f * 0.97, a: 0.002, d: 0.16, peak: 0.03 + k * 0.08 })
+        this.tone({ type: 'sine', f0: f * 2.71, a: 0.002, d: 0.09, peak: 0.015 + k * 0.04 })
+        this.burst({ type: 'highpass', f0: 3000, d: 0.03, peak: 0.02 + k * 0.05 })
+    }
     whoosh() { if(!this.ok) return; this.burst({ type: 'bandpass', f0: 300, f1: 2400, q: 1.2, a: 0.12, d: 0.35, peak: 0.12 }) }
     boom() { if(!this.ok) return; this.tone({ type: 'sine', f0: 90, f1: 28, d: 0.9, peak: 0.5 }); this.burst({ type: 'lowpass', f0: 1800, f1: 120, a: 0.005, d: 0.9, peak: 0.45 }) }
 
@@ -169,6 +214,9 @@ export class Sound
         this.jet.whine = { osc: wo, gain: wg }
         // wind, always there, louder with speed
         this.wind = loop('lowpass', 380, 0.4)
+        // his wheelsOnFloor group: pebbles under the rolling wheels, and stones rubbing when the truck brakes or slides
+        this.pebbles = loop('bandpass', 900, 0.7)
+        this.rub = loop('bandpass', 520, 1.1); this.rub.src.playbackRate.value = 0.8
     }
 
     update()
@@ -190,6 +238,16 @@ export class Sound
         const speed = fly ? s.v : drive ? v.speed || 0 : (g.walker.speed || 0)
         set(this.wind.gain.gain, 0.012 + Math.min(1, speed / 60) * (fly ? 0.12 : 0.05), 0.4)
         set(this.wind.filter.frequency, 300 + Math.min(1, speed / 60) * 900, 0.4)
+        // wheels on the ground (his Player.js, measured): pebbles = in contact x min(1, xzSpeed x 0.1) x 0.25; rub =
+        // clamp(max(sideways, braking) x xzSpeed x 0.15 x wheels in contact / 4) x 0.4, up 20/s and down 5/s. His
+        // in-air factor reads the height over his flat floor; on our hills the wheels in contact say the same. Scaled
+        // for full-level noise (x 0.3), like the other loops here.
+        const contact = v.wheels ? v.wheels.inContactCount / 4 : 0, xz = v.xzSpeed || 0
+        set(this.pebbles.gain.gain, contact * Math.min(1, xz * 0.1) * 0.25 * 0.3, 0.1)
+        set(this.pebbles.filter.frequency, 700 + Math.min(1, xz / 20) * 900, 0.2)
+        const sideways = (1 - Math.abs(v.forwardRatio || 0)) * 0.6
+        const rub = Math.min(1, Math.max(0, Math.max(sideways, g.player.braking || 0) * xz * 0.15 * contact)) * 0.4 * 0.3
+        set(this.rub.gain.gain, rub, rub > this.rub.gain.gain.value ? 1 / 20 : 1 / 5)
         // honk (folio-2025's Player has the H action; its own horn sound is a stub)
         if(drive && g.inputs.actions.get('honk').active) this.honk()
     }
