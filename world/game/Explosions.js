@@ -16,7 +16,7 @@ const remapClamp = (v, a, b, c, d) => { const t = Math.min(1, Math.max(0, (v - a
 
 // clusters of crates: [ x, z, layout ] — a pyramid of 3 + 1, a row of 3, or a single crate
 const SPOTS = [
-    [ - 76, - 103.5, 'pyramid' ],         // by the start disc, on the way to the letters
+    [ - 76, - 103.5, 'pyramid' ],         // beside the runway, past the name (Letters.js, x -92)
     [ 0, - 80, 'row' ],
     [ - 80, 10, 'pyramid' ],
     [ 20, 70, 'row' ],
@@ -55,7 +55,7 @@ export class Explosions
 
         let vehicleHit = false
         const position = new THREE.Vector3()
-        for(const object of g.objects.list)
+        for(const object of g.objects.list.values())
         {
             const physical = object.physical
             if(!physical || physical.type !== 'dynamic' || !physical.body.isEnabled()) continue
@@ -82,11 +82,13 @@ export class Explosions
         this.emissive = uniform(8)
     }
 
-    fireball(coordinates, fireRadius = 5, explosionRadius = 5)
+    // opts (ours): ground, the height the flames are cut at (his floor is y 0; default just under the centre);
+    // strength of the throw; quiet skips the boom (blast plays its own)
+    fireball(coordinates, fireRadius = 5, explosionRadius = 5, { ground: groundY = coordinates.y - 0.6, strength = 8, quiet = false } = {})
     {
         const g = this.game, material = new THREE.MeshBasicNodeMaterial()
         const progress = uniform(0.5)
-        const ground = uniform(coordinates.y - 0.6)
+        const ground = uniform(groundY)
         material.outputNode = Fn(() =>
         {
             const noise = mx_noise_float(positionGeometry.mul(1.6)).mul(0.5).add(0.5).remap(0.15, 0.9, 0, 1).toVar()
@@ -108,10 +110,41 @@ export class Explosions
         gsap.fromTo(scale, { value: 0.5 }, { value: fireRadius, duration: 0.6, ease: 'power3.out', onUpdate: () => mesh.scale.setScalar(scale.value) })
         gsap.fromTo(mesh.rotation, { z: 0 }, { z: - 1, duration: 2.25, ease: 'linear' })
         gsap.fromTo(progress, { value: 0.15 }, { value: 1, duration: 2, delay: 0.25, ease: 'linear' })
-        g.sound && g.sound.boom()
+        if(!quiet) g.sound && g.sound.boom()
         if(g.juice) { g.juice.sparkle(coordinates, 20, '#ffb238'); g.juice.dust(coordinates, 5, { color: '#4a4542', spread: fireRadius * 0.4, up: 3, size: 0.9, life: 1.4 }) }
-        this.explode(coordinates, explosionRadius, 8)
+        this.explode(coordinates, explosionRadius, strength)
         gsap.delayedCall(2.25, () => { mesh.removeFromParent(); material.dispose() })
+    }
+
+    // ---------------------------------------------------------------- ours: the jet through the name (Letters.js)
+    // one big fireball where it hits, four smaller ones bursting along the wall and up, thrown forward with the jet;
+    // everything near is thrown up and away; a hard shake and roll kick, a boom with a long low rumble after it, a
+    // ring of dust along the ground, and a moment of bullet time (his, from a big truck hit)
+    blast(at, direction, { ground = at.y - 2.5 } = {})
+    {
+        const g = this.game, fwd = direction.clone().setY(0)
+        if(fwd.lengthSq() < 1e-6) fwd.set(1, 0, 0)
+        fwd.normalize()
+        const side = new THREE.Vector3(- fwd.z, 0, fwd.x)
+        this.fireball(at, 8, 16, { ground, strength: 12 })
+        const more = [ [ 0.08, 3.6, 1.2, 5 ], [ 0.16, - 3.9, 2.2, 4.6 ], [ 0.26, 1.4, 4.0, 4.2 ], [ 0.38, - 1.8, 0.6, 3.8 ] ]
+        for(const [ t, s, up, r ] of more)
+            gsap.delayedCall(t, () => this.fireball(at.clone().addScaledVector(side, s).addScaledVector(fwd, 2.5 + t * 14).add(new THREE.Vector3(0, up, 0)), r, 7, { ground, strength: 5, quiet: true }))
+        if(g.juice)
+        {
+            const floor = at.clone().setY(ground + 0.2)
+            g.juice.shake(1)
+            g.juice.ring(floor, 32, '#d8c9a8', 13)
+            g.juice.sparkle(at, 48, '#ff7b1c')
+            g.juice.dust(floor, 22, { color: '#3d3936', spread: 5, up: 7, size: 1.8, life: 2.4 })
+        }
+        g.view && g.view.roll && g.view.roll.kick(2.5)
+        g.time && g.time.bulletTime && g.time.bulletTime.activate(0.9)
+        if(g.sound && g.sound.ok)
+        {
+            g.sound.tone({ type: 'sine', f0: 62, f1: 20, d: 1.9, peak: 0.55, delay: 0.1 })
+            g.sound.burst({ type: 'lowpass', f0: 1100, f1: 60, a: 0.01, d: 1.7, peak: 0.4, delay: 0.08 })
+        }
     }
 
     // ---------------------------------------------------------------- his ExplosiveCrates, on our model

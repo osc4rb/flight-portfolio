@@ -23,10 +23,12 @@ import { Explosions } from '../game/Explosions.js'
 import { Water, WaterSurface } from '../game/Water.js'
 import { Walker } from '../game/Walker.js'
 import { Jet } from '../game/Jet.js'
+import { Hangar } from '../game/Hangar.js'
 import { Glider } from '../game/Glider.js'
 import { Course } from '../game/Course.js'
 import { Desk } from '../game/Desk.js'
 import { Room } from '../game/Room.js'
+import { Portal } from '../game/Portal.js'
 import { Mailbox } from '../game/Mailbox.js'
 import { Achievements } from '../game/Achievements.js'
 import { Letters } from '../game/Letters.js'
@@ -45,6 +47,8 @@ import { Places } from '../game/Places.js'
 import { IslandMap } from '../game/Map.js'
 import { Minimap } from '../game/Minimap.js'
 import { Perf } from '../game/Perf.js'
+import { TabTitle } from '../game/TabTitle.js'
+import { Lanterns } from '../game/Lanterns.js'
 
 const noop = () => {}
 const sound = { play: noop, playRandomNext: noop, stop: noop, volume: 0 }
@@ -130,10 +134,12 @@ export class Game
         this.carVisual = new CarVisual()
         this.walker = new Walker()
         this.jet = new Jet()
+        this.hangar = new Hangar()                 // the two-storey hangar you start in, at the runway's west end
         this.glider = new Glider()                 // bail-out or crash: a hang glider you steer down
         this.course = new Course()                 // peaks, arches, a tunnel and a timed lap of gates
         this.desk = new Desk()                     // the computer by the airstrip: the résumé on its screen
         this.room = new Room()                     // the cabin by the start, the room under the island, the doors to the other sites
+        this.portal = new Portal()                 // through a door: the zoom, the white light, then the place behind it
         this.mailbox = new Mailbox()               // the letter: bump the mailbox or press E (after husam.world's)
         this.letters = new Letters()               // the name in big blocks you can knock over
         this.explosions = new Explosions()         // explosive crates and fireballs (his Explosions, Fireballs, ExplosiveCrates)
@@ -145,12 +151,14 @@ export class Game
         this.stations = new Stations()
         this.grass.setMap()                        // again, now that the station houses stand
         this.ambience = new Ambience()
+        this.lanterns = new Lanterns()             // knock-over lanterns by the doors, the people and the plaza (his Lanterns.js)
         this.modes = new Modes()
         this.quests = new Quests()                 // messages from Oscar: one thing to do at a time
         this.places = new Places()                 // labels over the places, and an arrow toward the current quest
         this.map = new IslandMap()                 // M: the island from above; click a place to go there
         this.minimap = new Minimap()               // the round map in the corner: found places, and the closeness cue
         this.perf = new Perf()                     // fewer pixels if the frame rate is low
+        this.tabTitle = new TabTitle()             // the scrolling tab title (his Title.js)
         this.physicalVehicle.steeringAmplitude = 0.62   // his 0.5: the truck turns a little sharper
 
         this.modes.start()

@@ -5,8 +5,10 @@
 import * as THREE from 'three/webgpu'
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js'
 import { Game } from '../engine/Game.js'
+import { HANGAR } from './Stage.js'
 
-const SPOT = { x: - 94, z: - 104, yaw: 0, scale: 1.7 }      // in the start disc beside the jet, facing +z (toward the camera corner)
+// on the start hangar's platform, three steps up, at the back of it facing +z: its steps (Hangar.js) come up in front
+const SPOT = { x: HANGAR.x + 7.15, y: HANGAR.y + 0.6, z: HANGAR.z + 7, yaw: 0, scale: 1.7 }
 const SCREEN = { w: 1.6, h: 0.9 }                          // metres, before the desk scale
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(- 2 * t + 2, 3) / 2
 
@@ -68,7 +70,7 @@ export class Desk
 
     place(g)
     {
-        const h = this.game.stage.height(SPOT.x, SPOT.z)
+        const h = SPOT.y ?? this.game.stage.height(SPOT.x, SPOT.z)
         g.position.set(SPOT.x, h, SPOT.z); g.rotation.y = SPOT.yaw; g.scale.setScalar(SPOT.scale)
         this.game.scene.add(g)
         g.updateMatrixWorld(true)

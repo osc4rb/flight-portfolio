@@ -1153,7 +1153,731 @@ def crate():
     export('crate')
 
 
+# ------------------------------------------------------------------------------------------------ start hangar (the spawn)
+# Built in the game's frame (metres): origin at the centre of the floor, floor top at y=0, +x the open front toward
+# the runway, +y up, +z the side toward the camera. _sh_b() maps that to Blender (x, -z, y); the glTF exporter maps
+# it back, so the GLB is in the same frame. Every part is tagged with the node it joins (_SH['grp']).
+_SH = {'grp': 'Shell'}
+
+
+def _sh_b(p):
+    return (p[0], -p[2], p[1])
+
+
+def _sh_t(o):
+    o['sh'] = _SH['grp']
+    return o
+
+
+def _sh_r(a, b, step):
+    n = int(round((b - a) / step))
+    return [a + i * step for i in range(n + 1)]
+
+
+def _sh_box(name, x0, x1, y0, y1, z0, z1, color, bevel=0.0, yaw=0.0, tilt=(0.0, 0.0)):
+    """A box from its bounds; yaw turns it about its own vertical axis, tilt = Blender (X, Y) rotations."""
+    bpy.ops.mesh.primitive_cube_add(size=1, location=_sh_b(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)))
+    o = bpy.context.active_object; o.scale = (abs(x1 - x0), abs(z1 - z0), abs(y1 - y0))
+    o.rotation_euler = (tilt[0], tilt[1], yaw)
+    return _sh_t(finish(o, color, name, bevel, 1))
+
+
+def _sh_bc(name, c, s, color, bevel=0.0, yaw=0.0, tilt=(0.0, 0.0)):
+    return _sh_box(name, c[0] - s[0] / 2, c[0] + s[0] / 2, c[1] - s[1] / 2, c[1] + s[1] / 2, c[2] - s[2] / 2, c[2] + s[2] / 2,
+                   color, bevel, yaw, tilt)
+
+
+def _sh_cyl(name, r, h, c, color, axis='y', verts=16, r2=None, bevel=0.0, yaw=0.0, fill=True):
+    rot = {'y': (0, 0, yaw), 'x': (0, math.pi / 2, yaw), 'z': (math.pi / 2, 0, yaw)}[axis]
+    kw = dict(depth=h, vertices=verts, location=_sh_b(c), rotation=rot, end_fill_type='NGON' if fill else 'NOTHING')
+    if r2 is None:
+        bpy.ops.mesh.primitive_cylinder_add(radius=r, **kw)
+    else:
+        bpy.ops.mesh.primitive_cone_add(radius1=r, radius2=r2, **kw)
+    return _sh_t(finish(bpy.context.active_object, color, name, bevel, 1))
+
+
+def _sh_beam(name, a, b, w, color):
+    A, Bv = Vector(_sh_b(a)), Vector(_sh_b(b)); d = Bv - A
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(A + Bv) / 2)
+    o = bpy.context.active_object; o.scale = (w, w, d.length)
+    o.rotation_euler = d.to_track_quat('Z', 'X').to_euler()
+    return _sh_t(finish(o, color, name, 0, smooth=0))
+
+
+def _sh_rod(name, a, b, r, color, verts=8):
+    return _sh_t(_rod(name, _sh_b(a), _sh_b(b), r, color, verts))
+
+
+def _sh_ball(name, r, c, color, scale=(1, 1, 1)):
+    return _sh_t(_ball(name, r, _sh_b(c), color, (scale[0], scale[2], scale[1]), segs=10, rings=6))
+
+
+def _sh_slab(name, pts, thick, color):
+    return _sh_t(_pslab(name, [_sh_b(p) for p in pts], thick, color))
+
+
+def _sh_face(name, pts, color, up=(0, 1, 0)):
+    """One flat polygon (paint on the floor, a map on the wall), its face turned toward up."""
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new(_sh_b(p)) for p in pts])
+    bm.normal_update()
+    if f.normal.dot(Vector(_sh_b(up))) < 0:
+        f.normal_flip()
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    return _sh_t(finish(o, color, name, 0, smooth=0))
+
+
+def _sh_mark(name, x0, x1, z0, z1, color, y=0.005):
+    return _sh_face(name, [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], color)
+
+
+def _sh_flip(o):
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bm.to_mesh(o.data); bm.free()
+    return o
+
+
+def _sh_preview(outdir):
+    """Two renders from the game camera's corner: everything, then with Roof, WallNear and OfficeFront hidden."""
+    s = bpy.context.scene
+    for m in list(bpy.data.materials):
+        if not m.use_nodes or 'Principled BSDF' not in m.node_tree.nodes:
+            continue
+        nt = m.node_tree; b = nt.nodes['Principled BSDF']
+        a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'
+        mul = nt.nodes.new('ShaderNodeVectorMath'); mul.operation = 'MULTIPLY'
+        mul.inputs[0].default_value = b.inputs['Base Color'].default_value[:3]
+        nt.links.new(a.outputs['Color'], mul.inputs[1]); nt.links.new(mul.outputs[0], b.inputs['Base Color'])
+        if m.name == 'mffe2a8':
+            b.inputs['Emission Color'].default_value = lin('#ffe2a8'); b.inputs['Emission Strength'].default_value = 4.0
+    _sh_box('__grass', -120, 120, -0.6, -0.25, -120, 120, '#7cb35a')
+    _sh_box('__runway', 13, 120, -0.3, -0.02, -14, 14, '#4f5257')
+    cam = bpy.data.objects.new('__cam', bpy.data.cameras.new('cam')); s.collection.objects.link(cam)
+    cam.data.sensor_fit = 'VERTICAL'; cam.data.angle_y = math.radians(25)
+    loc, at = Vector(_sh_b((22, 26, 22))), Vector(_sh_b((-2, 2, 0)))
+    cam.location = loc; cam.rotation_euler = (at - loc).to_track_quat('-Z', 'Y').to_euler(); s.camera = cam
+    _light('SUN', '__sun', (0, 0, 40), '#fff1dc', 4.0, aim=_sh_b((-0.45, -1.0, -0.35)), angle=0.05)
+    s.world.use_nodes = True
+    bg = s.world.node_tree.nodes['Background']; bg.inputs[0].default_value = lin('#cfe3f5'); bg.inputs[1].default_value = 1.1
+    s.render.engine = 'CYCLES'; s.cycles.samples = 32
+    try:
+        s.cycles.use_denoising = True
+    except Exception:
+        pass
+    s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = 1280, 800, 100
+    s.view_settings.view_transform = 'Standard'
+    s.render.image_settings.file_format = 'PNG'
+    for tag, hide in (('full', ()), ('open', ('Roof', 'WallNear', 'OfficeFront'))):
+        for o in s.objects:
+            top = o
+            while top.parent:
+                top = top.parent
+            o.hide_render = top.name in hide
+        s.render.filepath = os.path.join(outdir, 'starthangar_%s.png' % tag)
+        bpy.ops.render.render(write_still=True)
+        print('preview', s.render.filepath)
+
+
+def starthangar():
+    """The two-storey hangar the player starts in, at the west end of the runway. The game builds the colliders from
+    the same numbers and finds these nodes by name: Floor, Shell (walls, doors and floor dressing), WallNear (the
+    camera-side wall, faded), Roof (trusses, header, windsock, and Lamp1..Lamp6, the warm insides of the shades),
+    Mezzanine (the upper deck and the office's contents), OfficeFront (the office's two camera-side walls, faded),
+    OfficeDoor (origin at its hinge (-9.5, 3.6, -4), opens about y), Stairs and Platform (the computer's deck, kept
+    clear)."""
+    import random
+    reset()
+    rnd = random.Random(11)
+    R = rnd.uniform
+
+    def G(g):
+        _SH['grp'] = g
+    B_, BC, M, F = _sh_box, _sh_bc, _sh_mark, _sh_face
+    galv, ribc, base = '#b8bcc2', '#8f949b', '#6f6a64'
+    orange, yellow, black, white = '#ff7b1c', '#f2c230', '#1d1c1b', '#f1ede2'
+    steel, steeld, cream, trim = '#5d6470', '#4a505a', '#e9e4d6', '#6b4a32'
+    concrete, joint, stain = '#b3afa6', '#97938a', '#8f8a80'
+    red, blue, alu, rubber, wood, paper = '#d03a2f', '#2f6fb0', '#c7ccd1', '#232325', '#a5784f', '#f4f1e8'
+    warm = '#ffe2a8'
+
+    # ---------------------------------------------------------------- Floor: slab, joints, paint
+    G('Floor')
+    B_('slab', -11, 13, -0.3, 0, -12, 12, concrete, 0.03)
+    for x in (-5.0, 1.0, 7.0, 11.02):
+        M('joint', x - 0.015, x + 0.015, -12, 12, joint, 0.003)
+    for z in (-6.0, 0.0, 6.0):
+        M('joint', -11, 13, z - 0.015, z + 0.015, joint, 0.003)
+    for (x, z, r) in ((-4.6, -2.4, 0.75), (-2.3, 8.3, 0.55), (6.3, -6.4, 0.35), (2.6, -0.8, 0.28), (-0.4, 6.4, 0.3)):
+        n = 12
+        F('stain', [(x + r * R(0.7, 1.2) * math.cos(k / n * math.tau), 0.004, z + r * R(0.6, 1.1) * math.sin(k / n * math.tau)) for k in range(n)], stain)
+    M('centreline', -6, 13, -3.075, -2.925, yellow)
+    M('stopbar', 5.4, 5.58, -3.9, -2.1, yellow)
+    w = 0.12
+    M('bay', -5, 1, 5, 5 + w, white); M('bay', -5, 1, 11 - w, 11, white)
+    M('bay', -5, -5 + w, 5, 11, white); M('bay', 1 - w, 1, 5, 11, white)
+    M('hazard', 10.6, 11.0, -12, 12, black)
+    for k in range(30):
+        z0 = -12 + 0.8 * k
+        F('hazard', [(10.6, 0.008, z0), (11.0, 0.008, z0 + 0.4), (11.0, 0.008, z0 + 0.8), (10.6, 0.008, z0 + 0.4)], yellow)
+
+    # ---------------------------------------------------------------- Shell: back wall, far side wall, far door leaf
+    G('Shell')
+    B_('backwall', -11.2, -11.0, -0.3, 8, -12.2, 12.2, galv)
+    B_('sidewall', -11.0, 11.0, -0.3, 8, -12.2, -12.0, galv)
+    B_('base', -11.0, -10.96, 0, 0.6, -12, 12, base)
+    B_('base', -11.0, 11.0, 0, 0.6, -12.0, -11.96, base)
+    for z in _sh_r(-11.6, 11.6, 0.8):
+        B_('rib', -11.0, -10.94, 0.6, 8, z - 0.05, z + 0.05, ribc)
+    for x in _sh_r(-10.6, 10.6, 0.8):
+        B_('rib', x - 0.05, x + 0.05, 0.6, 8, -12.0, -11.94, ribc)
+    for x0 in (-3.5, 0.5, 4.5, 8.0):
+        B_('skylight', x0, x0 + 2.2, 6.0, 7.2, -11.95, -11.9, '#dce9ee')
+    B_('column', 10.65, 11.05, -0.3, 8, -12.25, -12.0, ribc)
+    B_('leaf', 3, 11, 0.05, 7.7, -12.6, -12.22, '#9aa1a8')
+    B_('leafedge', 10.75, 11.0, 0.05, 7.7, -12.62, -12.2, yellow)
+    B_('track', 2.6, 11.4, 7.72, 7.95, -12.65, -12.2, steeld)
+    # conduit and a fuse box on the far wall
+    B_('fusebox', 2.0, 2.6, 1.55, 2.25, -11.94, -11.8, '#7d8a8f', 0.01)
+    for x in (2.15, 2.45):
+        _sh_rod('conduit', (x, 2.25, -11.9), (x, 7.4, -11.9), 0.025, '#9aa0a6', 6)
+
+    # rack under the office (blue uprights, orange beams) with boxes
+    for z in (-11.75, -9.2, -6.65):
+        for x in (-10.9, -10.3):
+            B_('upright', x - 0.04, x + 0.04, 0, 3.0, z - 0.04, z + 0.04, '#2f5f9a')
+    for y in (0.12, 1.15, 2.2):
+        for x in (-10.9, -10.3):
+            B_('beam', x - 0.04, x + 0.04, y, y + 0.1, -11.8, -6.6, orange)
+        B_('shelf', -10.9, -10.3, y + 0.1, y + 0.13, -11.8, -6.6, '#b09a74')
+    for y in (0.25, 1.28, 2.33):
+        z = -11.6
+        while z < -6.9:
+            d = R(0.35, 0.75); h = R(0.25, 0.7)
+            if rnd.random() < 0.85:
+                BC('carton', (-10.6 + R(-0.05, 0.05), y + h / 2, z + d / 2), (0.5, h, d), rnd.choice(('#c49a6c', '#b58a5a', '#d2ab78', '#8c3b34')), 0.01, R(-0.08, 0.08))
+            z += d + R(0.05, 0.2)
+    # a second rack of parts bins under the walkway
+    for z in (-3.2, -1.2, 0.8):
+        for x in (-10.9, -10.4):
+            B_('upright', x - 0.04, x + 0.04, 0, 2.4, z - 0.04, z + 0.04, '#2f5f9a')
+    for y in (0.4, 1.2, 2.0):
+        B_('shelf', -10.95, -10.35, y, y + 0.04, -3.25, 0.85, '#8f949b')
+        for k in range(8):
+            BC('bin', (-10.62, y + 0.13, -3.0 + k * 0.48), (0.42, 0.22, 0.38), rnd.choice(('#e8b72c', '#2f6fb0', '#d03a2f', '#e8b72c')), 0.01)
+    # air compressor and spare panels against the back wall
+    _sh_cyl('tank', 0.32, 1.3, (-10.2, 0.5, 9.4), '#3c6e9e', axis='z', verts=16, bevel=0.03)
+    BC('motor', (-10.2, 1.0, 9.1), (0.42, 0.36, 0.5), '#3a3d42', 0.02)
+    _sh_cyl('flywheel', 0.2, 0.06, (-10.2, 1.05, 9.42), '#c8412d', axis='z', verts=14)
+    for z in (8.9, 9.9):
+        _sh_cyl('wheel', 0.1, 0.06, (-10.47, 0.1, z), rubber, axis='x', verts=10)
+    for k, z in enumerate((2.4, 2.75, 3.15)):
+        B_('panel', -10.92, -10.86, 0.02, 2.4 - k * 0.3, z - 0.55, z + 0.55, ('#9aa1a8', '#cfd2d6', '#8f949b')[k], 0.01, tilt=(0, 0.05 + k * 0.03))
+    # crates under the high end of the stair
+    BC('crate', (-5.55, 0.35, 4.5), (0.65, 0.7, 0.75), '#9c6b3f', 0.03, 0.08)
+    BC('crate', (-5.5, 0.95, 4.45), (0.5, 0.5, 0.55), '#b9824f', 0.03, -0.12)
+    # fire extinguisher by the stair foot of the mezzanine
+    B_('firesign', -5.75, -5.35, 1.1, 1.75, -11.94, -11.92, '#d8342c')
+    _sh_cyl('extinguisher', 0.09, 0.52, (-5.55, 0.9, -11.78), '#d8342c', verts=14, bevel=0.02)
+    _sh_cyl('valve', 0.035, 0.1, (-5.55, 1.2, -11.78), black, verts=8)
+    B_('bracket', -5.62, -5.48, 0.75, 0.82, -11.94, -11.68, steeld)
+    # workbench, pegboard, tools
+    B_('benchtop', -4, 1, 0.86, 0.92, -11.5, -10.5, wood, 0.01)
+    for x in (-3.93, 0.93):
+        for z in (-11.43, -10.57):
+            B_('leg', x - 0.035, x + 0.035, 0, 0.86, z - 0.035, z + 0.035, steeld)
+    B_('lowshelf', -3.95, 0.95, 0.2, 0.24, -11.45, -10.55, steeld)
+    BC('toolbox', (-3.1, 1.04, -11.0), (0.55, 0.24, 0.26), red, 0.02, 0.12)
+    BC('drill', (-1.7, 0.99, -10.85), (0.22, 0.09, 0.07), yellow, 0.01, -0.5)
+    BC('drillgrip', (-1.66, 0.96, -10.78), (0.05, 0.12, 0.06), black, 0.005, -0.5)
+    BC('vice', (0.7, 1.0, -10.72), (0.2, 0.16, 0.22), '#2f5f9a', 0.01)
+    _sh_cyl('can', 0.06, 0.16, (-0.6, 1.0, -11.25), '#2f6f3c', verts=10)
+    F('rag', [(-2.4, 0.925, -10.8), (-2.0, 0.925, -10.9), (-1.95, 0.925, -10.62), (-2.3, 0.925, -10.55)], '#b03a2e')
+    BC('parts', (-0.8, 0.29, -11.0), (0.6, 0.1, 0.5), '#8c3b34', 0.01, 0.2)
+    BC('parts', (-2.6, 0.33, -11.05), (0.5, 0.18, 0.45), '#c49a6c', 0.01, -0.1)
+    B_('pegboard', -3.8, 0.8, 1.05, 2.1, -11.94, -11.91, '#d8b98a')
+    for k in range(9):
+        x = -3.5 + k * 0.48
+        L = R(0.18, 0.34)
+        BC('tool', (x, 1.6, -11.9), (0.04, L, 0.015), ('#3a3d42', '#d03a2f', '#3a3d42', '#2f6fb0')[k % 4], 0, 0, (0, R(-0.15, 0.15)))
+    BC('hammer', (0.45, 1.8, -11.9), (0.05, 0.3, 0.015), '#a5784f'); BC('hammerhead', (0.45, 1.95, -11.89), (0.14, 0.05, 0.03), '#3a3d42')
+    # tool chest
+    B_('chest', 1.6, 2.6, 0.08, 1.05, -11.6, -10.95, red, 0.02)
+    B_('chestlid', 1.58, 2.62, 1.05, 1.13, -11.62, -10.93, '#a82e25', 0.01)
+    for k, y in enumerate((0.3, 0.52, 0.7, 0.85, 0.98)):
+        B_('seam', 1.62, 2.58, y, y + 0.012, -10.95, -10.94, '#6e1f19')
+        B_('pull', 1.95, 2.25, y + 0.05, y + 0.07, -10.95, -10.92, alu)
+    for x in (1.68, 2.52):
+        for z in (-11.52, -11.03):
+            _sh_cyl('caster', 0.04, 0.04, (x, 0.04, z), black, axis='z', verts=8)
+    # oil drums, one on its side
+    for (x, z, c) in ((3.45, -11.3, blue), (4.12, -11.25, '#e8b72c')):
+        _sh_cyl('drum', 0.29, 0.88, (x, 0.44, z), c, verts=18, bevel=0.02)
+        for y in (0.3, 0.6):
+            _sh_cyl('hoop', 0.3, 0.03, (x, y, z), c, verts=18)
+        _sh_cyl('bung', 0.04, 0.03, (x + 0.15, 0.89, z), black, verts=8)
+    _sh_cyl('drum', 0.29, 0.88, (3.9, 0.29, -10.3), '#c8412d', axis='x', verts=18, bevel=0.02, yaw=0.35)
+    BC('drumchock', (3.6, 0.05, -9.95), (0.18, 0.1, 0.12), yellow, 0.01, 0.35)
+    # ladder against the far wall
+    for x in (5.2, 5.66):
+        _sh_rod('ladder', (x, 0, -10.85), (x, 3.3, -11.88), 0.025, alu, 6)
+    for k in range(1, 11):
+        t = k / 11
+        _sh_rod('rung', (5.2, 3.3 * t, -10.85 - 1.03 * t), (5.66, 3.3 * t, -10.85 - 1.03 * t), 0.018, alu, 6)
+    # tyres
+    for k in range(3):
+        c = (6.75 + R(-0.06, 0.06), 0.11 + k * 0.22, -11.2 + R(-0.06, 0.06))
+        _sh_cyl('tyre', 0.34, 0.21, c, rubber, verts=16, bevel=0.04)
+        _sh_cyl('hub', 0.17, 0.215, c, '#9aa0a6', verts=12)
+    _sh_cyl('tyre', 0.34, 0.21, (7.55, 0.34, -11.65), rubber, axis='z', verts=16, bevel=0.04, yaw=0.2)
+    _sh_cyl('hub', 0.17, 0.215, (7.55, 0.34, -11.65), '#9aa0a6', axis='z', verts=12, yaw=0.2)
+    # baggage cart, front left
+    B_('cartbed', 8.1, 10.1, 0.38, 0.48, -11.45, -10.25, yellow, 0.02)
+    for x in (8.4, 9.8):
+        for z in (-11.45, -10.25):
+            _sh_cyl('cartwheel', 0.16, 0.1, (x, 0.16, z), rubber, axis='z', verts=12)
+            _sh_rod('cartpost', (x, 0.48, z + (0.04 if z < -11 else -0.04)), (x, 1.0, z + (0.04 if z < -11 else -0.04)), 0.025, black, 6)
+    for z in (-11.41, -10.29):
+        _sh_rod('cartrail', (8.4, 1.0, z), (9.8, 1.0, z), 0.025, black, 6)
+    _sh_rod('towhandle', (10.1, 0.43, -10.85), (10.5, 0.12, -10.85), 0.03, black, 6)
+    _sh_cyl('towring', 0.07, 0.03, (10.52, 0.11, -10.85), black, verts=10)
+    BC('suitcase', (8.6, 0.72, -10.85), (0.62, 0.45, 0.9), '#2f5f9a', 0.05, 0.08)
+    BC('suitcase', (9.35, 0.66, -10.95), (0.5, 0.34, 0.7), '#8c3b34', 0.05, -0.15)
+    BC('duffel', (9.5, 0.95, -10.6), (0.55, 0.26, 0.3), '#6b7a52', 0.08, 0.3)
+    # traffic cones
+    for (x, z) in ((10.15, 2.5), (10.25, -9.6), (10.2, 5.2)):
+        B_('conebase', x - 0.18, x + 0.18, 0, 0.03, z - 0.18, z + 0.18, black)
+        _sh_cyl('cone', 0.15, 0.5, (x, 0.28, z), orange, verts=12, r2=0.025)
+        _sh_cyl('coneband', 0.105, 0.08, (x, 0.3, z), white, verts=12, r2=0.09)
+    # cable reels and the tow bar between the jet and the stair landing
+    for dz in (-0.25, 0.25):
+        _sh_cyl('reel', 0.5, 0.06, (8.6, 0.5, 3.45 + dz), '#a5784f', axis='z', verts=18)
+    _sh_cyl('reelcore', 0.3, 0.44, (8.6, 0.5, 3.45), '#2d2c2b', axis='z', verts=14)
+    _sh_cyl('reelflat', 0.38, 0.05, (9.75, 0.025, 4.6), '#a5784f', verts=16)
+    _sh_cyl('reelflat', 0.38, 0.05, (9.75, 0.33, 4.6), '#a5784f', verts=16)
+    _sh_cyl('reelcore', 0.24, 0.26, (9.75, 0.18, 4.6), '#e0483e', verts=12)
+    _sh_rod('towbar', (3.7, 0.3, 2.95), (7.3, 0.3, 3.25), 0.05, yellow, 8)
+    _sh_cyl('towbareye', 0.12, 0.04, (3.6, 0.3, 2.94), yellow, verts=12)
+    for dz in (-0.22, 0.22):
+        _sh_cyl('towwheel', 0.18, 0.08, (6.6, 0.18, 3.19 + dz), rubber, axis='z', verts=12)
+    _sh_rod('towaxle', (6.6, 0.18, 2.95), (6.6, 0.18, 3.43), 0.025, black, 6)
+    for (x, z, a) in ((4.15, 4.4, 0.3), (4.7, 4.85, -0.2)):
+        BC('chock', (x, 0.07, z), (0.36, 0.14, 0.2), yellow, 0.02, a)
+    _sh_rod('chockrope', (4.25, 0.1, 4.45), (4.6, 0.1, 4.8), 0.012, '#d8c8a0', 5)
+
+    # ---------------------------------------------------------------- WallNear: camera-side wall, truck door, near leaf
+    G('WallNear')
+    B_('nearwall', -11.0, -4.0, -0.3, 8, 12.0, 12.2, galv)
+    B_('nearwall', 0.0, 11.0, -0.3, 8, 12.0, 12.2, galv)
+    B_('nearwall', -4.0, 0.0, 3.6, 8, 12.0, 12.2, galv)
+    B_('base', -11, -4.25, 0, 0.6, 12.2, 12.24, base); B_('base', 0.25, 11, 0, 0.6, 12.2, 12.24, base)
+    B_('base', -11, -4.0, 0, 0.6, 11.96, 12.0, base); B_('base', 0.0, 11, 0, 0.6, 11.96, 12.0, base)
+    for x in _sh_r(-10.6, 2.6, 0.8):
+        B_('rib', x - 0.05, x + 0.05, 3.85 if -4.3 < x < 0.3 else 0.6, 8, 12.2, 12.26, ribc)
+    for x in _sh_r(-10.6, 10.6, 0.8):
+        if not (-4.3 < x < 0.3):
+            B_('rib', x - 0.05, x + 0.05, 0.6, 8, 11.94, 12.0, ribc)
+    for (z0, z1) in ((12.2, 12.27), (11.93, 12.0)):
+        B_('trim', -4.25, -4.0, 0, 3.85, z0, z1, orange)
+        B_('trim', 0.0, 0.25, 0, 3.85, z0, z1, orange)
+        B_('trim', -4.25, 0.25, 3.6, 3.85, z0, z1, orange)
+    _sh_cyl('drum', 0.2, 4.4, (-2.0, 4.0, 11.7), ribc, axis='x', verts=16)
+    for x in (-4.22, 0.22):
+        B_('drumplate', x - 0.03, x + 0.03, 3.72, 4.3, 11.42, 12.0, steeld)
+    B_('doorlip', -4.0, 0.0, 3.66, 3.8, 11.62, 11.76, '#c9cdd2')
+    B_('guide', -4.15, -4.0, 0, 3.8, 11.86, 12.0, steeld)
+    B_('guide', 0.0, 0.15, 0, 3.8, 11.86, 12.0, steeld)
+    for x0 in (-10.2, -7.0, -3.0):
+        B_('skylight', x0, x0 + 2.2, 6.0, 7.2, 12.2, 12.29, '#dce9ee')
+    B_('column', 10.65, 11.05, -0.3, 8, 12.0, 12.25, ribc)
+    B_('leaf', 3, 11, 0.05, 7.7, 12.28, 12.6, '#9aa1a8')
+    for y in (1.2, 3.8, 6.4):
+        B_('stiffener', 3.05, 10.7, y - 0.06, y + 0.06, 12.6, 12.65, ribc)
+    for x in _sh_r(3.6, 10.0, 1.6):
+        B_('stiffener', x - 0.05, x + 0.05, 0.1, 7.6, 12.6, 12.64, ribc)
+    B_('leafedge', 10.7, 11.0, 0.05, 7.7, 12.6, 12.64, yellow)
+    for k in range(9):
+        y0 = 0.25 + 0.82 * k
+        F('leafhazard', [(10.7, y0, 12.645), (11.0, y0 + 0.3, 12.645), (11.0, y0 + 0.55, 12.645), (10.7, y0 + 0.25, 12.645)], black, (0, 0, 1))
+    B_('leafgrip', 10.45, 10.55, 1.0, 1.7, 12.64, 12.72, black)
+    B_('track', 2.6, 11.4, 7.72, 7.95, 12.2, 12.65, steeld)
+    BC('walllamp', (-2.0, 4.65, 12.32), (0.36, 0.14, 0.16), steeld, 0.01)
+    BC('walllampglass', (-2.0, 4.57, 12.34), (0.3, 0.03, 0.12), warm)
+
+    # ---------------------------------------------------------------- TruckDoor: the roll-up curtain between the guides
+    # origin at its top edge (-2, 3.72, 11.92); Hangar.js rolls it up into the drum by shrinking its y scale
+    G('TruckDoor')
+    for k in range(25):
+        y1 = 3.72 - k * 0.15
+        B_('slat', -4.0, 0.0, y1 - 0.135, y1, 11.885, 11.955, '#c9cdd2', 0.006)
+        B_('slatgap', -3.98, -0.02, y1 - 0.15, y1 - 0.135, 11.89, 11.95, ribc)
+    B_('bottombar', -4.0, 0.0, 0.0, 0.08, 11.87, 11.97, steeld, 0.01)
+    B_('pull', -2.25, -1.75, 0.45, 0.5, 11.84, 11.87, alu)
+    B_('pull', -2.25, -1.75, 0.45, 0.5, 11.97, 12.0, alu)
+
+    # ---------------------------------------------------------------- Roof: gable, trusses, lamps, windsock
+    G('Roof')
+    for s in (-1, 1):
+        _sh_slab('roof', [(-11.4, 8.0, s * 12.4), (11.4, 8.0, s * 12.4), (11.4, 10.2, 0), (-11.4, 10.2, 0)], 0.15, '#b5523b')
+        for x in _sh_r(-10.8, 10.8, 1.2):
+            _sh_beam('seam', (x, 8.1, s * 12.4), (x, 10.3, 0), 0.06, '#8d3d2e')
+        B_('gutter', -11.45, 11.45, 7.82, 8.0, s * 12.4 - 0.12, s * 12.4 + 0.12, ribc)
+        _sh_beam('barge', (11.47, 8.0, s * 12.47), (11.47, 10.25, 0), 0.16, orange)
+        _sh_beam('barge', (-11.47, 8.0, s * 12.47), (-11.47, 10.25, 0), 0.16, orange)
+    B_('ridge', -11.5, 11.5, 10.2, 10.38, -0.18, 0.18, '#8d3d2e', 0.02)
+    _sh_slab('gable', [(10.95, 8.0, -12.2), (10.95, 8.0, 12.2), (10.95, 10.12, 0)], 0.12, galv)
+    _sh_slab('gable', [(-11.1, 8.0, -12.2), (-11.1, 8.0, 12.2), (-11.1, 10.12, 0)], 0.12, galv)
+    for z in _sh_r(-11.2, 11.2, 0.8):
+        top = 8.0 + 2.12 * (1 - abs(z) / 12.2) - 0.06
+        if top > 8.12:
+            B_('rib', 11.01, 11.05, 8.0, top, z - 0.05, z + 0.05, ribc)
+    B_('header', 10.75, 11.2, 7.5, 8.0, -12.2, 12.2, ribc, 0.02)
+    B_('headerstripe', 11.2, 11.22, 7.6, 7.9, -12.0, 12.0, yellow)
+    def chord(z):
+        return 7.92 + 2.12 * (1 - abs(z) / 12.0)
+    for T in (-8.8, -4.4, 0.0, 4.4, 8.8):
+        B_('chord', T - 0.07, T + 0.07, 7.43, 7.57, -12.0, 12.0, steeld)
+        _sh_beam('chord', (T, chord(-12), -12), (T, chord(0), 0), 0.14, steeld)
+        _sh_beam('chord', (T, chord(0), 0), (T, chord(12), 12), 0.14, steeld)
+        zs = [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10]
+        for z in zs:
+            _sh_beam('web', (T, 7.5, z), (T, chord(z), z), 0.07, steeld)
+        for z0, z1 in zip([-12] + zs, zs + [12]):
+            a, b = (z0, z1) if abs(z0) > abs(z1) else (z1, z0)    # diagonals lean toward the ridge
+            _sh_beam('web', (T, 7.5, a), (T, chord(b), b), 0.06, steeld)
+    for z in (-6.0, 6.0):
+        B_('strut', -8.8, 8.8, 7.46, 7.54, z - 0.04, z + 0.04, steeld)
+    lamps = []
+    for (x, z) in ((-4.4, -6.0), (0.0, -6.0), (4.4, -6.0), (-4.4, 6.0), (0.0, 6.0), (4.4, 6.0)):
+        _sh_rod('cable', (x, 7.43, z), (x, 6.82, z), 0.012, black, 5)
+        _sh_cyl('lampcap', 0.13, 0.08, (x, 6.8, z), '#2f5d50', verts=12)
+        _sh_cyl('shade', 0.5, 0.42, (x, 6.56, z), '#2f5d50', verts=16, r2=0.12, fill=False)
+        G('Lamps')                                               # one node: Hangar.js draws it unlit, so it glows
+        inner = _sh_flip(_sh_cyl('glow', 0.485, 0.41, (x, 6.56, z), warm, verts=16, r2=0.11, fill=False))
+        _sh_ball('bulb', 0.12, (x, 6.5, z), warm)
+        lamps.append('Lamps')
+        G('Roof')
+    lamps = ['Lamps']
+    # windsock on the front camera-side corner
+    _sh_rod('sockpole', (11.2, 7.95, 12.15), (11.2, 11.6, 12.15), 0.05, white, 8)
+    _sh_cyl('sockring', 0.3, 0.05, (11.2, 11.45, 12.15), black, axis='x', verts=12)
+    for k in range(4):
+        r0, r1 = 0.3 - k * 0.045, 0.3 - (k + 1) * 0.045
+        _sh_cyl('sock', r0, 0.4, (11.2 + 0.4 * k + 0.22, 11.45 - 0.08 * k - 0.04, 12.15 - 0.12 * k - 0.06),
+                (orange, white)[k % 2], axis='x', verts=12, r2=r1, yaw=-0.3)
+
+    # ---------------------------------------------------------------- Mezzanine: deck, railing, office contents
+    G('Mezzanine')
+    B_('deck', -11, -6, 3.35, 3.6, -12, 12, steel, 0.01)
+    for z in _sh_r(-3.0, 10.8, 1.2):
+        M('plate', -11, -6.0, z - 0.01, z + 0.01, steeld, 3.603)
+    B_('edge', -6.0, -5.98, 3.37, 3.58, -12, 12, yellow)
+    B_('girder', -6.25, -6.0, 3.05, 3.35, -12, 12, steeld)
+    for z in _sh_r(-10.0, 10.0, 2.0):
+        B_('joist', -11, -6.25, 3.17, 3.35, z - 0.06, z + 0.06, steeld)
+    for z in (-11.85, -8.0, -4.0, 0.0, 4.0, 8.0, 11.85):
+        B_('post', -6.2, -6.0, 0, 3.05, z - 0.1, z + 0.1, steel)
+        B_('postfoot', -6.28, -5.92, 0, 0.03, z - 0.18, z + 0.18, steeld)
+    for (z0, z1) in ((-4.0, 4.0), (5.6, 11.95)):
+        n = max(2, int(round((z1 - z0) / 1.1)))
+        for k in range(n + 1):
+            z = z0 + (z1 - z0) * k / n
+            _sh_rod('rpost', (-6.03, 3.6, z), (-6.03, 4.65, z), 0.025, yellow, 8)
+        _sh_rod('rail', (-6.03, 4.625, z0), (-6.03, 4.625, z1), 0.025, yellow, 8)
+        _sh_rod('rail', (-6.03, 4.12, z0), (-6.03, 4.12, z1), 0.018, yellow, 8)
+        B_('toe', -6.06, -6.0, 3.6, 3.72, z0, z1, yellow)
+    # the walkway: lockers, a bench, a water cooler, stacked crates
+    for k in range(6):
+        z = 8.0 + k * 0.5
+        B_('locker', -10.9, -10.45, 3.6, 5.4, z + 0.01, z + 0.49, ('#3d6e95', '#3a6890')[k % 2], 0.01)
+        for y in (5.15, 5.22, 5.29):
+            B_('vent', -10.452, -10.445, y, y + 0.025, z + 0.1, z + 0.4, '#24405a')
+        B_('latch', -10.45, -10.42, 4.4, 4.55, z + 0.38, z + 0.42, alu)
+    B_('bench', -10.2, -9.85, 4.02, 4.07, 8.4, 10.6, wood, 0.01)
+    for z in (8.55, 10.45):
+        B_('benchleg', -10.15, -9.9, 3.6, 4.02, z - 0.03, z + 0.03, steeld)
+    BC('kitbag', (-10.02, 4.22, 9.9), (0.34, 0.28, 0.7), '#6b7a52', 0.1, 0.08)
+    BC('helmetbag', (-10.0, 4.17, 8.9), (0.3, 0.2, 0.36), '#2e3b4e', 0.05, -0.2)
+    BC('cooler', (-10.65, 4.15, -3.35), (0.36, 1.1, 0.36), white, 0.03)
+    _sh_cyl('bottle', 0.13, 0.42, (-10.65, 4.92, -3.35), '#7fb6d6', verts=12, bevel=0.03)
+    BC('crate', (-10.45, 3.95, 1.4), (0.8, 0.7, 0.9), '#9c6b3f', 0.03, 0.06)
+    BC('crate', (-10.5, 4.55, 1.35), (0.6, 0.5, 0.6), '#b9824f', 0.03, -0.1)
+    BC('crate', (-10.4, 3.85, 2.5), (0.7, 0.5, 0.7), '#c49a6c', 0.02, 0.2)
+    # the office: floor, linings, trim
+    B_('officefloor', -10.94, -6.06, 3.6, 3.612, -11.94, -4.06, '#b88a5c')
+    for z in _sh_r(-11.6, -4.4, 0.4):
+        M('plank', -10.94, -6.06, z - 0.006, z + 0.006, '#946a43', 3.614)
+    B_('lining', -10.94, -10.9, 3.6, 6.2, -11.94, -4.06, cream)
+    B_('lining', -10.9, -6.06, 3.6, 6.2, -11.94, -11.9, cream)
+    B_('skirting', -10.9, -10.88, 3.6, 3.72, -11.9, -4.06, trim)
+    B_('skirting', -10.88, -6.06, 3.6, 3.72, -11.9, -11.88, trim)
+    B_('cap', -10.96, -10.88, 6.16, 6.24, -11.96, -4.06, trim)
+    B_('cap', -10.96, -6.06, 6.16, 6.24, -11.96, -11.88, trim)
+    # rug
+    rc = (-8.35, 3.62, -7.9); ry = 0.09
+    BC('rug', rc, (2.2, 0.012, 3.1), '#d8b060', 0, ry)
+    BC('rugfield', (rc[0], 3.627, rc[2]), (1.9, 0.004, 2.8), '#8c3b34', 0, ry)
+    BC('rugband', (rc[0], 3.63, rc[2]), (1.6, 0.003, 0.12), '#d8b060', 0, ry)
+    # desk under the window, looking out at the jet
+    dy = 0.05
+    B_('desktop', -7.05, -6.25, 4.3, 4.35, -9.35, -7.65, '#9a6a44', 0.01, dy)
+    B_('pedestal', -7.0, -6.3, 3.612, 4.3, -9.3, -8.85, '#86593a', 0.01, dy)
+    for y in (3.85, 4.05):
+        B_('drawerline', -7.006, -7.0, y, y + 0.012, -9.27, -8.88, '#5a3a28')
+    for y in (3.75, 3.95, 4.17):
+        B_('drawerpull', -7.03, -7.0, y, y + 0.02, -9.12, -9.02, alu)
+    for z in (-7.72,):
+        for x in (-6.98, -6.32):
+            B_('deskleg', x - 0.03, x + 0.03, 3.612, 4.3, z - 0.03, z + 0.03, '#86593a')
+    B_('modesty', -6.34, -6.3, 3.85, 4.3, -8.85, -7.75, '#86593a')
+    for (x, z, a, c) in ((-6.72, -8.95, 0.35, paper), (-6.58, -8.7, -0.18, paper), (-6.82, -8.25, 0.95, '#7fa7c9'),
+                         (-6.5, -7.98, 0.06, paper), (-6.51, -7.97, 0.12, paper), (-6.9, -8.55, -0.6, '#f2d16b')):
+        BC('paper', (x, 4.352 + rnd.random() * 0.004, z), (0.21, 0.003, 0.297) if c != '#f2d16b' else (0.08, 0.003, 0.08), c, 0, a)
+    BC('clipboard', (-6.62, 4.357, -8.45), (0.23, 0.008, 0.32), '#a5784f', 0, -0.12)
+    BC('clip', (-6.62, 4.365, -8.6), (0.08, 0.012, 0.03), alu, 0, -0.12)
+    _sh_cyl('mug', 0.045, 0.1, (-6.42, 4.4, -8.38), '#c8412d', verts=12)
+    BC('mughandle', (-6.42, 4.4, -8.32), (0.015, 0.06, 0.03), '#c8412d')
+    _sh_cyl('pens', 0.035, 0.1, (-6.38, 4.4, -9.2), '#3a3d42', verts=10)
+    for k in range(3):
+        _sh_rod('pen', (-6.38 + 0.01 * k, 4.42, -9.2 + 0.01 * k), (-6.38 + 0.025 * k - 0.02, 4.53, -9.2 + 0.02 * (k - 1)), 0.005, ('#d03a2f', '#2f6fb0', '#f2c230')[k], 4)
+    BC('radio', (-6.42, 4.4, -7.8), (0.16, 0.1, 0.22), '#2d2c2b', 0.01, -0.1)
+    _sh_rod('antenna', (-6.4, 4.45, -7.72), (-6.36, 4.75, -7.68), 0.004, alu, 4)
+    # desk lamp
+    _sh_cyl('lampbase', 0.08, 0.025, (-6.42, 4.362, -9.05), '#2f5d50', verts=12)
+    _sh_rod('lamparm', (-6.42, 4.37, -9.05), (-6.5, 4.72, -9.0), 0.01, '#2f5d50', 5)
+    _sh_rod('lamparm', (-6.5, 4.72, -9.0), (-6.68, 4.66, -8.85), 0.01, '#2f5d50', 5)
+    _sh_cyl('lampshade', 0.08, 0.1, (-6.7, 4.62, -8.83), '#2f5d50', verts=12, r2=0.03)
+    _sh_cyl('lampglow', 0.07, 0.005, (-6.7, 4.57, -8.83), '#fff0c8', verts=12)
+    # model jet on a stand
+    _sh_rod('stand', (-6.62, 4.355, -7.95), (-6.62, 4.46, -7.95), 0.006, black, 4)
+    BC('modeljet', (-6.62, 4.48, -7.95), (0.26, 0.035, 0.045), '#8a9097', 0.008, 0.55)
+    BC('modelwing', (-6.63, 4.475, -7.95), (0.09, 0.006, 0.24), '#8a9097', 0, 0.55)
+    BC('modelfin', (-6.72, 4.51, -7.89), (0.05, 0.05, 0.006), yellow, 0, 0.55)
+    # chair, turned toward the window
+    cx, cz = -7.55, -8.5
+    for k in range(5):
+        a = k / 5 * math.tau + 0.3
+        _sh_rod('chairleg', (cx, 3.68, cz), (cx + 0.28 * math.cos(a), 3.64, cz + 0.28 * math.sin(a)), 0.018, black, 5)
+        _sh_ball('chaircaster', 0.03, (cx + 0.28 * math.cos(a), 3.64, cz + 0.28 * math.sin(a)), black)
+    _sh_rod('chairpost', (cx, 3.68, cz), (cx, 4.02, cz), 0.025, alu, 8)
+    BC('chairseat', (cx, 4.06, cz), (0.48, 0.08, 0.48), '#2e3b4e', 0.03, 0.22)
+    BC('chairback', (cx - 0.27 * math.cos(0.22), 4.42, cz + 0.27 * math.sin(0.22)), (0.07, 0.5, 0.44), '#2e3b4e', 0.03, 0.22, (0, 0.12))
+    # filing cabinet with a helmet on it
+    fc = (-10.6, 4.27, -11.58)
+    BC('cabinet', fc, (0.54, 1.32, 0.6), '#6f7d6a', 0.01, -0.05)
+    for k in range(4):
+        y = 3.72 + k * 0.31
+        BC('drawer', (fc[0] + 0.012, y + 0.14, fc[2] + 0.302), (0.48, 0.27, 0.01), '#7f8d79', 0, -0.05)
+        BC('drawerpull', (fc[0] + 0.012, y + 0.22, fc[2] + 0.31), (0.14, 0.025, 0.02), alu, 0, -0.05)
+    _sh_ball('helmet', 0.15, (-10.6, 5.06, -11.55), '#e9e6df', (1.0, 0.85, 1.1))
+    BC('visor', (-10.52, 5.05, -11.45), (0.14, 0.07, 0.12), '#2a3b4a', 0.02, 0.6)
+    # wall map of the coast with a flown route, pinned (no text)
+    B_('mapframe', -10.0, -7.6, 4.35, 5.75, -11.9, -11.87, trim)
+    B_('mapsea', -9.93, -7.67, 4.42, 5.68, -11.87, -11.865, '#6fa8cf')
+    up = (0, 0, 1)
+    F('land', [(-9.93, 4.42, -11.862), (-9.93, 5.68, -11.862), (-9.4, 5.68, -11.862), (-9.1, 5.3, -11.862), (-9.25, 4.95, -11.862),
+               (-8.85, 4.7, -11.862), (-8.95, 4.42, -11.862)], '#86b86a', up)
+    F('land', [(-9.6, 4.42, -11.861), (-9.6, 4.9, -11.861), (-9.25, 4.85, -11.861), (-9.1, 4.62, -11.861), (-9.2, 4.42, -11.861)], '#d8c38a', up)
+    F('land', [(-8.2, 5.25, -11.862), (-7.9, 5.45, -11.862), (-7.75, 5.2, -11.862), (-7.95, 5.0, -11.862)], '#86b86a', up)
+    F('land', [(-8.55, 4.55, -11.862), (-8.35, 4.68, -11.862), (-8.25, 4.52, -11.862)], '#86b86a', up)
+    route = [(-9.35, 5.1), (-8.9, 5.35), (-8.3, 5.38), (-7.95, 5.22), (-8.2, 4.85), (-8.4, 4.6)]
+    for (a, b) in zip(route, route[1:]):
+        _sh_rod('route', (a[0], a[1], -11.857), (b[0], b[1], -11.857), 0.007, '#d03a2f', 4)
+    for (x, y) in (route[0], route[3], route[-1]):
+        _sh_ball('pin', 0.022, (x, y, -11.85), ('#f2c230'))
+    BC('chart', (-7.2, 4.95, -11.885), (0.42, 0.55, 0.008), paper, 0, 0, (0, 0.07))
+    for k, h in enumerate((0.12, 0.22, 0.17, 0.3, 0.26)):
+        B_('bar', -7.36 + k * 0.07, -7.32 + k * 0.07, 4.75, 4.75 + h, -11.88, -11.877, ('#2f6fb0', '#2f6fb0', '#d03a2f', '#2f6fb0', '#e8b72c')[k])
+    # low shelf, binders, a plant, a clock on the back wall
+    B_('bookshelf', -10.9, -10.56, 3.612, 4.52, -8.7, -7.0, '#86593a', 0.01)
+    B_('shelfgap', -10.565, -10.555, 3.66, 4.04, -8.65, -7.05, '#3b2a20')
+    B_('shelfgap', -10.565, -10.555, 4.1, 4.47, -8.65, -7.05, '#3b2a20')
+    for (y0, y1) in ((3.66, 4.04), (4.1, 4.47)):
+        z = -8.6
+        while z < -7.25:
+            t = R(0.05, 0.09); h = R(0.26, 0.36)
+            BC('binder', (-10.68, y0 + h / 2 + 0.005, z + t / 2), (0.26, h, t), rnd.choice(('#2f6fb0', '#d03a2f', '#2f7a4f', '#e8b72c', '#2e3b4e', '#f1ede2')))
+            z += t + 0.006
+    BC('binder', (-10.7, 4.18, -7.18), (0.26, 0.3, 0.07), '#d03a2f', 0, 0, (0.35, 0))
+    _sh_cyl('pot', 0.1, 0.16, (-10.72, 4.6, -7.3), '#b5653d', verts=12, r2=0.08)
+    _sh_cyl('soil', 0.085, 0.01, (-10.72, 4.675, -7.3), '#4a3426', verts=12)
+    for p in _plant(Vector(_sh_b((-10.72, 4.66, -7.3))), rnd, 9, 0.26, 0.14, ['#4f8a3c', '#6aa84f', '#3d7a34']):
+        _sh_t(p)
+    _sh_cyl('clockrim', 0.19, 0.03, (-10.885, 5.55, -7.9), '#3a3d42', axis='x', verts=18)
+    _sh_cyl('clockface', 0.165, 0.032, (-10.882, 5.55, -7.9), white, axis='x', verts=18)
+    B_('hand', -10.864, -10.86, 5.55, 5.68, -7.91, -7.89, black)
+    B_('hand', -10.864, -10.86, 5.54, 5.56, -7.9, -7.8, black)
+    # coat hook by the door with a flight jacket (sage shell, orange lining) and a cap
+    B_('hookrail', -10.9, -10.86, 5.46, 5.54, -5.9, -4.5, trim)
+    for z in (-5.7, -5.3, -4.8):
+        _sh_rod('peg', (-10.86, 5.5, z), (-10.76, 5.53, z), 0.012, '#d9a640', 5)
+    jy = 0.04
+    BC('jacket', (-10.76, 4.98, -5.3), (0.2, 0.78, 0.5), '#6b7a52', 0.04, jy)
+    for dz in (-0.29, 0.29):
+        BC('sleeve', (-10.76, 4.92, -5.3 + dz), (0.16, 0.7, 0.13), '#617047', 0.03, jy, (0.04 * (dz > 0) - 0.02, 0))
+    BC('collar', (-10.76, 5.39, -5.3), (0.22, 0.1, 0.36), '#3a3a36', 0.02, jy)
+    BC('lining', (-10.655, 4.98, -5.3), (0.012, 0.68, 0.07), orange, 0, jy)
+    BC('cuff', (-10.76, 4.6, -5.59), (0.17, 0.07, 0.14), '#3a3a36', 0.01, jy)
+    BC('cuff', (-10.76, 4.6, -5.01), (0.17, 0.07, 0.14), '#3a3a36', 0.01, jy)
+    BC('patch', (-10.652, 5.12, -5.18), (0.012, 0.08, 0.08), '#d03a2f', 0, jy)
+    _sh_ball('cap', 0.1, (-10.8, 5.47, -4.8), '#2e3b4e', (0.9, 0.55, 1.0))
+    BC('capbill', (-10.7, 5.44, -4.8), (0.1, 0.015, 0.14), '#2e3b4e', 0, 0, (0, 0.3))
+    # floor clutter: a box of manuals, the waste bin, a dropped sheet
+    BC('manualbox', (-10.45, 3.8, -6.55), (0.5, 0.38, 0.42), '#c49a6c', 0.01, 0.18)
+    for k in range(4):
+        BC('manual', (-10.52 + k * 0.09, 4.0, -6.55), (0.06, 0.3, 0.3), ('#2f6fb0', '#f1ede2', '#d03a2f', '#2e3b4e')[k], 0, 0.18 + R(-0.1, 0.1))
+    _sh_cyl('bin', 0.14, 0.32, (-6.65, 3.772, -9.78), '#2f5d50', verts=12, r2=0.16)
+    for (x, z) in ((-6.62, -9.74), (-6.9, -10.15)):
+        _sh_ball('crumple', 0.045, (x, 3.95 if z > -10 else 3.655, z), paper)
+    BC('paper', (-7.6, 3.636, -7.2), (0.21, 0.003, 0.297), paper, 0, 0.8)
+
+    # ---------------------------------------------------------------- OfficeFront: the two camera-side walls
+    G('OfficeFront')
+    t = 0.06
+    B_('wall', -6 - t, -6 + t, 3.6, 6.2, -12.0, -10.0, cream)
+    B_('wall', -6 - t, -6 + t, 3.6, 6.2, -7.0, -4 + t, cream)
+    B_('wall', -6 - t, -6 + t, 3.6, 4.5, -10.0, -7.0, cream)
+    B_('wall', -6 - t, -6 + t, 5.6, 6.2, -10.0, -7.0, cream)
+    B_('wall', -11.0, -9.5, 3.6, 6.2, -4 - t, -4 + t, cream)
+    B_('wall', -8.5, -6 - t, 3.6, 6.2, -4 - t, -4 + t, cream)
+    B_('wall', -9.5, -8.5, 5.7, 6.2, -4 - t, -4 + t, cream)
+    e = t + 0.02
+    # window: casing on both faces, a sill and a mullion
+    for (z0, z1, y0, y1) in ((-10.08, -10.0, 4.42, 5.68), (-7.0, -6.92, 4.42, 5.68), (-10.08, -6.92, 5.6, 5.68), (-10.08, -6.92, 4.42, 4.5)):
+        B_('casing', -6 - e, -6 + e, y0, y1, z0, z1, trim)
+    B_('sill', -6.16, -5.86, 4.44, 4.5, -10.12, -6.88, trim)
+    B_('mullion', -6.02, -5.98, 4.5, 5.6, -8.52, -8.48, trim)
+    # door casing on both faces
+    for (x0, x1, y0, y1) in ((-9.58, -9.5, 3.6, 5.78), (-8.5, -8.42, 3.6, 5.78), (-9.58, -8.42, 5.7, 5.78)):
+        B_('casing', x0, x1, y0, y1, -4 - e, -4 + e, trim)
+    B_('cap', -6 - e, -6 + e, 6.2, 6.26, -12.0, -4 + e, trim)
+    B_('cap', -11.0, -6 + e, 6.2, 6.26, -4 - e, -4 + e, trim)
+    B_('skirting', -6 - e, -6 + e, 3.6, 3.7, -12.0, -10.0, trim)
+    B_('skirting', -6 - e, -6 + e, 3.6, 3.7, -10.0, -4 + e, trim)
+    B_('skirting', -11.0, -9.58, 3.6, 3.7, -4 - e, -4 + e, trim)
+    B_('skirting', -8.42, -6 + e, 3.6, 3.7, -4 - e, -4 + e, trim)
+    B_('corner', -6 - e, -6 + e, 3.6, 6.26, -4 - e, -4 + e, trim)
+    BC('porchlamp', (-8.15, 5.85, -3.89), (0.16, 0.2, 0.1), '#2f5d50', 0.01)
+    BC('porchglass', (-8.15, 5.8, -3.835), (0.1, 0.12, 0.02), warm)
+
+    # ---------------------------------------------------------------- OfficeDoor: the leaf, hinged at (-9.5, 3.6, -4)
+    G('OfficeDoor')
+    B_('leaf', -9.5, -8.5, 3.6, 5.7, -4.025, -3.975, '#3d5a73', 0.008)
+    for (y0, y1) in ((3.88, 4.62), (4.86, 5.48)):
+        for z0, z1 in ((-4.033, -4.025), (-3.975, -3.967)):
+            B_('doorpanel', -9.36, -8.64, y0, y1, z0, z1, '#4a6a85')
+    B_('kick', -9.46, -8.54, 3.62, 3.8, -4.03, -3.97, alu)
+    for s in (-1, 1):
+        BC('rose', (-8.62, 4.62, -4 + s * 0.031), (0.05, 0.12, 0.012), '#d9a640')
+        BC('lever', (-8.67, 4.66, -4 + s * 0.05), (0.13, 0.025, 0.025), '#d9a640', 0.005)
+    for y in (3.8, 5.45):
+        B_('hinge', -9.5, -9.47, y, y + 0.1, -4.03, -3.97, '#d9a640')
+
+    # ---------------------------------------------------------------- Stairs: 12 rises of 0.3, 12 runs of 0.6
+    G('Stairs')
+    for k in range(1, 12):
+        xn, y = -6 + 0.6 * k, 3.6 - 0.3 * k
+        B_('tread', xn - 0.62, xn, y - 0.05, y, 4.08, 5.52, steel, 0.008)
+        M('nosing', xn - 0.06, xn - 0.005, 4.1, 5.5, yellow, y + 0.003)
+    for (z0, z1) in ((4.0, 4.08), (5.52, 5.6)):
+        zc = (z0 + z1) / 2
+        _sh_slab('stringer', [(-6.0, 3.65, zc), (1.2, 0.05, zc), (1.2, 0.0, zc), (0.6, 0.0, zc), (-6.0, 3.3, zc)], z1 - z0, steeld)
+    for zc in (4.04, 5.56):
+        _sh_rod('handrail', (-6.0, 4.55, zc), (1.2, 0.95, zc), 0.025, yellow, 8)
+        _sh_rod('kneerail', (-6.0, 4.1, zc), (1.2, 0.5, zc), 0.018, yellow, 8)
+        for x in (-5.4, -3.6, -1.8, 0.0, 1.15):
+            yl = 3.6 - 0.5 * (x + 6)
+            _sh_rod('stairpost', (x, max(0.0, yl + 0.05), zc), (x, yl + 0.95, zc), 0.022, yellow, 8)
+        B_('stairfoot', 1.0, 1.25, 0, 0.03, zc - 0.1, zc + 0.1, steeld)
+
+    # ---------------------------------------------------------------- Platform: the computer's deck (left clear)
+    G('Platform')
+    B_('deck', 5, 9.5, 0, 0.6, 6, 11.5, '#84543c', 0.01)
+    for x in _sh_r(5.3, 9.2, 0.3):
+        M('plankline', x - 0.008, x + 0.008, 6.0, 11.5, '#6e4430', 0.602)
+    dark = '#3b2a20'
+    M('edge', 5.0, 9.5, 6.0, 6.08, dark, 0.604); M('edge', 5.0, 9.5, 11.42, 11.5, dark, 0.604)
+    M('edge', 5.0, 5.08, 6.0, 11.5, dark, 0.604); M('edge', 9.42, 9.5, 6.0, 11.5, dark, 0.604)
+    B_('kickband', 4.99, 9.51, 0, 0.12, 5.99, 11.51, dark)
+    # the steps come up in front of the desk (Desk.js stands it at the back of the deck, z 7, facing +z)
+    B_('step', 4.7, 5.0, 0, 0.4, 8.7, 10.7, '#84543c', 0.01)
+    B_('step', 4.4, 4.7, 0, 0.2, 8.7, 10.7, '#84543c', 0.01)
+    M('stepnose', 4.7, 4.76, 8.7, 10.7, dark, 0.403)
+    M('stepnose', 4.4, 4.46, 8.7, 10.7, dark, 0.203)
+    rail, rh = '#5a3a28', 1.4
+    for z in _sh_r(6.05, 11.45, 1.08):
+        B_('rpost', 9.38, 9.46, 0.6, rh, z - 0.04, z + 0.04, rail)
+    for x in _sh_r(5.05, 9.42, 1.0925):
+        B_('rpost', x - 0.04, x + 0.04, 0.6, rh, 11.38, 11.46, rail)
+    B_('toprail', 9.36, 9.48, rh, rh + 0.06, 6.0, 11.48, rail, 0.01)
+    B_('toprail', 5.0, 9.48, rh, rh + 0.06, 11.36, 11.48, rail, 0.01)
+    B_('midrail', 9.39, 9.45, 1.0, 1.05, 6.0, 11.46, rail)
+    B_('midrail', 5.0, 9.45, 1.0, 1.05, 11.39, 11.45, rail)
+
+    # ---------------------------------------------------------------- bake and assemble the nodes
+    meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in meshes:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in meshes:
+        n = o.name.split('.')[0]
+        densify(o, 2.6 if n in ('rib', 'seam', 'web', 'chord', 'rpost', 'rail', 'tool') else 1.1)
+
+    # each part's colour goes into the vertex colour with its AO, and every part then shares one white material, so
+    # each node below is one draw call in the world
+    def paint(o, co):
+        m = o.active_material
+        c = m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value if m and m.use_nodes else (1, 1, 1, 1)
+        v = 1.0
+        if o.get('sh') == 'Floor' and o.name.startswith('slab'):
+            v = 1 + 0.07 * noise.noise(Vector(co) * 0.3) + 0.03 * noise.noise(Vector(co) * 1.7)
+        return (c[0] * v, c[1] * v, c[2] * v)
+    ground(-0.3, 80)
+    bake_ao(1.2, 0.5, paint)
+    white = mat('#ffffff')
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH' and not o.name.startswith('__'):
+            o.data.materials.clear(); o.data.materials.append(white)
+    groups = {}
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH' and 'sh' in o:
+            groups.setdefault(o['sh'], []).append(o)
+    nodes = {}
+    for g, objs in groups.items():
+        if len(objs) == 1:
+            objs[0].name = g; nodes[g] = objs[0]
+        else:
+            nodes[g] = join(objs, g)
+        nodes[g].name = g
+    # every node's origin at the model's origin, except the two that move: the office door's hinge, the roll-up's top
+    pivots = {'OfficeDoor': (-9.5, 3.6, -4.0), 'TruckDoor': (-2.0, 3.72, 11.92)}
+    for g, o in nodes.items():
+        bpy.context.scene.cursor.location = _sh_b(pivots.get(g, (0, 0, 0)))
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.object.origin_set(type='ORIGIN_CURSOR'); o.select_set(False)
+    for name in set(lamps):
+        o = nodes[name]
+        mw = o.matrix_world.copy(); o.parent = nodes['Roof']; o.matrix_world = mw
+    for o in nodes.values():
+        if 'sh' in o:
+            del o['sh']
+        while o.data.uv_layers:
+            o.data.uv_layers.remove(o.data.uv_layers[0])
+    for g, o in sorted(nodes.items()):
+        ws = [o.matrix_world @ v.co for v in o.data.vertices]
+        lo = [min(w[i] for w in ws) for i in range(3)]; hi = [max(w[i] for w in ws) for i in range(3)]
+        print('node %-12s verts %6d  x %.3f..%.3f  y %.3f..%.3f  z %.3f..%.3f' % (g, len(o.data.vertices), lo[0], hi[0], lo[2], hi[2], -hi[1], -lo[1]))
+    export('starthangar')
+    if os.environ.get('SH_PREVIEW'):
+        _sh_preview(os.environ['SH_PREVIEW'])
+
+
 only = sys.argv[sys.argv.index('--') + 2:] if '--' in sys.argv else []
-for fn in (desk, fountain, arch, truck, jet, garage, room, cabin, doorway, crate):
+for fn in (desk, fountain, arch, truck, jet, garage, room, cabin, doorway, crate, starthangar):
     if not only or fn.__name__ in only:
         fn()

@@ -4,8 +4,12 @@
    truck or the jet (which is not a Rapier body) wakes it and throws it along the vehicle's velocity, as his car's
    bumps do. Knocking one flat unlocks an achievement.
    The name stands across the runway in the takeoff run, the first name stacked on the last, in orange, facing the
-   camera's corner. The jet bursts through it with a fireball (it does not crash), and once the letters have lain still
-   for a while with nobody near, they stand up again for the next takeoff. */
+   camera's corner. It stands where a takeoff from the start hangar is still on its wheels: the jet waits at x −124,
+   rolls out of the hangar at full throttle and lifts off near x −88, so at x −92 it meets the name at about 25 m/s on
+   the ground (or a few metres up with the afterburner). Every pass through it is a blast (Explosions.blast): a big
+   fireball where the jet hits, smaller ones along the wall, the letters thrown hard, a shake, a double boom and a
+   moment of bullet time. The jet does not crash. Once the letters have lain still for a while with nobody near, they
+   stand up again for the next takeoff. */
 import * as THREE from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Game } from '../engine/Game.js'
@@ -26,7 +30,8 @@ const FONT = {
     Y: '10001 10001 01010 00100 00100 00100 00100', Z: '11111 00001 00010 00100 01000 10000 11111',
 }
 const PX = 0.42, DEPTH = 0.7, GAP = 0.5, SPACE = 1.6
-const WALL = { x: - 40, z: - 112 }        // on the runway, about 50 m from where the jet waits
+const WALL = { x: - 92, z: - 112 }        // on the runway, 20 m out of the start hangar's open front (Stage HANGAR)
+const BOX = { along: 7.5, side: 5.6, up: 3.4 }   // the jet's reach from its body's centre (its colliders, plus a letter's half size)
 const COLOR = '#ff7b1c'
 const BACK = 25                            // s after the last hit before the letters stand up again
 
@@ -42,6 +47,7 @@ export class Letters
         lines.forEach((line, i) =>
         {
             const chars = [ ...line ].filter(ch => FONT[ch]), w = chars.length * 5 * PX + (chars.length - 1) * GAP
+            this.span = Math.max(this.span || 0, w / 2)
             const level = lines.length - 1 - i
             let along = w / 2 - 2.5 * PX
             for(const ch of chars) { this.add(FONT[ch].split(' '), WALL.z + along, level, mat); along -= 5 * PX + GAP }
@@ -85,7 +91,8 @@ export class Letters
         push.y = Math.min(v, 30) * k * 0.35 * m
         body.wakeUp()
         body.applyImpulse(push, true)
-        body.applyTorqueImpulse({ x: (Math.random() - 0.5) * m * 2, y: (Math.random() - 0.5) * m, z: - Math.sign(velocity.x || 1) * m * 2.5 }, true)
+        const spin = Math.max(1, k * 2)
+        body.applyTorqueImpulse({ x: (Math.random() - 0.5) * m * 2 * spin, y: (Math.random() - 0.5) * m * spin, z: - Math.sign(velocity.x || 1) * m * 2.5 * spin }, true)
         const g = this.game
         this.lastHit = performance.now()
         g.sound && g.sound.clonk(Math.min(1, v / 20))
@@ -97,29 +104,46 @@ export class Letters
         const g = this.game, dt = g.ticker.delta
         const truck = g.mode === 'drive' ? g.physicalVehicle : null
         const jet = g.mode === 'fly' && g.jet ? g.jet : null
-        const tv = new THREE.Vector3(), jv = new THREE.Vector3(), p = new THREE.Vector3()
+        const tv = new THREE.Vector3(), jv = new THREE.Vector3(), p = new THREE.Vector3(), rel = new THREE.Vector3()
         if(truck) { const lv = truck.chassis.physical.body.linvel(); tv.set(lv.x, lv.y, lv.z) }
-        if(jet) jv.copy(jet.forward).multiplyScalar(jet.state.v)
+        let jc = null, side = null
+        if(jet)
+        {
+            jv.copy(jet.forward).multiplyScalar(jet.state.v)
+            jc = jet.position.clone().addScaledVector(jet.up, jet.gearH + 0.8)              // the body's centre (Jet.setBody)
+            side = new THREE.Vector3().crossVectors(jet.forward, jet.up).normalize()
+        }
+        const touched = []
         for(const l of this.list)
         {
             if(l.cool > 0) l.cool -= dt
             p.copy(l.o.physical.body.translation())
             if(truck && truck.position.distanceTo(p) < 2.8) this.hit(l, tv, 0.5)
-            if(jet && jet.position.distanceTo(p) < 6)
+            if(jc)
             {
-                // the jet bursts through: one fireball where it meets the name (the fireball throws the rest)
-                if(performance.now() - (this.boomAt || 0) > 4000 && jet.state.v > 8)
-                {
-                    this.boomAt = performance.now()
-                    g.explosions && g.explosions.fireball(jet.position.clone().addScaledVector(jet.forward, 3), 4, 7)
-                    g.juice && g.juice.shake(0.5)
-                }
-                this.hit(l, jv, 0.35)
+                rel.copy(p).sub(jc)
+                if(Math.abs(rel.dot(jet.forward)) < BOX.along && Math.abs(rel.dot(side)) < BOX.side && Math.abs(rel.dot(jet.up)) < BOX.up) touched.push(l)
             }
         }
+        if(touched.length)
+        {
+            // the jet bursts through: a blast where it meets the name, every pass (the blast throws the rest)
+            if(jet.state.v > 6 && performance.now() - (this.boomAt || 0) > 2500)
+            {
+                this.boomAt = performance.now()
+                const H = g.stage.height, ground = H(WALL.x, WALL.z), span = this.span || 9
+                const at = new THREE.Vector3(WALL.x, Math.max(ground + 2.8, jc.y), Math.min(WALL.z + span, Math.max(WALL.z - span, jc.z)))
+                if(g.explosions && g.explosions.blast) g.explosions.blast(at, jet.forward, { ground })
+                else if(g.explosions) g.explosions.fireball(at, 6, 12)
+                g.achievements && g.achievements.unlock('letters')
+            }
+            for(const l of touched) this.hit(l, jv, 0.8)
+        }
         if(++this.tick % 20) return
-        // stand the name up again once it has lain still a while and nobody is near
-        if(this.list.some(l => l.fallen) && performance.now() - this.lastHit > BACK * 1000)
+        // stand the name up again once it has lain still a while and nobody is near; sooner (5 s) while the jet waits in
+        // the start hangar, so every takeoff has the name to burst through
+        const j = g.jet, waiting = j && j.state.ground && j.state.v < 1 && j.position.x < WALL.x - 25
+        if(this.list.some(l => l.fallen) && performance.now() - this.lastHit > (waiting ? 5 : BACK) * 1000)
         {
             const me = g.modes ? g.modes.activePosition() : null
             if(!me || Math.hypot(me.x - WALL.x, me.z - WALL.z) > 30)

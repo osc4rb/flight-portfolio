@@ -21,7 +21,7 @@ export class Modes
         {
             if(!action.active || this.locked) return
             if(this.game.mode === 'foot') this.game.hud.wipe(() => this.game.walker.moveTo(this.home()))
-            if(this.game.mode === 'fly') this.game.jet.crash('Respawn')
+            if(this.game.mode === 'fly') this.game.jet.crash('respawn')
             if(this.game.mode === 'glide') { const p = this.game.glider.position; this.game.glider.land(this.game.stage.height(p.x, p.z) < - 0.3) }
         })
         this.game.ticker.events.on('tick', () => this.update(), 7.5)
@@ -41,24 +41,26 @@ export class Modes
             for(const d of room.doors) { const t = j.addTarget(d.obj, 'door', () => room.go(d)); t.at = () => d.front.clone() }
         }
         this.game.mode = 'foot'
-        // you start in the opening disc between the jet and the computer (Desk.js SPOT), facing the camera
-        this.game.walker.moveTo(this.home(), Math.PI * 0.75)
+        // you start upstairs in the start hangar's office (Hangar.start), facing its door
+        this.game.walker.moveTo(this.home(), this.game.hangar.startYaw())
         this.game.walker.setActive(true)
+        // the hangar's fading parts get their own materials now: after look.convert(), before Game compiles the shaders
+        this.game.hangar.prepare && this.game.hangar.prepare()
         this.game.reveal.then(() => this.game.hud.ready())
         this.refreshPrompt()
     }
 
-    // where the robot starts: in the opening disc between the jet's door, the computer and the truck
+    // where the robot starts, and where R or a fall puts it back: the office upstairs in the start hangar
     home()
     {
-        const x = - 89.5, z = - 105.2                // the jet's parked door (Jet.park) + (2.5, 3.6)
-        return new THREE.Vector3(x, this.game.stage.height(x, z) + 1.2, z)
+        return this.game.hangar.start()               // upstairs in the start hangar's office
     }
 
     activePosition()
     {
         if(this.game.mode === 'drive') return this.game.physicalVehicle.position
         if(this.game.mode === 'fly') return this.game.jet.position
+        if(this.game.mode === 'glide' && this.game.glider) return this.game.glider.position
         return this.game.walker.position
     }
 
@@ -71,6 +73,7 @@ export class Modes
         {
             if(st) return { label: 'Talk · ' + st.section.title, run: () => g.stations.open(st) }
             const p = g.walker.position
+            if(g.hangar && g.hangar.nearDoor(p)) return { label: ((g.site.world || {}).hangar || {}).open, run: () => g.hangar.openDoor() }
             const door = g.room && g.room.near(p)
             if(door) return { label: door.name, door, run: () => g.room.go(door) }
             if(g.mailbox && g.mailbox.near(p)) return { label: ((g.site.world || {}).mail || {}).prompt, run: () => g.mailbox.open() }
@@ -129,7 +132,7 @@ export class Modes
         {
             spot = bail ?g.jet.position.clone().add(new THREE.Vector3(0, - 3, 0)) : g.jet.door.add(new THREE.Vector3(0, 1.2, 0))
             g.jet.exit(); g.cameraOverride = null; this.far(false)
-            if(bail) g.jet.crash('Ejected')
+            if(bail) g.jet.crash('ejected')
         }
         if(instant) spot = g.jet.door.add(new THREE.Vector3(0, 1.2, 0))
         g.mode = 'foot'

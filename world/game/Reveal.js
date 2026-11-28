@@ -11,12 +11,13 @@ import * as THREE from 'three/webgpu'
 import { uniform, vec2, vec4, color, Fn, atan, PI2, positionGeometry, positionWorld } from 'three/tsl'
 import gsap from 'gsap'
 import { Game } from '../engine/Game.js'
+import { START_SPOT } from './Stage.js'
 import MeshGridMaterial, { MeshGridMaterialLine } from '../engine/Materials/MeshGridMaterial.js'
 
-const RADIUS = 8.5          // the disc you start in (his 3.5 m, for a 2.6 m car; ours holds the robot, the desk, the truck and the jet's cockpit)
-// the disc's centre: the jet's parking spot (Jet.park), the walker's offset from its door (Modes.start) and the
-// disc offset from the walker (Game.js). The ring shows here before anything else has loaded.
-const START = { x: - 91.5, z: - 107 }
+const RADIUS = 8.5          // the disc you start in (his 3.5 m, for a 2.6 m car; ours holds the office and its door, and the floor below)
+// the disc's centre: where you stand in the start hangar's office (Stage START_SPOT = Hangar.start() less the walker's
+// 1.2 m lift), on the office floor. The ring shows here before anything else has loaded.
+const START = START_SPOT                   // upstairs in the start hangar's office (Stage.js)
 const SWEEP = 45            // how far the ring travels before the rest pops in (his 30; our island is taller)
 
 export class Reveal
@@ -71,7 +72,7 @@ export class Reveal
         if(this.skip) return
         const g = this.game
         this.position.set(START.x, 0, START.z); this.position2Uniform.value.set(START.x, START.z)
-        this.ground = g.stage.height(START.x, START.z); this.position.y = this.ground
+        this.ground = START.y ?? g.stage.height(START.x, START.z); this.position.y = this.ground
         const f = g.view.focusPoint
         f.trackedPosition.set(START.x, this.ground, START.z); f.position.copy(f.trackedPosition); f.smoothedPosition.copy(f.trackedPosition)
         g.view.zoom.smoothedRatio = g.view.zoom.baseRatio = 0.6
@@ -89,12 +90,15 @@ export class Reveal
     // ---------------------------------------------------------------- the opening, step by step (his updateStep)
     start(center)
     {
+        // the disc is the office upstairs in the start hangar (START, on its floor); a centre passed in is used only
+        // when START has no floor height of its own
+        if(START.y !== undefined) center = new THREE.Vector3(START.x, START.y, START.z)
         if(center) { this.position.copy(center); this.position2Uniform.value.set(center.x, center.z) }
-        this.ground = this.game.stage.height(this.position.x, this.position.z)
+        this.ground = START.y ?? this.game.stage.height(this.position.x, this.position.z)
         const g = this.game
         // the camera starts on the disc, not gliding in from wherever the loader left it
         const f = g.view.focusPoint
-        f.trackedPosition.set(this.position.x, 0, this.position.z); f.smoothedPosition.copy(f.trackedPosition)
+        f.trackedPosition.set(this.position.x, this.ground, this.position.z); f.smoothedPosition.copy(f.trackedPosition)
 
         if(this.skip) { this.distance.value = 99999; g.view.zoom.baseRatio = g.view.zoom.smoothedRatio = 0; this.finish(); return }
 

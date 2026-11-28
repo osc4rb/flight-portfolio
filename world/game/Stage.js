@@ -46,8 +46,13 @@ const MODELS = {
     jet: 'models/jet.glb',
     garage: 'models/garage.glb',
     room: 'models/room.glb',
+    starthangar: 'models/starthangar.glb',
     cabin: 'models/cabin.glb',
     doorway: 'models/doorway.glb',
+    'place-lab': 'models/place-lab.glb',
+    'place-garage': 'models/place-garage.glb',
+    'place-mission': 'models/place-mission.glb',
+    'place-studio': 'models/place-studio.glb',
     crate: 'models/crate.glb',
     tents: KIT.racing + 'decoration-tents.glb',
 }
@@ -55,7 +60,11 @@ const MODELS = {
 // ground colours shared by the terrain, the grass blades and the light bounce (Look.js)
 export const PALETTE = { grass: '#74b84a', grass2: '#63a842', hill: '#97ab52', sand: '#e6c88a', wet: '#c9a466' }
 
-export const START_TRUCK = { x: - 85.5, z: - 106.2 }   // the truck's spot in the opening disc (Reveal START), clear of the walker, the desk and the cabin
+// the start hangar (Hangar.js, starthangar.glb) at the runway's west end: its floor centre; the jet waits at (-1, -3)
+// inside it facing the open front, so it rolls straight out onto the runway
+export const HANGAR = { x: - 123, y: 0.64, z: - 109 }   // y: the floor top, 4 cm over the ground (0.6) so the two never z-fight
+export const START_SPOT = { x: HANGAR.x - 8.6, y: HANGAR.y + 3.6, z: HANGAR.z - 7.6 }   // you, upstairs in its office (Reveal's disc)
+export const START_TRUCK = { x: HANGAR.x - 2, z: HANGAR.z + 8 }   // the truck, inside by its roll-up door
 export const R_LAND = 150                 // island radius (m); beach to ~175, sea beyond
 const TE = 210, SEG = 140                 // terrain half-extent and grid
 
@@ -74,7 +83,7 @@ const FLAT = [
 export const STATION_SPOTS = [ [ 0, 92 ], [ -96, 34 ], [ 96, 30 ], [ -70, -80 ], [ 82, -60 ] ]   // the fourth stands 35 m from the start disc
 STATION_SPOTS.forEach(([ x, z ]) => FLAT.push({ x, z, w: 13, d: 13 }))
 // the places you find by exploring, out in the hills (Room.js): the cabin, then the three doorways in site.js order
-export const HIDDEN_SPOTS = { cabin: [ - 100, 100 ], doors: [ [ - 132, - 20 ], [ 35, 128 ], [ 128, 40 ] ] }
+export const HIDDEN_SPOTS = { cabin: [ - 100, 100 ], doors: [ [ - 132, - 20 ], [ 35, 128 ], [ 128, 40 ], [ 98, 88 ], [ - 105, - 60 ], [ - 50, 110 ], [ 130, - 10 ] ] }
 
 // the hills before any levelling
 function rise(x, z)
@@ -84,7 +93,7 @@ function rise(x, z)
         + smooth(90, 140, r) * smooth(0, 1, vnoise(x * 0.012 + 40, z * 0.012)) * 9     // hills near the edge
 }
 // each hidden place stands on a small level pad at the hill's own height there
-export const PADS = [ HIDDEN_SPOTS.cabin, ...HIDDEN_SPOTS.doors ].map(([ x, z ]) => ({ x, z, w: 7, d: 7, y: rise(x, z) }))
+export const PADS = [ HIDDEN_SPOTS.cabin, ...HIDDEN_SPOTS.doors ].map(([ x, z ]) => ({ x, z, w: 8.5, d: 8.5, y: rise(x, z) }))
 
 export function height(x, z)
 {
@@ -97,8 +106,12 @@ export function height(x, z)
     // and south of it one low beach down to the sea, so no ridge stands across the strip
     const dz = z + 112, rwX = 1 - smooth(112, 124, Math.abs(x))
     flat = Math.max(flat, rwX * (dz > 0 ? 1 - smooth(26, 40, dz) : 1))
+    // the start hangar's ground, out past the runway's west end on a spit of land, wide enough on the north side for
+    // the truck's driveway from its roll-up door
+    const west = smooth(- 96, - 104, x) * (1 - smooth(140, 150, - x)) * (1 - smooth(18, 26, Math.abs(z + 109)))
+    flat = Math.max(flat, west)
     h = h * (1 - flat) + 0.6 * flat
-    const coast = smooth(R_LAND, R_LAND + 28, r) * (1 - rwX * (1 - smooth(10, 16, Math.abs(dz))))   // beach down into the sea; not under the runway's ends
+    const coast = smooth(R_LAND, R_LAND + 28, r) * (1 - rwX * (1 - smooth(10, 16, Math.abs(dz)))) * (1 - west)   // beach down into the sea; not under the runway's ends
     return h * (1 - coast) - 4 * coast
 }
 
@@ -115,8 +128,8 @@ export class Stage
         this.height = height
 
         const respawn = (name, x, z, rotation = 0, lift = 1.6) => ({ name, position: new THREE.Vector3(x, height(x, z) + lift, z), rotation })
-        // the first is the truck's start: in the opening disc beside the jet (Reveal START), nose toward the camera corner
-        const list = [ respawn('start', START_TRUCK.x, START_TRUCK.z, - Math.PI / 4, 1.0), respawn('town', 8, 14, 0), respawn('runway', -96, -112, 0) ]
+        // the first is the truck's start: inside the start hangar, nose toward its roll-up door (Hangar.js)
+        const list = [ respawn('start', START_TRUCK.x, START_TRUCK.z, - Math.PI / 2, 1.0), respawn('town', 8, 14, 0), respawn('runway', - 70, - 112, 0) ]   // runway: past the name (Letters.js, x -92)
         this.respawns = {
             items: list,
             getDefault: () => list[0],
@@ -244,6 +257,11 @@ export class Stage
         for(let x = - 96; x <= 96; x += 12) { const d = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 0.6), mark); d.position.set(x, y + 0.05, z); this.game.scene.add(d) }
         for(const s of [ - 1, 1 ]) for(let k = 0; k < 6; k++) { const d = new THREE.Mesh(new THREE.BoxGeometry(5, 0.12, 0.9), mark); d.position.set(s * 104, y + 0.05, z - 6.5 + k * 2.6); this.game.scene.add(d) }
         this.runway = { x0: - 110, x1: 110, z, y }
+        // the start hangar's apron (in starthangar.glb) meets the strip's west end, so the jet rolls straight out; the
+        // truck's driveway runs from the hangar's roll-up door (Hangar.js) round onto the airfield
+        const a = [ HANGAR.x - 2, HANGAR.z + 12.6 ], c = [ HANGAR.x - 2, HANGAR.z + 18.5 ], b = [ HANGAR.x + 6, HANGAR.z + 18.5 ]
+        const turn = Array.from({ length: 9 }, (_, i) => { const t = i / 8, u = 1 - t; return [ u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1] ] })
+        this.ribbon([ ...turn, ...this.path(b[0], b[1], HANGAR.x + 27, HANGAR.z + 18).slice(1) ], 5, '#6a6c70', 0.09)
     }
 
     // ---------------------------------------------------------------- Kenney models

@@ -4,6 +4,7 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { JetLights } from './JetLights.js'
+import { HANGAR } from './Stage.js'
 
 const UP = new THREE.Vector3(0, 1, 0)
 
@@ -126,11 +127,22 @@ export class Jet
 
     park()
     {
-        const rw = this.stage.runway, x = rw.x0 + 18, z = rw.z
+        // inside the start hangar on its lead-in line, nose at the stop bar, facing the runway (runway.z = HANGAR.z - 3)
+        const x = HANGAR.x - 1, z = HANGAR.z - 3
         Object.assign(this.state, { yaw: 0, pitch: 0, bank: 0, v: 0, thr: 0, ground: true })
-        this.position.set(x, this.stage.height(x, z), z)
+        this.position.set(x, this.groundAt(x, z), z)
         this.applyPose(true)
     }
+
+    // what the wheels roll on: the start hangar's floor and apron (4 cm over the ground, Stage HANGAR.y), else the ground
+    groundAt(x, z)
+    {
+        const hx = x - HANGAR.x, hz = z - HANGAR.z
+        return hx > - 11 && hx < 13 && Math.abs(hz) < 12 ? HANGAR.y : this.stage.height(x, z)
+    }
+
+    // the words it shows (site.js world.jet); a missing one shows nothing
+    say(key, gold) { const t = (((this.game.site || {}).world || {}).jet || {})[key]; if(t) this.game.hud.toast(t, gold) }
 
     applyPose(teleport = false)
     {
@@ -147,7 +159,7 @@ export class Jet
     // where the pilot climbs out, and where the walker needs to stand to get in
     get door() { return this.position.clone().add(new THREE.Vector3(0, 0, 3.2).applyAxisAngle(UP, this.state.yaw)) }
 
-    enter() { this.state.pilot = true; this.state.thr = Math.max(this.state.thr, 0.25); this.chase.init = false; this.fx.fov = 46; this.game.hud.toast('Hold W to roll, past 100 kt W lifts off · Shift afterburner') }
+    enter() { this.state.pilot = true; this.state.thr = Math.max(this.state.thr, 0.25); this.chase.init = false; this.fx.fov = 46; this.say('enter') }
     exit() { this.state.pilot = false; this.state.thr = 0; this.setFov(25); this.lines.visible = false; this.flame.visible = false }
 
     input()
@@ -177,10 +189,20 @@ export class Jet
             s.bank *= 0.8
             s.pitch = s.v > 24 && inp.pitch > 0 ? Math.min(0.2, s.pitch + 0.5 * dt) : Math.max(0, s.pitch - 0.6 * dt)
             this.position.x += Math.cos(s.yaw) * s.v * dt; this.position.z -= Math.sin(s.yaw) * s.v * dt
-            const gy = this.stage.height(this.position.x, this.position.z); this.position.y = gy
+            // inside the start hangar the jet keeps to its bay: its wings (4.8 m) clear of the stairs (z +4), the truck
+            // and the far wall (z -12), and no farther back than where it is parked (the mezzanine's posts stand behind
+            // its tail)
+            const hx = this.position.x - HANGAR.x, hz = this.position.z - HANGAR.z
+            if(hx > - 12 && hx < 11.5 && Math.abs(hz) < 12.5)
+            {
+                const want = Math.min(- 1, Math.max(- 7, hz))
+                if(want !== hz) this.position.z += (want - hz) * Math.min(1, dt * 6)
+                if(hx < - 1.2) { this.position.x = HANGAR.x - 1.2; s.v = 0 }
+            }
+            const gy = this.groundAt(this.position.x, this.position.z); this.position.y = gy
             if(s.pilot && s.v > 8) this.game.juice.shake(Math.min(0.012, s.v * 0.0004))                // runway rumble
-            if(s.v > 26 && s.pitch > 0.12) { s.ground = false; this.position.y += 0.4; this.game.sound.whoosh(); this.game.achievements && this.game.achievements.unlock('takeoff'); this.game.hud.toast('Wheels up · E bails out') }
-            if(s.v > 8 && Math.abs(gy - this.stage.runway.y) > 1.5) this.crash('Ran off the runway')
+            if(s.v > 26 && s.pitch > 0.12) { s.ground = false; this.position.y += 0.4; this.game.sound.whoosh(); this.game.achievements && this.game.achievements.unlock('takeoff'); this.say('up') }
+            if(s.v > 8 && Math.abs(gy - this.stage.runway.y) > 1.5) this.crash('runway')
         }
         else
         {
@@ -204,12 +226,12 @@ export class Jet
             if(agl <= 0)
             {
                 const sink = - Math.sin(s.pitch) * s.v, onRunway = Math.abs(this.position.z - this.stage.runway.z) < 9 && this.position.x > this.stage.runway.x0 && this.position.x < this.stage.runway.x1
-                if(onRunway && sink < 6 && Math.abs(s.bank) < 0.4 && s.pitch > - 0.15) { s.ground = true; s.pitch = 0; this.position.y = gy; this.game.juice.shake(0.2 + sink * 0.05); this.game.sound.land(0.6); this.game.juice.ring(this.position.clone(), 18, '#d9d6cf', 7); this.game.hud.toast('Touchdown! Brake with B', true); this.game.achievements && this.game.achievements.unlock('land') }
-                else this.crash(gy < - 0.4 ? 'Splashdown' : 'Crashed')
+                if(onRunway && sink < 6 && Math.abs(s.bank) < 0.4 && s.pitch > - 0.15) { s.ground = true; s.pitch = 0; this.position.y = gy; this.game.juice.shake(0.2 + sink * 0.05); this.game.sound.land(0.6); this.game.juice.ring(this.position.clone(), 18, '#d9d6cf', 7); this.say('down', true); this.game.achievements && this.game.achievements.unlock('land') }
+                else this.crash(gy < - 0.4 ? 'splash' : 'crashed')
             }
             // rock: the course's peaks, arches and tunnel
             const course = this.game.course, clear = course ? course.distance(this.position) : 1e9
-            if(clear < 0) this.crash('Hit the rock')
+            if(clear < 0) this.crash('rock')
             else if(clear < 6 && s.v > 25 && performance.now() - (this.nearT || 0) > 700) { this.nearT = performance.now(); this.game.sound.whoosh(); this.game.juice.shake(0.08); this.game.achievements && this.game.achievements.unlock('near') }
         }
 
@@ -223,19 +245,26 @@ export class Jet
 
     crash(reason)
     {
+        // reason: respawn | ejected | runway | crashed | splash | rock; its words are site.js world.jet.crash[reason]
         const s = this.state
         if(this.crashing) return
         this.crashing = true
-        const glide = s.pilot && reason !== 'Respawn' && this.game.glider, from = this.position.clone(), yaw = s.yaw
-        if(s.pilot) this.game.hud.toast(glide ? reason : reason + '. Back to the airstrip…')
-        if(reason === 'Splashdown') this.game.achievements && this.game.achievements.unlock('splash')
-        if(reason !== 'Respawn')
+        reason = String(reason).toLowerCase()
+        const glide = s.pilot && reason !== 'respawn' && this.game.glider, from = this.position.clone(), yaw = s.yaw
+        if(s.pilot)
+        {
+            const W = ((this.game.site || {}).world || {}).jet || {}, why = (W.crash || {})[reason]
+            const text = glide ? why : [ why, W.back ].filter(Boolean).join('. ')
+            if(text) this.game.hud.toast(text)
+        }
+        if(reason === 'splash') this.game.achievements && this.game.achievements.unlock('splash')
+        if(reason !== 'respawn')
         {
             const j = this.game.juice, p = this.position.clone()
             j.shake(0.9)
-            if(reason !== 'Splashdown' && this.game.explosions) this.game.explosions.fireball(p.clone().setY(Math.max(p.y, this.stage.height(p.x, p.z) + 1)), 7, 9)
+            if(reason !== 'splash' && this.game.explosions) this.game.explosions.fireball(p.clone().setY(Math.max(p.y, this.stage.height(p.x, p.z) + 1)), 7, 9)
             else this.game.sound.boom()
-            j.ring(p, 24, reason === 'Splashdown' ? '#e6f4fb' : '#9a948a', 9); j.dust(p, 14, { color: '#6d6a66', spread: 3, up: 4, size: 1.4, life: 1.4 }); j.sparkle(p, 24, '#ff9a3c')
+            j.ring(p, 24, reason === 'splash' ? '#e6f4fb' : '#9a948a', 9); j.dust(p, 14, { color: '#6d6a66', spread: 3, up: 4, size: 1.4, life: 1.4 }); j.sparkle(p, 24, '#ff9a3c')
         }
         this.game.view.roll.kick(3)
         const wasPilot = s.pilot
@@ -247,8 +276,8 @@ export class Jet
             this.game.glider.start(from, yaw, 'crash')
             return
         }
-        // nobody aboard (it flew on after a bail-out): the fireball, then the jet is back at the airstrip
-        if(!wasPilot && reason !== 'Respawn')
+        // nobody aboard (it flew on after a bail-out): the fireball, then the jet is back in the start hangar
+        if(!wasPilot && reason !== 'respawn')
         {
             setTimeout(() => { this.park(); this.crashing = false }, 1200)
             return
@@ -271,7 +300,25 @@ export class Jet
         this.setFov(fx.fov)
         const back = 17 + Math.min(1, s.v / 80) * 4 + fx.boost * 2
         const want = this.position.clone().addScaledVector(this.forward, - back).addScaledVector(UP, 4.6)
-        const look = this.position.clone().addScaledVector(this.forward, 30)
+        let ahead = 30
+        // rolling out of the start hangar there is no room 17 m behind the jet (the back wall is 10 m behind where it
+        // waits): the camera stays inside, over the mezzanine's walkway in front of the back wall and clear of the
+        // office, higher and looking closer, and eases into the normal chase once it is past the mezzanine's edge
+        // (x -6). The roof is hidden while the jet is inside (Hangar.js).
+        const hx = this.position.x - HANGAR.x, hz = this.position.z - HANGAR.z
+        if(s.ground && hx > - 12 && hx < 11.5 + back && Math.abs(hz) < 12.5)
+        {
+            const cx = want.x - HANGAR.x
+            if(cx < - 6)
+            {
+                const raise = Math.min(1, (- 6 - cx) / 4)
+                want.x = HANGAR.x + Math.max(- 10.4, cx)
+                want.z = HANGAR.z + Math.min(11.4, Math.max(- 3.5, want.z - HANGAR.z))
+                want.y += raise * 3
+                ahead -= raise * 18
+            }
+        }
+        const look = this.position.clone().addScaledVector(this.forward, ahead)
         const k = this.chase.init ? Math.min(1, dt * 8) : 1
         this.chase.pos.lerp(want, k); this.chase.look.lerp(look, k); this.chase.init = true
         cam.position.copy(this.chase.pos)

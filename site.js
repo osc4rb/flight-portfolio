@@ -222,22 +222,71 @@ window.FLIGHT_SITE = {
       key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2eGRwaXZzb3VrdGRzdGRidGpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MzY0MDYsImV4cCI6MjExMTMxMjQwNn0.7LMBlol7leZ6_Wvj49za8iyVlC6KK7Cnb4oOfPgz9VQ",
     },
     // doors (world/game/Room.js): walk up and a sign shows `tab`, `name` and `go`; `label` floats over the door.
-    // The one without href is the cabin by the start: it leads into the room. The others open those sites.
+    // The one without href is the cabin: it leads into the room. The others open a page: frame: true opens it inside the
+    // world (the white light, then the page); frame: false leaves the world (github.com refuses to be framed).
+    // href is relative to world/index.html. place.html?id=<id> draws world.destinations[id].
     doors: [
       { id: "room",    tab: "Door 1", name: "My room",          label: "Room",    go: "Go in", color: "#f2c94c" },
-      { id: "bullets", tab: "Door 2", name: "Falcon Bullets",   label: "Bullets", go: "Go in", color: "#5fb3cf", href: "https://osc4rb.github.io/squad-tools/bullets/" },
-      { id: "matcher", tab: "Door 3", name: "Coaching matcher", label: "Matcher", go: "Go in", color: "#9fe0b7", href: "https://github.com/osc4rb/martinson-coaching-match" },
-      { id: "cs37",    tab: "Door 4", name: "CS-37 site",       label: "CS-37",   go: "Go in", color: "#ef8a6f", href: "https://osc4rb.github.io/squad-tools/" },
-      { id: "hangar",  tab: "Door 5", name: "Hangar",           label: "Hangar",  go: "Go in", color: "#f2c230", href: "hangar.html" },
+      { id: "bullets", tab: "Door 2", name: "Falcon Bullets",   label: "Bullets", go: "Go in", color: "#5fb3cf", href: "https://osc4rb.github.io/squad-tools/bullets/", frame: true },
+      { id: "matcher", tab: "Door 3", name: "Coaching matcher", label: "Matcher", go: "Go in", color: "#9fe0b7", href: "https://github.com/osc4rb/martinson-coaching-match", frame: false },
+      { id: "cs37",    tab: "Door 4", name: "CS-37 site",       label: "CS-37",   go: "Go in", color: "#ef8a6f", href: "https://osc4rb.github.io/squad-tools/", frame: true },
+      { id: "hangar",  tab: "Door 5", name: "Hangar",           label: "Hangar",  go: "Go in", color: "#f2c230", href: "hangar.html", frame: true },
+      { id: "lab",     tab: "Door 6", name: "RF lab",           label: "Lab",     go: "Go in", color: "#b6f04a", href: "place.html?id=lab", frame: true },
+      { id: "garage",  tab: "Door 7", name: "Garage",           label: "Garage",  go: "Go in", color: "#e5373b", href: "place.html?id=garage", frame: true },
+      { id: "mission", tab: "Door 8", name: "Mission control",  label: "Mission", go: "Go in", color: "#3f6fe0", href: "place.html?id=mission", frame: true },
+      { id: "studio",  tab: "Door 9", name: "Studio",           label: "Studio",  go: "Go in", color: "#ff4fd8", href: "place.html?id=studio", frame: true },
     ],
+    // the places behind doors 6-9 (world/place.html?id=<id>). Each picks its content by title or lead from this file:
+    // projects = home.projects titles, record = home.sections item leads, bench = matrix.items titles,
+    // pipeline: true = the ADS-B detection pipeline (flagships.feature), links = real outside pages.
+    // Palettes after the real spaces:
+    //   lab     an RF lab: carbon-loaded absorber foam (near black), an ESD bench mat, a yellow-green analyzer trace
+    //   garage  a mechanic's garage: painted block wall, sealed concrete, tool-chest red (Pantone 186 C, #C8102E)
+    //   mission mission control: NASA blue #0B3D91 deepened for the room, NASA red #FC3D21 (NASA graphics standards)
+    //   studio  ARIA's own studio: the tokens of ARIA's theme.css (--bg #070b12, --core #4fe3ff, --text #b8c7d9)
+    destinations: {
+      lab: { title: "RF lab",
+        palette: { bg: "#111416", panel: "#1b2329", line: "#2e3b44", ink: "#e6ecee", mu: "#94a3ab", ac: "#b6f04a" },
+        projects: [ "ADS-B position verification", "Satellite navigation without GPS" ],
+        pipeline: true,
+        bench: [ "Wi-Fi CSI Sensing on ESP32" ],
+        links: [ { label: "LocaRDS dataset", href: "https://doi.org/10.5281/zenodo.4298998" } ] },
+      garage: { title: "Garage",
+        palette: { bg: "#e4e1da", panel: "#f4f2ee", line: "#c9c4ba", ink: "#1d1d1f", mu: "#5f5b54", ac: "#c8102e" },
+        projects: [ "Drone flight-data logger" ],
+        record: [ "NASA University Leadership Initiative, Task 1B." ],
+        bench: [ "Flight-Log Verifier", "Battery Telemetry Bench Test" ] },
+      mission: { title: "Mission control",
+        palette: { bg: "#06142f", panel: "#0a1c45", line: "#1d3d7c", ink: "#f2f5fb", mu: "#9fb0d0", ac: "#fc3d21" },
+        projects: [ "Spacesuit AR display" ],
+        record: [ "Azimuth.", "Astronaut Scholarship Foundation." ],
+        links: [ { label: "NASA SUITS", href: "https://www.nasa.gov/learning-resources/spacesuit-user-interface-technologies-for-students/" } ] },
+      studio: { title: "Studio",
+        palette: { bg: "#070b12", panel: "#0c131e", line: "#173440", ink: "#eaf6ff", mu: "#8a9bb0", ac: "#4fe3ff" },
+        projects: [ "ARIA", "The island" ] },
+    },
+    // the frame a door opens inside the world (Room.js): its button back
+    portal: { back: "← Back to the island" },
     // the hangar's own page (world/hangar.html): the flight work, picked by title from home.projects
-    hangar: { title: "Hangar", back: "← Back to the island", projects: [ "ADS-B position verification", "Satellite navigation without GPS", "Drone flight-data logger", "Spacesuit AR display" ] },
+    hangar: { title: "Hangar", open: "Open the door", back: "← Back to the island", projects: [ "ADS-B position verification", "Satellite navigation without GPS", "Drone flight-data logger", "Spacesuit AR display" ] },
     returned: "Back on the island",
-    // the room: hover labels and panel titles for the computer, board, shelf and phone; the shelf holds the items of
+    // the jet's messages (world/game/Jet.js); crash: the reason, then `back`
+    jet: {
+      enter: "Hold W to roll, past 100 kt W lifts off · Shift afterburner",
+      up: "Wheels up · E bails out",
+      down: "Touchdown · B brakes",
+      back: "Back to the hangar",
+      crash: { runway: "Ran off the runway", crashed: "Crashed", splash: "Splashdown", rock: "Hit the rock" },
+    },
+    // the browser tab's scrolling title (world/game/TabTitle.js, after Bruno's Title.js); remove it to keep the page title
+    title: { name: "Oscar", foot: "🚶", drive: "🛻", fly: "✈️", glide: "🪂", tree: "🌳" },
+    // the room: hover labels and panel titles for the things in the room; the shelf holds the items of
     // `home` whose lead is in `papers`
     room: {
       back: "← Back", backTitle: "Back to the island (Esc)", panelBack: "Back", screenBack: "← Back",
-      labels: { computer: "CV", board: "Projects", shelf: "Papers", phone: "Contact" },
+      labels: { computer: "CV", board: "Projects", shelf: "Papers", phone: "Contact", laptop: "Building", trophy: "Honors", jet: "Aerospace", poster: "The island", radio: "Radio" },
+      // the home.projects title the poster opens
+      poster: "The island",
       papers: [
         "ADS-B position verification, solo paper.",
         "National Collegiate Research Conference 2027, Harvard.",
@@ -247,13 +296,14 @@ window.FLIGHT_SITE = {
     },
     from: "Oscar",
     quests: [
-      { goal: "takeoff",  at: "jet",      text: "Hey, welcome to my island! The jet is right behind you: walk up to it, press E, then hold W to take off." },
+      { goal: "takeoff",  at: "jet",      text: "Hey, welcome to my island! Open the door, take the stairs down to the jet, press E, then hold W to roll out and take off." },
       { goal: "lap",      at: "circuit",  text: "Nice. See the yellow ring over the runway? Fly through it to start a lap, then follow the gates round the mountains." },
       { goal: "land",                    text: "Good flying! Now bring it down on the runway: throttle back with B and keep the wings level." },
       { goal: "computer", at: "computer", text: "The computer where you started has my résumé on its screen. Walk up to it and press E." },
       { goal: "room",     at: "room",     text: "My room is a cabin somewhere up in the hills. The map in the corner pulses when you get close. Find it and go in." },
       { goal: "people",   at: "people",  text: "Five people in town each hold one part of what I do. Go and say hi to all of them." },
       { goal: "blimp",    at: "blimp",    text: "The blimp circling the island carries my links. Fly close and they pop up." },
+      { goal: "explorer",                text: "Each of my projects has a door of its own somewhere on the island: a lab, a garage, mission control, a studio. Find them all." },
       { goal: "secret",                  text: "Last one, if you like a challenge: a gold ring is hidden high above the island." },
     ],
     done: "That's everything. Thanks for flying by!",
