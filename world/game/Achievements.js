@@ -16,7 +16,7 @@ export const ACHIEVEMENTS = [
     [ 'computer', 'Screen in a screen', 'Read the résumé at the desk' ],
     [ 'room', 'House call', 'Go into the cabin' ],
     [ 'mail', 'Mail call', 'Open the mailbox' ],
-    [ 'explorer', 'Explorer', 'Find the cabin and all three doors' ],
+    [ 'explorer', 'Explorer', 'Find the cabin and every door' ],
     [ 'glide', 'Soft landing', 'Glide down after bailing out' ],
     [ 'people', 'Met everyone', 'Talk to all five people' ],
     [ 'coins', 'Coin collector', 'Pick up every coin' ],

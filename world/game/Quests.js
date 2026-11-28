@@ -1,8 +1,11 @@
 /* Quests.js — a short chain of things to do, told as messages from Oscar in a Messenger-style thread at the top
    left: his avatar and name, a typing indicator, then the message; a tick when it is done, then the next one.
-   The words are in site.js → world; each step ends when its `goal` achievement unlocks (Achievements.js). */
+   The words are in site.js → world; each step ends when its `goal` achievement unlocks (Achievements.js), or, for a
+   goal that is not an achievement (e.g. "door": a project's door opened, Room.js), when a module calls mark(goal);
+   those are kept in localStorage `oscar-world-steps`. */
 import { Game } from '../engine/Game.js'
 
+const KEY = 'oscar-world-steps'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
 export class Quests
@@ -10,6 +13,7 @@ export class Quests
     constructor()
     {
         this.game = Game.getInstance()
+        try { this.marks = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')) } catch(e) { this.marks = new Set() }
         const W = this.game.site.world || {}
         this.list = W.quests || []
         this.from = W.from || ''
@@ -30,7 +34,16 @@ export class Quests
         else this.el.hidden = true
     }
 
-    isDone(id) { return this.game.achievements && this.game.achievements.done.has(id) }
+    isDone(id) { return this.marks.has(id) || !!(this.game.achievements && this.game.achievements.done.has(id)) }
+
+    // a goal that is not an achievement is reached: remembered on this device, and the thread moves on if it was the step
+    mark(id)
+    {
+        if(this.marks.has(id)) return
+        this.marks.add(id)
+        try { localStorage.setItem(KEY, JSON.stringify([ ...this.marks ])) } catch(e) {}
+        this.onUnlock(id)
+    }
 
     toggle(open = this.el.classList.contains('closed'))
     {
