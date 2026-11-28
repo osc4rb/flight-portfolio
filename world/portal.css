@@ -1,0 +1,19 @@
+/* portal.css: going through a door (game/Portal.js). The white light grows from the doorway (Portal.light sets the
+   variables every frame), and the page behind a door shows full screen with one back button. */
+
+/* the HUD steps aside while you go through, and while a page is open */
+html.portal .hud,html.portal .touch-buttons,html.portal .r-exit,html.portal .intro-label{opacity:0!important;pointer-events:none!important;transition:opacity .25s!important}
+
+/* the light: a soft white glow around (--px, --py) with radius --pr, and a solid white (--pf) over everything */
+.portal-light{position:fixed;inset:0;z-index:95;pointer-events:none;visibility:hidden;opacity:var(--pa,0);
+  background:radial-gradient(circle at var(--px,50%) var(--py,50%),#fff 0,#fff calc(var(--pr,0px)*.42),rgba(255,252,244,.9) calc(var(--pr,0px)*.6),rgba(255,248,232,.45) calc(var(--pr,0px)*.8),rgba(255,246,226,0) var(--pr,0px))}
+.portal-light::after{content:"";position:absolute;inset:0;background:#fff;opacity:var(--pf,0)}
+.portal-light.on{visibility:visible}
+
+/* the page behind the door */
+.portal-frame{position:fixed;inset:0;z-index:85;display:none;background:#fff}
+.portal-frame.on{display:block}
+.portal-page{display:block;width:100%;height:100%;border:0;background:#fff}
+.portal-back{position:absolute;z-index:1;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.portal-back kbd{min-width:20px;height:20px;font-size:11px}
+@media (max-width:640px),(pointer:coarse){.portal-back kbd{display:none}}
