@@ -24,6 +24,23 @@ export function label(text, color)
     return s
 }
 
+// the round marker a place shows from far away (Places.js): the label's dark cap with its coloured dot, so it can
+// open into the label; or a '?' for a hidden place not found yet. One texture per colour, shared.
+const MARKS = new Map()
+export function marker(color, unknown)
+{
+    const key = unknown ? '?' : color
+    if(MARKS.has(key)) return MARKS.get(key)
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 96
+    g.fillStyle = 'rgba(16,15,15,.86)'; g.beginPath(); g.arc(48, 48, 43, 0, Math.PI * 2); g.fill()
+    g.lineWidth = 5; g.strokeStyle = unknown ? 'rgba(242,240,229,.7)' : 'rgba(242,240,229,.92)'; g.stroke()
+    if(unknown) { g.fillStyle = '#f2f0e5'; g.font = '700 54px system-ui, -apple-system, Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 48, 52) }
+    else { g.fillStyle = color; g.beginPath(); g.arc(48, 48, 23, 0, Math.PI * 2); g.fill() }   // big enough to read its colour at 16 px
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+    MARKS.set(key, t)
+    return t
+}
+
 export class Stations
 {
     constructor()

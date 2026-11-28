@@ -2,6 +2,7 @@
    of the island. Places you have found carry a diamond and their name; one not found yet is only a faint circle
    somewhere near it. As you close in on a hidden place (or on the next gate of a lap), a ring pulses out from the
    centre with a soft ping, faster the closer you are. A click opens the M map. */
+import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 
 const SIZE = 168                // px drawn (CSS may show it smaller)
@@ -9,6 +10,7 @@ const SPAN = 120                // m across the minimap
 const CUE = 70                  // m: the pulse starts this close to a hidden place
 const CUE_GATE = 140            // m: and this close to the next gate in a lap
 const AREA = 28                 // m: the radius of a hidden place's faint circle
+const T = new THREE.Vector3()   // scratch: drawing allocates nothing per place
 
 export class Minimap
 {
@@ -37,13 +39,13 @@ export class Minimap
     update()
     {
         const g = this.game, map = g.map
-        const hide = g.reveal.active || (g.room && g.room.state !== 'off') || g.desk.state !== 'idle' || (map && map.open)
+        const hide = g.reveal.active || (g.room && g.room.state !== 'off') || g.desk.state !== 'idle' || (map && map.open) || (g.portal && (g.portal.busy || g.portal.open))
             || !!document.querySelector('.h-help:not([hidden]),.h-achbox:not([hidden]),.h-unlock.on,.h-result:not([hidden])')   // they open in the same corner
         this.el.hidden = !!hide
         if(hide || !map) return
         if(!map.drawn) { map.draw(); map.drawn = true }
         const dt = g.ticker.delta || 0.016
-        const me = g.modes.activePosition()
+        const me = g.places.here()                                   // the glider's position while you glide
 
         // the cue: the nearest hidden place, or the next gate while flying a lap
         let cue = null
@@ -96,7 +98,7 @@ export class Minimap
         for(const p of g.places.list)
         {
             if(p.station || p.id === 'blimp') continue
-            const a = p.at()
+            const a = p.at(T)
             if(p.find && !p.found)
             {
                 const j = this.jitter(p), [ cx, cy ] = at(a.x + j.x, a.z + j.z)
@@ -117,7 +119,7 @@ export class Minimap
         if(this.flash)
         {
             this.flash.t += 0.033
-            const a = this.flash.p.at(), [ cx, cy ] = at(a.x, a.z), k = this.flash.t / 0.9
+            const a = this.flash.p.at(T), [ cx, cy ] = at(a.x, a.z), k = this.flash.t / 0.9
             x.beginPath(); x.arc(cx, cy, 6 + k * 30, 0, Math.PI * 2); x.lineWidth = 3 * (1 - k); x.strokeStyle = 'rgba(159,224,183,' + (1 - k) + ')'; x.stroke()
             if(k >= 1) this.flash = null
         }

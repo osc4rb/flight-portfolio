@@ -123,7 +123,7 @@ export class IslandMap
     update()
     {
         if(!this.open) return
-        const g = this.game, p = g.modes.activePosition(), m = this.toMap(p.x, p.z)
+        const g = this.game, p = g.places.here(), m = this.toMap(p.x, p.z)   // the glider's position while you glide
         this.you.style.left = (m.u * 100).toFixed(2) + '%'
         this.you.style.top = (m.v * 100).toFixed(2) + '%'
         // which way you face: every mode turns +x by its yaw, so forward is (cos, −sin); then into map terms
