@@ -397,9 +397,25 @@ export class Player
             if(this.unstuck.delay)
                 this.unstuck.delay.kill()
 
-            // Wait a moment
-            waitAndTest()
+            // [world patch] the poll below does the flipping now
         })
+
+        // [world patch] the event above fires only when the truck first tips over; if it was already over (knocked over
+        // while parked, by a blast, or the first flip failed against something), nothing tried again. Poll instead: on its
+        // side or roof for 3 s, flip it, and keep trying every 2 s until it is back on its wheels.
+        let overFor = 0
+        this.game.ticker.events.on('tick', () =>
+        {
+            const v = this.game.physicalVehicle
+            if(!v || !v.upsideDown || this.state !== Player.STATE_DEFAULT) { overFor = 0; return }
+            if(!v.upsideDown.active) { overFor = 0; return }
+            overFor += Math.min(0.1, this.game.ticker.delta || 0.016)
+            if(overFor < 3) return
+            overFor = 1                                   // next try in 2 s if this one does not right it
+            v.flip.jump()
+            this.sounds.suspensions.play(4)
+            if(v.upsideDown.ratio > 0.75) this.game.achievements.setProgress('upsideDown', 1)
+        }, 9)
 
         this.game.physicalVehicle.events.on('stuck', () =>
         {
