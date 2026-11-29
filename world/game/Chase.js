@@ -79,11 +79,14 @@ export class Chase
         dir.divideScalar(len)
         this.ray = this.ray || new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 })
         this.ray.origin = { x: from.x, y: from.y, z: from.z }; this.ray.dir = { x: dir.x, y: dir.y, z: dir.z }
-        const hit = w.castRay(this.ray, len, true, undefined, undefined, g.mode === 'foot' ? g.walker.collider : undefined)
+        // the walker and the truck you are in never block their own camera
+        const me = g.walker.collider, body = g.mode === 'drive' ? g.physicalVehicle.chassis.physical.body : null
+        const hit = w.castRay(this.ray, len, true, undefined, undefined, undefined, undefined, c => c !== me && !(body && c.parent() === body))
         if(hit && hit.timeOfImpact < len)
         {
             const t = Math.max(1.4, hit.timeOfImpact - 0.35)
             cam.copy(from).addScaledVector(dir, t)
+            if(t < 8) cam.y += Math.min(4.2, (8 - t) * 0.9)     // squeezed against a wall: rise and look down over what you control
         }
     }
 }

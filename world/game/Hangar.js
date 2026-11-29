@@ -277,6 +277,12 @@ export class Hangar
         // fade what stands between the camera and you while you are inside
         const w = this.where(g.modes ? g.modes.activePosition() : g.walker.position)
         if(w.inside !== !!this.inside) this.hideWorld(w.inside)
+        else if(this.inside && (this.tick = (this.tick || 0) + 1) % 20 === 0)
+        {
+            // something that was far when the world was hidden (the truck, the jet) has come inside: show it
+            const P = this.tmp = this.tmp || new THREE.Vector3()
+            this.hidden = this.hidden.filter(c => c.getWorldPosition(P).distanceTo(this.origin) > KEEP_R || (c.visible = true, false))
+        }
         for(const f of this.fades)
         {
             const want = this.wanted(f, w)
