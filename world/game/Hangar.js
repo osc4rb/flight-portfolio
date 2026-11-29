@@ -64,6 +64,7 @@ export class Hangar
         this.truckDoor = obj.getObjectByName('TruckDoor')
         g.scene.add(obj)
         obj.updateMatrixWorld(true)
+        const roof = obj.getObjectByName('Roof'); if(roof) { const b = new THREE.Box3().setFromObject(roof); this.roofY = b.min.y > this.origin.y + 5 ? b.min.y : this.origin.y + 9 }       // the ceiling the camera stays under
     }
 
     // after Look has converted the scene: each fading part gets a copy of its material whose alpha is a screen-door

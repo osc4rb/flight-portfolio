@@ -174,7 +174,8 @@ export class Game
         progress(0.95, 'shaders')
         const t = performance.now()
         const every = this.view.camera.clone(); every.layers.enableAll()           // the camera only sees the ring while loading
-        try { await this.rendering.renderer.compileAsync(this.scene, every) } catch(e) { console.warn('compile', e) }
+        // the compile takes seconds on a slow GPU; the opening needs only the office, so wait two seconds at most and let the rest finish behind it
+        try { await Promise.race([ this.rendering.renderer.compileAsync(this.scene, every), new Promise(r => setTimeout(r, 2000)) ]) } catch(e) { console.warn('compile', e) }
         this.compileMs = Math.round(performance.now() - t)
         progress(1, 'ready')
         this.reveal.start(this.walker.position.clone().add({ x: - 2, y: 0, z: - 1.8 }))  // the disc: you, the desk and the jet's cockpit

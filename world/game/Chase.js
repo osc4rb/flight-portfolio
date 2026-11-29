@@ -56,18 +56,28 @@ export class Chase
         const g = this.game, v = g.view, s = v.spherical, dt = g.ticker.delta
         const was = this.on
         this.on = this.active
-        if(!this.on) { this.theta = null; if(was && this.fov0) this.fov(this.fov0, 1); return }
+        if(!this.on) { this.theta = null; this.cl = undefined; if(was && this.fov0) this.fov(this.fov0, 1); return }
         // Bruno's 25° lens suits his far corner view; behind you a wide lens shows what is around you
         if(!this.fov0) this.fov0 = v.camera.fov
         this.fov(g.mode === 'drive' ? 56 : 54, Math.min(1, dt * 4))
         const h = this.heading()
         if(this.theta === null) this.theta = h
         this.free = Math.max(0, this.free - dt)
-        // in the truck, and on foot while you hold forward (W with A or D steers the camera round, like a car) or drag a thumb;
-        // A or D alone strafe across the view without swinging it round you
-        const a = g.inputs.actions, pad = g.inputs.gamepad.joysticks.left
-        const moving = g.mode === 'drive' || (g.walker.speed > 0.6 && (a.get('forward').active || (pad.active && pad.safeY < - 0.3) || (g.inputs.nipple.active && g.inputs.nipple.progress > 0)))
-        if(this.free === 0 && moving) this.theta += wrap(h - this.theta) * Math.min(1, dt * (g.mode === 'drive' ? 3.2 : 2))
+        // The camera finds its own comfortable place (owner, 28 Nov night): it eases round behind whatever you steer while
+        // you move, quicker the more you head away from it, and settles behind you again after a moment standing still.
+        // A drag of your own holds it for a couple of seconds.
+        const wk = g.walker, drive = g.mode === 'drive'
+        let rate = 0
+        if(drive) rate = 3
+        else if(wk.speed > 0.6)
+        {
+            const vx = wk.velocity.x, vz = wk.velocity.z, l = Math.hypot(vx, vz) || 1
+            const ahead = (vx * - Math.sin(this.theta) + vz * - Math.cos(this.theta)) / l          // 1: straight away from the camera, -1: toward it
+            rate = 0.5 + 1.8 * Math.max(0, ahead)
+            this.idle = 0
+        }
+        else { this.idle = (this.idle || 0) + dt; if(this.idle > 2.5) rate = 0.6 }
+        if(this.free === 0 && rate) this.theta += wrap(h - this.theta) * Math.min(1, dt * rate)
         if(this.free === 0) this.phi += (PHI - this.phi) * Math.min(1, dt * 1.5)
         this.theta = wrap(this.theta)
         s.theta = this.theta; s.phi = this.phi
@@ -95,11 +105,15 @@ export class Chase
         // the walker and the truck you are in never block their own camera
         const me = g.walker.collider, body = g.mode === 'drive' ? g.physicalVehicle.chassis.physical.body : null
         const hit = w.castRay(this.ray, len, true, undefined, undefined, undefined, undefined, c => c !== me && !(body && c.parent() === body))
-        if(hit && hit.timeOfImpact < len)
-        {
-            const t = Math.max(1.4, hit.timeOfImpact - 0.35)
-            cam.copy(from).addScaledVector(dir, t)
-            if(t < 8) cam.y += Math.min(4.2, (8 - t) * 0.9)     // squeezed against a wall: rise and look down over what you control
-        }
+        // the free length: straight in when something is in the way, slowly back out once it is clear
+        const free = hit && hit.timeOfImpact < len ? Math.max(1.4, hit.timeOfImpact - 0.35) : len
+        const dt = Math.min(0.1, g.ticker.delta || 0.016)
+        this.cl = this.cl === undefined || free < this.cl ? free : this.cl + (free - this.cl) * Math.min(1, dt * 2.5)
+        const t = Math.min(len, this.cl)
+        cam.copy(from).addScaledVector(dir, t)
+        if(t < 8) cam.y += Math.min(4.2, (8 - t) * 0.9)         // squeezed against a wall: rise and look down over what you control
+        // inside the start hangar the roof is the ceiling: never up into it
+        const hg = g.hangar
+        if(hg && hg.inside && hg.roofY) cam.y = Math.min(cam.y, hg.roofY - 0.6)
     }
 }

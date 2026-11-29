@@ -985,12 +985,25 @@
     const el = document.createElement('div'); el.className = 'fly-glow'; el.style.setProperty('--x', x + 'px'); el.style.setProperty('--y', y + 'px');
     document.body.appendChild(el);
     try { sessionStorage.setItem('ob-flyin', '1'); } catch (_) {}
-    const dur = RM_OS || RM() ? 200 : 750, t0 = performance.now();
+    const dur = RM_OS || RM() ? 200 : 600, t0 = performance.now();
     const step = n => { const k = Math.min(1, (n - t0) / dur), q = k * k * (3 - 2 * k);
       el.style.setProperty('--r', (R * q).toFixed(0) + 'px'); el.style.setProperty('--f', Math.max(0, (k - 0.55) / 0.45).toFixed(3));
       if (k < 1) requestAnimationFrame(step); else location.href = a.href; };
     requestAnimationFrame(step);
   });
+  // ahead of the click: the world's code while the page is idle, its models and textures as the pointer comes to Fly in,
+  // so the world page finds them in the cache (list: world/preload.json, made by tools/make_preload.py)
+  (function warm() {
+    if (/[?&]plain=1/.test(location.search) || (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || '')))) return;
+    let list = null, did = { mod: false, asset: false };
+    const get = () => list || (list = fetch('world/preload.json').then(r => r.json()).catch(() => ({ cdn: [], modules: [], assets: [] })));
+    const link = (rel, href, extra) => { const l = document.createElement('link'); l.rel = rel; l.href = href; if (extra) Object.assign(l, extra); document.head.appendChild(l); };
+    const mods = () => { if (did.mod) return; did.mod = true; get().then(L => { L.cdn.forEach(u => link('modulepreload', u)); L.modules.forEach(u => link('modulepreload', u)); }); };
+    const assets = () => { if (did.asset) return; did.asset = true; mods(); get().then(L => L.assets.forEach(u => link('prefetch', u))); };
+    (window.requestIdleCallback || (f => setTimeout(f, 2500)))(mods, { timeout: 4000 });
+    document.addEventListener('pointerover', e => { if (e.target.closest && e.target.closest('a[href="world/index.html"]')) assets(); }, { passive: true });
+    document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('a[href="world/index.html"]')) assets(); }, { passive: true });
+  })();
   if (/[?&]plain=1/.test(location.search)) renderPlain();
   else { document.title = NAME; renderDoor(); if (/[?&]fly=1/.test(location.search)) flyIn(); }
 })();

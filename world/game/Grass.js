@@ -6,7 +6,7 @@
 import * as THREE from 'three/webgpu'
 import { uniform, attribute, positionLocal, vec2, vec3, float, sin, cos, floor, smoothstep, mix, length, max, texture, time, vec4, cameraViewMatrix } from 'three/tsl'
 import { Game } from '../engine/Game.js'
-import { R_LAND, coastR } from './Stage.js'
+import { R_LAND, coastR, HANGAR } from './Stage.js'
 
 const TE = 210                  // must match Stage.js: the terrain spans [-TE, TE] on x and z
 const RES = 384
@@ -47,6 +47,7 @@ export class Grass
                 const [ ax, az, bx, bz ] = s, dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
                 if(Math.hypot(x - ax - dx * t, z - az - dz * t) < 3.8) m = 0                          // diagonal spokes
             }
+            if(x > HANGAR.x - 14 && x < HANGAR.x + 17 && z > HANGAR.z - 14 && z < HANGAR.z + 14) m = 0     // the start hangar's floor and apron: no grass through it
             for(const bx of boxes) if(x > bx.min.x && x < bx.max.x && z > bx.min.z && z < bx.max.z) { m = 0; break }
             // patches: taller tufts here and there
             m *= 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) * Math.cos(z * 0.17 + x * 0.05))
