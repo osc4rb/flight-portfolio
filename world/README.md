@@ -201,6 +201,19 @@ kept read-only in `../vendor/folio-2025/` for reference.
     poster (a crop of `assets/world-hero.webp`, opens `world.room.poster`), the radio (a synthesized tune; the radio
     bobs) and a clock whose hands show the visitor's time. These are carved out of `room.glb` at load. The room
     camera starts at zoom 0.78 and settles out while the white fades. Words: `site.js` → `world.doors`, `world.room`.
+  - The four project doors (`interior` in `world.doors`) lead into rooms of their own: `interior-lab|garage|mission|
+    studio.glb`, stacked 80, 160, 240 and 320 m straight under the cabin's room, each visible only while you are in it
+    (the orbit camera never looks above the horizon nor steeper than about 64° down, so none shows in another's view).
+    Drawn like the room: baked vertex colours, unlit, no fog, no shadows; `Glow*` meshes are boosted for the bloom.
+    The orbit centres on the `Focus` empty and its distance scales with the room's size. Each `Thing_<key>` node is a
+    thing (`world.interiors[id].things[key]`: one-word `label`, then `project` = a `home.projects` title, its panel
+    with tag, text, chips and the CV items listed in `record`; or `page`, opened in the portal's frame through
+    `Portal.frame`). `Exit` (label `world.room.labels.exit`), Esc or Back leave through the door you came in. The
+    dive direction comes from each thing's box (face-on for flat things on a wall); Blender custom properties
+    `normal` and `fit` override it. The studio's `Face_screen` shows `assets/world-hero.webp`. A door whose interior
+    model failed to load opens its `href` page as before.
+  - The door sign is one small pill (a mono tab, the name, a small "Go in" with its E key): the owner said the entry
+    "shouldnt have the big text".
 - `Portal.js` + `portal.css`: through a door. The robot walks to the door's front and faces it; the camera blends over
   1.1 s from play to just behind and above its head, the lens opening 25° → 50°; the door swings 100° in round a hinge
   found from the model (the side away from `knob`); a light card fills the doorway (the `dark` backing hidden) and a
@@ -210,6 +223,9 @@ kept read-only in `../vendor/folio-2025/` for reference.
   cards come in as it fades. Out: Esc, the back button, `portal-close` from the page, or browser Back: a 0.28 s
   white flash, you stand at the door facing out, the camera eases back and the door shuts. No text at any point.
   `busy` and `open` are public; markers and the minimap hide while either is true. Reduced motion: no camera move.
+  `frame(url, title, back)` opens a page over a room you are in (white in, the page, white out); Esc, its back button
+  (reading `back` meanwhile), `portal-close` or browser Back close only that page, and it resolves once closed.
+  The back button sits bottom left over pages from other sites (portal.css), so it never covers their logo.
   Tick order 5. While a frame is open the island renders 1 frame in 30 and its sound is suspended.
 - `place.html?id=<id>`: the places behind doors 6–9 (RF lab, garage, mission control, studio). One template; palette
   and content from `site.js` → `world.destinations` (project titles, record leads, bench titles, the ADS-B pipeline,
@@ -334,6 +350,15 @@ multiplies it in.
   screens and a radome, a studio with ARIA's hologram), each with `Panel`, `knob`, `Inside` and `Glow*` parts, by
   `tools/blender-scripts/bake_places.py`:
   `tools/blender/blender-4.5.17-windows-x64/blender.exe -b --factory-startup -P tools/blender-scripts/bake_places.py -- world/models`
+- `interior-lab.glb` (2.1 MB) and `interior-mission.glb` (2.5 MB), by `tools/blender-scripts/interior_lab_mission.py`;
+  `interior-garage.glb` (1.6 MB) and `interior-studio.glb` (2.2 MB), by `tools/blender-scripts/interior_garage_studio.py`.
+  About 8 x 6 m round the origin, floor top at y 0, walls at the back (−z) and left (−x), open toward +x/+z; Cycles
+  light baked into COLOR_0, one white material, no normals. Nodes: `Thing_<key>` (lab monitor, rack, board · garage
+  drone, bench, board · mission console, wall, board · studio desk, screen, board), `Exit`, `Focus`. Rebuild:
+  `blender -b --factory-startup -P tools/blender-scripts/interior_lab_mission.py -- world/models [lab mission]`
+  (env `INT_SAMPLES`, `INT_PREVIEW=<dir>`, `INT_EXPO_LAB|MISSION`) and
+  `blender -b --factory-startup -P tools/blender-scripts/interior_garage_studio.py -- world/models [garage studio]`
+  (env `INTERIOR_SAMPLES`, `INTERIOR_PREVIEW=<dir>`, `GARAGE_|STUDIO_EXPOSURE`, `_FILL`). About 10 min per room.
 - `arch.glb` (1.3 MB): a unit sea arch (radius 1, tube 0.2, legs thickened like `Course.js`'s collision shape),
   painted rock and moss, scaled to each arch
 

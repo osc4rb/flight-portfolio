@@ -225,18 +225,40 @@ window.FLIGHT_SITE = {
     // The one without href is the cabin: it leads into the room. The others open a page: frame: true opens it inside the
     // world (the white light, then the page); frame: false leaves the world (github.com refuses to be framed).
     // href is relative to world/index.html. place.html?id=<id> draws world.destinations[id].
+    // interior: "<id>" leads into that 3D room (world.interiors[id], models/interior-<id>.glb); href is the fallback.
     doors: [
       { id: "room",    tab: "Door 1", name: "My room",          label: "Room",    go: "Go in", color: "#f2c94c" },
       { id: "bullets", tab: "Door 2", name: "Falcon Bullets",   label: "Bullets", go: "Go in", color: "#5fb3cf", href: "https://osc4rb.github.io/squad-tools/bullets/", frame: true },
-      { id: "matcher", tab: "Door 3", name: "Coaching matcher", label: "Matcher", go: "Go in", color: "#9fe0b7", href: "https://github.com/osc4rb/martinson-coaching-match", frame: false },
+      { id: "matcher", tab: "Door 3", name: "Coaching matcher", label: "Matcher", go: "Go in", color: "#9fe0b7", href: "place.html?id=matcher", frame: true },
       { id: "cs37",    tab: "Door 4", name: "CS-37 site",       label: "CS-37",   go: "Go in", color: "#ef8a6f", href: "https://osc4rb.github.io/squad-tools/", frame: true },
       { id: "hangar",  tab: "Door 5", name: "Hangar",           label: "Hangar",  go: "Go in", color: "#f2c230", href: "hangar.html", frame: true },
-      { id: "lab",     tab: "Door 6", name: "RF lab",           label: "Lab",     go: "Go in", color: "#b6f04a", href: "place.html?id=lab", frame: true },
-      { id: "garage",  tab: "Door 7", name: "Garage",           label: "Garage",  go: "Go in", color: "#e5373b", href: "place.html?id=garage", frame: true },
-      { id: "mission", tab: "Door 8", name: "Mission control",  label: "Mission", go: "Go in", color: "#3f6fe0", href: "place.html?id=mission", frame: true },
-      { id: "studio",  tab: "Door 9", name: "Studio",           label: "Studio",  go: "Go in", color: "#ff4fd8", href: "place.html?id=studio", frame: true },
+      { id: "lab",     tab: "Door 6", name: "RF lab",           label: "Lab",     go: "Go in", color: "#b6f04a", href: "place.html?id=lab", frame: true, interior: "lab" },
+      { id: "garage",  tab: "Door 7", name: "Garage",           label: "Garage",  go: "Go in", color: "#e5373b", href: "place.html?id=garage", frame: true, interior: "garage" },
+      { id: "mission", tab: "Door 8", name: "Mission control",  label: "Mission", go: "Go in", color: "#3f6fe0", href: "place.html?id=mission", frame: true, interior: "mission" },
+      { id: "studio",  tab: "Door 9", name: "Studio",           label: "Studio",  go: "Go in", color: "#ff4fd8", href: "place.html?id=studio", frame: true, interior: "studio" },
     ],
-    // the places behind doors 6-9 (world/place.html?id=<id>). Each picks its content by title or lead from this file:
+    // the 3D rooms behind doors 6-9 (world/game/Room.js): each thing's one-word hover label, and what a click opens:
+    // project = a home.projects title (its panel), page = a page in the world's frame (relative to world/index.html),
+    // record = home.sections item leads added to the project panel; the way out uses room.labels.exit
+    interiors: {
+      lab: { title: "RF lab", things: {
+        monitor: { label: "ADS-B",      project: "ADS-B position verification" },
+        rack:    { label: "Navigation", project: "Satellite navigation without GPS" },
+        board:   { label: "Lab",        page: "place.html?id=lab" } } },
+      garage: { title: "Garage", things: {
+        drone:   { label: "Drone",      project: "Drone flight-data logger" },
+        bench:   { label: "Logger",     project: "Drone flight-data logger", record: [ "NASA University Leadership Initiative, Task 1B." ] },
+        board:   { label: "Garage",     page: "place.html?id=garage" } } },
+      mission: { title: "Mission control", things: {
+        console: { label: "SUITS",      project: "Spacesuit AR display" },
+        wall:    { label: "Mission",    page: "place.html?id=mission" },
+        board:   { label: "NASA",       page: "place.html?id=mission" } } },
+      studio: { title: "Studio", things: {
+        desk:    { label: "ARIA",       project: "ARIA" },
+        screen:  { label: "Island",     project: "The island" },
+        board:   { label: "Studio",     page: "place.html?id=studio" } } },
+    },
+    // the places behind doors 3 and 6-9 (world/place.html?id=<id>). Each picks its content by title or lead from this file:
     // projects = home.projects titles, record = home.sections item leads, bench = matrix.items titles,
     // pipeline: true = the ADS-B detection pipeline (flagships.feature), links = real outside pages.
     // Palettes after the real spaces:
@@ -244,7 +266,12 @@ window.FLIGHT_SITE = {
     //   garage  a mechanic's garage: painted block wall, sealed concrete, tool-chest red (Pantone 186 C, #C8102E)
     //   mission mission control: NASA blue #0B3D91 deepened for the room, NASA red #FC3D21 (NASA graphics standards)
     //   studio  ARIA's own studio: the tokens of ARIA's theme.css (--bg #070b12, --core #4fe3ff, --text #b8c7d9)
+    //   matcher the door's own mint (#9fe0b7) on a dark green-grey
     destinations: {
+      matcher: { title: "Coaching matcher",
+        palette: { bg: "#0f1a16", panel: "#16241f", line: "#2a3d35", ink: "#e8f3ee", mu: "#93aaa0", ac: "#9fe0b7" },
+        projects: [ "Honors coaching matcher" ],
+        links: [ { label: "GitHub", href: "https://github.com/osc4rb/martinson-coaching-match" } ] },
       lab: { title: "RF lab",
         palette: { bg: "#111416", panel: "#1b2329", line: "#2e3b44", ink: "#e6ecee", mu: "#94a3ab", ac: "#b6f04a" },
         projects: [ "ADS-B position verification", "Satellite navigation without GPS" ],
@@ -272,11 +299,19 @@ window.FLIGHT_SITE = {
     returned: "Back on the island",
     // the jet's messages (world/game/Jet.js); crash: the reason, then `back`
     jet: {
-      enter: "Hold W to roll, past 100 kt W lifts off · Shift afterburner",
-      up: "Wheels up · E bails out",
-      down: "Touchdown · B brakes",
+      enter: "W throttle · Shift boost",
+      up: "E bails out",
+      down: "B brakes",
       back: "Back to the hangar",
       crash: { runway: "Ran off the runway", crashed: "Crashed", splash: "Splashdown", rock: "Hit the rock" },
+    },
+    // what E does (world/game/Modes.js): the prompt by the truck, jet and computer, getting out, the five people
+    // (talk/read, then their title), and the toast when you get in the truck
+    prompts: {
+      truck: "Drive the truck", jet: "Fly the jet", computer: "Use the computer",
+      getOut: "Get out", climbOut: "Climb out", bailOut: "Bail out",
+      talk: "Talk", read: "Read",
+      drive: "W/S drive · A/D steer · Shift boost · Space jump · E gets out",
     },
     // the browser tab's scrolling title (world/game/TabTitle.js, after Bruno's Title.js); remove it to keep the page title
     title: { name: "Oscar", foot: "🚶", drive: "🛻", fly: "✈️", glide: "🪂", tree: "🌳" },
@@ -284,7 +319,7 @@ window.FLIGHT_SITE = {
     // `home` whose lead is in `papers`
     room: {
       back: "← Back", backTitle: "Back to the island (Esc)", panelBack: "Back", screenBack: "← Back",
-      labels: { computer: "CV", board: "Projects", shelf: "Papers", phone: "Contact", laptop: "Building", trophy: "Honors", jet: "Aerospace", poster: "The island", radio: "Radio" },
+      labels: { computer: "CV", board: "Projects", shelf: "Papers", phone: "Contact", laptop: "Building", trophy: "Honors", jet: "Aerospace", poster: "The island", radio: "Radio", exit: "Exit" },
       // the home.projects title the poster opens
       poster: "The island",
       papers: [

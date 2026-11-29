@@ -501,11 +501,64 @@ export class Portal
         })
     }
 
+    // a page over a room you are in (Room.js): white in, the page, and Esc, its back button, portal-close or the
+    // browser's back close only the page (white out); resolves once it has closed. The door you came in stays the
+    // target, the person and the camera stay where they are. `back`: the back button's words while it shows.
+    async frame(url, title, back)
+    {
+        if(this.busy || this.open || !this.target) return
+        const reduce = this.reduced(), white = k => this.light(k, Math.hypot(innerWidth, innerHeight) * 1.4, innerWidth / 2, innerHeight / 2, k)
+        this.busy = true; this.popped = false
+        this.classes(true)
+        this.play('flash')
+        await this.run(reduce ? 0.15 : 0.35, k => white(k * k))
+        white(1)
+        this.backLabel(back)
+        await this.showFrame(url, title)
+        await this.run(reduce ? 0.3 : 0.7, k => white(1 - outQuad(k)))
+        this.light(0, 0, 0, 0, 0)
+        this.pauseWorld(true)
+        if(this.iframe) { this.iframe.focus(); try { this.iframe.contentWindow.postMessage({ type: 'portal-shown', id: this.target.id }, '*') } catch(e) {} }
+        this.classes(true, true)
+        this.busy = false
+        await new Promise(resolve =>
+        {
+            this.closing = resolve
+            if(this.popped) { this.popped = false; this.exit({ popped: true }) }
+        })
+    }
+
+    // the page frame() opened: white, the page gone, white out; you are where you were before it
+    async closePage(o = {})
+    {
+        const done = this.closing; this.closing = null
+        this.busy = true
+        const reduce = this.reduced(), white = k => this.light(k, Math.hypot(innerWidth, innerHeight) * 1.4, innerWidth / 2, innerHeight / 2, k)
+        this.pauseWorld(false)
+        this.play('flash')
+        await this.run(reduce ? 0.15 : 0.28, k => white(outQuad(k)))
+        white(1)
+        this.open = false
+        this.frameEl.classList.remove('on')
+        if(this.iframe) { this.iframe.remove(); this.iframe = null }
+        if(!o.popped && history.state && history.state.portal) try { history.back() } catch(e) {}
+        this.backLabel()
+        this.classes(true, false)
+        await this.run(reduce ? 0.3 : 0.6, k => white(1 - outQuad(k)))
+        this.light(0, 0, 0, 0, 0)
+        this.classes(false, false)
+        this.busy = false
+        done && done()
+    }
+
+    backLabel(text) { this.backEl.firstChild.textContent = text || this.words.back || '' }
+
     // ---------------------------------------------------------------- out
     async exit(o = {})
     {
         const g = this.game, d = this.target
         if(this.busy) return
+        if(this.closing && !o.outside) return this.closePage(o)
         if(!d) { if(o.outside) try { await o.outside() } catch(e) { console.error('portal outside', e) } return }
         if(!this.open && !o.outside) return
         this.busy = true
@@ -586,6 +639,7 @@ export class Portal
     {
         this.anims.length = 0
         this.leaving = false
+        if(this.closing) { const c = this.closing; this.closing = null; this.backLabel(); c() }
         this.popped = false
         this.pauseWorld(false)
         if(this.iframe) { this.iframe.remove(); this.iframe = null }

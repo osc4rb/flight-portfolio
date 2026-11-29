@@ -11,7 +11,12 @@
      through Desk.js), the board (projects), the shelf (papers), the laptop (what I build), the trophy (honours), the
      model jet (the flight work), the poster (this island), the phone (contact); the radio plays; the clock keeps
      your time. Esc or Back goes out again, through the same door.
-   Words: site.js → world.room and world.doors. */
+   - the four project doors (site.js → world.doors, `interior`) lead into rooms of their own: the lab, the garage,
+     mission control and the studio (interior-<id>.glb), each straight under the cabin's room and shown like it (baked
+     light drawn unlit, a fixed orbit camera around its `Focus`). Their `Thing_<key>` nodes are the things you can use:
+     a click dives in and opens the project (site.js → world.interiors[id].things[key].project, from home.projects)
+     or a page in the portal's frame (`page`); the `Exit` door, Esc or Back goes out the door you came in.
+   Words: site.js → world.room, world.doors and world.interiors. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { label } from './Stations.js'
@@ -19,6 +24,12 @@ import { HIDDEN_SPOTS } from './Stage.js'
 
 const ROOM = new THREE.Vector3(- 91.5, - 400, - 107)                // far under the island: never in view from it
 const FOV = 30
+const ROOM_VIEW = { dist: 7.5, half: 3.9 }                          // the room (4.8 x 4.2 m): nearest orbit distance, half the width to fit
+const ROOM_BG = [ '#161314', '#0c0b0b' ]                            // the dark void the measured rooms float on
+// the rooms behind the project doors (interior-<id>.glb, about 8 x 6 m), in this order, each STEP m under the one
+// before it: the orbit cameras never look above the horizon nor steeper than about 64° down, so none shows another
+const INTERIORS = [ 'lab', 'garage', 'mission', 'studio' ]
+const STEP = 80
 const CABIN = { x: HIDDEN_SPOTS.cabin[0], z: HIDDEN_SPOTS.cabin[1], yaw: Math.PI / 4, scale: 1.4 }   // out in the hills, found by exploring
 const HANGAR_DOOR = HIDDEN_SPOTS.hangarDoor || [ - 18, - 89.4, 0 ]  // the hangar page's side door, on the hangar's back wall
 const DOORWAY = { scale: 1.05, yaw: Math.PI / 4 }
@@ -60,11 +71,14 @@ const CARVE = [
 ]
 const CLOCK = new THREE.Vector3(- 0.12, 2.2, - 2.0535)              // the clock's face, just in front of it
 const POSTER = { at: [ - 0.12, 1.55, - 2.078 ], size: [ 0.32, 0.46 ], src: '../assets/world-hero.webp', crop: [ 0.566, 0.348 ] }
+// the studio's big screen (interior-studio.glb's Face_screen, UVs 0..1): the island's render, the crop it was baked with
+const SCREEN = { node: 'Face_screen', src: POSTER.src, repeat: [ 0.5, 0.5625 ], offset: [ 0.47, 0.1875 ] }
 // the radio's tune: a slow pentatonic phrase (Hz, beats)
 const TUNE = [ [ 392, 1 ], [ 440, 1 ], [ 523, 2 ], [ 440, 1 ], [ 392, 1 ], [ 330, 2 ], [ 294, 1 ], [ 330, 1 ], [ 392, 2 ], [ 330, 1 ], [ 294, 1 ], [ 262, 2 ] ]
 const BEAT = 0.34
 
 const Y = new THREE.Vector3(0, 1, 0), SPIN = new THREE.Quaternion()   // scratch for the places' animations, reused every frame
+const M4 = new THREE.Matrix4(), DIR = new THREE.Vector3(), ORBIT = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }   // scratch for the room's camera, every frame
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(- 2 * t + 2, 3) / 2
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -75,9 +89,11 @@ export class Room
     {
         const g = this.game = Game.getInstance(), W = g.site.world || {}
         this.words = W.room || {}
-        this.state = 'off'                  // off | orbit | dive | panel | back | desk
+        this.state = 'off'                  // off | orbit | dive | panel | page | back | desk
         this.doors = []
-        this.things = []
+        this.things = []                    // the things of the room you are in (the cabin's until you go in)
+        this.spaces = {}                    // room (the cabin's) and the interiors, by id
+        this.space = null                   // the one you are in
         this.anim = []                      // the places' small animations
         this.drag = { x: 0, y: 0, tx: 0, ty: 0, zoom: 1, tz: 1 }
         this.center = ROOM.clone().add(new THREE.Vector3(0, 1.05, 0))
@@ -85,6 +101,7 @@ export class Room
         this.cam = cam => this.camera(cam)
         this.setDoors(W.doors || [])
         this.setRoom()
+        INTERIORS.forEach((id, i) => this.setInterior(id, i, W))
         this.setUi()
         this.setPointer()
         g.ticker.events.on('tick', () => this.update(), 998)
@@ -249,8 +266,103 @@ export class Room
             const box = new THREE.Box3(); meshes.forEach(m => box.expandByObject(m))
             const tag = L[T.id] ? label(L[T.id], '#f2c94c') : null
             if(tag) { tag.scale.multiplyScalar(0.3); tag.position.set((box.min.x + box.max.x) / 2, box.max.y + 0.28, (box.min.z + box.max.z) / 2); tag.visible = false; g.scene.add(tag) }
-            this.things.push({ ...T, meshes, box, tag, glow: [], amount: 0 })
+            this.things.push({ ...T, meshes, box, tag, lift: 0.28, glow: [], amount: 0 })
         }
+        this.spaces.room = { id: 'room', cabin: true, obj: room, center: this.center.clone(), things: this.things, view: ROOM_VIEW, bg: ROOM_BG.map(c => new THREE.Color(c)), anim: [] }
+    }
+
+    // ---------------------------------------------------------------- the rooms behind the project doors
+    // interior-<id>.glb, built in metres around its origin (floor top at 0, open toward +z and +x like the room):
+    // 'Thing_<key>' for each thing you can use, 'Exit' (the way out), 'Focus' (the orbit's centre, about 1 m up)
+    setInterior(id, i, W)
+    {
+        const g = this.game, src = g.stage.models['interior-' + id]; if(!src) return
+        const I = (W.interiors || {})[id] || {}, T = I.things || {}, L = this.words.labels || {}
+        const door = (W.doors || []).find(d => d.interior === id) || (W.doors || []).find(d => d.id === id) || {}
+        const color = door.color || '#f2c94c'
+        const obj = src.scene.clone(true)
+        obj.name = 'interior-' + id
+        obj.position.copy(ROOM).add(new THREE.Vector3(0, - STEP * (i + 1), 0))
+        // the light is baked into the vertex colours, as in the room: unlit, no shadows, no fog, no tone mapping
+        obj.traverse(c => { if(c.isMesh) this.unlit(c) })
+        const face = obj.getObjectByName(SCREEN.node)
+        if(face && face.isMesh && face.geometry.attributes.uv)
+        {
+            const tex = new THREE.TextureLoader().load(SCREEN.src); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false
+            tex.repeat.set(...SCREEN.repeat); tex.offset.set(...SCREEN.offset)
+            face.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); face.material.fog = false
+        }
+        obj.visible = false                                               // only while you are in it
+        g.scene.add(obj)
+        obj.updateMatrixWorld(true)
+
+        const all = new THREE.Box3().setFromObject(obj), size = all.getSize(new THREE.Vector3())
+        const focus = obj.getObjectByName('Focus')
+        const center = focus ? focus.getWorldPosition(new THREE.Vector3()) : all.getCenter(new THREE.Vector3()).setY(obj.position.y + 1)
+        const s = Math.max(1, (size.x + size.z) / 9)                       // the room is 4.8 + 4.2 m across
+        const tint = new THREE.Color(color)
+        const S = this.spaces[id] = {
+            id, obj, center, title: I.title || door.name || '', color, things: [], anim: [],
+            view: { dist: ROOM_VIEW.dist * s, half: ROOM_VIEW.half * s },
+            bg: [ new THREE.Color(ROOM_BG[0]).lerp(tint, 0.035),new THREE.Color(ROOM_BG[1]) ],
+        }
+        const eye = this.orbitDir(0, 0).multiplyScalar(S.view.dist).add(center)   // where the camera starts
+        const add = (thing, node, text) =>
+        {
+            const box = new THREE.Box3().setFromObject(node); if(box.isEmpty()) return
+            const tag = text ? label(text, color) : null
+            if(tag) { tag.scale.multiplyScalar(0.3 * s); tag.position.set((box.min.x + box.max.x) / 2, box.max.y + 0.28 * s, (box.min.z + box.max.z) / 2); tag.visible = false; g.scene.add(tag) }
+            S.things.push({ ...thing, meshes: [ node ], box, tag, lift: 0.28 * s, glow: [], amount: 0, ...this.facing(node, box, eye) })
+        }
+        for(const key of Object.keys(T))
+        {
+            const node = obj.getObjectByName('Thing_' + key), def = T[key] || {}
+            if(node) add({ id: key, def }, node, def.label)
+        }
+        const exit = obj.getObjectByName('Exit')
+        if(exit) add({ id: 'exit', exit: true }, exit, I.exit || L.exit)
+        // what moves: props spin, anything named Spin* turns slowly, Blink* blinks
+        obj.traverse(c =>
+        {
+            const n = c.name || ''
+            if(/^Prop/.test(n)) S.anim.push({ obj: c, kind: 'prop', y: c.rotation.y, k: S.anim.length % 2 ? 1 : - 1 })
+            else if(/^Spin/.test(n)) S.anim.push({ obj: c, kind: 'spin', y: c.rotation.y })
+            else if(/^Blink/.test(n) && c.isMesh && c.material && c.material.color) S.anim.push({ obj: c, kind: 'blink', col: c.material.color.clone() })
+        })
+    }
+
+    // an interior's mesh drawn like the room: its baked vertex colours (or its colour, texture or glow) unlit
+    unlit(c)
+    {
+        const one = o =>
+        {
+            o = o || {}
+            const vc = !!c.geometry.attributes.color, glow = /Glow/.test(c.name) || /Glow/.test((c.parent && c.parent.name) || '')
+            const m = new THREE.MeshBasicMaterial({ vertexColors: vc, map: o.map || null, toneMapped: false, transparent: !!o.transparent, opacity: o.opacity === undefined ? 1 : o.opacity, side: o.side === undefined ? THREE.FrontSide : o.side })
+            if(!vc && o.color) m.color.copy(o.color)
+            const e = o.emissive, lit = e && e.r + e.g + e.b > 0.01
+            if(lit && !o.map) m.color.copy(e).multiplyScalar(Math.max(1, o.emissiveIntensity || 1))
+            if(glow || lit) m.color.multiplyScalar(/Glass/.test(c.name) ? 0.9 : 1.5)           // bright enough for the bloom
+            m.fog = false
+            return m
+        }
+        c.material = Array.isArray(c.material) ? c.material.map(one) : one(c.material)
+        c.userData.keepMaterial = true; c.castShadow = c.receiveShadow = false
+    }
+
+    // how the camera dives at a thing: straight at the face of something flat on a wall, from above the camera's side
+    // for anything else. glTF extras (Blender custom properties) `normal` [x, y, z] and `fit` (m) override it.
+    facing(node, box, eye)
+    {
+        const u = node.userData || {}, c = box.getCenter(new THREE.Vector3()), d = box.getSize(new THREE.Vector3())
+        const to = eye.clone().sub(c)
+        let normal, fit
+        if(d.z < d.x * 0.35) { normal = [ 0, 0.12, Math.sign(to.z) || 1 ]; fit = Math.max(d.x, d.y) * 1.05 }
+        else if(d.x < d.z * 0.35) { normal = [ Math.sign(to.x) || 1, 0.12, 0 ]; fit = Math.max(d.z, d.y) * 1.05 }
+        else { to.y = 0; to.normalize(); normal = [ to.x, 0.6, to.z ]; fit = Math.max(d.x, d.y, d.z) * 0.9 }
+        if(Array.isArray(u.normal) && u.normal.length === 3) normal = u.normal.map(Number)
+        if(Number(u.fit) > 0) fit = Number(u.fit)
+        return { normal, fit: Math.max(0.3, fit) }
     }
 
     // move the triangles of `src` inside C.box (room metres) into a mesh of their own, named C.id, with its origin at
@@ -375,7 +487,7 @@ export class Room
     // called by Modes.start, after Look converted the materials: each thing gets its own copy to glow with
     start()
     {
-        for(const t of this.things)
+        for(const S of Object.values(this.spaces)) for(const t of S.things)
             for(const m of t.meshes) m.traverse(c => { if(c.isMesh && c.material && (c.material.emissive || c.material.isMeshBasicMaterial)) { c.material = c.material.clone(); t.glow.push({ m: c.material, base: c.material.color ? c.material.color.clone() : null }) } })
     }
 
@@ -419,12 +531,16 @@ export class Room
         const g = this.game, P = g.portal
         // on foot only: a door clicked from the truck (Juice runs it from any distance) would pull the camera to it
         if(!d || g.mode !== 'foot' || this.state !== 'off' || this.busy || (P && (P.busy || P.open))) return
+        if(d.room && !this.spaces.room) return                            // room.glb did not load: the cabin's door stays shut
         this.sign(null); g.hud.prompt(null)
         const leave = () => { this.through(d); history.replaceState(null, '', '#from-' + d.id); location.href = d.href }
         const o = { id: d.id, name: d.name, door: d.anchor || d.obj, front: d.front.clone(), color: d.color || '#f2c94c' }
-        if(d.room) o.inside = async () => this.enter()
+        // a project door with a room of its own goes into it; without its model it opens its page (href) as before
+        const into = d.room ? 'room' : d.interior && this.spaces[d.interior] ? d.interior : null
+        if(into) o.inside = async () => { this.enter(into); if(!d.room) this.through(d) }
         else { o.url = d.href; o.frame = !!d.frame; if(!d.frame) o.navigate = leave }
-        if(!P) { if(d.room) { g.modes.lock(true); this.enter() } else leave(); return }
+        this.came = d                                                     // the door you go back out of (not this.door: a method)
+        if(!P) { if(into) { g.modes.lock(true); o.inside() } else leave(); return }
         this.busy = true
         Promise.resolve(P.enter(o)).then(() => { if(P.open && P.target && P.target.id === d.id) this.through(d) })
             .catch(e => console.error('door', e)).finally(() => { this.busy = false })
@@ -450,10 +566,15 @@ export class Room
     }
 
     // ---------------------------------------------------------------- in and out
-    // at full white: the room's camera, light and background take over
-    enter()
+    // at full white: the room's camera, light and background take over (id: 'room', the cabin's, or an interior)
+    enter(id = 'room')
     {
-        const g = this.game, v = g.view
+        const g = this.game, v = g.view, S = this.spaces[id] || this.spaces.room; if(!S) return
+        if(this.space && this.space !== S && !this.space.cabin) this.space.obj.visible = false
+        this.space = S; this.things = S.things; this.center.copy(S.center)
+        S.obj.visible = true
+        for(const t of S.things) { if(t.tag) t.tag.visible = false }
+        this.hover = null
         this.state = 'orbit'
         this.fov = v.camera.fov
         this.drag.x = this.drag.tx = 0; this.drag.y = this.drag.ty = 0; this.drag.tz = 1
@@ -461,11 +582,11 @@ export class Room
         g.walker.setActive(false)
         g.modes.lock(true)
         g.cameraOverride = this.cam
-        this.sunAt = ROOM
-        this.bg = [ new THREE.Color('#161314'), new THREE.Color('#0c0b0b') ]   // the dark void the measured rooms float on
+        this.sunAt = S.obj.position
+        this.bg = S.bg.map(c => c.clone())       // the dark void the measured rooms float on
         this.hud.classList.add('in-room')
         this.back.hidden = false
-        g.achievements && g.achievements.unlock('room')
+        if(S.cabin) g.achievements && g.achievements.unlock('room')
     }
 
     close()
@@ -490,12 +611,21 @@ export class Room
         this.hud.classList.remove('in-room')
         this.back.hidden = true
         this.music(false)
+        const S = this.space
+        // nothing left glowing (the tick stops once you are out): back to the baked colours
+        if(S) for(const t of S.things)
+        {
+            if(t.tag) t.tag.visible = false
+            t.amount = 0
+            for(const { m, base } of t.glow) { if(m.emissive) m.emissiveIntensity = 0; else if(base) m.color.copy(base) }
+        }
+        if(S && !S.cabin) S.obj.visible = false
     }
 
-    // without Portal.js: straight out to the cabin's door
+    // without Portal.js: straight out to the door you came in
     out()
     {
-        const g = this.game, d = this.doors.find(x => x.room); if(!d) return
+        const g = this.game, d = this.came || this.doors.find(x => x.room); if(!d) return
         g.walker.setActive(true)
         g.walker.moveTo(d.front.clone().add(new THREE.Vector3(Math.sin(d.face), 0, Math.cos(d.face)).multiplyScalar(1.2)).setY(d.front.y + 1.2), d.face)
         g.modes.lock(false)
@@ -537,11 +667,12 @@ export class Room
 
     pick()
     {
-        if(this.state !== 'orbit' || !this.pointer || !this.room) { this.setHover(null); return }
+        const S = this.space
+        if(this.state !== 'orbit' || !this.pointer || !S) { this.setHover(null); return }
         const r = this.game.canvasElement.getBoundingClientRect()
         this.ndc.set((this.pointer.clientX - r.left) / r.width * 2 - 1, - (this.pointer.clientY - r.top) / r.height * 2 + 1)
         this.ray.setFromCamera(this.ndc, this.game.view.camera)
-        const hits = this.ray.intersectObject(this.room, true)
+        const hits = this.ray.intersectObject(S.obj, true)
         let best = null
         for(const h of hits)
         {
@@ -563,16 +694,18 @@ export class Room
 
     use(t)
     {
-        const g = this.game
+        const g = this.game, S = this.space || {}
         this.setHover(null)
-        if(t.id === 'computer')
+        if(t.exit) { this.close(); return }
+        if(!S.cabin && !this.action(t)) return
+        if(S.cabin && t.id === 'computer')
         {
             if(!this.screen) return
             this.state = 'desk'; this.back.hidden = true
             g.desk.use({ screen: this.screen, scale: 0.5, backLabel: this.words.screenBack, back: () => { this.state = 'orbit'; g.cameraOverride = this.cam; this.back.hidden = false } })
             return
         }
-        if(t.id === 'radio') { this.music(!this.radio.on); return }
+        if(S.cabin && t.id === 'radio') { this.music(!this.radio.on); return }
         this.current = t
         this.from = this.orbitPose(); this.to = this.pose(t)
         this.state = 'dive'; this.t = 0; this.back.hidden = true
@@ -587,9 +720,65 @@ export class Room
         this.game.sound && this.game.sound.tick()
     }
 
+    // an interior's thing: 'project' (its home.projects entry is there), else 'page', else nothing to do
+    action(t)
+    {
+        const d = t && t.def; if(!d) return null
+        if(d.project && this.project(d.project)) return 'project'
+        return d.page ? 'page' : null
+    }
+
+    project(title) { return ((this.game.site.home || {}).projects || []).find(p => p.title === title) || null }
+
+    // an interior's project: its tag, its text, its chips, the CV items listed in `record`, and its link
+    projectPanel(t)
+    {
+        const g = this.game, H = g.site.home || {}, d = t.def || {}, p = this.project(d.project); if(!p) return false
+        const items = []
+        if(p.tag) items.push({ sub: p.tag })
+        items.push({ lead: '', text: p.text || '' })
+        if(p.chips && p.chips.length) items.push({ sub: p.chips.join(' · ') })
+        const all = (H.sections || []).flatMap(s => s.items || [])
+        for(const lead of [].concat(d.record || [])) { const it = all.find(i => i.lead === lead); if(it) items.push(it) }
+        if(p.href)
+        {
+            const out = /^https?:/.test(p.href)
+            items.push({ lead: p.href.replace(/^https?:\/\//, '').replace(/\/$/, ''), href: out ? p.href : '../' + p.href })
+        }
+        g.hud.panel({ id: 'projects', title: p.title, plain: true, items }, (this.space && this.space.color) || '#f2c94c', this.words.panelBack)
+        return true
+    }
+
+    // an interior's page, in the portal's frame; the camera comes back out when it closes
+    page(t)
+    {
+        const url = t.def && t.def.page
+        this.back.hidden = true
+        Promise.resolve(url ? this.openPage(url, (this.space && this.space.title) || t.def.label || '') : null)
+            .catch(e => console.error('room page', e))
+            .finally(() =>
+            {
+                if(this.state !== 'page') return
+                this.state = 'back'; this.t = 0
+                this.game.modes.lock(true)
+                this.game.canvasElement.focus && this.game.canvasElement.focus()
+            })
+    }
+
+    // the page in Portal.js's frame (white in, the page; Esc or its back button closes only the page, white out);
+    // resolves once it has closed. The back button says room.back while you are in a room.
+    openPage(url, title)
+    {
+        const P = this.game.portal
+        if(P && P.frame && P.target) return P.frame(url, title, this.words.back)
+        window.open(url, '_blank', 'noopener')
+        return Promise.resolve()
+    }
+
     // the panel for a thing, from site.js
     panel(t)
     {
+        if(this.space && !this.space.cabin) return this.projectPanel(t)
         const g = this.game, S = g.site, H = S.home || {}, L = this.words.labels || {}, back = this.words.panelBack, W = S.world || {}
         const project = p => ({ when: p.tag, lead: p.title + '.', text: p.text, href: p.href ? (/^https?:/.test(p.href) ? p.href : '../' + p.href) : '' })
         const section = id => (H.sections || []).find(s => s.id === id) || {}
@@ -631,13 +820,22 @@ export class Room
     }
 
     // ---------------------------------------------------------------- camera
-    orbitPose()
+    // from the orbit's centre toward the camera: the play camera's corner (+x, +z), nudged by the drag
+    orbitDir(dx, dy, out = new THREE.Vector3())
+    {
+        const th = Math.PI / 4 + dx, ph = 0.46 + dy
+        return out.set(Math.sin(th) * Math.cos(ph), Math.sin(ph), Math.cos(th) * Math.cos(ph))
+    }
+
+    // out: a pose to fill (the camera passes its scratch every frame); a new one otherwise
+    orbitPose(out = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() })
     {
         const g = this.game, asp = g.viewport.width / g.viewport.height, tan = Math.tan(FOV * Math.PI / 360), D = this.drag
-        const dist = Math.max(7.5, 3.9 / (tan * asp)) * D.zoom              // the room is 4.8 x 4.2 m
-        const th = Math.PI / 4 + D.x, ph = 0.46 + D.y
-        const pos = this.center.clone().add(new THREE.Vector3(Math.sin(th) * Math.cos(ph), Math.sin(ph), Math.cos(th) * Math.cos(ph)).multiplyScalar(dist))
-        return { pos, quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(pos, this.center, new THREE.Vector3(0, 1, 0))) }
+        const V = (this.space && this.space.view) || ROOM_VIEW
+        const dist = Math.max(V.dist, V.half / (tan * asp)) * D.zoom         // the room is 4.8 x 4.2 m; the interiors scale it
+        out.pos.copy(this.center).add(this.orbitDir(D.x, D.y, DIR).multiplyScalar(dist))
+        out.quat.setFromRotationMatrix(M4.lookAt(out.pos, this.center, Y))
+        return out
     }
 
     pose(t)
@@ -656,15 +854,16 @@ export class Room
 
     camera(cam)
     {
-        let p
         if(this.state === 'dive' || this.state === 'back')
         {
-            const k = ease(Math.min(1, this.t)), a = this.state === 'dive' ? this.from : this.to, b = this.state === 'dive' ? this.to : this.orbitPose()
-            p = { pos: a.pos.clone().lerp(b.pos, k), quat: a.quat.clone().slerp(b.quat, k) }
+            const k = ease(Math.min(1, this.t)), a = this.state === 'dive' ? this.from : this.to, b = this.state === 'dive' ? this.to : this.orbitPose(ORBIT)
+            cam.position.copy(a.pos).lerp(b.pos, k); cam.quaternion.copy(a.quat).slerp(b.quat, k)
         }
-        else if(this.state === 'panel') p = this.to
-        else p = this.orbitPose()
-        cam.position.copy(p.pos); cam.quaternion.copy(p.quat)
+        else
+        {
+            const p = this.state === 'panel' || this.state === 'page' ? this.to : this.orbitPose(ORBIT)
+            cam.position.copy(p.pos); cam.quaternion.copy(p.quat)
+        }
         const v = this.game.view
         for(const c of [ v.camera, v.defaultCamera ]) if(Math.abs(c.fov - FOV) > 0.01) { c.fov = FOV; c.updateProjectionMatrix() }
     }
@@ -726,16 +925,27 @@ export class Room
         this.updatePlaces(time)
         if(this.state === 'off') return
         // something took the camera while the room is open (not the computer): it is the room's again
-        if(this.state !== 'desk' && !this.busy && g.cameraOverride !== this.cam) g.cameraOverride = this.cam
-        this.updateClock()
-        this.updateRadio(dt)
-        // his small touches: the chair sways, the steam rises
-        if(this.chair) this.chair.rotation.y = this.chairYaw + Math.sin(time * 0.5) * 0.5
-        if(this.steam) for(const p of this.steam)
+        if(this.state !== 'desk' && this.state !== 'page' && !this.busy && g.cameraOverride !== this.cam) g.cameraOverride = this.cam
+        const S = this.space || {}
+        if(S.cabin)
         {
-            const k = (time * 0.35 + p.phase) % 1
-            p.s.position.set(p.base.x + Math.sin(time * 1.7 + p.phase * 9) * 0.03 * k, p.base.y + k * 0.32, p.base.z)
-            p.s.scale.setScalar(0.05 + k * 0.09); p.s.material.opacity = Math.sin(k * Math.PI) * 0.32
+            this.updateClock()
+            this.updateRadio(dt)
+            // his small touches: the chair sways, the steam rises
+            if(this.chair) this.chair.rotation.y = this.chairYaw + Math.sin(time * 0.5) * 0.5
+            if(this.steam) for(const p of this.steam)
+            {
+                const k = (time * 0.35 + p.phase) % 1
+                p.s.position.set(p.base.x + Math.sin(time * 1.7 + p.phase * 9) * 0.03 * k, p.base.y + k * 0.32, p.base.z)
+                p.s.scale.setScalar(0.05 + k * 0.09); p.s.material.opacity = Math.sin(k * Math.PI) * 0.32
+            }
+        }
+        for(const a of S.anim || [])
+        {
+            const o = a.obj
+            if(a.kind === 'prop') o.rotation.y = a.y + time * 9 * a.k
+            else if(a.kind === 'spin') o.rotation.y = a.y + time * 0.4
+            else if(a.kind === 'blink') o.material.color.copy(a.col).multiplyScalar(time % 1.6 < 0.18 ? 2.2 : 0.25)
         }
         const D = this.drag, k = Math.min(1, dt * 6)
         D.x += (D.tx - D.x) * k; D.y += (D.ty - D.y) * k; D.zoom += (D.tz - D.zoom) * k
@@ -744,13 +954,18 @@ export class Room
             this.t += dt / 1.1
             if(this.t >= 1)
             {
-                if(this.state === 'dive') { this.state = 'panel'; this.panel(this.current) }
+                if(this.state === 'dive')
+                {
+                    const t = this.current
+                    if(!S.cabin && this.action(t) === 'page') { this.state = 'page'; this.page(t) }
+                    else { this.state = 'panel'; if(this.panel(t) === false) { this.state = 'back'; this.t = 0 } }
+                }
                 else { this.state = 'orbit'; this.back.hidden = false; this.pick() }
             }
         }
         for(const t of this.things)
         {
-            const want = t === this.hover || (t.id === 'radio' && this.radio && this.radio.on) ? 1 : 0
+            const want = t === this.hover || (S.cabin && t.id === 'radio' && this.radio && this.radio.on) ? 1 : 0
             if(t.amount === want && !want) continue
             t.amount += (want - t.amount) * Math.min(1, dt * 10)
             if(Math.abs(t.amount - want) < 0.005) t.amount = want
@@ -760,7 +975,7 @@ export class Room
                 if(m.emissive) { m.emissive.setRGB(1, 0.85, 0.45); m.emissiveIntensity = pulse }
                 else if(base) m.color.setRGB(base.r * (1 + pulse * 1.4), base.g * (1 + pulse * 1.1), base.b * (1 + pulse * 0.6))   // unlit: brighten the baked colours
             }
-            if(t.tag) t.tag.position.y = t.box.max.y + 0.28 + Math.sin(time * 2) * 0.03
+            if(t.tag) t.tag.position.y = t.box.max.y + (t.lift || 0.28) + Math.sin(time * 2) * 0.03
         }
     }
 }
