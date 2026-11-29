@@ -462,12 +462,12 @@ export class Stage
         for(const c of this.coins) if(!c.taken) { c.obj.rotation.y = t * 2.2; c.obj.position.y = c.y + Math.sin(t * 2 + c.x) * 0.15 }
         for(const a of this.animated) { a.obj.position.x += a.drift * dt; if(a.obj.position.x > 220) a.obj.position.x = - 220 }
 
-        // fade houses standing between the camera and the player (the camera always looks from the same corner)
+        // fade houses standing between the camera and the player (the chase camera sits behind you, so anything can come between)
         const cam = this.game.view.camera.position, seg = new THREE.Line3(cam, f), on = new THREE.Vector3()
         for(const o of this.occluders)
         {
             seg.closestPointToPoint(o.sphere.center, true, on)
-            const hide = on.distanceTo(o.sphere.center) < o.sphere.radius * 0.85 && o.sphere.center.distanceTo(f) > 3
+            const hide = (on.distanceTo(o.sphere.center) < o.sphere.radius * 1.0 || cam.distanceTo(o.sphere.center) < o.sphere.radius * 1.25) && o.sphere.center.distanceTo(f) > 3     // on the camera's line, or the camera is up against it
             const want = hide ? 0.18 : 1
             if(Math.abs(o.fade - want) < 0.01) continue
             o.fade += (want - o.fade) * Math.min(1, dt * 8)

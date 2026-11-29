@@ -24,6 +24,8 @@ export function leafTexture()
     return t
 }
 
+const outward = p => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), p.lengthSq() > 1e-6 ? p.clone().normalize() : new THREE.Vector3(0, 1, 0))
+
 // one crown: three blobs of cards (a big top one and two side ones), facing the camera direction
 export function crownGeometry(towardCamera)
 {
@@ -34,8 +36,8 @@ export function crownGeometry(towardCamera)
     {
         const plane = new THREE.PlaneGeometry(0.85 * br, 0.85 * br)
         plane.rotateZ(R() * 9999)
-        plane.applyQuaternion(face)
         const p = new THREE.Vector3().setFromSpherical(new THREE.Spherical(1 - Math.pow(R(), 3), Math.PI * 2 * R(), Math.PI * R())).multiplyScalar(br)
+        plane.applyQuaternion(outward(p))           // each card faces away from its clump's centre, so the crown reads from every side
         plane.translate(p.x + bx, p.y + by, p.z + bz)
         // normals: the card's own facing blended toward the blob's sphere normal (soft round shading)
         const centre = new THREE.Vector3(bx, by, bz), pos = plane.attributes.position, nor = new Float32Array(pos.count * 3)
@@ -59,8 +61,9 @@ export function bushGeometry(towardCamera)
     for(let i = 0; i < 38; i++)
     {
         const plane = new THREE.PlaneGeometry(0.75, 0.75)
-        plane.rotateZ(R() * 9999); plane.applyQuaternion(face)
+        plane.rotateZ(R() * 9999)
         const p = new THREE.Vector3().setFromSpherical(new THREE.Spherical(1 - Math.pow(R(), 3), Math.PI * 2 * R(), Math.PI * 0.55 * R())).multiplyScalar(0.95)
+        plane.applyQuaternion(outward(p))
         p.y *= 0.8
         plane.translate(p.x, p.y + 0.45, p.z)
         const pos = plane.attributes.position, nor = new Float32Array(pos.count * 3), centre = new THREE.Vector3(0, 0.45, 0)

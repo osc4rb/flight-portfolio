@@ -5,7 +5,7 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 
-const PHI = Math.PI * 0.405, PHI_MIN = Math.PI * 0.3, PHI_MAX = Math.PI * 0.47
+const PHI = Math.PI * 0.37, PHI_MIN = Math.PI * 0.3, PHI_MAX = Math.PI * 0.47
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a))
 
 export class Chase
@@ -45,11 +45,21 @@ export class Chase
         return true
     }
 
+    fov(want, k)
+    {
+        const v = this.game.view
+        for(const c of [ v.camera, v.defaultCamera ]) { const f = c.fov + (want - c.fov) * k; if(Math.abs(f - c.fov) > 0.01) { c.fov = f; c.updateProjectionMatrix() } }
+    }
+
     apply()
     {
         const g = this.game, v = g.view, s = v.spherical, dt = g.ticker.delta
+        const was = this.on
         this.on = this.active
-        if(!this.on) { this.theta = null; return }
+        if(!this.on) { this.theta = null; if(was && this.fov0) this.fov(this.fov0, 1); return }
+        // Bruno's 25° lens suits his far corner view; behind you a wide lens shows what is around you
+        if(!this.fov0) this.fov0 = v.camera.fov
+        this.fov(g.mode === 'drive' ? 56 : 54, Math.min(1, dt * 4))
         const h = this.heading()
         if(this.theta === null) this.theta = h
         this.free = Math.max(0, this.free - dt)
@@ -60,7 +70,7 @@ export class Chase
         s.theta = this.theta; s.phi = this.phi
         // closer than Bruno's corner view; the wheel still zooms a little
         const z = Math.min(1, Math.max(0, v.zoom.baseRatio))
-        const r = (g.mode === 'drive' ? 9 : 5.5) + (1 - z) * 5
+        const r = (g.mode === 'drive' ? 8.5 : 6.5) + (1 - z) * 4
         s.radius.current = r
         v.spherical.offset.setFromSphericalCoords(r, s.phi, s.theta)
         v.zoom.smoothedRatio = v.zoom.smoothedRatio                 // not used while chasing
