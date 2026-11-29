@@ -123,6 +123,7 @@ export class Look
         if(m.vertexColors) base = base.mul(vertexColor().rgb)
         if(inst) base = base.mul(instancedBufferAttribute(mesh.instanceColor).rgb)
         if(mesh.userData.slabs) base = this.slabs(base)
+        if(mesh.userData.terrain && this.game.detail) base = this.ground(base)
         if(mesh.userData.ground && this.game.tracks) base = base.mul(float(1).sub(this.game.tracks.sample(positionWorld.xz).mul(0.3)))     // tyre tracks
         const out = new MeshDefaultMaterial({
             colorNode: base,
@@ -144,6 +145,18 @@ export class Look
         out.userData.ownGlow = true                                                 // Juice glows it in place
         this.cache.set(key, out)
         return out
+    }
+
+    // the terrain's vertex colours times real grass, sand and rock photographs (Detail.js): sand where the colour leans warm,
+    // rock on the high ground; each is sampled at two scales so the tiling does not show
+    ground(base)
+    {
+        const D = this.game.detail, vc = vertexColor().rgb, p = positionWorld.xz
+        const lum = t => t.rgb.dot(vec3(0.2126, 0.7152, 0.0722))
+        const ratio = (d, s) => lum(texture(d.texture, p.mul(s))).add(lum(texture(d.texture, p.mul(s * 0.23).add(0.37)))).mul(0.5).div(d.mean).clamp(0.4, 2.2)
+        const sandness = smoothstep(0.0, 0.1, vc.r.sub(vc.g)), rockness = smoothstep(4, 10, positionWorld.y)
+        const d = mix(mix(ratio(D.grass, 0.16), ratio(D.rock, 0.1), rockness), ratio(D.sand, 0.2), sandness)
+        return base.mul(mix(float(1), d, 0.9))
     }
 
     // stone slabs in staggered rows: darker gaps, each slab a little lighter or darker (paths and the plaza)
@@ -184,7 +197,13 @@ export class Look
     // (as in folio-2025's Grass.js: the blade is the ground's colour, its root sits in the shadow colour)
     grassMaterial(grass)
     {
-        const T = this.terrain, ground = T.colorNode(T.terrainNode(positionWorld.xz))
+        const T = this.terrain, D = this.game.detail
+        let ground = T.colorNode(T.terrainNode(positionWorld.xz))
+        if(D)    // the blades carry the same grass photograph as the ground under them
+        {
+            const lum = t => t.rgb.dot(vec3(0.2126, 0.7152, 0.0722)), p = positionWorld.xz
+            ground = ground.mul(mix(float(1), lum(texture(D.grass.texture, p.mul(0.16))).add(lum(texture(D.grass.texture, p.mul(0.037).add(0.37)))).mul(0.5).div(D.grass.mean).clamp(0.4, 2.2), 0.9))
+        }
         const colorNode = mix(ground.mul(grass.shade), color('#fff1b8'), grass.flower)
         const positionNode = grass.positionNode
         const out = new MeshDefaultMaterial({ colorNode, normalNode: vec3(0, 1, 0), side: THREE.DoubleSide, flipBackNormals: false, hasCoreShadows: true, hasLightBounce: false, shadowNode: grass.tip.oneMinus().pow(1.6).mul(0.85) })

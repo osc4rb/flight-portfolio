@@ -69,7 +69,15 @@ export const PALETTE = { grass: '#74b84a', grass2: '#63a842', hill: '#97ab52', s
 export const HANGAR = { x: - 123, y: 0.64, z: - 109 }   // y: the floor top, 4 cm over the ground (0.6) so the two never z-fight
 export const START_SPOT = { x: HANGAR.x - 8.6, y: HANGAR.y + 3.6, z: HANGAR.z - 7.6 }   // you, upstairs in its office (Reveal's disc)
 export const START_TRUCK = { x: HANGAR.x - 2, z: HANGAR.z + 8 }   // the truck, inside by its roll-up door
-export const R_LAND = 150                 // island radius (m); beach to ~175, sea beyond
+export const R_LAND = 150                 // the island's smallest radius (m): every hidden place and the town are inside it
+// the coast: headlands and bays instead of a circle. The shore's radius turns with the bearing, 150 to 178 m, then the
+// beach runs 28 m into the sea (terrain half-width 210)
+export function coastR(x, z)
+{
+    const a = Math.atan2(z, x)
+    const n = (Math.sin(2 * a + 0.7) * 0.45 + Math.sin(3 * a + 2.1) * 0.3 + Math.sin(5 * a + 4.0) * 0.2 + Math.sin(9 * a + 1.1) * 0.1) / 1.05
+    return R_LAND + 14 + 14 * Math.max(-1, Math.min(1, n))
+}
 const TE = 210, SEG = 140                 // terrain half-extent and grid
 
 // small deterministic noise
@@ -115,7 +123,7 @@ export function height(x, z)
     const west = smooth(- 96, - 104, x) * (1 - smooth(140, 150, - x)) * (1 - smooth(18, 26, Math.abs(z + 109)))
     flat = Math.max(flat, west)
     h = h * (1 - flat) + 0.6 * flat
-    const coast = smooth(R_LAND, R_LAND + 28, r) * (1 - rwX * (1 - smooth(10, 16, Math.abs(dz)))) * (1 - west)   // beach down into the sea; not under the runway's ends
+    const rc = coastR(x, z), coast = smooth(rc, rc + 28, r) * (1 - rwX * (1 - smooth(10, 16, Math.abs(dz)))) * (1 - west)   // beach down into the sea; not under the runway's ends
     return h * (1 - coast) - 4 * coast
 }
 
@@ -185,14 +193,14 @@ export class Stage
         {
             const x = pos.getX(i), z = pos.getZ(i), h = height(x, z)
             if(h < - 0.4) cc.copy(wet).lerp(teal, smooth(0.1, 1.2, - 0.4 - h)).lerp(deep, smooth(1.2, 3.4, - 0.4 - h))     // seabed by depth
-            else if(h < 0.9 && Math.hypot(x, z) > R_LAND - 6) cc.copy(sand)
+            else if(h < 0.9 && Math.hypot(x, z) > coastR(x, z) - 6) cc.copy(sand)
             else cc.copy(grass).lerp(grass2, vnoise(x * 0.05, z * 0.05)).lerp(hill, smooth(5, 12, h))
             cc.multiplyScalar(0.94 + hash(Math.round(x * 3), Math.round(z * 3)) * 0.1)
             pos.setY(i, h); col.set([ cc.r, cc.g, cc.b ], i * 3)
         }
         geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals()
         const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }))
-        mesh.receiveShadow = true; mesh.userData.ground = true          // shaded with an up normal, like folio-2025's floor
+        mesh.receiveShadow = true; mesh.userData.ground = true; mesh.userData.terrain = true          // shaded with an up normal, like folio-2025's floor; Look.js adds the photographs
         this.game.scene.add(mesh)
 
         const N = SEG, hts = new Float32Array((N + 1) * (N + 1))

@@ -4,7 +4,7 @@
    45° so "up" on the map is "up" on your screen (the camera looks from the +x +z corner).
    The words are in site.js → world.map; the places come from Places.js. */
 import { Game } from '../engine/Game.js'
-import { PALETTE, R_LAND } from './Stage.js'
+import { PALETTE, R_LAND, coastR } from './Stage.js'
 
 const E = 185                   // m: half the width the map covers
 const N = 360                   // px: the drawing's size before CSS scales it
@@ -142,7 +142,7 @@ export class IslandMap
         {
             const [ x, z ] = world(i, j), h = H(x, z)
             let col
-            if(h < - 0.4) col = mix(shore, mix(sea, deep, Math.min(1, (Math.hypot(x, z) - R_LAND - 20) / 40)), Math.min(1, (- 0.4 - h) / 1.5))
+            if(h < - 0.4) col = mix(shore, mix(sea, deep, Math.min(1, (Math.hypot(x, z) - coastR(x, z) - 20) / 40)), Math.min(1, (- 0.4 - h) / 1.5))
             else if(h < 0.45) col = sand
             else col = mix(grass, hill, Math.min(1, Math.max(0, (h - 3) / 6)))
             if(h >= - 0.4)

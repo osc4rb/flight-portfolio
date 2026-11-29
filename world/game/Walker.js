@@ -6,7 +6,7 @@ import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { Inputs } from '../engine/Inputs/Inputs.js'
 import { Spring } from './Juice.js'
-import { R_LAND, HANGAR } from './Stage.js'
+import { R_LAND, HANGAR, coastR } from './Stage.js'
 
 export class Walker
 {
@@ -125,7 +125,7 @@ export class Walker
             grass = THREE.DataUtils.fromHalfFloat(img.data[(i + j * n) * 4 + 1]) > 0.05
         }
         else grass = !st.nearRoad(f.x, f.z, 4.8)
-        return grass ? 'grass' : h < 0.2 || (h < 0.9 && Math.hypot(f.x, f.z) > R_LAND - 6) ? 'sand' : 'paved'     // Grass.js's sand test
+        return grass ? 'grass' : h < 0.2 || (h < 0.9 && Math.hypot(f.x, f.z) > coastR(f.x, f.z) - 6) ? 'sand' : 'paved'     // Grass.js's sand test
     }
 
     feet() { return new THREE.Vector3(this.position.x, this.position.y - this.half - this.radius + 0.1, this.position.z) }

@@ -6,7 +6,7 @@
 import * as THREE from 'three/webgpu'
 import { uniform, attribute, positionLocal, vec2, vec3, float, sin, cos, floor, smoothstep, mix, length, max, texture, time, vec4, cameraViewMatrix } from 'three/tsl'
 import { Game } from '../engine/Game.js'
-import { R_LAND } from './Stage.js'
+import { R_LAND, coastR } from './Stage.js'
 
 const TE = 210                  // must match Stage.js: the terrain spans [-TE, TE] on x and z
 const RES = 384
@@ -38,7 +38,7 @@ export class Grass
         {
             const x = - TE + (i + 0.5) * 2 * TE / RES, z = - TE + (j + 0.5) * 2 * TE / RES, h = st.height(x, z), r = Math.hypot(x, z)
             let m = 1
-            if(h < 0.2 || (h < 0.9 && r > R_LAND - 6)) m = 0                                          // sand and water
+            if(h < 0.2 || (h < 0.9 && r > coastR(x, z) - 6)) m = 0                                          // sand and water
             if(st.nearRoad(x, z, 4.8)) m = 0                                                          // ring road and spokes
             if(Math.hypot(x, z) < 17.5) m = 0                                                         // plaza
             if(Math.abs(z - rw.z) < 10.5 && x > rw.x0 - 2 && x < rw.x1 + 2) m = 0                    // runway

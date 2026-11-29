@@ -37,6 +37,7 @@ import { Quests } from '../game/Quests.js'
 import { Stations } from '../game/Stations.js'
 import { Modes } from '../game/Modes.js'
 import { Chase } from '../game/Chase.js'
+import { loadDetail } from '../game/Detail.js'
 import { Opening } from '../game/Opening.js'
 import { Hud } from '../game/Hud.js'
 import { Sound } from '../game/Sound.js'
@@ -121,6 +122,7 @@ export class Game
         this.objects = new Objects()
         this.physics = new Physics()
 
+        this.detail = await loadDetail().catch(() => null)          // the ground photographs (Detail.js)
         await this.stage.build((k) => progress(0.2 + k * 0.7, 'world'))
         this.sound = new Sound()
         this.juice = new Juice()
