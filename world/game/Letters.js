@@ -43,14 +43,14 @@ export class Letters
         this.list = []
         const lines = String(this.game.site.name || '').toUpperCase().split(/\s+/).filter(Boolean)
         const mat = new THREE.MeshLambertMaterial({ color: COLOR })
-        // the last line on the ground, each line above it standing on it; read from the camera's corner, so along −z
+        // the last line on the ground, each line above it standing on it; read from the hangar side, so along +z
         lines.forEach((line, i) =>
         {
             const chars = [ ...line ].filter(ch => FONT[ch]), w = chars.length * 5 * PX + (chars.length - 1) * GAP
             this.span = Math.max(this.span || 0, w / 2)
             const level = lines.length - 1 - i
             let along = w / 2 - 2.5 * PX
-            for(const ch of chars) { this.add(FONT[ch].split(' '), WALL.z + along, level, mat); along -= 5 * PX + GAP }
+            for(const ch of chars) { this.add(FONT[ch].split(' '), WALL.z - along, level, mat); along -= 5 * PX + GAP }
         })
         this.lastHit = - 1e9
         this.game.ticker.events.on('tick', () => this.update(), 10)
@@ -69,9 +69,9 @@ export class Letters
                 if(row[c] !== '1') continue
                 let e = c; while(e + 1 < 5 && row[e + 1] === '1') e++
                 const w = (e - c + 1) * PX, rx = ((c + e) / 2 - 2) * PX
-                // turned a quarter: the letter's reading direction runs along −z, its face looks toward +x
-                boxes.push(new THREE.BoxGeometry(w, PX, DEPTH).translate(rx, ry, 0).rotateY(Math.PI / 2))
-                colliders.push({ shape: 'cuboid', parameters: [ DEPTH / 2, PX / 2, w / 2 ], position: { x: 0, y: ry, z: - rx }, mass: 0.07 * (e - c + 1) })
+                // turned a quarter the other way (owner, 28 Nov night): the face looks toward −x, at the jet rolling out of the hangar, and it reads along +z
+                boxes.push(new THREE.BoxGeometry(w, PX, DEPTH).translate(rx, ry, 0).rotateY(- Math.PI / 2))
+                colliders.push({ shape: 'cuboid', parameters: [ DEPTH / 2, PX / 2, w / 2 ], position: { x: 0, y: ry, z: rx }, mass: 0.07 * (e - c + 1) })
                 c = e
             }
         })

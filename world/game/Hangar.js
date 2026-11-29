@@ -197,7 +197,7 @@ export class Hangar
     {
         const l = this.local(p)
         const inside = l.x > - 11.5 && l.x < 11.5 && l.z > - 12.5 && l.z < 12.5 && l.y < 9
-        return { inside, fly: inside && this.game.mode === 'fly', upstairs: inside && l.y > 3 && l.x < - 5.5, under: inside && l.y < 3 && l.x < - 5.6 }
+        return { inside, fly: inside && (this.game.mode === 'fly' || (this.game.reveal && this.game.reveal.active)), upstairs: inside && l.y > 3 && l.x < - 5.5, under: inside && l.y < 3 && l.x < - 5.6 }
     }
 
     wanted(f, w) { return f.when.some(k => w[k]) ? f.low : 1 }

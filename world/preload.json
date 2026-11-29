@@ -62,7 +62,6 @@
 "world/game/Map.js",
 "world/game/Minimap.js",
 "world/game/Modes.js",
-"world/game/Opening.js",
 "world/game/Perf.js",
 "world/game/Places.js",
 "world/game/Portal.js",
