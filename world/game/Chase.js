@@ -23,7 +23,7 @@ export class Chase
     get active()
     {
         const g = this.game
-        return !!g.chaseOn && !g.cameraOverride && (g.mode === 'foot' || g.mode === 'drive')
+        return !!g.chaseOn && (!g.cameraOverride || g.cameraOverride.chase) && (g.mode === 'foot' || g.mode === 'drive')
     }
 
     // heading of whatever you control, as the camera's azimuth (camera sits behind it)
@@ -51,7 +51,7 @@ export class Chase
         this.on = this.active
         if(!this.on) { this.theta = null; return }
         const h = this.heading()
-        if(this.theta === null) this.theta = s.theta
+        if(this.theta === null) this.theta = h
         this.free = Math.max(0, this.free - dt)
         const moving = g.mode === 'drive' || g.walker.speed > 0.6
         if(this.free === 0 && moving) this.theta += wrap(h - this.theta) * Math.min(1, dt * (g.mode === 'drive' ? 3.2 : 2))
@@ -79,7 +79,7 @@ export class Chase
         dir.divideScalar(len)
         this.ray = this.ray || new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 })
         this.ray.origin = { x: from.x, y: from.y, z: from.z }; this.ray.dir = { x: dir.x, y: dir.y, z: dir.z }
-        const hit = w.castRay(this.ray, len, true, undefined, undefined, undefined, g.mode === 'foot' ? g.walker.collider : undefined)
+        const hit = w.castRay(this.ray, len, true, undefined, undefined, g.mode === 'foot' ? g.walker.collider : undefined)
         if(hit && hit.timeOfImpact < len)
         {
             const t = Math.max(1.4, hit.timeOfImpact - 0.35)

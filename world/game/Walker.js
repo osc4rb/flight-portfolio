@@ -194,7 +194,7 @@ export class Walker
         if(dir) { const want = Math.atan2(- dir.y, dir.x); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 10) }
         // standing still for a moment, the robot turns its face (the owner's avatar) to the camera
         this.still = dir ? 0 : (this.still || 0) + dt
-        if(this.still > 1.2 && this.active)
+        if(this.still > 1.2 && this.active && !this.game.chaseOn)
         {
             const c = this.game.view.camera.position, want = Math.atan2(- (c.z - this.position.z), c.x - this.position.x)
             let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 3)

@@ -107,8 +107,9 @@ export class Reveal
         if(!this.booted) { this.setCircle(); this.setGrid(); g.scene.add(this.grid) }
         this.setLabel()
         for(const cam of [ g.view.camera, g.view.defaultCamera ]) cam.layers.enable(0)
-        // the ring completes, then hands over to the disc
+        // the ring completes, then hands over to the globe above the clouds (Opening.js)
         this.circle.progress = 1
+        if(g.opening) { try { g.opening.prepare() } catch(e) { console.warn('opening', e); this.plain = true } }
         gsap.delayedCall(0.5, () => this.updateStep(0))
     }
 
@@ -121,14 +122,24 @@ export class Reveal
             this.circle.hide(() =>
             {
                 this.distance.value = 0
-                gsap.to(this.distance, { value: RADIUS, ease: 'back.out(1.7)', duration: 2, overwrite: true })
-                // close in on the disc, then settle a little farther out (his values: 0.6 → 0.3)
-                zoom.smoothedRatio = zoom.baseRatio = 0.6
-                gsap.to(zoom, { baseRatio: 0.3, ease: 'power1.inOut', duration: 1.25, overwrite: true })
+                if(this.plain || !g.opening || g.opening.state === 'off')
+                {
+                    gsap.to(this.distance, { value: RADIUS, ease: 'back.out(1.7)', duration: 2, overwrite: true })
+                    zoom.smoothedRatio = zoom.baseRatio = 0.6
+                    gsap.to(zoom, { baseRatio: 0.3, ease: 'power1.inOut', duration: 1.25, overwrite: true })
+                }
+                this.grid.visible = false
                 g.sound.pop(true)
                 gsap.delayedCall(1, () => this.showLabel())
                 this.listen()
             })
+        }
+        else if(step === 1 && !this.plain && g.opening && g.opening.state === 'orbit')
+        {
+            // the dive into the cloud, the white, the office, the door, the pull-back to the chase camera (Opening.js)
+            this.hideLabel()
+            g.inputs.filters.clear(); g.inputs.filters.add('modal')
+            g.opening.run().catch(e => { console.error('opening', e); this.distance.value = 99999; g.cameraOverride = null; this.updateStep(2) })
         }
         else if(step === 1)
         {

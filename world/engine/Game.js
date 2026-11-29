@@ -37,6 +37,7 @@ import { Quests } from '../game/Quests.js'
 import { Stations } from '../game/Stations.js'
 import { Modes } from '../game/Modes.js'
 import { Chase } from '../game/Chase.js'
+import { Opening } from '../game/Opening.js'
 import { Hud } from '../game/Hud.js'
 import { Sound } from '../game/Sound.js'
 import { Juice } from '../game/Juice.js'
@@ -154,6 +155,7 @@ export class Game
         this.ambience = new Ambience()
         this.lanterns = new Lanterns()             // knock-over lanterns by the doors, the people and the plaza (his Lanterns.js)
         this.modes = new Modes()
+        this.opening = new Opening()               // the globe above the clouds, the dive, the white, the office
         this.chase = new Chase()                   // the camera low and behind you on foot and in the truck
         this.quests = new Quests()                 // messages from Oscar: one thing to do at a time
         this.places = new Places()                 // labels over the places, and an arrow toward the current quest
