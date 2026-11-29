@@ -264,7 +264,7 @@ export class Stage
     {
         const z = - 112, y = height(0, z)
         const strip = new THREE.Mesh(new THREE.BoxGeometry(220, 0.1, 18), new THREE.MeshLambertMaterial({ color: '#4c4f55' }))
-        strip.position.set(0, y + 0.03, z); strip.receiveShadow = true; strip.userData.ground = true; this.game.scene.add(strip)
+        strip.position.set(0, y + 0.03, z); strip.receiveShadow = true; strip.userData.ground = true; strip.userData.asphalt = true; this.game.scene.add(strip)
         const mark = new THREE.MeshLambertMaterial({ color: '#f3eede' })
         for(let x = - 96; x <= 96; x += 12) { const d = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 0.6), mark); d.position.set(x, y + 0.05, z); this.game.scene.add(d) }
         for(const s of [ - 1, 1 ]) for(let k = 0; k < 6; k++) { const d = new THREE.Mesh(new THREE.BoxGeometry(5, 0.12, 0.9), mark); d.position.set(s * 104, y + 0.05, z - 6.5 + k * 2.6); this.game.scene.add(d) }

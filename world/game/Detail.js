@@ -1,10 +1,10 @@
-/* Detail.js — real ground photographs for the terrain: grass, sand and rock from Poly Haven (CC0), resized to 512 px
+/* Detail.js — real ground photographs for the terrain: grass, sand, rock and asphalt from Poly Haven (CC0), resized to 512 px
    (world/textures/). Look.js multiplies the terrain's vertex colours by how much lighter or darker each photo is than
    its own average, so the island keeps its palette and gains real grain. Each has `mean`, its average linear luminance.
    A texture that fails to load is left out and the terrain stays as it was. */
 import * as THREE from 'three/webgpu'
 
-const NAMES = [ 'grass', 'sand', 'rock' ]
+const NAMES = [ 'grass', 'sand', 'rock', 'asphalt' ]
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4) }
 
 export async function loadDetail()

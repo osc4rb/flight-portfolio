@@ -124,6 +124,11 @@ export class Look
         if(inst) base = base.mul(instancedBufferAttribute(mesh.instanceColor).rgb)
         if(mesh.userData.slabs) base = this.slabs(base)
         if(mesh.userData.terrain && this.game.detail) base = this.ground(base)
+        if(mesh.userData.asphalt && this.game.detail)     // the runway: a real asphalt photograph, sampled at two scales
+        {
+            const D = this.game.detail.asphalt, lum = t => t.rgb.dot(vec3(0.2126, 0.7152, 0.0722)), p = positionWorld.xz
+            base = base.mul(mix(float(1), lum(texture(D.texture, p.mul(0.25))).add(lum(texture(D.texture, p.mul(0.06).add(0.37)))).mul(0.5).div(D.mean).clamp(0.4, 2.2), 0.9))
+        }
         if(mesh.userData.ground && this.game.tracks) base = base.mul(float(1).sub(this.game.tracks.sample(positionWorld.xz).mul(0.3)))     // tyre tracks
         const out = new MeshDefaultMaterial({
             colorNode: base,
