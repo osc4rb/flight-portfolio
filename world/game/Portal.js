@@ -11,6 +11,7 @@
 
    await game.portal.enter({ id, door, front, color, url, frame, inside, navigate, name })
    await game.portal.exit({ outside })      outside: optional, run at full white (leaving the 3D room)
+   await game.portal.page(url, title)        a page in the frame where there is no door (resolves when closed)
    game.portal.busy, game.portal.open, game.portal.reset() */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
@@ -560,6 +561,24 @@ export class Portal
             this.closing = resolve
             if(this.popped) { this.popped = false; this.exit({ popped: true }) }
         })
+    }
+
+    // a page over the island where there is no door (Stations.js: the five people): frame() with a stand-in target
+    // and the controls locked while it shows
+    async page(url, title, back)
+    {
+        if(this.busy || this.open) return
+        const g = this.game, own = !this.target
+        if(own) { this.target = { id: 'page' }; g.modes && g.modes.lock(true) }
+        try { await this.frame(url, title, back) }
+        finally
+        {
+            if(own && this.target && this.target.id === 'page')
+            {
+                this.target = null; this.classes(false, false)
+                g.modes && g.modes.lock(!!(g.room && g.room.state !== 'off'))      // a room keeps its own lock
+            }
+        }
     }
 
     // the page frame() opened: white, the page gone, white out; you are where you were before it

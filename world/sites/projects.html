@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--surface:#1F1F21;--raised:#242528;--raised-h:#2B2C2F;--overlay:#2B2C2F;--sunken:#18191A;--text:#CECFD2;--subtle:#A9ABAF;--border:#E3E4F21F;--link:#669DF1;--list:#101204;--neutral:#4B4D51;--divider:rgba(227,228,242,.12);
+--shadow-raised:0 0 0 1px #00000000,0 1px 1px #01040480,0 0 1px #01040480;--shadow-overlay:0 0 0 1px #BDBDBD1F,0 8px 12px #0104045C,0 0 1px 1px #01040480}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--surface);color:var(--text);font:400 14px/20px "Atlassian Sans",Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Ubuntu,"Helvetica Neue",sans-serif;overflow:hidden;color-scheme:dark}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--link)}
+#root{position:fixed;inset:0;display:flex;flex-direction:column;background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),#0079BF;background-size:cover}
+.bar{height:56px;flex:none;display:flex;align-items:center;padding:0 12px;background:rgba(0,0,0,.24);color:#fff}
+.bar h1{margin:0;font-size:16px;line-height:32px;font-weight:600;padding:0 12px;border-radius:4px;margin-right:4px;height:32px}
+#lists{flex:1;min-height:0;margin-top:12px;display:flex;align-items:flex-start;overflow:auto hidden;padding:2px 6px 12px;margin-bottom:4px;scroll-snap-type:x mandatory}
+#lists::-webkit-scrollbar{height:8px}
+#lists::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:4px}
+.wrap{flex:none;width:284px;padding:0 6px;max-height:100%;display:flex;scroll-snap-align:start}
+.list{width:272px;max-height:100%;display:flex;flex-direction:column;background:var(--list);border-radius:12px;padding:0 0 4px;box-shadow:var(--shadow-raised)}
+.lh{height:40px;flex:none;padding:8px 8px 0;display:flex;align-items:center}
+.lh h2{margin:0;flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:600;color:var(--subtle);padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lh .n{color:var(--subtle);margin:0 6px}
+.cards{list-style:none;margin:-4px 4px 0;padding:4px;overflow:hidden auto;display:flex;flex-direction:column;gap:8px}
+.cards::-webkit-scrollbar{width:8px}
+.cards::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px}
+.card{display:block;width:100%;text-align:left;min-height:36px;background:var(--raised);border-radius:8px;box-shadow:var(--shadow-raised);padding:8px 12px 4px;cursor:pointer}
+.card:hover{background:var(--raised-h)}
+.card:active{outline:2px solid #85B8FF}
+.card:focus-visible{outline:2px solid #85B8FF}
+.card .t{display:block;margin-bottom:4px;color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.chip{display:inline-block;height:8px;width:40px;border-radius:4px;background:#943D73;color:#FDD0EC;font-size:12px;line-height:16px;font-weight:500;overflow:hidden;white-space:nowrap;text-indent:-999px;transition:width .45s ease-out,height .45s ease-out}
+.chip.sub{background:var(--neutral);color:#E2E3E4}
+.exp .chip{height:16px;width:auto;min-width:56px;padding:0 8px;text-indent:0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);overflow:auto;display:none;z-index:10}
+.overlay.on{display:block}
+.dlg{width:min(1080px,calc(100% - 24px));margin:48px auto;background:var(--overlay);border-radius:12px;box-shadow:var(--shadow-overlay);position:relative}
+.dh{height:57px;display:flex;align-items:center;padding:0 16px 0 24px;border-bottom:1px solid var(--divider)}
+.pill{background:var(--neutral);color:#E2E3E4;font-size:14px;line-height:20px;font-weight:500;border-radius:4px;padding:2px 4px;height:24px}
+.x{margin-left:auto;width:32px;height:32px;border-radius:9999px;background:var(--raised);font-size:18px;line-height:32px;transition:background-color .085s}
+.x:hover{background:var(--neutral)}
+.cols{display:flex}
+.l{flex:1 1 460px;min-width:0;max-width:620px;padding:24px 40px 16px 20px}
+.r{flex:1 1 459px;min-width:0;padding:16px 20px 16px 16px}
+.l h2.title{margin:-4px -8px 16px;padding:4px 8px;font-size:28px;line-height:32px;font-weight:600;color:var(--text)}
+.l h3,.r h3{margin:0 0 4px;font-size:12px;line-height:20px;font-weight:600;color:var(--subtle)}
+.l h3.d,.r h3{font-size:14px;color:var(--text);font-weight:600}
+.r h3{padding:6px 0}
+.lab{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:24px}
+.lab span{height:32px;padding:0 12px;border-radius:4px;background:#943D73;color:#FDD0EC;font-size:14px;line-height:32px;font-weight:500}
+.lab span.sub{background:var(--neutral);color:#E2E3E4}
+.desc{font-size:14px;line-height:24px;margin:0;padding-left:32px}
+.lnk{display:flex;flex-direction:column;gap:8px;padding:8px 0}
+.lnk a{display:block;background:var(--raised);border-radius:8px;padding:8px 12px;text-decoration:none;color:var(--link)}
+.lnk a:hover{background:var(--raised-h);text-decoration:underline}
+.lnk small{display:block;color:var(--subtle);font-size:12px;line-height:16px;word-break:break-all}
+@media(max-width:860px){.cols{flex-direction:column}.l{max-width:none;padding:24px 20px 8px}.r{padding:8px 20px 16px}.desc{padding-left:0}}
+@media(max-width:480px){.dlg{margin:0 auto;width:100%;border-radius:0;min-height:100%}.l h2.title{font-size:22px;line-height:28px}}
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="bar"><h1 id="name"></h1></div>
+  <div id="lists"></div>
+</div>
+<div class="overlay" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="dh"><span class="pill" id="mp"></span><button class="x" id="mx" aria-label="Close">&times;</button></div>
+  <div class="cols">
+    <div class="l"><h2 class="title" id="mt"></h2><div id="ml"></div><h3 class="d">Description</h3><p class="desc" id="md"></p></div>
+    <div class="r" id="mr"></div>
+  </div>
+</div></div>
+<script src="../../site.js"></script>
+<script>
+const S = window.FLIGHT_SITE, P = S.home.projects
+const SITES = {'ADS-B position verification':'lab','Satellite navigation without GPS':'lab','Drone flight-data logger':'garage','Spacesuit AR display':'mission','ARIA':'studio','The island':'studio','Honors coaching matcher':'matcher'}
+const PLACE = {lab:'lab.html',garage:'garage.html',mission:'mission.html',studio:'studio.html',matcher:'matcher.html'}
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e }
+const split = tag => { const i = tag.indexOf(' · '); return i < 0 ? [tag, ''] : [tag.slice(0, i), tag.slice(i + 3)] }
+const groups = []
+P.forEach((p, i) => { const [g] = split(p.tag); let o = groups.find(x => x.name === g); if (!o) groups.push(o = { name: g, items: [] }); o.items.push(i) })
+document.getElementById('name').textContent = S.world.room.labels.board
+const lists = document.getElementById('lists')
+function chips(p, cls) {
+  const [, sub] = split(p.tag), out = []
+  if (sub) out.push([sub, 'sub'])
+  ;(p.chips || []).forEach(c => out.push([c, '']))
+  return out
+}
+groups.forEach(g => {
+  const w = el('div', 'wrap'), l = el('div', 'list'), h = el('div', 'lh')
+  h.append(el('h2', '', g.name), el('span', 'n', g.items.length))
+  const ul = el('ul', 'cards')
+  g.items.forEach(i => {
+    const p = P[i], li = el('li'), b = el('button', 'card'), cs = chips(p)
+    if (cs.length) {
+      const r = el('span', 'chips')
+      cs.forEach(([t, k]) => { const c = el('span', 'chip ' + k, t); c.title = t; r.append(c) })
+      r.addEventListener('click', e => { e.stopPropagation(); r.classList.toggle('exp') })
+      b.append(r)
+    }
+    b.append(el('span', 't', p.title))
+    b.addEventListener('click', () => open(i, true))
+    li.append(b); ul.append(li)
+  })
+  l.append(h, ul); w.append(l); lists.append(w)
+})
+const ov = document.getElementById('ov')
+function open(i, push) {
+  const p = P[i], g = split(p.tag)[0]
+  document.getElementById('mp').textContent = g
+  document.getElementById('mt').textContent = p.title
+  document.getElementById('md').textContent = p.text
+  const ml = document.getElementById('ml'); ml.textContent = ''
+  const cs = chips(p)
+  if (cs.length) {
+    ml.append(el('h3', '', 'Labels'))
+    const r = el('div', 'lab'); cs.forEach(([t, k]) => r.append(el('span', k, t))); ml.append(r)
+  }
+  const mr = document.getElementById('mr'); mr.textContent = ''
+  const ln = []
+  if (p.href) ln.push(p.href.startsWith('http') ? [p.href, p.href.replace(/^https?:\/\//, '')] : ['../../' + p.href, 'World'])
+  const s = SITES[p.title]
+  if (s) ln.push([PLACE[s], (S.world.destinations[s] && S.world.destinations[s].title) || s])
+  if (ln.length) {
+    mr.append(el('h3', '', 'Links'))
+    const d = el('div', 'lnk')
+    ln.forEach(([h, t]) => { const a = el('a', ''); a.href = h; a.textContent = t; if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener' }; d.append(a) })
+    mr.append(d)
+  }
+  ov.classList.add('on'); ov.scrollTop = 0
+  if (push) history.pushState({ c: i }, '', '#card-' + i)
+  document.getElementById('mx').focus()
+}
+function close(push) { ov.classList.remove('on'); if (push && /^#card-/.test(location.hash)) history.back() }
+document.getElementById('mx').addEventListener('click', () => close(true))
+ov.addEventListener('click', e => { if (e.target === ov) close(true) })
+addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('on')) close(true) })
+addEventListener('popstate', () => { const m = /^#card-(\d+)$/.exec(location.hash); m && P[m[1]] ? open(+m[1], false) : close(false) })
+{ const m = /^#card-(\d+)$/.exec(location.hash); if (m && P[m[1]]) open(+m[1], false) }
+</script>
+<script src="orb.js" defer></script>
+</body>
+</html>

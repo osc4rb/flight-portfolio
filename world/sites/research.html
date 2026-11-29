@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oscar Basaula - Research</title>
+<style>
+html,body,div,h1,h2,h3,ol,ul,li,table,button{margin:0;padding:0;border:0}
+table{border-collapse:collapse}
+body,td,th,input,button{font-size:13px;font-family:Arial,sans-serif;line-height:1.24}
+body{background:#fff;color:#222;min-width:320px;overflow-x:hidden}
+a{color:#1a0dab;text-decoration:none}
+a:visited{color:#660099}
+a:hover{text-decoration:underline}
+.gray{color:#777}
+#hdr{height:63px;background:#f5f5f5;border-bottom:1px solid #e5e5e5;display:flex;align-items:center;padding:0 16px}
+#hdr .name{font-size:22px;color:#444;letter-spacing:-.2px}
+#bdy{max-width:1200px;margin:0 auto;padding:0 24px 62px 16px}
+#prf{padding:32px 0;display:flex;gap:32px;align-items:flex-start}
+#pua{flex:0 0 128px;width:128px;height:128px;border-radius:50%;background:#e5e5e5}
+#inw{margin-bottom:8px}
+#in{font-size:24px;line-height:24px;padding:3px 0 4px;font-weight:400;color:#222}
+.il{font-size:15px;line-height:18px;padding:1px 0}
+#art{max-width:900px}
+#tw{width:100%}
+#t{width:100%;table-layout:fixed}
+#trh{height:42px;background:#f5f5f5}
+th{text-transform:uppercase;font-weight:normal;vertical-align:middle;padding:0 16px}
+th.t{text-align:left;padding-left:8px}
+th.c{width:64px;white-space:nowrap;text-align:right}
+th.y{width:88px;text-align:right}
+th a,th span{display:inline-block;padding:8px 0;cursor:pointer}
+th span.cb{color:#222;cursor:default}
+th a.sel{color:#222}
+td{vertical-align:top}
+td.t{text-align:left;padding:16px 16px 0}
+td.c{padding:16px 8px 0}
+td.y{text-align:right;padding:16px 16px 0}
+.at{display:inline-block;padding:8px 0;font-size:16px;line-height:1.24;cursor:pointer}
+.yr{display:inline-block;margin-top:3px;color:#222}
+tr.sub td{padding:20px 16px 0 16px}
+tr.sub td div{padding:8px 8px 0;font-size:15px;color:#222;border-top:1px solid #e5e5e5}
+.oph{display:none}
+.ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#oci{display:none;max-width:900px;padding:16px 0 32px}
+#oci .back{display:inline-block;margin-bottom:16px;cursor:pointer}
+#oci h2{font-size:18px;line-height:22px;font-weight:400;padding:0 0 16px}
+#oci h2 a{color:#1a0dab}
+#oci table{width:100%;table-layout:fixed}
+#oci td{padding:4px 0 8px;vertical-align:top;font-size:13px;line-height:16px}
+#oci td.f{width:140px;color:#777;padding-right:16px}
+body.detail #art{display:none}
+body.detail #oci{display:block}
+@media (max-width:599px){
+ #bdy{padding:0}
+ #prf{display:block;padding:16px 0}
+ #pua{margin:0 16px 12px}
+ #prfi{margin:0 16px}
+ #in{font-size:20px;padding:0}
+ .il{font-size:13px;line-height:16px}
+ th.y,td.y{width:0;padding:0}
+ th.y a,td.y span,th.c span{display:none}
+ th.c,td.c{width:16px;padding:0}
+ th.t{padding-left:16px}
+ #trh{background:#fff;border-bottom:1px solid #e5e5e5}
+ td{border-bottom:1px solid #e5e5e5}
+ td.t{padding:12px 16px}
+ td.c{padding:0;border-bottom:1px solid #e5e5e5}
+ tr.sub td{border-bottom:0;padding:12px 16px 0}
+ tr.sub td div{padding:8px 0 0}
+ .oph{display:inline}
+ .ln{white-space:normal}
+ #oci{padding:16px}
+ #oci td.f{width:96px}
+}
+</style>
+</head>
+<body>
+<div id="hdr"><span class="name">Oscar Basaula</span></div>
+<div id="bdy">
+ <div id="prf">
+  <div id="pua"></div>
+  <div id="prfi">
+   <div id="inw"><h1 id="in"></h1></div>
+   <div class="il" id="aff"></div>
+  </div>
+ </div>
+ <div id="art">
+  <div id="tw"><table id="t">
+   <thead><tr id="trh">
+    <th class="t"><a id="st">Title</a></th>
+    <th class="c"><span class="cb">Cited by</span></th>
+    <th class="y"><a id="sy">Year</a></th>
+   </tr></thead>
+   <tbody id="b"></tbody>
+  </table></div>
+ </div>
+ <div id="oci"></div>
+</div>
+<script src="../../site.js"></script>
+<script>
+(function(){
+ var S=window.FLIGHT_SITE||{},H=S.home||{};
+ var sec=(H.sections||[]).filter(function(s){return s.id==='research'})[0]||{items:[]};
+ var rows=[],sub=null;
+ sec.items.forEach(function(it){
+  if(it.sub){sub=it.sub;return}
+  rows.push({i:rows.length,lead:it.lead,when:it.when,text:it.text,href:it.href,sub:sub,
+   year:(String(it.when).match(/\d{4}/)||[''])[0]});
+ });
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+ function gray(r){
+  var s=String(r.text||''),g=s,re=/\.(?=\s|$)/g,m;
+  while((m=re.exec(s))){if(!/(^|\s)(Dr|Mr|Ms|Mrs|Prof)$/.test(s.slice(0,m.index))){g=s.slice(0,m.index+1);break}}
+  return g.length>140?g.slice(0,137)+'...':g;
+ }
+ document.getElementById('in').textContent='Oscar Basaula';
+ var lede=String(H.lede||'').replace(/\*\*/g,'');
+ var m=lede.match(/^(.*?) at the (U\.S\. Air Force Academy)/);
+ document.getElementById('aff').textContent=m?(m[1]+', '+m[2]):'';
+ var mode='def',tb=document.getElementById('b');
+ function draw(){
+  var list=rows.slice();
+  if(mode==='title')list.sort(function(a,b){return a.lead.replace(/^\W+/,'').toLowerCase()<b.lead.replace(/^\W+/,'').toLowerCase()?-1:1});
+  else if(mode==='year')list.sort(function(a,b){return (b.year-a.year)||(a.i-b.i)});
+  tb.textContent='';
+  var last=null;
+  list.forEach(function(r){
+   if(mode==='def'&&r.sub&&r.sub!==last){
+    var sr=el('tr','sub'),sd=el('td');sd.colSpan=3;sd.appendChild(el('div',null,r.sub));sr.appendChild(sd);tb.appendChild(sr);
+   }
+   last=r.sub;
+   var tr=el('tr'),t=el('td','t'),a=el('a','at',r.lead);
+   a.href='#'+r.i;
+   t.appendChild(a);
+   var g=el('div','gray ln');g.textContent=gray(r);t.appendChild(g);
+   var v=el('div','gray ln');var o=el('span','oph',r.when);v.appendChild(o);t.appendChild(v);
+   var c=el('td','c'),y=el('td','y');y.appendChild(el('span','yr',r.year));
+   tr.appendChild(t);tr.appendChild(c);tr.appendChild(y);tb.appendChild(tr);
+  });
+  document.getElementById('st').className=mode==='title'?'sel':'';
+  document.getElementById('sy').className=mode==='year'?'sel':'';
+ }
+ document.getElementById('st').onclick=function(){mode=mode==='title'?'def':'title';draw()};
+ document.getElementById('sy').onclick=function(){mode=mode==='year'?'def':'year';draw()};
+ document.getElementById('st').href='javascript:void 0';
+ document.getElementById('sy').href='javascript:void 0';
+ var oci=document.getElementById('oci');
+ function detail(){
+  var n=parseInt(location.hash.slice(1),10),r=rows[n];
+  oci.textContent='';
+  if(!r||isNaN(n)){document.body.classList.remove('detail');return}
+  document.body.classList.add('detail');
+  var b=el('a','back','← Back');b.href='#';oci.appendChild(b);
+  var h=el('h2');
+  if(r.href){var l=el('a',null,r.lead);l.href=r.href;l.target='_blank';l.rel='noopener';h.appendChild(l)}else h.textContent=r.lead;
+  oci.appendChild(h);
+  var t=el('table');
+  [['Authors','Oscar Basaula'],['Publication date',r.when],['Description',r.text]].forEach(function(f){
+   if(f[0]==='Authors')return;
+   var tr=el('tr');tr.appendChild(el('td','f',f[0]));tr.appendChild(el('td',null,f[1]));t.appendChild(tr);
+  });
+  oci.appendChild(t);
+  window.scrollTo(0,0);
+ }
+ window.addEventListener('hashchange',detail);
+ draw();detail();
+})();
+</script>
+<script src="orb.js" defer></script>
+</body>
+</html>

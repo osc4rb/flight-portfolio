@@ -91,7 +91,9 @@ export class Stations
     {
         const g = this.game, first = !st.seen
         st.seen = true
-        g.hud.panel(st.section, st.color)
+        const url = ((g.site.world || {}).pages || {})[st.section.id]          // the section's own site, in the frame
+        if(url && g.portal && g.portal.page) g.portal.page(url, st.section.title).catch(e => { console.error('station page', e); g.hud.panel(st.section, st.color) })
+        else g.hud.panel(st.section, st.color)
         if(first && st.npc) { g.juice.confetti(st.npc.model.position.clone().add(new THREE.Vector3(0, 1.6, 0)), 36); g.sound.chime(); this.hop(st) }
         if(this.list.every(s => s.seen)) { g.hud.toast('You read the whole résumé. Thanks for stopping by!', true); g.achievements && g.achievements.unlock('people') }
     }

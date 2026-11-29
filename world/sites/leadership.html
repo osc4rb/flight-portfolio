@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscar Basaula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--text:rgba(0,0,0,.9);--muted:rgba(0,0,0,.6);--line:rgba(0,0,0,.08);--blue:#0a66c2;--bg:#fff}
+*{box-sizing:border-box}
+html{font-size:62.5%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1.6rem/1.5 -apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+main{width:1128px;max-width:100%;margin:0 auto;padding-top:16px;display:flex}
+.core-rail{width:784px;max-width:790px;margin:0 auto}
+.details{margin:0 24px}
+h1,h2,h3,h4,p,ul{margin:0;padding:0}
+ul{list-style:none}
+.top{margin:0 -24px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cover{min-height:87px;padding-bottom:25%;background:#e9e5df;border-radius:2px 2px 0 0}
+.top-body{padding:24px}
+.top h1{font-size:2.4rem;line-height:3.6rem;font-weight:600}
+.top h2{font-size:1.6rem;line-height:2.4rem;font-weight:400}
+.top h3{font-size:1.6rem;line-height:2.4rem;font-weight:400;color:var(--muted)}
+section.sec{padding:32px 0;border-bottom:1px solid var(--line)}
+.sec>h2{font-size:2.4rem;line-height:3rem;font-weight:400}
+.sec>ul{margin-top:8px}
+li.card{display:flex;width:100%;padding:12px 16px 16px 0}
+.logo{flex:none;width:56px;height:56px;border:4px solid transparent;border-radius:6px;margin-right:4px;background:#eef0f2;background-clip:padding-box}
+.body{flex:1;min-width:0;padding-left:2px;overflow-wrap:break-word}
+.body h3{font-size:1.8rem;line-height:2.25rem;font-weight:600}
+.body h4{font-size:1.6rem;line-height:2.8rem;font-weight:400}
+.date{font-size:1.6rem;line-height:2.4rem;color:var(--muted)}
+.desc{font-size:1.6rem;line-height:2.4rem;color:var(--text)}
+.desc .more{display:none}
+.desc.open .less{display:none}
+.desc.open .more{display:block}
+.btn{display:block;margin:8px 0;min-height:32px;padding:12px 16px;border:0;border-radius:24px;background:transparent;box-shadow:0 0 0 1px rgba(0,0,0,.75);color:rgba(0,0,0,.75);font-family:inherit;font-size:1.4rem;font-weight:600;line-height:1.5;cursor:pointer}
+.btn:hover{background:rgba(0,0,0,.04);color:var(--text)}
+.btn:active{background:rgba(0,0,0,.08)}
+.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:767px){
+ .top{border-radius:0}.cover{border-radius:0}
+ .top-body{padding:16px}
+ .top h1{font-size:2rem;line-height:3rem}
+}
+</style>
+</head>
+<body>
+<main><section class="core-rail"><div class="details">
+ <section class="top">
+  <div class="cover"></div>
+  <div class="top-body"><h1 id="name"></h1><h2 id="headline"></h2><h3 id="sub"></h3></div>
+ </section>
+ <section class="sec"><h2 id="title"></h2><ul id="list"></ul></section>
+</div></section></main>
+<script src="../../site.js"></script>
+<script>
+(function(){
+ var S=window.FLIGHT_SITE,H=S.home;
+ var plain=function(s){return s.replace(/\*\*/g,'')};
+ document.getElementById('name').textContent='Oscar Basaula';
+ var sents=plain(H.lede).split(/(?<![A-Z])\.\s+(?=[A-Z])/);
+ document.getElementById('headline').textContent=sents[0].replace(/\.$/,'');
+ document.getElementById('sub').textContent=sents.slice(1).join('. ');
+ var sec=H.sections.filter(function(s){return s.id==='leadership'})[0];
+ document.getElementById('title').textContent=sec.title;
+ document.title='Oscar Basaula - '+sec.title;
+ var list=document.getElementById('list');
+ var LIM=500;
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+ function dateLine(w){return w.replace(/\s*[–-]\s*now/i,' - Present').replace(/–/g,' - ')}
+ sec.items.forEach(function(it){
+  if(!it.lead)return;
+  var lead=it.lead.replace(/\.$/,''),i=lead.indexOf(',');
+  var role=i<0?lead:lead.slice(0,i),org=i<0?'':lead.slice(i+1).trim();
+  var li=el('li','card');li.appendChild(el('div','logo'));
+  var b=el('div','body');
+  b.appendChild(el('h3','',role));
+  if(org)b.appendChild(el('h4','',org));
+  b.appendChild(el('div','date',dateLine(it.when)));
+  var d=el('div','desc'),t=it.text||'';
+  if(t.length>LIM){
+   var cut=t.slice(0,LIM).replace(/\s+\S*$/,'')+'…';
+   var lp=el('p','less',cut),mp=el('p','more',t);
+   var m=el('button','btn','Show more'),l=el('button','btn','Show less');
+   m.setAttribute('aria-expanded','false');l.setAttribute('aria-expanded','true');
+   m.onclick=function(){d.classList.add('open')};l.onclick=function(){d.classList.remove('open')};
+   lp.appendChild(m);mp.appendChild(l);d.appendChild(lp);d.appendChild(mp);
+  }else d.appendChild(el('p','',t));
+  b.appendChild(d);li.appendChild(b);list.appendChild(li);
+ });
+ try{scrollTo(0,0)}catch(e){}
+})();
+</script>
+<script src="orb.js" defer></script>
+</body>
+</html>

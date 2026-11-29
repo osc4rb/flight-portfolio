@@ -97,7 +97,8 @@ export class Mailbox
         if(!this.isOpen) return
         this.isOpen = false
         this.el.hidden = true
-        this.game.modes.lock(false)
+        const R = this.game.room
+        this.game.modes.lock(!!(R && R.state !== 'off'))           // opened from the room's phone: the room keeps the lock
         this.back && this.back.focus && this.back.focus({ preventScroll: true })
     }
 

@@ -868,12 +868,20 @@ export class Room
         this.game.sound && this.game.sound.tick()
     }
 
-    // an interior's thing: 'project' (its home.projects entry is there), else 'page', else nothing to do
+    // a thing's site: an interior's thing from its `page`, the cabin's from site.js → world.room.pages
+    pageOf(t)
+    {
+        if(!t) return null
+        if(t.def && t.def.page) return t.def.page
+        return this.space && this.space.cabin ? ((this.words.pages || {})[t.id] || null) : null
+    }
+
+    // a thing: 'page' (it has a site), else 'project' (its home.projects entry is there), else nothing to do
     action(t)
     {
+        if(this.pageOf(t)) return 'page'
         const d = t && t.def; if(!d) return null
-        if(d.project && this.project(d.project)) return 'project'
-        return d.page ? 'page' : null
+        return d.project && this.project(d.project) ? 'project' : null
     }
 
     project(title) { return ((this.game.site.home || {}).projects || []).find(p => p.title === title) || null }
@@ -900,9 +908,9 @@ export class Room
     // an interior's page, in the portal's frame; the camera comes back out when it closes
     page(t)
     {
-        const url = t.def && t.def.page
+        const url = this.pageOf(t)
         this.back.hidden = true
-        Promise.resolve(url ? this.openPage(url, (this.space && this.space.title) || t.def.label || '') : null)
+        Promise.resolve(url ? this.openPage(url, (this.space && this.space.title) || (t.def || {}).label || '') : null)
             .catch(e => console.error('room page', e))
             .finally(() =>
             {
@@ -918,7 +926,7 @@ export class Room
     openPage(url, title)
     {
         const P = this.game.portal
-        if(P && P.frame && P.target) return P.frame(url, title, this.words.back)
+        if(P && P.page) return P.page(url, title, this.words.back)              // the door's target, or a stand-in when there is none
         window.open(url, '_blank', 'noopener')
         return Promise.resolve()
     }
@@ -1105,7 +1113,8 @@ export class Room
                 if(this.state === 'dive')
                 {
                     const t = this.current
-                    if(!S.cabin && this.action(t) === 'page') { this.state = 'page'; this.page(t) }
+                    if(S.cabin && t.id === 'phone' && this.game.mailbox) { this.state = 'back'; this.t = 0; this.game.mailbox.open() }
+                    else if(this.action(t) === 'page') { this.state = 'page'; this.page(t) }
                     else { this.state = 'panel'; if(this.panel(t) === false) { this.state = 'back'; this.t = 0 } }
                 }
                 else { this.state = 'orbit'; this.back.hidden = false; this.pick() }

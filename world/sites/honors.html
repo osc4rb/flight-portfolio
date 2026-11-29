@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oscar Basaula - Honors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;background:#fff;color:rgba(0,0,0,.9);font:400 16px/1.5 -apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:1128px;margin:0 auto;padding-top:16px;display:flex}
+.rail{width:100%;max-width:784px;margin:0 auto}
+.details{margin:0 24px}
+.card{margin:0 -24px;border:1px solid rgba(0,0,0,.08);border-radius:8px;background:#fff;overflow:hidden}
+.cover{min-height:87px;padding-bottom:25%;background:#dfe3e8;border-radius:2px 2px 0 0}
+.card-body{padding:24px}
+h1{margin:0;font-size:24px;line-height:36px;font-weight:600}
+.headline{margin:0;font-size:16px;line-height:24px;font-weight:400}
+section.sec{padding:32px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+h2{margin:0;font-size:24px;line-height:30px;font-weight:400}
+ul{list-style:none;margin:8px 0 0;padding:0}
+li{display:flex;width:100%;padding:12px 16px 12px 8px}
+.txt{padding-left:2px;flex-grow:1;min-width:0;overflow-wrap:break-word}
+h3{margin:0;font-size:18px;line-height:22.5px;font-weight:600}
+.date{display:block;font-size:16px;line-height:24px;color:rgba(0,0,0,.6)}
+.desc{font-size:16px;line-height:24px;color:rgba(0,0,0,.6)}
+.desc p{margin:0}
+.more{display:none}
+.open .more{display:block}.open .less{display:none}
+button.sm{display:block;font-weight:600;font-size:14px;line-height:1.2;font-family:inherit;margin:8px 0;padding:12px 16px;min-height:32px;border:0;border-radius:24px;background:transparent;color:rgba(0,0,0,.75);box-shadow:0 0 0 1px rgba(0,0,0,.75);cursor:pointer}
+button.sm:hover{background:rgba(0,0,0,.04);color:rgba(0,0,0,.9)}
+button.sm:active{background:rgba(0,0,0,.08)}
+@media(max-width:767px){.card{border-radius:0}.cover{border-radius:0}.card-body{padding:16px}h1{font-size:20px;line-height:30px}}
+</style>
+</head>
+<body>
+<main><div class="rail"><div class="details">
+<div class="card"><div class="cover"></div><div class="card-body"><h1 id="name"></h1><h2 class="headline" id="headline"></h2></div></div>
+<section class="sec"><h2 id="title"></h2><ul id="list"></ul></section>
+</div></div></main>
+<script src="../../site.js"></script>
+<script>
+(function(){
+  var S=window.FLIGHT_SITE,H=S.home;
+  var sec=H.sections.filter(function(s){return s.id==="honors"})[0];
+  var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  document.getElementById("name").textContent=S.name;
+  document.getElementById("headline").textContent=H.lede.replace(/\*\*/g,"").split(/(?<=[a-z]{2})\.\s/)[0];
+  document.getElementById("title").textContent="Honors & Awards";
+  var ul=document.getElementById("list"),CUT=500;
+  sec.items.forEach(function(it){
+    if(!it.lead)return;
+    var li=el("li"),t=el("div","txt");
+    t.appendChild(el("h3",null,it.lead.replace(/\.$/,"")));
+    if(it.when){var d=el("span","date"),tm=el("time",null,it.when);d.appendChild(tm);t.appendChild(d)}
+    if(it.text){
+      var w=el("div","desc"),full=it.text;
+      if(full.length>CUT){
+        var cut=full.slice(0,CUT).replace(/\s+\S*$/,"")+"…";
+        var a=el("p","less",cut),b=el("p","more",full);
+        var mb=el("button","sm","Show more"),lb=el("button","sm","Show less");
+        mb.type=lb.type="button";mb.setAttribute("aria-expanded","false");lb.setAttribute("aria-expanded","true");
+        mb.onclick=function(){w.classList.add("open")};lb.onclick=function(){w.classList.remove("open")};
+        a.appendChild(mb);b.appendChild(lb);w.appendChild(a);w.appendChild(b);
+      }else w.appendChild(el("p",null,full));
+      t.appendChild(w);
+    }
+    li.appendChild(t);ul.appendChild(li);
+  });
+  try{scrollTo(0,0)}catch(e){}
+})();
+</script>
+<script src="orb.js" defer></script>
+</body>
+</html>

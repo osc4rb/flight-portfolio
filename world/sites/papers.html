@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papers</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body,td,input,button{font-family:Arial,sans-serif;font-size:13px;line-height:1.24}
+body{background:#fff;color:#222;min-height:100vh;position:relative;padding-bottom:62px;overflow-x:hidden}
+a{color:#1a0dab;text-decoration:none;cursor:pointer}
+a:visited{color:#660099}
+a:hover{text-decoration:underline}
+a:active{color:#d14836}
+b{color:#000}
+
+#hdr{display:flex;height:58px;background:#f5f5f5;border-bottom:1px solid #e5e5e5}
+#mnu{display:none;width:55px;height:57px;border:0;background:none;cursor:pointer;padding:0;margin-right:1px}
+#mnu svg{width:24px;height:24px;fill:#666}
+#lgo{width:149px;margin-right:31px;flex:none;font-size:18px;color:#666;line-height:57px;padding-left:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#srch{flex:1;max-width:600px;padding-top:14px;position:relative;min-width:0}
+#srch form{position:relative;margin:0}
+#tsi{width:100%;height:38px;font-size:16px;line-height:23px;color:#000;background:#fff;padding:3px 46px 1px 8px;border:1px solid #d9d9d9;border-top-color:#c0c0c0;border-radius:2px 0 0 2px;outline:0;display:block}
+#tsi:hover{border-color:#b9b9b9;border-top-color:#a0a0a0;box-shadow:inset 0 1px 2px rgba(0,0,0,.1)}
+#tsi:focus{border-color:#4d90fe;box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+#tsb{position:absolute;right:0;top:0;width:40px;height:38px;background:#4d90fe;border:1px solid rgba(0,0,0,.1);border-radius:0 2px 2px 0;cursor:pointer;padding:0}
+#tsb:hover{background:#3983fe}
+#tsb:active{background:#357ae8}
+#tsb:focus{outline:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+#tsb svg{width:21px;height:21px;fill:#fff;display:block;margin:0 auto}
+
+#ab{display:flex;align-items:center;height:42px;border-bottom:1px solid #e5e5e5;background:#fff;position:relative;z-index:10}
+#ab .ico{width:55px;flex:none}
+#ab .ttl{font-size:18px;color:#666;min-width:172px;padding-right:8px}
+#ab .md{font-size:13px;line-height:17px;color:#999;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#bdy{display:table;width:100%}
+#sb{display:table-cell;width:228px;vertical-align:top}
+#ccl{display:table-cell;vertical-align:top;padding:0 24px 0 16px}
+.sec{margin:0 40px 0 56px;padding:0;list-style:none}
+.sec:first-child{margin-top:21px}
+.sec::before{content:"";display:block;height:0;margin:13px 0;border-top:1px solid #eee}
+.sec:first-child::before{display:none}
+.sec li{padding-left:8px;text-indent:-8px;margin-bottom:6px;line-height:16.12px}
+.sec li a{color:#222}
+.sec li.sel a{color:#d14836}
+.sec li a:hover{text-decoration:underline}
+
+.r{padding:11px 0 16px;line-height:1.46;max-width:712px;position:relative}
+.r::after{content:"";display:block;clear:both}
+.ggs{float:right;margin-left:24px;min-width:120px;max-width:280px;width:calc(100% - 620px);margin-bottom:4px}
+.ggs a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.ggs .ct{font-weight:700;margin-right:4px}
+.rt{font-size:17px;font-weight:400;line-height:19px;margin:0 100px 2px 0}
+.rt a{color:#1a0dab}
+.rt a:hover{text-decoration:underline}
+.ga{font-size:13px;line-height:18.98px;color:#006621}
+.rs{font-size:13px;line-height:18.98px;margin:2px 0;color:#222}
+.flb{font-size:1px;color:#777;line-height:19px}
+.flb a{font-size:13px;margin-right:12px;white-space:nowrap;display:inline-block}
+.flb a:last-child{margin-right:0}
+.flb svg{width:15px;height:16px;vertical-align:middle;margin:-2px 5px 0 0;fill:currentColor}
+.empty{padding:24px 0;font-size:13px;color:#222}
+
+#ftr{position:absolute;bottom:0;left:0;right:0;height:41px;border-top:1px solid #e4e4e4;background:#f2f2f2;display:flex;z-index:5}
+#ftr .rt2{margin-left:auto;padding:0 12px;display:flex}
+#ftr a{color:#666;padding:12px;font-size:13px;line-height:16px;white-space:nowrap}
+
+#scrim{position:fixed;inset:0;background:#fff;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;z-index:1100}
+#scrim.vis{opacity:.5;visibility:visible}
+
+#cit{position:fixed;left:50%;width:520px;max-width:80%;transform:translateX(-50%);background:#fff;border:1px solid rgba(0,0,0,.2);box-shadow:2px 2px 8px rgba(0,0,0,.2);z-index:1300;visibility:hidden;opacity:0;transition:opacity .13s,visibility .13s;display:flex;flex-direction:column}
+#cit.vis{visibility:visible;opacity:1}
+#cit .hdr{display:flex;align-items:center;height:48px;border-bottom:1px solid rgba(0,0,0,.12);background:#f5f5f5;flex:none}
+#cit .x{width:41px;height:47px;border:0;background:none;cursor:pointer;padding:0}
+#cit .x svg{width:24px;height:24px;fill:#666;display:block;margin:0 auto}
+#cit h2{flex:1;margin:0 41px 0 0;text-align:center;font-size:18px;font-weight:400;color:#666}
+#cit .bdy{padding:24px 41px;overflow:auto}
+#cit table{width:100%;margin-top:-8px;border-collapse:collapse}
+#cit th{text-align:right;font-weight:400;color:#777;padding:8px 16px 8px 0;white-space:nowrap;vertical-align:top}
+#cit td{padding:8px 0}
+.citr{font-size:13px;line-height:16.12px;color:#222;user-select:text}
+.citr:focus{outline:0}
+#citi{margin:16px 0 0;text-align:center}
+#citi a{display:inline-block;margin-right:16px;padding:7px 0 5px;white-space:nowrap}
+#citi a:first-child{margin-left:16px}
+
+#drw{display:none}
+
+@media (max-width:981px){
+  #lgo{display:none}
+  #mnu{display:block;flex:none}
+  #srch{max-width:none;padding-top:10px;padding-right:0}
+  #sb{display:none}
+  #ab .ico{display:none}
+  #ab .ttl{min-width:0;padding-left:16px;font-size:16px}
+  #ccl{padding:0 16px}
+  .r{padding:15px 0;border-bottom:1px solid #eee;max-width:none}
+  .rt{margin-right:0}
+  .ggs{width:auto;min-width:0;max-width:40%}
+  #drw{display:block;position:fixed;left:0;top:0;bottom:0;width:228px;background:#fff;transform:translate(-100%,0);transition:transform .15s ease-in-out;box-shadow:2px 2px 4px rgba(0,0,0,.15);z-index:1200;overflow:auto}
+  #drw.vis{transform:none}
+  #drw .sec{margin:0 16px}
+  #drw .sec:first-child{margin-top:15px}
+  #scrim{background:#666}
+  #scrim.vis{opacity:.5}
+}
+@media (max-width:599px){
+  #srch{max-width:264px}
+  .ggs{float:none;max-width:none;margin:0 0 4px}
+  #tsi{font-size:18px}
+  #cit{left:0;width:100%;max-width:100%;transform:translate(0,100vh);border:0;box-shadow:none;top:0 !important;bottom:0;visibility:visible;opacity:1;transition:transform .27s cubic-bezier(.4,0,.6,1)}
+  #cit.vis{transform:none;transition:transform .3s cubic-bezier(0,0,.2,1)}
+  #cit .bdy{padding:16px}
+  #ftr a{padding:12px 8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div id="hdr">
+  <button id="mnu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+  <div id="lgo"></div>
+  <div id="srch"><form id="f" autocomplete="off"><input id="tsi" type="text" aria-label="Search"><button id="tsb" type="submit" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button></form></div>
+</div>
+<div id="ab"><div class="ico"></div><div class="ttl">Articles</div><div class="md" id="count"></div></div>
+<div id="bdy">
+  <div id="sb"></div>
+  <div id="ccl"><div id="res"></div></div>
+</div>
+<div id="drw"></div>
+<div id="ftr"><div class="rt2"><a>Privacy</a><a>Terms</a><a>Help</a></div></div>
+<div id="scrim"></div>
+<div id="cit" role="dialog" aria-modal="true" aria-label="Cite">
+  <div class="hdr"><button class="x" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button><h2>Cite</h2></div>
+  <div class="bdy"><table id="citt"></table><div id="citi"></div></div>
+</div>
+<script src="../../site.js"></script>
+<script>
+(function () {
+  var S = window.FLIGHT_SITE || {}, q0 = S.name || '';
+  var leads = ((S.world || {}).room || {}).papers || [];
+  var parts = (S.name || '').split(' '), last = parts[parts.length - 1], init = parts[0] ? parts[0][0] : '';
+  var me = { last: last, init: init };
+  var items = [];
+  (S.home && S.home.sections || []).forEach(function (sec) {
+    (sec.items || []).forEach(function (it) { if (leads.indexOf(it.lead) > -1) items.push(it); });
+  });
+  items.sort(function (a, b) { return leads.indexOf(a.lead) - leads.indexOf(b.lead); });
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function quoted(t) { var m = /“([^”]+)”/.exec(t); return m ? m[1] : ''; }
+  function teamOf(t) { var m = /\(([^()]*,[^()]*)\)/.exec(t); return m ? m[1] : ''; }
+  var teams = {};
+  items.forEach(function (it) { var q = quoted(it.text), t = teamOf(it.text); if (q && t) teams[q] = t; });
+
+  var P = items.map(function (it) {
+    var yr = (/\d{4}/.exec(it.when) || [''])[0];
+    var aicap = (/AICAP \d{4}/.exec(it.text) || [''])[0];
+    var vi = /Volume (\d+), issue (\d+)/.exec(it.text);
+    var q = quoted(it.text);
+    var team = teamOf(it.text) || teams[q] || '';
+    var authors = [me];
+    if (team) authors = team.split(',').map(function (n) { n = n.trim(); return n === last ? me : { last: n }; });
+    var isJournal = /^Journal/.test(it.lead);
+    var lead = it.lead.replace(/\.$/, '');
+    var title = isJournal ? '' : (q || lead.replace(/, solo paper$/, ''));
+    return {
+      it: it, year: +yr, title: title, venue: isJournal ? lead : (aicap || (q ? lead : '')), isJournal: isJournal,
+      sub: /^Submitted/.test(it.text),
+      vol: vi ? vi[1] : '', issue: vi ? vi[2] : '', authors: authors, href: it.href || '',
+      green: authors.map(function (a) { return a.init ? a.init + ' ' + a.last : a.last; }).join(', ') +
+        ' - ' + [isJournal ? '' : aicap, it.when].filter(Boolean).join(', ')
+    };
+  });
+  var years = [];
+  P.forEach(function (p) { if (p.year && years.indexOf(p.year) < 0) years.push(p.year); });
+  years.sort(function (a, b) { return b - a; });
+
+  var st = { since: 0, sort: 'rel', q: q0 };
+
+  function sidebarHTML() {
+    var h = '<ul class="sec">';
+    h += '<li class="' + (!st.since ? 'sel' : '') + '"><a data-since="0">Any time</a></li>';
+    years.forEach(function (y) { h += '<li class="' + (st.since === y ? 'sel' : '') + '"><a data-since="' + y + '">Since ' + y + '</a></li>'; });
+    h += '</ul><ul class="sec">';
+    h += '<li class="' + (st.sort === 'rel' ? 'sel' : '') + '"><a data-sort="rel">Sort by relevance</a></li>';
+    h += '<li class="' + (st.sort === 'date' ? 'sel' : '') + '"><a data-sort="date">Sort by date</a></li></ul>';
+    return h;
+  }
+
+  function match(p) {
+    var hay = (p.title + ' ' + p.it.text + ' ' + p.green + ' ' + S.name + ' ' + p.it.when).toLowerCase();
+    return st.q.toLowerCase().split(/\s+/).filter(Boolean).every(function (t) { return hay.indexOf(t) > -1; });
+  }
+
+  function host(u) { try { return new URL(u).hostname; } catch (e) { return ''; } }
+
+  function render() {
+    var list = P.filter(function (p) { return (!st.since || p.year >= st.since) && match(p); });
+    if (st.sort === 'date') list = list.slice().sort(function (a, b) { return b.year - a.year; });
+    var h = '';
+    list.forEach(function (p) {
+      var i = P.indexOf(p);
+      h += '<div class="r">';
+      if (p.href) h += '<div class="ggs"><a href="' + esc(p.href) + '" target="_blank" rel="noopener"><span class="ct">[HTML]</span>' + esc(host(p.href)) + '</a></div>';
+      h += '<h3 class="rt"><a' + (p.href ? ' href="' + esc(p.href) + '" target="_blank" rel="noopener"' : ' tabindex="0"') + '>' + esc(p.it.lead) + '</a></h3>';
+      h += '<div class="ga">' + esc(p.green) + '</div>';
+      h += '<div class="rs">' + esc(p.it.text) + '</div>';
+      h += '<div class="flb"><a data-cite="' + i + '"><svg viewBox="0 0 16 16"><path d="M3 3h4v4.5C7 10 5.8 11.5 3.5 12l-.5-1.2c1.2-.4 1.8-1.2 1.9-2.3H3V3zm6 0h4v4.5c0 2.5-1.2 4-3.5 4.5l-.5-1.2c1.2-.4 1.8-1.2 1.9-2.3H9V3z"/></svg>Cite</a></div>';
+      h += '</div>';
+    });
+    if (!list.length) h = '<div class="empty">No results.</div>';
+    document.getElementById('res').innerHTML = h;
+    document.getElementById('count').textContent = list.length + (list.length === 1 ? ' result' : ' results');
+    var sb = sidebarHTML();
+    document.getElementById('sb').innerHTML = sb;
+    document.getElementById('drw').innerHTML = sb;
+  }
+
+  function nm(x) { return x.init ? x.last + ', ' + x.init + '.' : x.last; }
+  function nat(x) { return x.init ? x.init + '. ' + x.last : x.last; }
+  function dot(t) { return /\.$/.test(t) ? t : t + '.'; }
+  function list(l, and) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + and + l[l.length - 1]; }
+  function names(p, style) {
+    var a = p.authors, n = a.length;
+    if (style === 'mla') return n === 1 ? nm(a[0]) : n === 2 ? nm(a[0]) + ', and ' + nat(a[1]) : nm(a[0]) + ', et al';
+    if (style === 'apa') return list(a.map(nm), ', & ');
+    if (style === 'chi') return list([nm(a[0])].concat(a.slice(1).map(nat)), n === 2 ? ' and ' : ', and ');
+    if (style === 'har') return list(a.map(nm), ' and ');
+    return a.map(function (x) { return x.init ? x.last + ' ' + x.init : x.last; }).join(', ');
+  }
+  function cite(p) {
+    var i = function (t) { return '<i>' + esc(t) + '</i>'; };
+    var doi = p.href ? ' ' + esc(p.href) + '.' : '';
+    var sub = p.sub ? 'Submitted to ' : '';
+    var t = esc(p.title), v = p.venue ? sub + i(p.venue) : '';
+    var mla, apa, chi, har, van;
+    if (p.isJournal) {
+      mla = dot(esc(names(p, 'mla'))) + ' ' + i(p.venue) + ', vol. ' + p.vol + ', no. ' + p.issue + ', ' + p.year + '.' + doi;
+      apa = dot(esc(names(p, 'apa'))) + ' (' + p.year + '). ' + i(p.venue) + ', <i>' + p.vol + '</i>(' + p.issue + ').' + doi;
+      chi = dot(esc(names(p, 'chi'))) + ' ' + i(p.venue) + ' ' + p.vol + ', no. ' + p.issue + ' (' + p.year + ').' + doi;
+      har = esc(names(p, 'har')) + ', ' + p.year + '. ' + i(p.venue) + ', <i>' + p.vol + '</i>(' + p.issue + ').' + doi;
+      van = dot(esc(names(p, 'van'))) + ' ' + esc(p.venue) + '. ' + p.year + ';' + p.vol + '(' + p.issue + ').' + doi;
+    } else {
+      mla = dot(esc(names(p, 'mla'))) + ' “' + t + '.” ' + (v ? v + ', ' : '') + p.year + '.' + doi;
+      apa = dot(esc(names(p, 'apa'))) + ' (' + p.year + '). ' + t + '. ' + (v ? v + '.' : '') + doi;
+      chi = dot(esc(names(p, 'chi'))) + ' “' + t + '.” ' + (v ? v + ' ' : '') + '(' + p.year + ').' + doi;
+      har = esc(names(p, 'har')) + ', ' + p.year + '. ' + t + '. ' + (v ? v + '.' : '') + doi;
+      van = dot(esc(names(p, 'van'))) + ' ' + t + '. ' + (p.venue ? sub + esc(p.venue) + '. ' : '') + p.year + '.' + doi;
+    }
+    return [['MLA', mla], ['APA', apa], ['Chicago', chi], ['Harvard', har], ['Vancouver', van]];
+  }
+  function exports(p) {
+    var au = p.authors.map(nm);
+    var type = p.isJournal ? 'article' : p.sub ? 'unpublished' : 'inproceedings';
+    var vf = p.isJournal ? 'journal' : p.sub ? 'note' : 'booktitle';
+    var f = [['title', p.title], ['author', au.join(' and ')], [vf, p.sub && !p.isJournal ? 'Submitted to ' + p.venue : p.venue],
+      ['volume', p.vol], ['number', p.issue], ['year', p.year], ['url', p.href]].filter(function (x) { return x[1]; });
+    var bib = '@' + type + '{' + p.authors[0].last + p.year + ',\n' + f.map(function (x) { return '  ' + x[0] + '={' + x[1] + '}'; }).join(',\n') + '\n}\n';
+    var en = '%0 ' + (p.isJournal ? 'Journal Article' : p.sub ? 'Unpublished Work' : 'Conference Paper') + '\n' +
+      au.map(function (x) { return '%A ' + x + '\n'; }).join('') + (p.title ? '%T ' + p.title + '\n' : '') +
+      (p.venue ? (p.isJournal ? '%J ' : p.sub ? '%Z Submitted to ' : '%B ') + p.venue + '\n' : '') +
+      (p.vol ? '%V ' + p.vol + '\n' : '') + (p.issue ? '%N ' + p.issue + '\n' : '') + '%D ' + p.year + '\n' + (p.href ? '%U ' + p.href + '\n' : '');
+    var ris = 'TY  - ' + (p.isJournal ? 'JOUR' : p.sub ? 'UNPB' : 'CONF') + '\n' + au.map(function (x) { return 'AU  - ' + x + '\n'; }).join('') +
+      (p.title ? 'TI  - ' + p.title + '\n' : '') + (p.venue ? (p.isJournal ? 'JO  - ' : 'T2  - ') + p.venue + '\n' : '') +
+      (p.vol ? 'VL  - ' + p.vol + '\n' : '') + (p.issue ? 'IS  - ' + p.issue + '\n' : '') + 'PY  - ' + p.year + '\n' + (p.href ? 'UR  - ' + p.href + '\n' : '') + 'ER  - \n';
+    return [['BibTeX', bib], ['EndNote', en], ['RefMan', ris]];
+  }
+
+  var dlg = document.getElementById('cit'), scrim = document.getElementById('scrim'), drw = document.getElementById('drw');
+  var lastFocus = null, blobs = [];
+  function place() {
+    if (innerWidth < 600) return;
+    dlg.style.top = Math.max((innerHeight - dlg.offsetHeight) / 2, 10) + 'px';
+  }
+  function openCite(i) {
+    lastFocus = document.activeElement;
+    document.getElementById('citt').innerHTML = cite(P[i]).map(function (r) {
+      return '<tr><th scope="row">' + r[0] + '</th><td><div class="citr" tabindex="0">' + r[1] + '</div></td></tr>';
+    }).join('');
+    blobs.forEach(function (u) { URL.revokeObjectURL(u); }); blobs = [];
+    document.getElementById('citi').innerHTML = exports(P[i]).map(function (x) {
+      var u = URL.createObjectURL(new Blob([x[1]], { type: 'text/plain;charset=utf-8' })); blobs.push(u);
+      return '<a href="' + u + '" target="_blank" rel="noopener">' + x[0] + '</a>';
+    }).join('');
+    if (innerWidth >= 600) { dlg.style.maxHeight = (innerHeight - 20) + 'px'; place(); }
+    dlg.classList.add('vis'); scrim.classList.add('vis');
+    dlg.querySelector('.x').focus();
+  }
+  function closeAll() {
+    var was = dlg.classList.contains('vis');
+    dlg.classList.remove('vis'); scrim.classList.remove('vis'); drw.classList.remove('vis');
+    if (was && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  dlg.querySelector('.x').addEventListener('click', closeAll);
+  scrim.addEventListener('click', closeAll);
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  addEventListener('resize', place);
+  document.getElementById('mnu').addEventListener('click', function () { drw.classList.add('vis'); scrim.classList.add('vis'); });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a) return;
+    if (a.dataset.cite != null) { e.preventDefault(); openCite(+a.dataset.cite); }
+    else if (a.dataset.since != null) { st.since = +a.dataset.since; render(); closeAll(); }
+    else if (a.dataset.sort) { st.sort = a.dataset.sort; render(); closeAll(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.matches('.rt a:not([href])')) e.preventDefault();
+  });
+
+  var inp = document.getElementById('tsi');
+  document.getElementById('lgo').textContent = S.name || '';
+  inp.value = q0;
+  inp.addEventListener('input', function () { st.q = inp.value; render(); });
+  document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); st.q = inp.value; render(); });
+
+  render();
+  scrollTo(0, 0);
+})();
+</script>
+<script src="orb.js" defer></script>
+</body>
+</html>

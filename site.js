@@ -249,37 +249,37 @@ window.FLIGHT_SITE = {
     interiors: {
       bullets: { title: "Falcon Bullets", things: {
         monitor: { label: "Tracker",    page: "https://osc4rb.github.io/squad-tools/bullets/" },
-        board:   { label: "Bullets",    project: "Falcon Bullets" },
-        printer: { label: "Report",     project: "Falcon Bullets", record: [ "Falcon Bullets." ] } } },
+        board:   { label: "Bullets",    project: "Falcon Bullets", page: "https://osc4rb.github.io/squad-tools/bullets/" },
+        printer: { label: "Report",     project: "Falcon Bullets", page: "https://osc4rb.github.io/squad-tools/bullets/", record: [ "Falcon Bullets." ] } } },
       matcher: { title: "Coaching matcher", things: {
         laptop:  { label: "Matcher",    page: "sites/matcher.html" },
-        board:   { label: "Pairs",      project: "Honors coaching matcher" },
-        phone:   { label: "Chats",      project: "Honors coaching matcher" } } },
+        board:   { label: "Pairs",      project: "Honors coaching matcher", page: "sites/matcher.html" },
+        phone:   { label: "Chats",      project: "Honors coaching matcher", page: "sites/matcher.html" } } },
       cs37: { title: "CS-37 site", things: {
         screen:  { label: "Site",       page: "https://osc4rb.github.io/squad-tools/" },
-        binder:  { label: "Summary",    project: "CS-37 squadron site", record: [ "CS-37 squadron site." ] },
-        board:   { label: "CS-37",      project: "CS-37 squadron site" } } },
+        binder:  { label: "Summary",    project: "CS-37 squadron site", page: "https://osc4rb.github.io/squad-tools/", record: [ "CS-37 squadron site." ] },
+        board:   { label: "CS-37",      project: "CS-37 squadron site", page: "https://osc4rb.github.io/squad-tools/" } } },
       hangar: { title: "Hangar", things: {
-        drone:    { label: "Drone",      project: "Drone flight-data logger" },
-        rack:     { label: "ADS-B",      project: "ADS-B position verification" },
-        receiver: { label: "Navigation", project: "Satellite navigation without GPS" },
-        helmet:   { label: "SUITS",      project: "Spacesuit AR display" },
+        drone:    { label: "Drone",      project: "Drone flight-data logger", page: "sites/garage.html" },
+        rack:     { label: "ADS-B",      project: "ADS-B position verification", page: "sites/lab.html" },
+        receiver: { label: "Navigation", project: "Satellite navigation without GPS", page: "sites/lab.html" },
+        helmet:   { label: "SUITS",      project: "Spacesuit AR display", page: "sites/mission.html" },
         board:    { label: "Hangar",     page: "sites/hangar.html" } } },
       lab: { title: "RF lab", things: {
-        monitor: { label: "ADS-B",      project: "ADS-B position verification", record: [ "ADS-B position verification, solo paper." ] },
-        rack:    { label: "Navigation", project: "Satellite navigation without GPS", record: [ "Satellite navigation without GPS." ] },
+        monitor: { label: "ADS-B",      project: "ADS-B position verification", page: "sites/lab.html", record: [ "ADS-B position verification, solo paper." ] },
+        rack:    { label: "Navigation", project: "Satellite navigation without GPS", page: "sites/lab.html", record: [ "Satellite navigation without GPS." ] },
         board:   { label: "Lab",        page: "sites/lab.html" } } },
       garage: { title: "Garage", things: {
-        drone:   { label: "Drone",      project: "Drone flight-data logger" },
-        bench:   { label: "Logger",     project: "Drone flight-data logger", record: [ "NASA University Leadership Initiative, Task 1B." ] },
+        drone:   { label: "Drone",      project: "Drone flight-data logger", page: "sites/garage.html" },
+        bench:   { label: "Logger",     project: "Drone flight-data logger", page: "sites/garage.html", record: [ "NASA University Leadership Initiative, Task 1B." ] },
         board:   { label: "Garage",     page: "sites/garage.html" } } },
       mission: { title: "Mission control", things: {
-        console: { label: "SUITS",      project: "Spacesuit AR display", record: [ "NASA SUITS, team.", "Azimuth.", "Astronaut Scholarship Foundation." ] },
+        console: { label: "SUITS",      project: "Spacesuit AR display", page: "sites/mission.html", record: [ "NASA SUITS, team.", "Azimuth.", "Astronaut Scholarship Foundation." ] },
         wall:    { label: "Mission",    page: "sites/mission.html" },
         board:   { label: "NASA",       page: "sites/mission.html" } } },
       studio: { title: "Studio", things: {
-        desk:    { label: "ARIA",       project: "ARIA", record: [ "ARIA." ] },
-        screen:  { label: "Island",     project: "The island", record: [ "This site." ] },
+        desk:    { label: "ARIA",       project: "ARIA", page: "sites/studio.html", record: [ "ARIA." ] },
+        screen:  { label: "Island",     project: "The island", page: "sites/studio.html", record: [ "This site." ] },
         board:   { label: "Studio",     page: "sites/studio.html" } } },
     },
     // the places behind doors 3 and 6-9 (world/place.html?id=<id>). Each picks its content by title or lead from this file:
@@ -316,6 +316,8 @@ window.FLIGHT_SITE = {
         palette: { bg: "#070b12", panel: "#0c131e", line: "#173440", ink: "#eaf6ff", mu: "#8a9bb0", ac: "#4fe3ff" },
         projects: [ "ARIA", "The island" ] },
     },
+    // the page each of the five people opens in the frame (world/game/Stations.js), by home.sections id
+    pages: { research: "sites/research.html", building: "sites/building.html", leadership: "sites/leadership.html", honors: "sites/honors.html", life: "sites/outside.html" },
     // the frame a door opens inside the world (Room.js): its button back
     portal: { back: "← Back to the island" },
     // the hangar's own page (world/hangar.html): the flight work, picked by title from home.projects
@@ -347,6 +349,8 @@ window.FLIGHT_SITE = {
       labels: { computer: "CV", board: "Projects", shelf: "Papers", phone: "Contact", laptop: "Building", trophy: "Honors", jet: "Aerospace", poster: "The island", radio: "Radio", exit: "Exit" },
       // the home.projects title the poster opens
       poster: "The island",
+      // the page each thing opens in the frame (world/game/Room.js); the phone opens the mailbox letter
+      pages: { board: "sites/projects.html", shelf: "sites/papers.html", laptop: "sites/building.html", trophy: "sites/honors.html", jet: "sites/hangar.html", poster: "sites/studio.html" },
       papers: [
         "ADS-B position verification, solo paper.",
         "National Collegiate Research Conference 2027, Harvard.",
