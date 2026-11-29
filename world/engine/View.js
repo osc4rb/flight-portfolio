@@ -597,6 +597,8 @@ export class View
                     // Map
                     if(this.game.inputs.pointer.mode === Pointer.MODE_MOUSE || this.game.inputs.pointer.touches.length >= 2)
                     {
+                        // [world patch] Chase.js: dragging turns the camera instead of sliding the map
+                        if(this.game.chase && this.game.chase.drag(this.game.inputs.pointer.delta.x, this.game.inputs.pointer.delta.y)) return
                         this.focusPoint.isTracking = false
                         
                         const mapMovement = new THREE.Vector2(this.game.inputs.pointer.delta.x, this.game.inputs.pointer.delta.y)                    
@@ -707,9 +709,11 @@ export class View
         const radiusMax = this.spherical.radius.edges.max + this.ratioOverflow * this.spherical.radius.nonIdealRatioOffset
         this.spherical.radius.current = lerp(this.spherical.radius.edges.min, radiusMax, 1 - this.zoom.smoothedRatio)
         this.spherical.offset.setFromSphericalCoords(this.spherical.radius.current, this.spherical.phi, this.spherical.theta)
+        this.game.chase && this.game.chase.apply()   // [world patch] Chase.js: low and behind the walker or the truck
 
         // Position
         this.position.copy(this.focusPoint.smoothedPosition).add(this.spherical.offset)
+        this.game.chase && this.game.chase.collide(this.position, this.focusPoint.smoothedPosition)   // [world patch] never inside a wall
 
         // Default camera position
         this.delta = this.position.clone().sub(this.defaultCamera.position)

@@ -152,6 +152,7 @@ export class Reveal
     finish()
     {
         this.active = false
+        this.game.chaseOn = true                                   // the camera from behind starts once the opening is over
         this.game.ticker.events.off('tick', this.update)
         for(const callback of this.waiting.splice(0)) callback()
     }
