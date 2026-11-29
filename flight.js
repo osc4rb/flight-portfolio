@@ -101,7 +101,7 @@
         <nav class="hd-tabs" aria-label="Pages"><span class="tab-pill" aria-hidden="true"></span>${TABS.map(t => `<a href="#${t}" data-tab="${t}">${esc(TB[t] || t)}</a>`).join('')}</nav></div></header>
       <main id="content">
         <section class="pane pane-fly" data-pane="fly" aria-label="${esc(TB.fly || 'Fly in')}">
-          <div class="hx"><a class="hx-img" href="world/index.html" tabindex="-1" aria-hidden="true"><img src="assets/world-hero.webp" alt="" width="2200" height="1100" fetchpriority="high" decoding="async"></a>
+          <div class="hx"><a class="hx-img" href="world/index.html" tabindex="-1" aria-hidden="true"><img src="assets/hero-hangar.webp" alt="" width="2400" height="960" fetchpriority="high" decoding="async"></a>
             <div class="hx-text"><h1 class="hero-h fu">${esc(NAME)}</h1>${V.lede ? `<p class="hero-l fu">${md(V.lede)}</p>` : ''}<a class="hx-fly fu" href="world/index.html" data-tilt>${esc(TB.fly || 'Fly in')}<span class="arw" aria-hidden="true">→</span></a></div></div>
           <div class="pane-in"><div class="pns">${panes}</div></div></section>
         <section class="pane pane-cv" data-pane="cv" aria-label="${esc(TB.cv || 'CV')}" hidden>${cv}</section>
