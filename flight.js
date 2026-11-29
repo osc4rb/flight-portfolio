@@ -70,7 +70,7 @@
     // one entry, after silvjurado.com/cv: the year in the left column, the lead as the entry's title, the sentence under it
     const lead = it => esc(String(it.lead || '').replace(/[.:]\s*$/, ''));
     const item = it => it.sub ? `<li class="sub"><h3>${esc(it.sub)}</h3></li>`
-      : `<li><span class="when">${esc(it.when || '')}</span><div class="ti"><h3>${it.href ? `<a href="${esc(it.href)}"${ext(it.href)}>${lead(it)}<span class="arw" aria-hidden="true">${/^https?:/.test(it.href) ? '↗' : '→'}</span></a>` : lead(it)}</h3>${it.text ? `<p>${md(it.text)}</p>` : ''}${it.room && it.room !== 'room' && (V.visit || {})[it.room] ? `<a class="visit" href="world/index.html?go=${esc(it.room)}">${esc(V.visit[it.room])}<span class="arw" aria-hidden="true">→</span></a>` : ''}</div></li>`;
+      : `<li><span class="when">${esc(it.when || '')}</span><div class="ti"><h3>${it.href ? `<a href="${esc(it.href)}"${ext(it.href)}>${lead(it)}<span class="arw" aria-hidden="true">${/^https?:/.test(it.href) ? '↗' : '→'}</span></a>` : lead(it)}</h3>${it.text ? `<p>${md(it.text)}</p>` : ''}${it.room && it.room !== 'room' && (V.visit || {})[it.room] ? `<a class="visit" target="_top" href="world/index.html?go=${esc(it.room)}">${esc(V.visit[it.room])}<span class="arw" aria-hidden="true">→</span></a>` : ''}</div></li>`;
     const arrow = '<span class="arw" aria-hidden="true">→</span>';
     const cv = `<div class="rs" id="rs">
       <header class="rs-head">
