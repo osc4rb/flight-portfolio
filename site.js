@@ -377,6 +377,7 @@ window.FLIGHT_SITE = {
     copyLabel: "Copy Email Address",
     links: [
       { label: "github.com/osc4rb", href: "https://github.com/osc4rb" },
+      { label: "@osc4r___b on Instagram", href: "https://www.instagram.com/osc4r___b/" },
       { label: "LinkedIn",          href: "" },          // paste your LinkedIn URL; empty = hidden
       { label: "Email me",          href: "mailto:obasaula@gmail.com" },
     ],

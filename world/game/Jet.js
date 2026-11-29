@@ -28,6 +28,28 @@ export class Jet
         this.park()
         this.lights = new JetLights(this)          // his vehicle lights, trails, tracks and dust, fitted to the jet
         this.game.ticker.events.on('tick', () => this.update(), 2.6)
+        this.warmWhenIdle()
+    }
+
+    // The flame, the speed lines and the glider are hidden until first used, so the opening compile (which walks the
+    // visible objects only) skips them and the first frame in the jet, and the first bail-out, stalled on their
+    // shaders. Once the opening is over and the browser is idle, show them for one compile call and hide them again.
+    warmWhenIdle()
+    {
+        const g = this.game, idle = window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 4000 }) : (f) => setTimeout(f, 1500)
+        const tryWarm = () =>
+        {
+            const r = g.rendering && g.rendering.renderer, reveal = g.reveal
+            if(!r || !r.compileAsync || g.mode !== 'foot' || (reveal && reveal.active)) { setTimeout(() => idle(tryWarm), 2000); return }
+            const hidden = [ this.flame, this.lines, g.glider && g.glider.group ].filter(o => o && !o.visible)
+            const cam = g.view.camera.clone(); cam.layers.enableAll()
+            hidden.forEach(o => { o.visible = true })
+            let p
+            try { p = r.compileAsync(g.scene, cam) } catch(e) { p = null }
+            hidden.forEach(o => { o.visible = false })      // the traversal has already run; nothing is drawn in between
+            if(p && p.catch) p.catch(() => {})
+        }
+        setTimeout(() => idle(tryWarm), 3000)
     }
 
     setModel()

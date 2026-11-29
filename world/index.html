@@ -29,6 +29,30 @@
   }
 }
 </script>
+<!-- Boot graph, same URLs as the import map so the module cache hits -->
+<link rel="modulepreload" href="engine/Game.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/gsap@3.15.1/+esm">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/camera-controls@3.1.2/+esm">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/seedrandom@3.0.5/+esm">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/normalize-wheel@1.0.1/+esm">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/tsl/display/BloomNode.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/tsl/display/hashBlur.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/renderers/CSS3DRenderer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/lines/LineGeometry.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/lines/webgpu/Line2.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/src/math/MathUtils.js">
+<!-- Models in the opening (Stage.js loadModels requests these URLs) -->
+<link rel="preload" as="fetch" href="models/jet.glb" crossorigin>
+<link rel="preload" as="fetch" href="models/truck.glb" crossorigin>
+<link rel="preload" as="fetch" href="models/desk.glb" crossorigin>
+<link rel="preload" as="fetch" href="models/starthangar.glb" crossorigin>
+<link rel="preload" as="fetch" href="https://cdn.jsdelivr.net/gh/KenneyNL/Starter-Kit-3D-Platformer@3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0/models/character.glb" crossorigin>
 <script src="../site.js?v=c5"></script>
 <script src="../planes.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

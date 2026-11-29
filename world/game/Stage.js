@@ -3,6 +3,7 @@
    Models: Kenney starter kits (CC0), loaded from GitHub through jsDelivr at pinned commits. Everything else is code. */
 import * as THREE from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'   // our GLBs are meshopt-compressed (tools/compress_models.mjs)
 import { Game } from '../engine/Game.js'
 import { crownGeometry, bushGeometry } from './Foliage.js'
 
@@ -284,6 +285,7 @@ export class Stage
     async loadModels(progress)
     {
         const loader = new GLTFLoader(), names = Object.keys(MODELS)
+        loader.setMeshoptDecoder(MeshoptDecoder)
         let done = 0
         await Promise.all(names.map(name => loader.loadAsync(MODELS[name]).then(g => { this.models[name] = g }).catch(e => { console.warn('model failed', name, e) }).finally(() => progress(++done / names.length))))
     }

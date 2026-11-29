@@ -36,3 +36,7 @@
   .hero-text h1 { font-size: 62px; }
   .hero-text .role { font-size: 22px; }
 }
+
+.hero-text .hero-social { display: inline-block; margin-top: 8px; font: 400 14px/1.4 var(--font-mono); color: var(--muted); transition: color var(--t-fast); }
+@media (hover: hover) { .hero-text .hero-social:hover { color: var(--accent); } }
+.hero-text .hero-social:focus-visible { color: var(--accent); }

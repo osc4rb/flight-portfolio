@@ -18,6 +18,7 @@
      or a page in the portal's frame (`page`); the `Exit` door, Esc or Back goes out the door you came in.
    Words: site.js → world.room, world.doors and world.interiors. */
 import * as THREE from 'three/webgpu'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Game } from '../engine/Game.js'
 import { label } from './Stations.js'
 import { HIDDEN_SPOTS } from './Stage.js'
@@ -31,6 +32,7 @@ const ROOM_BG = [ '#161314', '#0c0b0b' ]                            // the dark 
 // before it: the orbit cameras never look above the horizon nor steeper than about 64° down, so none shows another
 const INTERIORS = [ 'lab', 'garage', 'mission', 'studio', 'bullets', 'matcher', 'cs37', 'hangar' ]
 const STEP = 80
+const HOUSE_KEEP = 6                                                  // houses kept built (hidden) after you leave
 const CABIN = { x: HIDDEN_SPOTS.cabin[0], z: HIDDEN_SPOTS.cabin[1], yaw: Math.PI / 4, scale: 1.4 }   // out in the hills, found by exploring
 const HANGAR_DOOR = HIDDEN_SPOTS.hangarDoor || [ - 18, - 89.4, 0 ]  // the hangar page's side door, on the hangar's back wall
 const DOORWAY = { scale: 1.05, yaw: Math.PI / 4 }
@@ -107,6 +109,43 @@ export class Room
         this.setUi()
         this.setPointer()
         g.ticker.events.on('tick', () => this.update(), 998)
+        this.houseLru = []                  // built houses, newest last: kept hidden, the oldest beyond HOUSE_KEEP is disposed
+        if(g.reveal && g.reveal.then) g.reveal.then(() => this.warm())
+    }
+
+    // ---------------------------------------------------------------- warm-up: compile every room's shaders in idle time
+    // (a room's materials compile the first time it renders: a hitch of 50 to 180 ms per frame on the way in),
+    // and build the houses nearest the player ahead of time
+    warm()
+    {
+        const g = this.game, r = g.rendering && g.rendering.renderer
+        if(!r || !r.compileAsync) return
+        const queue = [ ...INTERIORS.map(id => this.spaces[id]), this.spaces.room ].filter(Boolean)
+        const idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 400)
+        const busy = () => this.state !== 'off' || this.busy || g.mode === 'fly' || g.mode === 'glide' || g.mode === 'drive' || (g.portal && (g.portal.busy || g.portal.open))
+        const compile = async S =>
+        {
+            const was = S.obj.visible; S.obj.visible = true
+            try { await r.compileAsync(S.obj, g.view.camera, g.scene) } catch(e) {}
+            if(!(this.space === S && this.state !== 'off')) S.obj.visible = was
+        }
+        const step = async () =>
+        {
+            if(busy()) return idle(() => setTimeout(step, 600))
+            const S = queue.shift()
+            if(S) { await compile(S); return idle(() => setTimeout(step, 250)) }
+            const p = g.walker.position                                  // then the three houses nearest to you
+            const near = this.doors.filter(d => d.houseIndex !== undefined && !this.spaces[d.interior]).sort((a, b) => a.front.distanceToSquared(p) - b.front.distanceToSquared(p)).slice(0, 3)
+            for(const d of near)
+            {
+                if(busy()) break
+                this.buildHouse(d.interior, d)
+                const H = this.spaces[d.interior]; H.obj.visible = false
+                await compile(H); H.obj.visible = false
+                await new Promise(res => idle(res))
+            }
+        }
+        idle(() => setTimeout(step, 500))
     }
 
     // ---------------------------------------------------------------- the doors on the island
@@ -318,6 +357,10 @@ export class Room
         obj.visible = false                                               // only while you are in it
         g.scene.add(obj)
         obj.updateMatrixWorld(true)
+        const keep = new Set()                                            // nodes the room still needs by name: things, the way out, what moves
+        const hold = n => n && n.traverse(c => keep.add(c))
+        for(const key of Object.keys(T)) hold(obj.getObjectByName('Thing_' + key))
+        hold(obj.getObjectByName('Exit')); hold(obj.getObjectByName('Focus')); hold(face)
 
         const all = new THREE.Box3().setFromObject(obj), size = all.getSize(new THREE.Vector3())
         const focus = obj.getObjectByName('Focus')
@@ -350,9 +393,47 @@ export class Room
             else if(/^Spin/.test(n)) S.anim.push({ obj: c, kind: 'spin', y: c.rotation.y })
             else if(/^Blink/.test(n) && c.isMesh && c.material && c.material.color) S.anim.push({ obj: c, kind: 'blink', col: c.material.color.clone() })
         })
+        for(const a of S.anim) hold(a.obj)
+        this.merge(obj, keep)
     }
 
     // an interior's mesh drawn like the room: its baked vertex colours (or its colour, texture or glow) unlit
+    // static meshes of one look (same vertex colours, map, colour, opacity, side) become one mesh: far fewer draw calls
+    merge(obj, keep)
+    {
+        obj.updateMatrixWorld(true)
+        const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), groups = new Map()
+        obj.traverse(c =>
+        {
+            const m = c.material
+            if(!c.isMesh || c.isSkinnedMesh || c.isInstancedMesh || keep.has(c) || !c.visible || !m || Array.isArray(m) || !m.isMeshBasicMaterial || !c.geometry.attributes.position) return
+            for(let p = c.parent; p; p = p.parent) if(!p.visible || /Glow|Glass|Screen|Blink|Spin|Prop|Thing_|Exit/.test(p.name)) return
+            if(/Glow|Glass|Screen|Blink|Spin|Prop|Thing_|Exit/.test(c.name)) return
+            const key = [ !!c.geometry.attributes.color, !!c.geometry.attributes.uv, m.map ? m.map.uuid : 0, m.color.getHex(), m.transparent, m.opacity, m.side, c.renderOrder ].join('|')
+            if(!groups.has(key)) groups.set(key, [])
+            groups.get(key).push(c)
+        })
+        for(const list of groups.values())
+        {
+            if(list.length < 2) continue
+            const names = Object.keys(list[0].geometry.attributes).filter(n => list.every(m => m.geometry.attributes[n]))
+            const geos = list.map(m =>
+            {
+                const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()
+                for(const n of Object.keys(g.attributes)) if(!names.includes(n)) g.deleteAttribute(n)
+                g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld))
+                return g
+            })
+            const merged = mergeGeometries(geos); geos.forEach(g => g.dispose())
+            if(!merged) continue
+            const mesh = new THREE.Mesh(merged, list[0].material)
+            mesh.renderOrder = list[0].renderOrder; mesh.frustumCulled = false
+            for(const m of list) { m.removeFromParent(); m.geometry.dispose() }
+            obj.add(mesh)
+        }
+        obj.updateMatrixWorld(true)
+    }
+
     unlit(c)
     {
         const one = o =>
@@ -610,6 +691,7 @@ export class Room
     {
         const g = this.game, v = g.view
         if(/^house-/.test(id) && !this.spaces[id]) this.buildHouse(id)
+        else if(this.houseLru.includes(id)) this.houseLru.push(...this.houseLru.splice(this.houseLru.indexOf(id), 1))   // used: newest
         const S = this.spaces[id] || this.spaces.room; if(!S) return
         if(this.space && this.space !== S && !this.space.cabin) this.space.obj.visible = false
         this.space = S; this.things = this.decor ? S.things.filter(t => t.id === 'exit') : S.things; this.center.copy(S.center)
@@ -631,9 +713,9 @@ export class Room
     }
 
     // a house's own room, built when you go in (HouseInteriors.js) and thrown away when you leave
-    buildHouse(id)
+    buildHouse(id, door)
     {
-        const g = this.game, W = this.words, L = W.labels || {}, d = this.came || {}
+        const g = this.game, W = this.words, L = W.labels || {}, d = door || this.came || {}
         const obj = new THREE.Group(); obj.name = 'interior-' + id
         obj.position.copy(ROOM).add(new THREE.Vector3(0, - STEP * (INTERIORS.length + 1), 0))
         g.scene.add(obj)
@@ -646,6 +728,13 @@ export class Room
         r.exit.material = r.exit.material.clone(); r.glow.push({ m: r.exit.material, base: r.exit.material.color.clone() })
         const box = new THREE.Box3().setFromObject(r.exit), eye = this.orbitDir(0, 0).multiplyScalar(S.view.dist).add(center)
         S.things.push({ id: 'exit', exit: true, meshes: [ r.exit ], box, tag: null, text: L.exit, tint: color, lift: 0.28 * s, glow: r.glow, amount: 0, ...this.facing(r.exit, box, eye) })
+        this.houseLru.push(id)
+        while(this.houseLru.length > HOUSE_KEEP)
+        {
+            const old = this.houseLru.shift(), O = this.spaces[old]
+            if(O === this.space) { this.houseLru.push(old); break }
+            if(O) { dispose(O.obj); O.obj.parent.remove(O.obj); delete this.spaces[old] }
+        }
     }
 
     close()
@@ -678,8 +767,7 @@ export class Room
             t.amount = 0
             for(const { m, base } of t.glow) { if(m.emissive) m.emissiveIntensity = 0; else if(base) m.color.copy(base) }
         }
-        if(S && S.house) { dispose(S.obj); S.obj.parent.remove(S.obj); delete this.spaces[S.id] }
-        else if(S && !S.cabin) S.obj.visible = false
+        if(S && !S.cabin) S.obj.visible = false                           // houses stay built (HOUSE_KEEP)
     }
 
     // without Portal.js: straight out to the door you came in

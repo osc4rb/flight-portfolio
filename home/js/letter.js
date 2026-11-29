@@ -11,7 +11,7 @@
     <div class="mail-row"><button type="button" class="pill" data-letter-open aria-haspopup="dialog">${D.esc(cw.open)}</button></div>
     <dialog class="letter" aria-label="${D.esc(S.name)}">
       <div class="airmail"><div class="paper">
-        <img class="stamp" src="${D.esc(S.avatar)}" alt="${D.esc(S.avatarAlt)}" width="56" height="56">
+        <img class="stamp" data-src="${D.esc(String(S.avatar).replace(/size=\d+/, "size=112"))}" alt="${D.esc(S.avatarAlt)}" width="56" height="56">
         <p class="l-name">${D.esc(S.name)}</p>
         <div class="l-mail"><a href="mailto:${D.esc(c.email)}">${D.esc(c.email)}</a>
           <button type="button" class="l-copy">${D.esc(c.copyLabel)}</button></div>
@@ -26,6 +26,7 @@
   const open = () => {
     if (dlg.open) return;
     closing = false; dlg.classList.remove('closing');
+    const im = dlg.querySelector(".stamp"); if (!im.src) im.src = im.dataset.src;
     dlg.showModal();
     dlg.querySelector('.l-close').focus();
   };

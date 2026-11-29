@@ -47,7 +47,9 @@ export class Portal
         this.open = false                           // a frame is showing
         this.anims = []
         this.override = cam => this.camera(cam)
+        this.cache = new Map()                      // door object -> its measured pose (and its glow pieces), built at idle
         this.setDom()
+        this.warmLater()
         g.ticker.events.on('tick', () => this.update(), 5)       // before View (7) asks for the camera, before Walker (2.5) moves
         addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName))) && this.open && !this.busy) { e.preventDefault(); this.exit() } })
         addEventListener('message', e =>
@@ -59,6 +61,30 @@ export class Portal
         addEventListener('popstate', () => { if(!this.open) return; if(this.busy) this.popped = true; else this.exit({ popped: true }) })
         // back from another site through the browser's back button: the page comes back from the cache still white
         addEventListener('pageshow', e => { if(e.persisted && this.leaving) this.reset() })
+    }
+
+    // ---------------------------------------------------------------- per-door work done ahead, one door per idle slot
+    cached(o)
+    {
+        const c = this.cache.get(o.door)
+        if(c && c.d && c.d.front.distanceToSquared(o.front) < 1e-6) { c.d.id = o.id; c.d.color = o.color || '#ffffff'; return c.d }
+        const d = this.measure(o); d.glowParts = this.buildGlow(d)
+        this.cache.set(o.door, { d })
+        return d
+    }
+
+    warmLater(tries = 0)
+    {
+        const g = this.game, idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 60))
+        const todo = () => ((g.room && g.room.doors) || []).filter(x => (x.anchor || x.obj) && x.front && !this.cache.has(x.anchor || x.obj))
+        const step = () =>
+        {
+            if(this.busy || this.open || (g.reveal && g.reveal.active)) return setTimeout(() => idle(step), 800)
+            const x = todo()[0]
+            if(x) { try { this.cached({ id: x.id, door: x.anchor || x.obj, front: x.front.clone(), color: x.color || '#f2c94c' }) } catch(e) { this.cache.set(x.anchor || x.obj, { d: null }) } return idle(step) }
+            if(tries++ < 40 && !(g.room && g.room.doors && g.room.doors.length)) setTimeout(() => idle(step), 1000)
+        }
+        setTimeout(() => idle(step), 2000)
     }
 
     // ---------------------------------------------------------------- the white light and the frame
@@ -195,9 +221,9 @@ export class Portal
         return this.tex
     }
 
-    addGlow()
+    buildGlow(d)
     {
-        const d = this.target, g = this.game
+        const g = this.game
         const mat = map => { const m = new THREE.MeshBasicMaterial({ color: '#ffffff', map: map || null, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }); m.fog = false; return m }
         const face = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.out)
         const card = new THREE.Mesh(new THREE.PlaneGeometry(d.size.x, d.size.y), mat())
@@ -208,8 +234,16 @@ export class Portal
         pool.position.copy(d.light).addScaledVector(d.out, 1.2)
         const ground = g.stage && g.stage.height ? g.stage.height(pool.position.x, pool.position.z) : d.front.y
         pool.position.y = Math.max(ground, d.front.y) + 0.05; pool.rotation.set(- Math.PI / 2, 0, d.yawOut); pool.scale.set(2.4, d.size.x * 2.2, 1)
-        this.glow = [ card, halo, pool ]
-        for(const m of this.glow) { m.renderOrder = 20; m.castShadow = m.receiveShadow = false; m.userData.keepMaterial = true; m.userData.noReveal = true; m.frustumCulled = false; g.scene.add(m) }
+        const parts = [ card, halo, pool ]
+        for(const m of parts) { m.renderOrder = 20; m.castShadow = m.receiveShadow = false; m.userData.keepMaterial = true; m.userData.noReveal = true; m.frustumCulled = false }
+        return parts
+    }
+
+    addGlow()
+    {
+        const d = this.target, g = this.game
+        this.glow = d.glowParts || (d.glowParts = this.buildGlow(d))
+        for(const m of this.glow) { m.material.opacity = 0; g.scene.add(m) }
         // the dark inside a free-standing door goes: the light is behind the door now
         if(d.dark && d.darkWas === undefined) d.darkWas = d.dark.visible
     }
@@ -226,7 +260,7 @@ export class Portal
     removeGlow()
     {
         if(!this.glow) return
-        for(const m of this.glow) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose() }
+        for(const m of this.glow) m.removeFromParent()      // kept (cached with the door) for the next time
         this.glow = null
         const d = this.target; if(d && d.dark) d.dark.visible = d.darkWas !== false
     }
@@ -384,7 +418,7 @@ export class Portal
         this.busy = true
         this.popped = false
         const reduce = this.reduced()
-        const d = this.target = this.measure(o)
+        const d = this.target = this.cached(o)
         d.opts = o
         g.modes && g.modes.lock(true)
         g.hud && g.hud.prompt && g.hud.prompt(null)

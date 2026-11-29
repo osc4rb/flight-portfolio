@@ -1,2 +1,4 @@
 blender/
 __pycache__/
+models-src/
+node_modules/
