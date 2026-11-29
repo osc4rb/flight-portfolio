@@ -160,16 +160,19 @@ export class Room
         if(!H) return
         const g = this.game, ids = INTERIORS.filter(i => this.spaces[i]); if(!ids.length) return
         const P = new THREE.Vector3()
-        g.stage.houses.slice(0, 35).forEach((h, i) =>
+        // the 35 ring houses, the old runway hangar (its door faces the runway, -z) and the five people's houses
+        const list = [ ...g.stage.houses.slice(0, 35).map((h, i) => [ h, i, false ]), [ g.stage.houses[37], 37, true ], ...g.stage.houses.slice(38, 43).map((h, i) => [ h, 38 + i, false ]) ]
+        list.forEach(([ h, i, back ]) =>
         {
+            if(!h) return
             const o = h.obj, yaw = o.rotation.y
             o.rotation.y = 0; o.updateMatrixWorld(true)
             const box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3())
             o.rotation.y = yaw; o.updateMatrixWorld(true)
-            const dx = c.x - o.position.x, dz = box.max.z - o.position.z, cs = Math.cos(yaw), sn = Math.sin(yaw)       // the front wall's middle, turned about the house's own origin
-            const wall = P.set(o.position.x + dx * cs + dz * sn, 0, o.position.z - dx * sn + dz * cs).clone()
-            wall.x += Math.sin(yaw) * 0.12; wall.z += Math.cos(yaw) * 0.12
-            this.setDoorway({ id: 'house-' + i, tab: H.tab, name: H.name, go: H.go, color: H.color, interior: ids[i % ids.length], decor: true }, wall.x, wall.z, yaw)
+            const dx = c.x - o.position.x, dz = (back ? box.min.z : box.max.z) - o.position.z, cs = Math.cos(yaw), sn = Math.sin(yaw)       // the wall's middle, turned about the house's own origin
+            const wall = P.set(o.position.x + dx * cs + dz * sn, 0, o.position.z - dx * sn + dz * cs).clone(), face = yaw + (back ? Math.PI : 0)
+            wall.x += Math.sin(face) * 0.12; wall.z += Math.cos(face) * 0.12
+            this.setDoorway({ id: 'house-' + i, tab: H.tab, name: H.name, go: H.go, color: H.color, interior: ids[i % ids.length], decor: true }, wall.x, wall.z, face)
         })
     }
 

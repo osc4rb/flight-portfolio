@@ -32,7 +32,7 @@ const FONT = {
 const PX = 0.42, DEPTH = 0.7, GAP = 0.5, SPACE = 1.6
 const WALL = { x: - 92, z: - 112 }        // on the runway, 20 m out of the start hangar's open front (Stage HANGAR)
 const BOX = { along: 7.5, side: 5.6, up: 3.4 }   // the jet's reach from its body's centre (its colliders, plus a letter's half size)
-const COLOR = '#ff7b1c'
+const COLOR = '#e5373b'              // the name in red (owner, 28 Nov night; was orange)
 const BACK = 25                            // s after the last hit before the letters stand up again
 
 export class Letters

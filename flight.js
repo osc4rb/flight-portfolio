@@ -80,6 +80,7 @@
         <p class="contact">${C.email ? `<a class="cpill" href="mailto:${esc(C.email)}">${esc(C.email)}</a><button type="button" class="cpill" data-copy>Copy</button>` : ''}
           ${links.map(l => `<a class="cpill" href="${esc(l.href)}"${ext(l.href)}>${esc(l.label)}</a>`).join('')}<button type="button" class="cpill" data-pdf>${esc(V.pdf || 'Save as PDF')}</button></p>
       </header>
+      <nav class="rs-rooms" aria-label="Rooms">${Object.keys(V.visit || {}).map(id => { const n = secs.reduce((a, s) => a + (s.items || []).filter(it => (it.room || s.room) === id).length, 0); return `<a class="rm" target="_top" href="world/index.html?go=${esc(id)}"><span>${esc(V.visit[id])}</span><i>${n}</i><span class="arw" aria-hidden="true">→</span></a>`; }).join('')}</nav>
       <nav class="rs-index" aria-label="Sections"><span class="idx">${secs.map(s => `<a href="#${esc(s.id)}">${esc(s.title)}</a>`).join('<i aria-hidden="true">·</i>')}</span>
         <label class="flt"><span class="vh">${esc(V.filter || 'Filter')}</span><input id="rs-filter" type="search" placeholder="${esc(V.filter || 'Filter')}" autocomplete="off" spellcheck="false"></label></nav>
       <p class="rs-none" id="rs-none" hidden>${esc(V.empty || 'Nothing matches.')} <button type="button" class="link" id="rs-clear">Clear the filter</button></p>
@@ -101,7 +102,7 @@
         <nav class="hd-tabs" aria-label="Pages"><span class="tab-pill" aria-hidden="true"></span>${TABS.map(t => `<a href="#${t}" data-tab="${t}">${esc(TB[t] || t)}</a>`).join('')}</nav></div></header>
       <main id="content">
         <section class="pane pane-fly" data-pane="fly" aria-label="${esc(TB.fly || 'Fly in')}">
-          <div class="hx"><a class="hx-img" href="world/index.html" tabindex="-1" aria-hidden="true"><img src="assets/hero-hangar.webp" alt="" width="2400" height="960" fetchpriority="high" decoding="async"></a>
+          <div class="hx"><a class="hx-img" href="world/index.html" tabindex="-1" aria-hidden="true"><img src="assets/hero-hangar.webp" alt="" width="2800" height="1000" fetchpriority="high" decoding="async"></a>
             <div class="hx-text"><h1 class="hero-h fu">${esc(NAME)}</h1>${V.lede ? `<p class="hero-l fu">${md(V.lede)}</p>` : ''}<a class="hx-fly fu" href="world/index.html" data-tilt>${esc(TB.fly || 'Fly in')}<span class="arw" aria-hidden="true">→</span></a></div></div>
           <div class="pane-in"><div class="pns">${panes}</div></div></section>
         <section class="pane pane-cv" data-pane="cv" aria-label="${esc(TB.cv || 'CV')}" hidden>${cv}</section>

@@ -100,6 +100,7 @@ export class Look
     // ---------------------------------------------------------------- swap every material for MeshDefaultMaterial
     convert(root = this.game.scene)
     {
+        for(const h of this.game.stage.houses || []) h.obj.traverse(c => { c.userData.detail = true })     // the buildings get a wall photograph (below)
         root.traverse(o =>
         {
             if(!o.isMesh || !o.material || o.userData.keepMaterial) return
@@ -115,7 +116,7 @@ export class Look
         if(m.positionNode) return m                                                 // custom vertex shaders (grass) are built by hand
         if(m.userData.foliage) { const k = 'foliage:' + mesh.uuid; if(!this.cache.has(k)) this.cache.set(k, foliageMaterial(this, mesh, MeshDefaultMaterial)); return this.cache.get(k) }
         const inst = mesh.isInstancedMesh && mesh.instanceColor
-        const key = m.uuid + (inst ? ':' + mesh.uuid : '') + (mesh.userData.ground ? ':ground' : '') + (mesh.userData.slabs ? ':slabs' : '') + (mesh.userData.softUp ? ':soft' : '')
+        const key = m.uuid + (inst ? ':' + mesh.uuid : '') + (mesh.userData.ground ? ':ground' : '') + (mesh.userData.slabs ? ':slabs' : '') + (mesh.userData.detail ? ':detail' : '') + (mesh.userData.softUp ? ':soft' : '')
         if(this.cache.has(key)) return this.cache.get(key)
 
         let base = uniform(m.color ? m.color.clone() : new THREE.Color(1, 1, 1))
@@ -124,6 +125,11 @@ export class Look
         if(inst) base = base.mul(instancedBufferAttribute(mesh.instanceColor).rgb)
         if(mesh.userData.slabs) base = this.slabs(base)
         if(mesh.userData.terrain && this.game.detail) base = this.ground(base)
+        if(mesh.userData.detail && this.game.detail)       // walls: the rock photograph's grain, flat on the wall, at half strength
+        {
+            const D = this.game.detail.rock, lum = t => t.rgb.dot(vec3(0.2126, 0.7152, 0.0722)), q = vec2(positionWorld.x.add(positionWorld.z), positionWorld.y)
+            base = base.mul(mix(float(1), lum(texture(D.texture, q.mul(0.3))).add(lum(texture(D.texture, q.mul(0.071).add(0.37)))).mul(0.5).div(D.mean).clamp(0.5, 1.8), 0.5))
+        }
         if(mesh.userData.asphalt && this.game.detail)     // the runway: a real asphalt photograph, sampled at two scales
         {
             const D = this.game.detail.asphalt, lum = t => t.rgb.dot(vec3(0.2126, 0.7152, 0.0722)), p = positionWorld.xz
