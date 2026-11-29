@@ -80,7 +80,7 @@
         <p class="contact">${C.email ? `<a class="cpill" href="mailto:${esc(C.email)}">${esc(C.email)}</a><button type="button" class="cpill" data-copy>Copy</button>` : ''}
           ${links.map(l => `<a class="cpill" href="${esc(l.href)}"${ext(l.href)}>${esc(l.label)}</a>`).join('')}<button type="button" class="cpill" data-pdf>${esc(V.pdf || 'Save as PDF')}</button></p>
       </header>
-      <nav class="rs-rooms" aria-label="Rooms">${Object.keys(V.visit || {}).map(id => { const n = secs.reduce((a, s) => a + (s.items || []).filter(it => (it.room || s.room) === id).length, 0); return `<a class="rm" target="_top" href="world/index.html?go=${esc(id)}"><span>${esc(V.visit[id])}</span><i>${n}</i><span class="arw" aria-hidden="true">→</span></a>`; }).join('')}</nav>
+      <nav class="rs-rooms" aria-label="Rooms">${Object.keys(V.visit || {}).map(id => { const n = secs.reduce((a, s) => a + (s.items || []).filter(it => (it.room || s.room) === id).length, 0); return n ? `<a class="rm" target="_top" href="world/index.html?go=${esc(id)}"><span>${esc(V.visit[id])}</span><span class="arw" aria-hidden="true">→</span></a>` : ''; }).join('')}</nav>
       <nav class="rs-index" aria-label="Sections"><span class="idx">${secs.map(s => `<a href="#${esc(s.id)}">${esc(s.title)}</a>`).join('<i aria-hidden="true">·</i>')}</span>
         <label class="flt"><span class="vh">${esc(V.filter || 'Filter')}</span><input id="rs-filter" type="search" placeholder="${esc(V.filter || 'Filter')}" autocomplete="off" spellcheck="false"></label></nav>
       <p class="rs-none" id="rs-none" hidden>${esc(V.empty || 'Nothing matches.')} <button type="button" class="link" id="rs-clear">Clear the filter</button></p>

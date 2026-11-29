@@ -3,6 +3,9 @@
   display: inline-block; font: 600 clamp(26px, 4vw, 40px)/1.15 var(--font-display); letter-spacing: -.02em;
   color: var(--bright); overflow-wrap: anywhere; transition: color var(--t-fast);
 }
+.mail-links { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.mail-links a { font: 400 16px/1.5 var(--font-sans); color: var(--body2); transition: color var(--t-fast); }
+@media (hover: hover) { .mail-links a:hover { color: var(--accent); } }
 .mail-row { margin-top: 24px; }
 .pill {
   display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px;

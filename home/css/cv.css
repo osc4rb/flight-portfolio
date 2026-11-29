@@ -1,6 +1,10 @@
 /* draft/css/cv.css: the CV timeline (measured from silvjurado.com /cv). */
 #cv .cv-sec { margin-top: 40px; scroll-margin-top: calc(var(--header-h) + 16px); }
 #cv .cv-sec h3 { font: 600 18px/1.3 var(--font-display); color: var(--bright); }
+#cv .cv-sh { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; row-gap: 2px; }
+#cv .cv-visit { font-size: 13px; line-height: 1.4; color: var(--accent); }
+#cv .cv-visit .arr { display: inline-block; transition: transform .18s; }
+@media (hover: hover) { #cv .cv-visit:hover { color: var(--accent-hover); text-decoration: underline; } #cv .cv-visit:hover .arr { transform: translateX(4px); } }
 #cv .tl { list-style: none; margin: 8px 0 0; padding: 0; }
 #cv .tl-row {
   position: relative; display: grid; grid-template-columns: 72px 1fr; column-gap: 20px;

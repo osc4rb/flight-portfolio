@@ -10,3 +10,5 @@
 .pj-chips { font: 400 12px/1.4 var(--font-mono); color: var(--dim); margin-top: auto; padding-top: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .pj-link:focus-visible { outline: 0; }
 .pj-link:focus-visible::before { outline: 2px solid var(--focus); outline-offset: 3px; }
+.pj-visit { position: relative; z-index: 2; margin-top: 12px; font: 500 13px/1.4 var(--font-sans); color: var(--accent); text-decoration: none; }
+.pj-visit:hover, .pj-visit:focus-visible { text-decoration: underline; }

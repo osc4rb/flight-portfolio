@@ -138,7 +138,7 @@ window.FLIGHT_SITE = {
     // the tabs at the top (2026-11-25, after silvjurado.com, kept black): Fly in is the front page
     tabs: { fly: "Fly in", cv: "CV", projects: "Projects", contact: "Contact" },
     // the link under a CV item that has a room: it opens the island inside that room (world/?go=<id>)
-    visit: { room: "Visit my room", lab: "Visit the RF lab", garage: "Visit the garage", mission: "Visit mission control", studio: "Visit the studio" },
+    visit: { room: "Visit my room", lab: "Visit the RF lab", garage: "Visit the garage", mission: "Visit mission control", studio: "Visit the studio", bullets: "Visit Falcon Bullets", matcher: "Visit the matcher", cs37: "Visit the ready room", hangar: "Visit the hangar" },
     // each project: tag, title, text, optional chips and href
     projects: [
       { tag: "Solo paper · AICAP 2027", title: "ADS-B position verification", text: "A receiver-side spoof detector that fuses learned signal-strength maps with sparse TDOA, so it still works when only one receiver hears the aircraft. Signal strength alone catches 90% of far spoofs at a 1% false-alarm rate on the public LocaRDS data.", chips: [ "Python", "scikit-learn", "TDOA" ] },

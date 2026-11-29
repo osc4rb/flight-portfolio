@@ -137,14 +137,14 @@ window.DRAFT_WORDS = {
 })();
 ;
 /* hero.js */
-/* draft/js/hero.js: renders the hero into #hero (contract in BRIEF.md). */
+/* hero.js: renders the hero into #hero. */
 (function () {
   const D = window.D, el = D && D.mount('hero');
   if (!el) return;
-  const S = D.S || {}, links = ((S.contact || {}).links || []), ig = links.find(l => /instagram.com/.test(l.href || '')),
+  const S = D.S || {}, links = ((S.contact || {}).links || []), ig = links.find(l => /instagram\.com/.test(l.href || '')),
     handle = ig ? '@' + (ig.href.split('instagram.com/')[1] || '').split(/[/?#]/)[0] : '', hw = (D.W || {}).hero || {}, lede = (S.home || {}).lede || '';
   el.innerHTML =
-    '<div class="hero-media"><img class="hero-img" data-hero-img src="assets/world-hero.webp" srcset="assets/world-hero-800.webp 800w, assets/world-hero-1200.webp 1200w, assets/world-hero-1600.webp 1600w, assets/world-hero.webp 2200w" sizes="100vw" alt="" fetchpriority="high" decoding="async"></div>' +
+    '<div class="hero-media"><img class="hero-img" data-hero-img src="assets/world-hero.webp" alt="" fetchpriority="high" decoding="async"></div>' +
     '<div class="hero-scrim" aria-hidden="true"></div>' +
     '<div class="wrap hero-inner"><div class="hero-text" data-hero-text>' +
       (hw.eyebrow ? '<p class="eyebrow" data-enter>' + D.esc(hw.eyebrow) + '</p>' : '') +
@@ -225,6 +225,23 @@ window.DRAFT_WORDS = {
   const D = window.D, el = D.mount('projects');
   if (!el) return;
   const list = (D.S.home || {}).projects || [];
+  const W = D.S.world || {}, ints = W.interiors || {}, doors = W.doors || [], vis = (D.S.home || {}).visit || {};
+  // the room that holds this project: one with a record entry for it wins, else the first listing it
+  const roomOf = title => {
+    let first = '';
+    for (const id of Object.keys(ints)) {
+      const things = Object.values(ints[id].things || {}).filter(t => t.project === title);
+      if (!things.length) continue;
+      if (things.some(t => t.record)) return id;
+      first = first || id;
+    }
+    return first;
+  };
+  const visitLabel = id => {
+    if (vis[id]) return vis[id];
+    const d = doors.find(x => x.id === id);
+    return 'Visit ' + (d ? d.name : id); // pattern "Visit " + door name is hard-coded here
+  };
   const card = p => {
     const ext = /^https?:/i.test(p.href || '');
     const href = p.href ? (ext ? p.href : p.href.replace(/^\/+/, '')) : (p.tag === 'This site' ? D.world() : '');
@@ -233,7 +250,9 @@ window.DRAFT_WORDS = {
       ? `<a class="pj-link" href="${D.esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${t}</a><span class="arw" aria-hidden="true"> →</span>`
       : t;
     const chips = p.chips && p.chips.length ? `<p class="pj-chips">${p.chips.map(D.esc).join(' · ')}</p>` : '';
-    return `<article class="card pj" data-reveal data-tilt><span class="pj-tag">${D.esc(p.tag)}</span><h3 class="pj-title">${title}</h3><p class="pj-text">${D.esc(p.text)}</p>${chips}</article>`;
+    const room = roomOf(p.title);
+    const visit = room ? `<a class="pj-visit" href="${D.esc(D.world(room))}">${D.esc(visitLabel(room))} →</a>` : '';
+    return `<article class="card pj" data-reveal data-tilt><span class="pj-tag">${D.esc(p.tag)}</span><h3 class="pj-title">${title}</h3><p class="pj-text">${D.esc(p.text)}</p>${chips}${visit}</article>`;
   };
   el.innerHTML = D.label((D.W.projects || {}).title, 'projects-title') + `<div class="pj-grid">${list.map(card).join('')}</div>`;
 })();
@@ -248,15 +267,26 @@ window.DRAFT_WORDS = {
     const ext = /^https?:/i.test(href);
     return `<a class="tl-lead" href="${D.esc(href)}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${inner}</a>`;
   };
+  const secRoom = s => {
+    if (s.room) return s.room;
+    const c = {};
+    (s.items || []).forEach(i => { if (i.room) c[i.room] = (c[i.room] || 0) + 1; });
+    return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || '';
+  };
   const row = (it, sec) => {
     const lead = it.lead ? (it.href ? link(it.href, D.esc(it.lead)) : `<b class="tl-lead">${D.esc(it.lead)}</b>`) : '';
-    const room = it.room || sec.room;
+    const room = it.room && it.room !== secRoom(sec) ? it.room : '';
     const go = room && visit[room] ? `<a class="tl-visit" href="${D.esc(D.world(room))}">${D.esc(visit[room])} →</a>` : '';
     return `<li class="tl-row"><span class="tl-dot" aria-hidden="true"></span>` +
       `<span class="tl-when">${D.esc(it.when || '')}</span>` +
       `<div class="tl-body"><p>${lead}${lead && it.text ? ' ' : ''}${D.esc(it.text || '')}</p>${go}</div></li>`;
   };
-  const sec = s => `<div class="cv-sec" id="${D.esc(s.id)}"><h3>${D.esc(s.title)}</h3><ol class="tl">` +
+  const head = s => {
+    const r = secRoom(s);
+    return `<div class="cv-sh"><h3>${D.esc(s.title)}</h3>` +
+      (r && visit[r] ? `<a class="cv-visit" href="${D.esc(D.world(r))}">${D.esc(visit[r])} <span class="arr">→</span></a>` : '') + '</div>';
+  };
+  const sec = s => `<div class="cv-sec" id="${D.esc(s.id)}">${head(s)}<ol class="tl">` +
     (s.items || []).map(it => it.sub ? `<li class="tl-sub">${D.esc(it.sub)}</li>` : row(it, s)).join('') + `</ol></div>`;
   host.innerHTML = D.label((D.W.cv || {}).title) + '<div id="cv-tools"></div>' +
     (H.sections || []).map(sec).join('') + `<p class="cv-empty" hidden>${D.esc(H.empty)}</p>`;
@@ -273,6 +303,7 @@ window.DRAFT_WORDS = {
   root.innerHTML = `
     ${D.label(cw.title, 'contact-title')}
     <a class="mail-link" href="mailto:${D.esc(c.email)}">${D.esc(c.email)}</a>
+    ${links.length ? `<ul class="mail-links">${links.map(l => `<li><a href="${D.esc(l.href)}" target="_blank" rel="noopener">${D.esc(l.label)}</a></li>`).join('')}</ul>` : ''}
     <div class="mail-row"><button type="button" class="pill" data-letter-open aria-haspopup="dialog">${D.esc(cw.open)}</button></div>
     <dialog class="letter" aria-label="${D.esc(S.name)}">
       <div class="airmail"><div class="paper">
