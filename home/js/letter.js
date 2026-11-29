@@ -8,7 +8,7 @@
   root.innerHTML = `
     ${D.label(cw.title, 'contact-title')}
     <a class="mail-link" href="mailto:${D.esc(c.email)}">${D.esc(c.email)}</a>
-    ${links.length ? `<ul class="mail-links">${links.map(l => `<li><a href="${D.esc(l.href)}" target="_blank" rel="noopener">${D.esc(l.label)}</a></li>`).join('')}</ul>` : ''}
+    ${links.length ? `<ul class="mail-links">${links.map(l => `<li><a href="${D.esc(l.href)}" target="_blank" rel="noopener">${D.esc(l.label)} <span class="arw" aria-hidden="true">→</span></a></li>`).join('')}</ul>` : ''}
     <div class="mail-row"><button type="button" class="pill" data-letter-open aria-haspopup="dialog">${D.esc(cw.open)}</button></div>
     <dialog class="letter" aria-label="${D.esc(S.name)}">
       <div class="airmail"><div class="paper">
