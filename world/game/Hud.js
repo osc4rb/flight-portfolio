@@ -38,7 +38,7 @@ export class Hud
           <div class="h-race" id="h-race" hidden></div>
           <div class="h-toast" id="h-toast" role="status" aria-live="polite"></div>
           <div class="h-panel" id="h-panel" hidden role="dialog" aria-modal="true" aria-labelledby="h-ptitle"></div>
-          <button type="button" class="h-btn h-deskback" id="h-deskback" hidden>← Back to the island <kbd>Esc</kbd></button>
+          <button type="button" class="h-btn h-deskback" id="h-deskback" hidden>← Back to the island <kbd>E</kbd></button>
           <div class="h-links" id="h-links" hidden></div>
           <div class="h-wipe" id="h-wipe"></div>`
         this.$ = id => document.getElementById(id)
@@ -50,7 +50,7 @@ export class Hud
         this.$('h-prompt').addEventListener('click', () => this.game.modes.interact())
         this.$('h-deskback').addEventListener('click', () => this.game.desk.leave())
         this.$('h-panel').addEventListener('click', e => { if(e.target.closest('[data-close]') || e.target.id === 'h-panel') this.closePanel() })
-        addEventListener('keydown', e => { if(e.key === 'Escape' && !this.$('h-panel').hidden) this.closePanel() })
+        addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName))) && !this.$('h-panel').hidden) this.closePanel() })
     }
 
     // nothing pops open at the start: the controls wait behind the ? button
@@ -177,7 +177,7 @@ export class Hud
     {
         const b = this.$('h-deskback')
         if(this.deskBackText === undefined) this.deskBackText = b.innerHTML
-        b.innerHTML = text ? `${esc(text)} <kbd>Esc</kbd>` : this.deskBackText
+        b.innerHTML = text ? `${esc(text)} <kbd>E</kbd>` : this.deskBackText
         b.hidden = !on
     }
 

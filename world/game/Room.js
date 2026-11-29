@@ -523,7 +523,7 @@ export class Room
         this.tagEl = document.createElement('div'); this.tagEl.className = 'r-tag'; this.tagEl.innerHTML = '<i></i><span></span>'; this.tagEl.hidden = true
         hud.appendChild(this.tagEl)
         this.back = document.createElement('button'); this.back.type = 'button'; this.back.className = 'h-btn h-roomback'; this.back.hidden = true
-        this.back.innerHTML = `${esc(this.words.back)} <kbd>Esc</kbd>`; this.back.title = this.words.backTitle || ''
+        this.back.innerHTML = `${esc(this.words.back)} <kbd>E</kbd>`; this.back.title = this.words.backTitle || ''
         this.back.addEventListener('click', () => this.close())
         hud.appendChild(this.back)
     }

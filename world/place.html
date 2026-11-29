@@ -78,7 +78,7 @@ a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
   const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
   const toParent = type => { if(parent === window) return; try { parent.postMessage({ type, id }, /^https?:/.test(location.origin) ? location.origin : '*') } catch(e) {} }
   const close = () => framed ? toParent('portal-close') : (location.href = document.getElementById('back').href)
-  addEventListener('keydown', e => { if(e.key === 'Escape') close() })
+  addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName)))) close() })
   if(framed) document.documentElement.classList.add('framed', 'wait')
   // in the frame the cards come in once the parent's white light has faded (portal-shown), or after 2.5 s
   const shown = () => document.documentElement.classList.remove('wait')

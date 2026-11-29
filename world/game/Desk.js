@@ -110,7 +110,7 @@ export class Desk
         this.cssScene = new THREE.Scene()
         addEventListener('resize', () => this.css.setSize(innerWidth, innerHeight))
         this.css.setSize(innerWidth, innerHeight)
-        addEventListener('keydown', e => { if(e.key === 'Escape' && this.state === 'on') this.leave() })
+        addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName))) && this.state === 'on') this.leave() })
     }
 
     // the live page, made on first use so the world loads without it
@@ -122,7 +122,7 @@ export class Desk
         wrap.style.width = px + 'px'; wrap.style.height = Math.round(px * SCREEN.h / SCREEN.w) + 'px'
         const f = document.createElement('iframe'); f.src = '../index.html?plain=1'; f.title = (this.game.site.name || '') + ' résumé'
         // Esc inside the page (same origin) stands up too
-        f.addEventListener('load', () => { try { f.contentWindow.addEventListener('keydown', e => { if(e.key === 'Escape') this.leave() }) } catch(e) {} })
+        f.addEventListener('load', () => { try { f.contentWindow.addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName)))) this.leave() }) } catch(e) {} })
         wrap.appendChild(f)
         this.wrap = wrap
         this.obj = new CSS3DObject(wrap)

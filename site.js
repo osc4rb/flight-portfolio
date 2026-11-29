@@ -322,7 +322,7 @@ window.FLIGHT_SITE = {
     // the room: hover labels and panel titles for the things in the room; the shelf holds the items of
     // `home` whose lead is in `papers`
     room: {
-      back: "← Back", backTitle: "Back to the island (Esc)", panelBack: "Back", screenBack: "← Back",
+      back: "← Back", backTitle: "Back to the island (E)", panelBack: "Back", screenBack: "← Back",
       labels: { computer: "CV", board: "Projects", shelf: "Papers", phone: "Contact", laptop: "Building", trophy: "Honors", jet: "Aerospace", poster: "The island", radio: "Radio", exit: "Exit" },
       // the home.projects title the poster opens
       poster: "The island",

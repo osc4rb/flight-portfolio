@@ -49,7 +49,7 @@ export class Portal
         this.override = cam => this.camera(cam)
         this.setDom()
         g.ticker.events.on('tick', () => this.update(), 5)       // before View (7) asks for the camera, before Walker (2.5) moves
-        addEventListener('keydown', e => { if(e.key === 'Escape' && this.open && !this.busy) { e.preventDefault(); this.exit() } })
+        addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName))) && this.open && !this.busy) { e.preventDefault(); this.exit() } })
         addEventListener('message', e =>
         {
             if(!this.iframe || e.source !== this.iframe.contentWindow || !e.data) return
@@ -69,7 +69,7 @@ export class Portal
         this.frameEl = document.createElement('div'); this.frameEl.className = 'portal-frame'
         this.backEl = document.createElement('button'); this.backEl.type = 'button'; this.backEl.className = 'h-btn portal-back'
         this.backEl.textContent = this.words.back || ''
-        const k = document.createElement('kbd'); k.textContent = 'Esc'; this.backEl.append(' ', k)
+        const k = document.createElement('kbd'); k.textContent = 'E'; this.backEl.append(' ', k)
         this.backEl.addEventListener('click', () => this.exit())
         this.frameEl.appendChild(this.backEl)
         document.body.appendChild(this.frameEl)
@@ -493,7 +493,7 @@ export class Portal
             f.addEventListener('load', () =>
             {
                 // a page from this site (every page it goes on to, too): Esc inside it closes it
-                try { f.contentWindow.addEventListener('keydown', e => { if(e.key === 'Escape' && this.open && !this.busy) { e.preventDefault(); this.exit() } }) } catch(e) {}
+                try { f.contentWindow.addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName))) && this.open && !this.busy) { e.preventDefault(); this.exit() } }) } catch(e) {}
                 go()
             })
             setTimeout(go, 3000)

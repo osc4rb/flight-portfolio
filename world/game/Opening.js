@@ -58,8 +58,8 @@ export class Opening
     {
         const g = this.game, w = g.walker, loader = document.getElementById('loader')
         this.sound()
-        // Esc, Enter, Space or a click goes straight to the chase camera
-        const skip = e => { if(e.type === 'pointerdown' || e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') this.skipped = true }
+        // E, Esc, Enter, Space or a click goes straight to the chase camera
+        const skip = e => { if(e.type === 'pointerdown' || e.key === 'Escape' || e.code === 'KeyE' || e.key === 'Enter' || e.key === ' ') this.skipped = true }
         addEventListener('keydown', skip); addEventListener('pointerdown', skip)
         const d = g.hangar.doorPoint()
         this.eye.copy(w.position); this.eye.y += 0.5

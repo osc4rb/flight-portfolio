@@ -64,7 +64,7 @@ h1{margin:0;font:600 44px/1 var(--mono);letter-spacing:-.02em;text-transform:upp
   document.getElementById('grid').innerHTML = list.map(p => { const u = p.href ? url(p.href) : ''; return `<article class="card">
       <p class="tag">${esc(p.tag)}</p><h2>${u ? `<a href="${esc(u)}"${out(u)} style="color:inherit">${esc(p.title)}</a>` : esc(p.title)}</h2>
       <p class="text">${esc(p.text)}</p>${(p.chips || []).length ? `<ul class="chips">${p.chips.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}</article>` }).join('')
-  addEventListener('keydown', e => { if(e.key === 'Escape') { if(framed) toParent('portal-close'); else location.href = document.getElementById('back').href } })
+  addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName)))) { if(framed) toParent('portal-close'); else location.href = document.getElementById('back').href } })
   addEventListener('load', () => toParent('portal-ready'))
 })()
 </script>
