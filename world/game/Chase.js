@@ -111,9 +111,10 @@ export class Chase
         this.cl = this.cl === undefined || free < this.cl ? free : this.cl + (free - this.cl) * Math.min(1, dt * 2.5)
         const t = Math.min(len, this.cl)
         cam.copy(from).addScaledVector(dir, t)
-        if(t < 8) cam.y += Math.min(4.2, (8 - t) * 0.9)         // squeezed against a wall: rise and look down over what you control
-        // inside the start hangar the roof is the ceiling: never up into it
-        const hg = g.hangar
+        // squeezed against a wall outside: rise and look down over what you control. Inside the start hangar it never rises
+        // (the roof is a ceiling the player cannot see through): it just comes in closer
+        const hg = g.hangar, inside = hg && hg.inside
+        if(t < 8 && !inside) cam.y += Math.min(4.2, (8 - t) * 0.9)
         if(hg && hg.inside && hg.roofY) cam.y = Math.min(cam.y, hg.roofY - 0.6)
     }
 }
