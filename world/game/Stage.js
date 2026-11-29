@@ -67,7 +67,7 @@ export const PALETTE = { grass: '#74b84a', grass2: '#63a842', hill: '#97ab52', s
 // the start hangar (Hangar.js, starthangar.glb) at the runway's west end: its floor centre; the jet waits at (-1, -3)
 // inside it facing the open front, so it rolls straight out onto the runway
 export const HANGAR = { x: - 123, y: 0.64, z: - 109 }   // y: the floor top, 4 cm over the ground (0.6) so the two never z-fight
-export const START_SPOT = { x: HANGAR.x - 8.6, y: HANGAR.y + 3.6, z: HANGAR.z - 7.6 }   // you, upstairs in its office (Reveal's disc)
+export const START_SPOT = { x: HANGAR.x - 8.6, y: HANGAR.y + 3.6, z: HANGAR.z - 5.7 }   // you, upstairs in its office (Reveal's disc)
 export const START_TRUCK = { x: HANGAR.x - 2, z: HANGAR.z + 8 }   // the truck, inside by its roll-up door
 export const R_LAND = 150                 // the island's smallest radius (m): every hidden place and the town are inside it
 // the coast: headlands and bays instead of a circle. The shore's radius turns with the bearing, 150 to 178 m, then the

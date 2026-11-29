@@ -175,7 +175,7 @@ export class Hangar
     }
 
     // where you start: in the office, facing the door
-    start() { return this.at(- 8.6, 3.6 + 1.2, - 7.6) }
+    start() { return this.at(- 8.6, 3.6 + 1.2, - 5.7) }
     startYaw() { return - Math.PI / 2 }                            // facing +z, toward the door (the walker's yaw turns +x)
 
     doorPoint() { return this.at(DOOR.hinge[0] + DOOR.width / 2, DOOR.hinge[1], DOOR.hinge[2]) }
