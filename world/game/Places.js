@@ -189,6 +189,12 @@ export class Places
         return o
     }
 
+    offScreen(a, cam)
+    {
+        S.copy(a).project(cam)
+        return S.z >= 1 || Math.abs(S.x) > EDGE_X || Math.abs(S.y) > EDGE_Y
+    }
+
     hide(p)
     {
         const s = p.mk
@@ -206,6 +212,17 @@ export class Places
         const vw = (g.viewport && g.viewport.width) || innerWidth, vh = (g.viewport && g.viewport.height) || innerHeight
         const tanH = Math.tan(cam.fov * Math.PI / 360), maxD = cam.far * 0.85
         const e = Math.min(1, dt * 7)
+        // the next thing to use: the nearest known place in range. When it is off screen, in front or behind, its marker
+        // waits at the screen's edge on the line toward it, in every mode
+        const zn = T.copy(C).addScaledVector(F, 15).project(cam).z
+        let pin = null, pd = Infinity
+        if(!off) for(const p of this.list)
+        {
+            if(p.hideIn === g.mode || p.bare || !this.known(p)) continue
+            this.top(p, A, t)
+            const k = Math.hypot(A.x - me.x, A.z - me.z)
+            if(k < pd && k < FAR[mode]) { pd = k; pin = p }
+        }
 
         // where you are on screen, so the markers can step aside
         W.copy(me); W.y += 1
@@ -228,6 +245,8 @@ export class Places
                 tLab = p.bare ? 0 : smooth(0.15, 0.7, k)             // the name's letters are their own label: its dot just fades
             }
             else tQ = clamp01((HINT[mode] - d) / (HINT[mode] * 0.2))
+            const pinned = p === pin && this.offScreen(A, cam)
+            if(pinned) { tDot = clamp01((FAR[mode] - d) / (FAR[mode] * 0.15)); tLab = 0; tK = 0 }
             if(s.pop === 0 && this.known(p)) s.k = tK                // just found: the label pops at its size, it does not grow too
             s.dot += (tDot - s.dot) * e; s.lab += (tLab - s.lab) * e; s.q += (tQ - s.q) * e; s.k += (tK - s.k) * e
             if(s.pop < POP) s.pop = Math.min(POP, s.pop + dt)
@@ -237,11 +256,20 @@ export class Places
             // past the camera's far plane, pull the point in along the same line: it keeps its place on screen
             let dc = A.distanceTo(C), z = (A.x - C.x) * F.x + (A.y - C.y) * F.y + (A.z - C.z) * F.z
             if(dc > maxD) { const r = maxD / dc; A.sub(C).multiplyScalar(r).add(C); dc = maxD; z *= r }
-            if(PIN[mode] && s.lab < 0.3)
+            if((PIN[mode] && s.lab < 0.3) || pinned)
             {
                 S.copy(A).project(cam)
                 const ax = Math.abs(S.x), ay = Math.abs(S.y)
-                if(S.z < 1 && (ax > EDGE_X || ay > EDGE_Y))
+                if(pinned)
+                {
+                    // on the edge on the line toward it (flipped when it is behind the camera), sized as if 15 m away
+                    if(S.z >= 1) { S.x = - S.x; S.y = - S.y } S.z = zn
+                    if(Math.abs(S.x) + Math.abs(S.y) < 0.02) S.y = - 1
+                    const m = Math.max(Math.abs(S.x) / EDGE_X, Math.abs(S.y) / EDGE_Y, 1e-3)
+                    S.x /= m; S.y /= m; A.copy(S.unproject(cam))
+                    dc = A.distanceTo(C); z = 15
+                }
+                else if(S.z < 1 && (ax > EDGE_X || ay > EDGE_Y))
                 {
                     const r = Math.min(ax > 0 ? EDGE_X / ax : 1e9, ay > 0 ? EDGE_Y / ay : 1e9)
                     S.x *= r; S.y *= r; A.copy(S.unproject(cam))      // same depth, so the same size on screen
