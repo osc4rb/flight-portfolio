@@ -64,30 +64,34 @@ export class Modes
         return this.game.walker.position
     }
 
+    // the words E shows (site.js world.prompts); a missing one shows no prompt, E still works
+    words() { return ((this.game.site || {}).world || {}).prompts || {} }
+
     // what E does right now
     action()
     {
-        const g = this.game, st = g.stations && g.stations.near
+        const g = this.game, st = g.stations && g.stations.near, W = this.words()
+        const about = (verb) => verb ? [ verb, st.section.title ].filter(Boolean).join(' · ') : null
         if(this.locked) return null
         if(g.mode === 'foot')
         {
-            if(st) return { label: 'Talk · ' + st.section.title, run: () => g.stations.open(st) }
+            if(st) return { label: about(W.talk), run: () => g.stations.open(st) }
             const p = g.walker.position
             if(g.hangar && g.hangar.nearDoor(p)) return { label: ((g.site.world || {}).hangar || {}).open, run: () => g.hangar.openDoor() }
             const door = g.room && g.room.near(p)
             if(door) return { label: door.name, door, run: () => g.room.go(door) }
             if(g.mailbox && g.mailbox.near(p)) return { label: ((g.site.world || {}).mail || {}).prompt, run: () => g.mailbox.open() }
-            if(p.distanceTo(g.physicalVehicle.position) < 4) return { label: 'Drive the truck', run: () => this.enter('drive') }
-            if(p.distanceTo(g.jet.door) < 5 && g.jet.state.ground) return { label: 'Fly the jet', run: () => this.enter('fly') }
-            if(p.distanceTo(g.desk.front) < 3.5) return { label: 'Use the computer', run: () => g.desk.use() }
+            if(p.distanceTo(g.physicalVehicle.position) < 4) return { label: W.truck, run: () => this.enter('drive') }
+            if(p.distanceTo(g.jet.door) < 5 && g.jet.state.ground) return { label: W.jet, run: () => this.enter('fly') }
+            if(p.distanceTo(g.desk.front) < 3.5) return { label: W.computer, run: () => g.desk.use() }
         }
         if(g.mode === 'drive')
         {
-            if(st && g.physicalVehicle.speed < 3) return { label: 'Read · ' + st.section.title, run: () => g.stations.open(st) }
-            if(g.physicalVehicle.speed < 3) return { label: 'Get out', run: () => this.leave('drive') }
+            if(st && g.physicalVehicle.speed < 3) return { label: about(W.read), run: () => g.stations.open(st) }
+            if(g.physicalVehicle.speed < 3) return { label: W.getOut, run: () => this.leave('drive') }
         }
         if(g.mode === 'fly')
-            return g.jet.state.ground && g.jet.state.v < 3 ? { label: 'Climb out', run: () => this.leave('fly') } : { label: 'Bail out', run: () => this.leave('fly', false, true) }
+            return g.jet.state.ground && g.jet.state.v < 3 ? { label: W.climbOut, run: () => this.leave('fly') } : { label: W.bailOut, run: () => this.leave('fly', false, true) }
         return null
     }
 
@@ -106,7 +110,7 @@ export class Modes
         g.walker.setActive(false)
         g.mode = mode
         g.sound.pop(true); g.juice.dust(g.walker.feet(), 5, { size: 0.4 })
-        if(mode === 'drive') { g.player.state = 1; g.carVisual.squash.kick(- 5); g.hud.toast('W/S drive · A/D steer · Shift boost · Space jump · E gets out') }
+        if(mode === 'drive') { g.player.state = 1; g.carVisual.squash.kick(- 5); const t = this.words().drive; if(t) g.hud.toast(t) }
         if(mode === 'fly') { g.jet.enter(); g.cameraOverride = (cam) => g.jet.camera(cam); this.far(true) }
         this.refreshPrompt()
     }
