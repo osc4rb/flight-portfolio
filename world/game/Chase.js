@@ -63,7 +63,10 @@ export class Chase
         const h = this.heading()
         if(this.theta === null) this.theta = h
         this.free = Math.max(0, this.free - dt)
-        const moving = g.mode === 'drive' || g.walker.speed > 0.6
+        // in the truck, and on foot while you hold forward (W with A or D steers the camera round, like a car) or drag a thumb;
+        // A or D alone strafe across the view without swinging it round you
+        const a = g.inputs.actions, pad = g.inputs.gamepad.joysticks.left
+        const moving = g.mode === 'drive' || (g.walker.speed > 0.6 && (a.get('forward').active || (pad.active && pad.safeY < - 0.3) || (g.inputs.nipple.active && g.inputs.nipple.progress > 0)))
         if(this.free === 0 && moving) this.theta += wrap(h - this.theta) * Math.min(1, dt * (g.mode === 'drive' ? 3.2 : 2))
         if(this.free === 0) this.phi += (PHI - this.phi) * Math.min(1, dt * 1.5)
         this.theta = wrap(this.theta)
