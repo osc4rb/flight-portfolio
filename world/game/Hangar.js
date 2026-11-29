@@ -224,10 +224,11 @@ export class Hangar
             const doorway = Math.abs(dx) < 3 && Math.abs(dz) < 3.2 && Math.abs(l.y) < 6
             want = (g.mode === 'drive' && near) || doorway ? 1 : 0
         }
-        // never close it on someone walking through
+        // on foot it opens for the person the same way, and never closes on someone walking through
         if(g.mode === 'foot' && g.walker)
         {
             const l = this.local(g.walker.position), dx = l.x - (TRUCK_DOOR.x0 + TRUCK_DOOR.x1) / 2, dz = l.z - TRUCK_DOOR.z
+            if(Math.hypot(dx, dz) < 9 && Math.abs(l.y) < 6) want = 1
             if(Math.abs(dx) < 2.6 && Math.abs(dz) < 0.9 && l.y < 4) want = Math.max(want, this.rollWant)
         }
         if(want !== this.rollWant)
