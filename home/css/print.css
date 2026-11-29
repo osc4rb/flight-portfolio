@@ -1,0 +1,99 @@
+/* draft/css/print.css: Save as PDF. One column, white paper, black text. Loaded with media="print". */
+@page { margin: 14mm; }
+
+:root {
+  --p-ink: #000;
+  --p-muted: #444;
+  --p-rule: #bbb;
+  color-scheme: light;
+}
+
+html, body {
+  background: #fff !important;
+  color: var(--p-ink) !important;
+  font-family: var(--font-sans);
+  font-size: 10.5pt;
+  line-height: 1.4;
+}
+
+/* hidden in print */
+#top, #hero, #places, #projects, #contact, #foot, #cv-tools,
+.tl-dot, dialog, .toast, #toast, .progress, canvas {
+  display: none !important;
+}
+
+main { margin: 0 !important; padding: 0 !important; display: block; }
+#cv {
+  display: block !important;
+  max-width: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* nothing prints invisible or moved */
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+}
+[data-reveal], [data-enter], [data-tilt] {
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+
+/* the rendered CV (#cv prefix and !important beat cv.css and mobile.css at any width) */
+#cv, #cv * {
+  color: var(--p-ink) !important;
+  background: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  border-color: var(--p-rule) !important;
+}
+#cv .label, #cv .label h2 { font-size: 18pt !important; font-weight: 600; margin: 0 0 6mm; }
+#cv .label::before, #cv .label::after { display: none !important; }
+#cv .cv-sec { margin: 0 0 5mm !important; }
+#cv .cv-sec h3 {
+  font: 600 11pt/1.3 var(--font-sans) !important;
+  margin: 4mm 0 2mm !important;
+  border-bottom: .5pt solid var(--p-rule);
+  padding-bottom: 1mm;
+  break-after: avoid;
+}
+#cv .tl { margin: 0 !important; padding: 0 !important; list-style: none; }
+#cv .tl-row {
+  display: grid !important;
+  grid-template-columns: 22mm minmax(0, 1fr) !important;
+  column-gap: 4mm !important;
+  padding: 1.5mm 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+#cv .tl-row::before, #cv .tl-row::after { display: none !important; }
+#cv .tl-when { font: 400 9pt/1.5 var(--font-mono) !important; color: var(--p-muted) !important; }
+#cv .tl-body { min-width: 0; overflow-wrap: normal !important; }
+#cv .tl-body p { font-size: 10.5pt !important; line-height: 1.4 !important; margin: 0; color: var(--p-ink) !important; }
+#cv .tl-lead { font-weight: 600; }
+#cv a.tl-lead { display: inline !important; min-height: 0 !important; text-decoration: none !important; }
+#cv .tl-visit { display: none !important; }
+#cv .tl-sub {
+  font: 600 10pt/1.3 var(--font-sans) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  padding: 0 !important;
+  margin: 2mm 0 1mm !important;
+  border: 0 !important;
+  break-after: avoid;
+}
+
+/* links print as text, no URL suffix */
+a, a:visited {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+a[href]::after { content: none !important; }
+
+/* rows hidden by an active filter stay hidden */
+#cv [hidden], #cv .tl-row[hidden], #cv .cv-sec[hidden], #cv .cv-empty, [hidden] { display: none !important; }

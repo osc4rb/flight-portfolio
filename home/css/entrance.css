@@ -1,0 +1,14 @@
+/* First-load entrance: .8s rise from blur (MEASURED.md, husam.world). Only under html.js; it ends in the natural
+   state, so nothing stays hidden. */
+@keyframes enter-rise {
+  from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+html.js:not(.enter-skip):not(.enter-done) [data-enter] {
+  animation: enter-rise .8s var(--ease-in-front) var(--enter-delay, 0s) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-enter] { animation: none; }
+}

@@ -1,0 +1,12 @@
+/* draft/css/projects.css: the project cards (measured from silvjurado.com /projects). */
+.pj-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 640px) { .pj-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .pj-grid { grid-template-columns: repeat(3, 1fr); } }
+.pj { border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: flex-start; }
+.pj-tag { font: 500 11px/1.4 var(--font-sans); padding: 3px 9px; border: 1px solid var(--chip); border-radius: 999px; color: var(--muted); }
+.pj-title { font: 600 17px/1.3 var(--font-display); color: var(--bright); margin: 14px 0 8px; }
+.pj-link::before { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.pj-text { font-size: 14px; line-height: 1.55; color: var(--body2); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pj-chips { font: 400 12px/1.4 var(--font-mono); color: var(--dim); margin-top: auto; padding-top: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pj-link:focus-visible { outline: 0; }
+.pj-link:focus-visible::before { outline: 2px solid var(--focus); outline-offset: 3px; }

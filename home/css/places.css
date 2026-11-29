@@ -1,0 +1,8 @@
+.places-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 640px) { .places-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .places-grid { grid-template-columns: repeat(3, 1fr); } }
+#places .card { display: flex; flex-direction: column; }
+#places .card h3 { font-size: 20px; line-height: 1.25; }
+#places .card ul { list-style: none; margin: 7px 0 0; padding: 0; flex: 1; }
+#places .card li { font-size: 14px; line-height: 1.55; color: var(--muted); }
+#places .card .go { margin-top: 16px; font: 500 14px/1 var(--font-display); color: var(--ink); }

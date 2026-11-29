@@ -1,51 +1,74 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Portfolio · Fly in</title>
-<meta name="description" content="Dive into a small island and fly to the work.">
-<meta name="theme-color" content="#100f0f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* the CV alone (the world's computer screen) and the old flight sim live on the previous page */
+if (/[?&](plain|fly)=1/.test(location.search)) location.replace('classic.html' + location.search + location.hash)</script>
+<title>Oscar Basaula</title>
 <link rel="icon" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Bungee&family=Barlow+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/world-hero.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="flight.css?v=c4">
-<script src="site.js?v=c4"></script>
+<link rel="stylesheet" href="home/css/tokens.css?v=h1">
+<link rel="stylesheet" href="home/css/base.css?v=h1">
+<link rel="stylesheet" href="home/css/header.css?v=h1">
+<link rel="stylesheet" href="home/css/progress.css?v=h1">
+<link rel="stylesheet" href="home/css/hero.css?v=h1">
+<link rel="stylesheet" href="home/css/drift.css?v=h1">
+<link rel="stylesheet" href="home/css/doors.css?v=h1">
+<link rel="stylesheet" href="home/css/porthole.css?v=h1">
+<link rel="stylesheet" href="home/css/entrance.css?v=h1">
+<link rel="stylesheet" href="home/css/places.css?v=h1">
+<link rel="stylesheet" href="home/css/projects.css?v=h1">
+<link rel="stylesheet" href="home/css/cv.css?v=h1">
+<link rel="stylesheet" href="home/css/cvtools.css?v=h1">
+<link rel="stylesheet" href="home/css/cvdot.css?v=h1">
+<link rel="stylesheet" href="home/css/letter.css?v=h1">
+<link rel="stylesheet" href="home/css/toast.css?v=h1">
+<link rel="stylesheet" href="home/css/footer.css?v=h1">
+<link rel="stylesheet" href="home/css/reveal.css?v=h1">
+<link rel="stylesheet" href="home/css/tilt.css?v=h1">
+<link rel="stylesheet" href="home/css/tabs.css?v=h1">
+<link rel="stylesheet" href="home/css/mobile.css?v=h1">
+<link rel="stylesheet" href="home/css/print.css?v=h1" media="print">
+<script>document.documentElement.classList.replace('no-js', 'js')</script>
 </head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
+<header id="top"></header>
+<main>
+  <section id="hero" data-tab="fly"></section>
+  <section id="places" class="wrap" data-tab="fly"></section>
+  <section id="cv" class="wrap" data-tab="cv"></section>
+  <section id="projects" class="wrap" data-tab="projects"></section>
+  <section id="contact" class="wrap" data-tab="contact"></section>
+</main>
+<footer id="foot"></footer>
 
-<!-- 1. Home page (also the CV): plain, instant; nothing 3D downloads until "Fly in" -->
-<div id="door" class="door"></div>
-
-<!-- 2. The world, revealed through the porthole -->
-<div id="world" class="world" hidden>
-  <canvas id="gl" aria-hidden="true"></canvas>
-  <canvas id="hudc" aria-hidden="true"></canvas>
-  <div id="flash" class="flash"></div>
-  <div id="ui" class="ui"></div>
-</div>
-
-<div id="map" class="map" hidden role="dialog" aria-modal="true" aria-label="Map"></div>
-<aside id="menu" class="menu" hidden role="dialog" aria-modal="true" aria-label="Menu"></aside>
-
-<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
-  <div class="sheet-card">
-    <header class="sheet-head"><span id="sheet-kicker"></span><button type="button" class="x" id="sheet-x" aria-label="Close">×</button></header>
-    <div id="sheet-body" class="sheet-body"></div>
-    <div id="sheet-foot" class="sheet-foot"></div>
-  </div>
-</div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-<noscript><p style="padding:24px">This page needs JavaScript to show the portfolio.</p></noscript>
-<script src="planes.js"></script>
-<script src="landmarks.js"></script>
-<script src="hud.js"></script>
-<script src="physics.js"></script>
-<script src="nature.js"></script>
-<script src="flight.js?v=c4"></script>
+<!-- data, then the parts that render, then the effects that bind to what was rendered -->
+<script src="site.js?v=h1" defer></script>
+<script src="home/words.js?v=h1" defer></script>
+<script src="home/js/core.js?v=h1" defer></script>
+<script src="home/js/toast.js?v=h1" defer></script>
+<script src="home/js/header.js?v=h1" defer></script>
+<script src="home/js/hero.js?v=h1" defer></script>
+<script src="home/js/doors.js?v=h1" defer></script>
+<script src="home/js/porthole.js?v=h1" defer></script>
+<script src="home/js/places.js?v=h1" defer></script>
+<script src="home/js/projects.js?v=h1" defer></script>
+<script src="home/js/cv.js?v=h1" defer></script>
+<script src="home/js/letter.js?v=h1" defer></script>
+<script src="home/js/footer.js?v=h1" defer></script>
+<script src="home/js/tabs.js?v=h1" defer></script>
+<script src="home/js/entrance.js?v=h1" defer></script>
+<script src="home/js/progress.js?v=h1" defer></script>
+<script src="home/js/drift.js?v=h1" defer></script>
+<script src="home/js/cvtools.js?v=h1" defer></script>
+<script src="home/js/cvdot.js?v=h1" defer></script>
+<script src="home/js/reveal.js?v=h1" defer></script>
+<script src="home/js/tilt.js?v=h1" defer></script>
+<script src="home/js/mobile.js?v=h1" defer></script>
+<script src="home/js/print.js?v=h1" defer></script>
 </body>
 </html>

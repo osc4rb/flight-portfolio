@@ -1,0 +1,58 @@
+/* doors: the two pills under the hero lede. */
+#doors { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(32px, 5vh, 44px); }
+.door {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  height: 52px; padding: 0 24px; border-radius: 999px; box-sizing: border-box;
+  font: 500 16px/1 var(--font-sans); letter-spacing: -.011em; text-decoration: none; white-space: nowrap;
+  transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast),
+    box-shadow var(--t-fast), transform .16s var(--ease-press);
+}
+.door:active { transform: scale(.97); }
+.door-world {
+  --live-line: rgba(110, 163, 220, .55); --live-blue: #6ea3dc; --live-bg: rgba(20, 26, 37, .72); --live-bg-hi: #1a2230;
+  --live-text: #f2f0e5; --live-neon: #9fb2ff; --live-glow: 95, 125, 255;
+  position: relative; overflow: hidden; padding-left: 8px; font-weight: 600;
+  color: var(--live-text); background: var(--live-bg); border: 1px solid var(--live-line);
+  transition: border-color .2s, background-color .2s, box-shadow .3s, transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.door-world > * { position: relative; z-index: 1; }
+.door-world .porthole { flex: none; width: 38px; height: 38px; }
+.door-world .arw { margin-left: -2px; color: var(--live-blue); transition: translate .2s, color .2s; }
+.door-world::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: 1px solid var(--live-neon); box-shadow: inset 0 0 14px rgba(var(--live-glow), .45);
+  opacity: 0; transition: opacity .3s;
+}
+.door-world:focus-visible { border-color: var(--live-blue); background: var(--live-bg-hi); outline-offset: 4px; }
+.door-world:focus-visible::before { opacity: .8; }
+.door-world:focus-visible .arw { translate: 4px 0; color: var(--live-text); }
+.door-world[data-tilt]::after {
+  inset: auto; left: 0; top: 0; width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(170, 200, 240, .12), transparent 50%);
+  translate: calc(var(--gx, 50%) - 300px) calc(var(--gy, 50%) - 300px); z-index: 0;
+}
+.door.door-world[data-tilt].is-tilting { transition: border-color .2s, background-color .2s, box-shadow .3s; }
+.door-world.is-tilting::after { animation: breath-hue 2.2s ease-in-out forwards; }
+@keyframes neon { 0% { opacity: 0 } 45% { opacity: 1 } 100% { opacity: .75 } }
+@keyframes breath-hue { 0% { opacity: 0 } 45% { opacity: 1 } 100% { opacity: .7 } }
+.door-cv { color: var(--bright); border: 1px solid var(--hair); background: transparent; }
+.door-cv .arw { display: inline-block; transition: transform .25s var(--ease-press); }
+@media (hover: hover) {
+  .door-world:hover::before { animation: neon 2.2s ease-in-out forwards; }
+  .door-world:hover { border-color: var(--live-blue); background: var(--live-bg-hi);
+    box-shadow: 0 0 10px rgba(var(--live-glow), .6), 0 0 28px rgba(var(--live-glow), .28); }
+  .door-world:hover .arw { translate: 4px 0; color: var(--live-text); }
+  .door-cv:hover { background: var(--panel); box-shadow: inset 0 0 0 1px var(--hair); }
+  .door-cv:hover .arw { transform: translateX(3px); }
+}
+@media (max-width: 520px) {
+  #doors { flex-direction: column; align-items: stretch; }
+  .door { width: 100%; max-width: 320px; height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door, .door-cv .arw { transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast); }
+  .door:active { transform: none; }
+  .door-world:hover::before { animation: none; opacity: .8; }
+  .door-world.is-tilting::after { animation: none; opacity: 1; }
+  .door-cv:hover .arw { transform: none; }
+}

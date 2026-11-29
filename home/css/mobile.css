@@ -1,0 +1,20 @@
+/* draft/css/mobile.css: 375 px and tablet pass. Loads after every part. */
+@media (max-width: 639px) {
+  html, body { overflow-x: clip; }
+  #top .hd-logo { display: inline-flex; align-items: center; min-height: 44px; }
+  #top .hd-btn { width: 44px; height: 44px; padding: 0 12px; margin-right: -12px; }
+  #top .hd-menu { background: color-mix(in srgb, var(--bg) 96%, transparent); }
+  #top .hd-menu a { display: flex; align-items: center; min-height: 44px; }
+  #cv-tools .cv-filter, #cv-tools .cv-pill { min-height: 44px; }
+  #cv .tl-row { grid-template-columns: 72px minmax(0, 1fr); column-gap: 20px; padding: 20px 0; }
+  #cv .tl-dot { left: 82px; }
+  #cv .tl-body { min-width: 0; overflow-wrap: anywhere; }
+  #cv .tl-body p { font-size: 15px; }
+  #cv a.tl-lead, #cv .tl-visit { display: inline-flex; align-items: center; min-height: 44px; }
+  #cv .tl-visit { margin-top: 0; }
+  #contact button, #contact a.btn, #contact .btn { min-height: 44px; }
+  #foot a { display: inline-flex; align-items: center; min-height: 44px; }
+  dialog a { display: inline-flex; align-items: center; min-height: 44px; }
+  dialog { max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow: auto; }
+  .toast, #toast { max-width: calc(100vw - 24px); }
+}
