@@ -263,6 +263,14 @@ export class Player
             if(this.state !== Player.STATE_DEFAULT)
                 return
 
+            // [world patch] Space is also the walker's jump: the truck only hops while you drive it
+            if(this.game.mode !== 'drive')
+            {
+                for(let i = 0; i < 4; i++)
+                    this.suspensions[i] = 'low'
+                return
+            }
+
             const activeSuspensions = [
                 this.game.inputs.actions.get('suspensions').active || this.game.inputs.actions.get('suspensionsFront').active || this.game.inputs.actions.get('suspensionsRight').active || this.game.inputs.actions.get('suspensionsFrontRight').active, // front right
                 this.game.inputs.actions.get('suspensions').active || this.game.inputs.actions.get('suspensionsFront').active || this.game.inputs.actions.get('suspensionsLeft').active || this.game.inputs.actions.get('suspensionsFrontLeft').active, // front left
@@ -310,6 +318,7 @@ export class Player
         let nippleJumpTimeout = null
         this.game.inputs.nipple.events.on('tap', () =>
         {
+            if(this.game.mode !== 'drive') return   // [world patch] no truck hop on foot
             this.game.inputs.nipple.jump()
 
             for(let i = 0; i < 4; i++)

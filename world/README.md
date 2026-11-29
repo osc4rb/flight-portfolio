@@ -23,7 +23,8 @@ utilities, threejs-override.
 Changed (each marked `[world patch]` in the code):
 - `Game.js` is ours. It has the same name so his imports resolve. It boots the engine in his order and stubs the
   systems we did not port: audio, achievements, tracks, weather, water and the rest.
-- `Player.js`: drives only when `game.mode === 'drive'`, and only then moves the camera and touch joystick.
+- `Player.js`: drives only when `game.mode === 'drive'`, and only then moves the camera and touch joystick. The
+  suspensions (Space, the touch tap) also act only while driving, so the parked truck no longer hops when the walker jumps.
 - `View.js`: the focus point follows height too, and `game.cameraOverride` lets the jet's chase camera take over.
   `zoom.modeOffset` is added to the zoom ratio (Modes.js sets 0.35 on foot, easing to 0.2 at a run: about 25–27 m).
   The radius cap is his 30 m again (it was 42 m from 25 Nov to 28 Nov).
