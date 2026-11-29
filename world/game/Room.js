@@ -21,6 +21,7 @@ import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { label } from './Stations.js'
 import { HIDDEN_SPOTS } from './Stage.js'
+import { furnish, dispose } from './HouseInteriors.js'
 
 const ROOM = new THREE.Vector3(- 91.5, - 400, - 107)                // far under the island: never in view from it
 const FOV = 30
@@ -28,7 +29,7 @@ const ROOM_VIEW = { dist: 7.5, half: 3.9 }                          // the room 
 const ROOM_BG = [ '#161314', '#0c0b0b' ]                            // the dark void the measured rooms float on
 // the rooms behind the project doors (interior-<id>.glb, about 8 x 6 m), in this order, each STEP m under the one
 // before it: the orbit cameras never look above the horizon nor steeper than about 64° down, so none shows another
-const INTERIORS = [ 'lab', 'garage', 'mission', 'studio' ]
+const INTERIORS = [ 'lab', 'garage', 'mission', 'studio', 'bullets', 'matcher', 'cs37', 'hangar' ]
 const STEP = 80
 const CABIN = { x: HIDDEN_SPOTS.cabin[0], z: HIDDEN_SPOTS.cabin[1], yaw: Math.PI / 4, scale: 1.4 }   // out in the hills, found by exploring
 const HANGAR_DOOR = HIDDEN_SPOTS.hangarDoor || [ - 18, - 89.4, 0 ]  // the hangar page's side door, on the hangar's back wall
@@ -158,7 +159,7 @@ export class Room
     setHouseDoors(H)
     {
         if(!H) return
-        const g = this.game, ids = INTERIORS.filter(i => this.spaces[i]); if(!ids.length) return
+        const g = this.game
         const P = new THREE.Vector3()
         // the 35 ring houses, the old runway hangar (its door faces the runway, -z) and the five people's houses
         const list = [ ...g.stage.houses.slice(0, 35).map((h, i) => [ h, i, false ]), [ g.stage.houses[37], 37, true ], ...g.stage.houses.slice(38, 43).map((h, i) => [ h, 38 + i, false ]) ]
@@ -172,7 +173,7 @@ export class Room
             const dx = c.x - o.position.x, dz = (back ? box.min.z : box.max.z) - o.position.z, cs = Math.cos(yaw), sn = Math.sin(yaw)       // the wall's middle, turned about the house's own origin
             const wall = P.set(o.position.x + dx * cs + dz * sn, 0, o.position.z - dx * sn + dz * cs).clone(), face = yaw + (back ? Math.PI : 0)
             wall.x += Math.sin(face) * 0.12; wall.z += Math.cos(face) * 0.12
-            this.setDoorway({ id: 'house-' + i, tab: H.tab, name: H.name, go: H.go, color: H.color, interior: ids[i % ids.length], decor: true }, wall.x, wall.z, face)
+            this.setDoorway({ id: 'house-' + i, tab: H.tab, name: H.name, go: H.go, color: H.color, interior: 'house-' + i, houseIndex: i, decor: true }, wall.x, wall.z, face)
         })
     }
 
@@ -559,7 +560,7 @@ export class Room
         const leave = () => { this.through(d); history.replaceState(null, '', '#from-' + d.id); location.href = d.href }
         const o = { id: d.id, name: d.name, door: d.anchor || d.obj, front: d.front.clone(), color: d.color || '#f2c94c' }
         // a project door with a room of its own goes into it; without its model it opens its page (href) as before
-        const into = d.room ? 'room' : d.interior && this.spaces[d.interior] ? d.interior : null
+        const into = d.room ? 'room' : d.houseIndex !== undefined ? d.interior : (d.interior && this.spaces[d.interior] ? d.interior : null)
         if(into) o.inside = async () => { this.enter(into); if(!d.room) this.through(d) }
         else { o.url = d.href; o.frame = !!d.frame; if(!d.frame) o.navigate = leave }
         this.decor = !!d.decor                                            // a house: the room without its project things
@@ -607,7 +608,9 @@ export class Room
     // at full white: the room's camera, light and background take over (id: 'room', the cabin's, or an interior)
     enter(id = 'room')
     {
-        const g = this.game, v = g.view, S = this.spaces[id] || this.spaces.room; if(!S) return
+        const g = this.game, v = g.view
+        if(/^house-/.test(id) && !this.spaces[id]) this.buildHouse(id)
+        const S = this.spaces[id] || this.spaces.room; if(!S) return
         if(this.space && this.space !== S && !this.space.cabin) this.space.obj.visible = false
         this.space = S; this.things = this.decor ? S.things.filter(t => t.id === 'exit') : S.things; this.center.copy(S.center)
         S.obj.visible = true
@@ -625,6 +628,24 @@ export class Room
         this.hud.classList.add('in-room')
         this.back.hidden = false
         if(S.cabin) g.achievements && g.achievements.unlock('room')
+    }
+
+    // a house's own room, built when you go in (HouseInteriors.js) and thrown away when you leave
+    buildHouse(id)
+    {
+        const g = this.game, W = this.words, L = W.labels || {}, d = this.came || {}
+        const obj = new THREE.Group(); obj.name = 'interior-' + id
+        obj.position.copy(ROOM).add(new THREE.Vector3(0, - STEP * (INTERIORS.length + 1), 0))
+        g.scene.add(obj)
+        const r = furnish(obj, d.houseIndex || 0)
+        obj.updateMatrixWorld(true)
+        const s = (r.size.w + r.size.d + 0.3) / 9, color = d.color || '#f2c94c'
+        const center = r.focus.getWorldPosition(new THREE.Vector3())
+        const S = this.spaces[id] = { id, obj, center, title: d.name || '', color, things: [], anim: [], house: true,
+            view: { dist: ROOM_VIEW.dist * s, half: ROOM_VIEW.half * s }, bg: [ new THREE.Color(ROOM_BG[0]).lerp(new THREE.Color(color), 0.035), new THREE.Color(ROOM_BG[1]) ] }
+        r.exit.material = r.exit.material.clone(); r.glow.push({ m: r.exit.material, base: r.exit.material.color.clone() })
+        const box = new THREE.Box3().setFromObject(r.exit), eye = this.orbitDir(0, 0).multiplyScalar(S.view.dist).add(center)
+        S.things.push({ id: 'exit', exit: true, meshes: [ r.exit ], box, tag: null, text: L.exit, tint: color, lift: 0.28 * s, glow: r.glow, amount: 0, ...this.facing(r.exit, box, eye) })
     }
 
     close()
@@ -657,7 +678,8 @@ export class Room
             t.amount = 0
             for(const { m, base } of t.glow) { if(m.emissive) m.emissiveIntensity = 0; else if(base) m.color.copy(base) }
         }
-        if(S && !S.cabin) S.obj.visible = false
+        if(S && S.house) { dispose(S.obj); S.obj.parent.remove(S.obj); delete this.spaces[S.id] }
+        else if(S && !S.cabin) S.obj.visible = false
     }
 
     // without Portal.js: straight out to the door you came in

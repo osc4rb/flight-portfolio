@@ -46,6 +46,8 @@ import { Look } from '../game/Look.js'
 import { Ambience } from '../game/Ambience.js'
 import { Reveal } from '../game/Reveal.js'
 import { Places } from '../game/Places.js'
+import { Summon } from '../game/Summon.js'
+import { Cars } from '../game/Cars.js'
 import { IslandMap } from '../game/Map.js'
 import { Minimap } from '../game/Minimap.js'
 import { Perf } from '../game/Perf.js'
@@ -156,9 +158,11 @@ export class Game
         this.ambience = new Ambience()
         this.lanterns = new Lanterns()             // knock-over lanterns by the doors, the people and the plaza (his Lanterns.js)
         this.modes = new Modes()
+        this.cars = new Cars()                     // every parked car can be driven (wraps modes.action and modes.leave)
         this.chase = new Chase()                   // the camera low and behind you on foot and in the truck
         this.quests = new Quests()                 // messages from Oscar: one thing to do at a time
         this.places = new Places()                 // labels over the places, and an arrow toward the current quest
+        this.summon = new Summon()                 // T brings the truck, or points at a vehicle already within reach
         this.map = new IslandMap()                 // M: the island from above; click a place to go there
         this.minimap = new Minimap()               // the round map in the corner: found places, and the closeness cue
         this.perf = new Perf()                     // fewer pixels if the frame rate is low

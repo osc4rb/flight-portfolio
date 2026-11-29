@@ -57,6 +57,10 @@ const MODELS = {
     'interior-garage': 'models/interior-garage.glb',
     'interior-mission': 'models/interior-mission.glb',
     'interior-studio': 'models/interior-studio.glb',
+    'interior-bullets': 'models/interior-bullets.glb',
+    'interior-matcher': 'models/interior-matcher.glb',
+    'interior-cs37': 'models/interior-cs37.glb',
+    'interior-hangar': 'models/interior-hangar.glb',
     crate: 'models/crate.glb',
     tents: KIT.racing + 'decoration-tents.glb',
 }

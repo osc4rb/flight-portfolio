@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garage</title>
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="../../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d10;--panel:#12161b;--panel2:#171c22;--line:#242b33;--ink:#dfe5ea;--mu:#8a96a1;--ac:#ff4d5e;--ac2:#c8102e;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;--sans:"IBM Plex Sans",-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 20%,rgba(11,13,16,.55),var(--bg) 85%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:28px 20px 96px}
+.framed .wrap{padding-top:52px}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 0 14px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{margin:0;font:600 22px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.tag{font:500 12px var(--mono);color:var(--ac);border:1px solid var(--ac2);padding:3px 8px;border-radius:3px;letter-spacing:.04em}
+.bar .sp{flex:1}
+.snd{font:500 12px var(--mono);color:var(--mu);background:none;border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer}
+.snd[aria-pressed=true]{color:var(--ink);border-color:var(--ac)}
+.snd:hover,.snd:focus-visible{border-color:var(--ac);color:var(--ink);outline:none}
+.panel{min-width:0;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font:500 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
+.ph b{color:var(--ink);font-weight:500}
+.ph i{width:7px;height:7px;border-radius:50%;background:var(--ac);flex:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.reveal.in{opacity:1;transform:none}
+
+/* the chain */
+.chain{list-style:none;margin:0;padding:34px 14px 30px;display:flex;align-items:stretch;gap:0}
+.chain li{display:flex;align-items:center;flex:1 1 0;min-width:0}
+.chain li:last-child{flex:0 0 auto}
+.node{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;width:112px;flex:0 1 112px;min-width:0;padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:5px;transition:border-color .2s,background .2s,transform .2s}
+.node .k{font:500 11px var(--mono);color:var(--mu);letter-spacing:.06em}
+.node .n{font:600 13px/1.25 var(--mono);overflow-wrap:anywhere}
+.node .port{display:flex;gap:4px;margin-top:2px}
+.node .port s{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .2s}
+.node:hover,.node:focus-visible{border-color:var(--mu);transform:translateY(-2px)}
+.node.on{border-color:var(--ac);background:#1c1417}
+.node.on .port s{background:var(--ac)}
+.node:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wire{flex:1 1 auto;min-width:8px;height:2px;margin:0 -1px;background:repeating-linear-gradient(90deg,var(--mu) 0 6px,transparent 6px 12px);background-size:12px 2px;opacity:.55;animation:flow 1s linear infinite;transition:opacity .2s}
+.wire.on{opacity:1;background-image:repeating-linear-gradient(90deg,var(--ac) 0 6px,transparent 6px 12px)}
+@keyframes flow{to{background-position:12px 0}}
+.hint{padding:0 18px 16px;font:400 12px var(--mono);color:var(--mu)}
+
+/* checks */
+.checks{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
+.chk{font:500 13px var(--mono);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:7px 11px;cursor:pointer;display:flex;gap:8px;align-items:center;transition:border-color .2s}
+.chk::before{content:"";width:8px;height:8px;border:1.5px solid var(--mu);border-radius:2px;transition:background .2s,border-color .2s}
+.chk:hover,.chk:focus-visible{border-color:var(--ac);outline:none}
+.chk.on{border-color:var(--ac)}.chk.on::before{background:var(--ac);border-color:var(--ac)}
+.fnd{list-style:none;margin:0;padding:0 14px 14px;display:grid;gap:8px}
+.fnd li{display:flex;gap:10px;padding:9px 11px;border-left:2px solid var(--ac2);background:var(--panel2);font-size:14px;transition:border-color .2s,background .2s}
+.fnd li.on{border-left-color:var(--ac);background:#1c1417}
+.fnd li span:first-child{font:500 12px var(--mono);color:var(--ac);flex:none;padding-top:2px}
+.sub{padding:12px 14px 4px;font:500 12px var(--mono);color:var(--mu);letter-spacing:.05em;text-transform:uppercase}
+
+/* inspector */
+.insp{position:sticky;top:16px}
+.ib{padding:14px 16px 16px;min-height:300px}
+.ib h2{margin:0 0 4px;font:600 17px/1.3 var(--mono)}
+.ib .st{display:inline-block;margin:6px 0 2px;font:500 11px var(--mono);color:var(--ink);border:1px solid var(--line);padding:2px 7px;border-radius:3px}
+.ib p{margin:10px 0 0;color:var(--ink)}
+.ib .src{margin-top:12px;display:grid;gap:8px}
+.ib .src div{padding:8px 10px;background:var(--panel2);border-radius:4px;font-size:14px;color:var(--ink)}
+.ib .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.ib .chips span{font:500 11px var(--mono);color:var(--mu);border:1px solid var(--line);padding:2px 7px;border-radius:3px}
+.ib .stack{opacity:0;animation:up .35s forwards}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .insp{position:static;order:-1}
+  .ib{min-height:0}
+}
+@media (max-width:720px){
+  .chain{flex-direction:column;padding:20px 16px}
+  .chain li{flex-direction:column;align-items:stretch;flex:none}
+  .node{width:100%;flex:none}
+  .wire{width:2px;height:24px;min-width:0;margin:-1px auto;background:repeating-linear-gradient(180deg,var(--mu) 0 6px,transparent 6px 12px);background-size:2px 12px;animation-name:flowv}
+  .wire.on{background-image:repeating-linear-gradient(180deg,var(--ac) 0 6px,transparent 6px 12px)}
+  .chain li:last-child{flex:none}
+}
+@keyframes flowv{to{background-position:0 12px}}
+@media (prefers-reduced-motion:reduce){
+  .wire,.ib .stack{animation:none!important}
+  .ib .stack{opacity:1}
+  .reveal{opacity:1;transform:none;transition:none}
+  .node,.chk,.fnd li{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" hidden>
+  <div class="bar">
+    <h1 id="title"></h1>
+    <span class="tag" id="tag"></span>
+    <span class="sp"></span>
+    <button class="snd" id="snd" type="button" aria-pressed="false">Sound</button>
+  </div>
+  <div class="grid">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0">
+      <section class="panel reveal" aria-labelledby="chainh">
+        <div class="ph"><i></i><b id="chainh"></b></div>
+        <ol class="chain" id="chain"></ol>
+      </section>
+      <section class="panel reveal" aria-labelledby="chkh">
+        <div class="ph"><i></i><b id="chkh"></b></div>
+        <div class="checks" id="checks"></div>
+        <ul class="fnd" id="fnd"></ul>
+      </section>
+    </div>
+    <aside class="panel insp reveal" aria-live="polite">
+      <div class="ph"><i></i><b id="ih"></b></div>
+      <div class="ib" id="ib"></div>
+    </aside>
+  </div>
+</div>
+<script src="../../site.js"></script>
+<script>
+(() => {
+  const S = window.FLIGHT_SITE || {}, home = S.home || {}, W = S.world || {}
+  const q = new URLSearchParams(location.search)
+  const framed = q.get('framed') === '1' || window.parent !== window
+  if (framed) document.documentElement.classList.add('framed')
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const $ = id => document.getElementById(id)
+  const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+  const top = () => scrollTo(0, 0)
+  top(); addEventListener('pageshow', e => { if (e.persisted) top() })
+
+  // ---- real source items, all from site.js
+  const D = (W.destinations || {}).garage || {}
+  const project = (home.projects || []).find(p => p.title === (D.projects || [])[0])
+  const sections = (home.sections || []).flatMap(s => s.items || [])
+  const cv = sections.find(i => i.room === 'garage' || i.lead === (D.record || [])[0])
+  const card = ((S.flagships || {}).cards || []).find(c => /Flight-Data Logger/i.test(c.title || '')) || null
+  const bench = n => ((S.matrix || {}).items || []).find(i => i.title === n)
+  const verifier = bench((D.bench || [])[0]), battery = bench((D.bench || [])[1])
+  if (!project || !cv) { $('app').hidden = false; $('title').textContent = D.title || ''; return }
+
+  const sentences = s => (s || '').split(/(?<!Dr\.)(?<=[.!?])\s+/)
+  const cvS = sentences(cv.text)
+  const pick = re => cvS.find(s => re.test(s)) || ''
+  const list = s => s.replace(/\.$/, '').split(/,\s+(?:and\s+)?|\s+and\s+/).map(x => x.trim()).filter(Boolean)
+
+  // ---- the chain: names are the real terms in the project text; every body line is quoted from site.js
+  const wire = pick(/wire the Raspberry Pi/)
+  const found = pick(/legacy logs I found/)
+  const findings = found ? list(found.replace(/^.*?I found\s+/, '')) : []
+  const checksTxt = verifier ? (verifier.text.match(/logs:\s*(.+?),\s*run before/) || [])[1] : ''
+  const checks = checksTxt ? list(checksTxt) : []
+  const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s
+
+  const nodes = [
+    { k: 'IN', n: 'Battery board', head: battery && battery.title, st: battery && battery.status, chips: battery && battery.chips,
+      lines: [ battery && battery.text, findings.find(f => /battery/i.test(f)) && 'Legacy logs: ' + findings.find(f => /battery/i.test(f)) ] },
+    { k: 'AIRCRAFT', n: 'Raspberry Pi Zero', head: card && card.title || project.title, chips: (card && card.chips) || project.chips,
+      lines: [ card && card.text, wire && wire.replace(/^.*?(I wire)/, '$1'), pick(/delta wing/), card && (card.bullets || [])[2] ] },
+    { k: 'LINK', n: 'MAVLink radio', head: project.title, chips: [ 'MAVLink' ],
+      lines: [ card && (card.bullets || [])[0], wire && wire.replace(/^.*?(set up the MAVLink[^,]*)(,.*)?$/, 'I $1.') ] },
+    { k: 'GROUND', n: 'Ground station', head: project.tag, chips: null,
+      lines: [ cvS[0], pick(/verify the recorded data/) && pick(/verify the recorded data/).replace(/^.*?(verify the recorded data[^.]*)\.?$/, 'I $1.'), project.text ] },
+    { k: 'LOGS', n: 'Log checks', head: verifier && verifier.title, st: verifier && verifier.status, chips: verifier && verifier.chips,
+      lines: [ verifier && verifier.text, card && (card.bullets || [])[1] ] },
+  ]
+  // de-duplicate repeated lines inside one node
+  nodes.forEach(n => { const seen = new Set(); n.lines = n.lines.filter(l => l && !seen.has(l) && seen.add(l)) })
+
+  // ---- build
+  $('title').textContent = D.title || ''
+  $('tag').textContent = project.tag
+  $('chainh').textContent = project.title
+  $('chkh').textContent = verifier ? verifier.title : ''
+  document.title = [ D.title, S.name ].filter(Boolean).join(' · ') || 'Garage'
+  const bg = $('app'); bg.hidden = false
+
+  const chain = $('chain'), btns = [], wires = []
+  nodes.forEach((n, i) => {
+    const li = el('li'), b = el('button', 'node'); b.type = 'button'
+    b.append(el('span', 'k', n.k), el('span', 'n', n.n))
+    const p = el('span', 'port'); p.append(el('s'), el('s'), el('s')); b.append(p)
+    b.setAttribute('aria-label', n.n)
+    b.addEventListener('mouseenter', () => preview(i))
+    b.addEventListener('mouseleave', () => preview(null))
+    b.addEventListener('focus', () => { if (!pinned && pinned !== 0) preview(i) })
+    b.addEventListener('click', () => pin(i))
+    li.append(b)
+    if (i < nodes.length - 1) { const w = el('span', 'wire'); w.setAttribute('aria-hidden', 'true'); li.append(w); wires.push(w) }
+    chain.append(li); btns.push(b)
+  })
+
+  const chkWrap = $('checks'), chkBtns = [], fndLis = []
+  checks.forEach((c, i) => {
+    const b = el('button', 'chk', c); b.type = 'button'
+    b.addEventListener('click', () => { selectNode(4); setCheck(i); blip(300 + i * 90) })
+    b.addEventListener('mouseenter', () => setCheck(i))
+    chkWrap.append(b); chkBtns.push(b)
+  })
+  if (findings.length) {
+    const fl = $('fnd')
+    findings.forEach((f, i) => { const li = el('li'); li.append(el('span', null, String(i + 1).padStart(2, '0')), el('span', null, cap(f))); fl.append(li); fndLis.push(li) })
+  }
+  function setCheck(i) {
+    chkBtns.forEach((b, j) => b.classList.toggle('on', j === i))
+  }
+
+  // ---- inspector
+  let pinned = null, shown = -1
+  function render(i) {
+    if (i === shown) return
+    shown = i
+    const n = nodes[i], box = $('ib'); box.textContent = ''
+    $('ih').textContent = n.n
+    const wrap = el('div', 'stack')
+    if (n.head) wrap.append(el('h2', null, n.head))
+    if (n.st) wrap.append(el('span', 'st', n.st))
+    const src = el('div', 'src'); n.lines.forEach(l => src.append(el('div', null, l))); wrap.append(src)
+    if (n.chips && n.chips.length) { const c = el('div', 'chips'); n.chips.forEach(x => c.append(el('span', null, x))); wrap.append(c) }
+    box.append(wrap)
+    btns.forEach((b, j) => b.classList.toggle('on', j === i))
+    wires.forEach((w, j) => w.classList.toggle('on', j < i))
+    fndLis.forEach((li, j) => li.classList.toggle('on', i === 0 ? /battery/i.test(findings[j]) : i === 4))
+  }
+  function preview(i) { if (pinned == null) render(i == null ? 1 : i); else if (i != null) render(i); else render(pinned) }
+  function pin(i) { pinned = i; render(i); blip(220 + i * 70) }
+  function selectNode(i) { pinned = i; render(i) }
+  render(1)
+
+  // keyboard: arrows move along the chain
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (framed) try { parent.postMessage({ type: 'portal-close', id: 'garage' }, /^https?:/.test(location.origin) ? location.origin : '*') } catch (x) {} return }
+    if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return
+    const cur = pinned == null ? shown : pinned, d = /Right|Down/.test(e.key) ? 1 : -1, n = Math.max(0, Math.min(nodes.length - 1, cur + d))
+    e.preventDefault(); pin(n); btns[n].focus({ preventScroll: true })
+  })
+
+  // ---- reveals
+  const rv = document.querySelectorAll('.reveal')
+  if (reduce || !('IntersectionObserver' in window)) rv.forEach(r => r.classList.add('in'))
+  else { const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target) } }), { threshold: .05 }); rv.forEach(r => io.observe(r)); setTimeout(() => rv.forEach(r => r.classList.add('in')), 1500) }
+
+  // ---- sound, opt-in, synthesized
+  let ac = null, on = false
+  const sb = $('snd')
+  sb.addEventListener('click', () => {
+    on = !on; sb.setAttribute('aria-pressed', on)
+    if (on) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume() } catch (x) { on = false; sb.setAttribute('aria-pressed', false) } blip(440) }
+  })
+  function blip(f) {
+    if (!on || !ac) return
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain()
+    o.type = 'square'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + .06)
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.05, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .12)
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .13)
+  }
+})()
+</script>
+<script src="orb.js" defer></script>
+</body>
+</html>

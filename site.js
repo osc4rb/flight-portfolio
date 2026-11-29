@@ -207,12 +207,14 @@ window.FLIGHT_SITE = {
   // the 3D world's quests: messages from Oscar in the corner of the screen, one step at a time. Each step ends when
   // its `goal` achievement unlocks (the ids are in world/game/Achievements.js).
   world: {
+    // T on foot (world/game/Summon.js)
+    summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },
     // the opening disc (world/game/Reveal.js): the label beside it
     intro: { start: "Click to start", tap: "Tap to start", sound: "Sound" },
     // the buttons at the top right (world/game/Hud.js): back to the home page, and the map
     nav: { back: "← Back", backTitle: "Back to the home page", map: "Map", mapTitle: "Map of the island (M)" },
     // the map (world/game/Map.js): click a place to go there
-    map: { title: "The island", hint: "Click a place to go there.", flying: "Land first, then pick a place to go.", close: "Close", you: "You" },
+    map: { title: "The island", hint: "Click a place to go there.", flying: "Land first, then pick a place to go.", close: "Close", you: "You", go: "Go" },
     // labels over the places and pins on the map (world/game/Places.js); the five people use their titles from `home`
     places: { computer: "CV", jet: "Jet", truck: "Truck", circuit: "Race", blimp: "Links", mailbox: "Mail" },
     mail: { prompt: "Write to me", title: "Write to me", copy: "Copy", copied: "Copied", close: "Close" },
@@ -230,14 +232,14 @@ window.FLIGHT_SITE = {
     // interior: "<id>" leads into that 3D room (world.interiors[id], models/interior-<id>.glb); href is the fallback.
     doors: [
       { id: "room",    tab: "Door 1", name: "My room",          label: "Room",    go: "Go in", color: "#f2c94c" },
-      { id: "bullets", tab: "Door 2", name: "Falcon Bullets",   label: "Bullets", go: "Go in", color: "#5fb3cf", href: "https://osc4rb.github.io/squad-tools/bullets/", frame: true },
-      { id: "matcher", tab: "Door 3", name: "Coaching matcher", label: "Matcher", go: "Go in", color: "#9fe0b7", href: "place.html?id=matcher", frame: true },
-      { id: "cs37",    tab: "Door 4", name: "CS-37 site",       label: "CS-37",   go: "Go in", color: "#ef8a6f", href: "https://osc4rb.github.io/squad-tools/", frame: true },
-      { id: "hangar",  tab: "Door 5", name: "Hangar",           label: "Hangar",  go: "Go in", color: "#f2c230", href: "hangar.html", frame: true },
-      { id: "lab",     tab: "Door 6", name: "RF lab",           label: "Lab",     go: "Go in", color: "#b6f04a", href: "place.html?id=lab", frame: true, interior: "lab" },
-      { id: "garage",  tab: "Door 7", name: "Garage",           label: "Garage",  go: "Go in", color: "#e5373b", href: "place.html?id=garage", frame: true, interior: "garage" },
-      { id: "mission", tab: "Door 8", name: "Mission control",  label: "Mission", go: "Go in", color: "#3f6fe0", href: "place.html?id=mission", frame: true, interior: "mission" },
-      { id: "studio",  tab: "Door 9", name: "Studio",           label: "Studio",  go: "Go in", color: "#ff4fd8", href: "place.html?id=studio", frame: true, interior: "studio" },
+      { id: "bullets", tab: "Door 2", name: "Falcon Bullets",   label: "Bullets", go: "Go in", color: "#5fb3cf", href: "https://osc4rb.github.io/squad-tools/bullets/", frame: true, interior: "bullets" },
+      { id: "matcher", tab: "Door 3", name: "Coaching matcher", label: "Matcher", go: "Go in", color: "#9fe0b7", href: "sites/matcher.html", frame: true, interior: "matcher" },
+      { id: "cs37",    tab: "Door 4", name: "CS-37 site",       label: "CS-37",   go: "Go in", color: "#ef8a6f", href: "https://osc4rb.github.io/squad-tools/", frame: true, interior: "cs37" },
+      { id: "hangar",  tab: "Door 5", name: "Hangar",           label: "Hangar",  go: "Go in", color: "#f2c230", href: "sites/hangar.html", frame: true, interior: "hangar" },
+      { id: "lab",     tab: "Door 6", name: "RF lab",           label: "Lab",     go: "Go in", color: "#b6f04a", href: "sites/lab.html", frame: true, interior: "lab" },
+      { id: "garage",  tab: "Door 7", name: "Garage",           label: "Garage",  go: "Go in", color: "#e5373b", href: "sites/garage.html", frame: true, interior: "garage" },
+      { id: "mission", tab: "Door 8", name: "Mission control",  label: "Mission", go: "Go in", color: "#3f6fe0", href: "sites/mission.html", frame: true, interior: "mission" },
+      { id: "studio",  tab: "Door 9", name: "Studio",           label: "Studio",  go: "Go in", color: "#ff4fd8", href: "sites/studio.html", frame: true, interior: "studio" },
     ],
     // the 3D rooms behind doors 6-9 (world/game/Room.js): each thing's one-word hover label, and what a click opens:
     // project = a home.projects title (its panel), page = a page in the world's frame (relative to world/index.html),
@@ -245,22 +247,40 @@ window.FLIGHT_SITE = {
     // every town house has a door into one of the rooms' models, without the project things (world/game/Room.js)
     houses: { tab: "House", name: "House", go: "Go in", color: "#c98b4a" },
     interiors: {
+      bullets: { title: "Falcon Bullets", things: {
+        monitor: { label: "Tracker",    page: "https://osc4rb.github.io/squad-tools/bullets/" },
+        board:   { label: "Bullets",    project: "Falcon Bullets" },
+        printer: { label: "Report",     project: "Falcon Bullets", record: [ "Falcon Bullets." ] } } },
+      matcher: { title: "Coaching matcher", things: {
+        laptop:  { label: "Matcher",    page: "sites/matcher.html" },
+        board:   { label: "Pairs",      project: "Honors coaching matcher" },
+        phone:   { label: "Chats",      project: "Honors coaching matcher" } } },
+      cs37: { title: "CS-37 site", things: {
+        screen:  { label: "Site",       page: "https://osc4rb.github.io/squad-tools/" },
+        binder:  { label: "Summary",    project: "CS-37 squadron site", record: [ "CS-37 squadron site." ] },
+        board:   { label: "CS-37",      project: "CS-37 squadron site" } } },
+      hangar: { title: "Hangar", things: {
+        drone:    { label: "Drone",      project: "Drone flight-data logger" },
+        rack:     { label: "ADS-B",      project: "ADS-B position verification" },
+        receiver: { label: "Navigation", project: "Satellite navigation without GPS" },
+        helmet:   { label: "SUITS",      project: "Spacesuit AR display" },
+        board:    { label: "Hangar",     page: "sites/hangar.html" } } },
       lab: { title: "RF lab", things: {
         monitor: { label: "ADS-B",      project: "ADS-B position verification", record: [ "ADS-B position verification, solo paper." ] },
         rack:    { label: "Navigation", project: "Satellite navigation without GPS", record: [ "Satellite navigation without GPS." ] },
-        board:   { label: "Lab",        page: "place.html?id=lab" } } },
+        board:   { label: "Lab",        page: "sites/lab.html" } } },
       garage: { title: "Garage", things: {
         drone:   { label: "Drone",      project: "Drone flight-data logger" },
         bench:   { label: "Logger",     project: "Drone flight-data logger", record: [ "NASA University Leadership Initiative, Task 1B." ] },
-        board:   { label: "Garage",     page: "place.html?id=garage" } } },
+        board:   { label: "Garage",     page: "sites/garage.html" } } },
       mission: { title: "Mission control", things: {
         console: { label: "SUITS",      project: "Spacesuit AR display", record: [ "NASA SUITS, team.", "Azimuth.", "Astronaut Scholarship Foundation." ] },
-        wall:    { label: "Mission",    page: "place.html?id=mission" },
-        board:   { label: "NASA",       page: "place.html?id=mission" } } },
+        wall:    { label: "Mission",    page: "sites/mission.html" },
+        board:   { label: "NASA",       page: "sites/mission.html" } } },
       studio: { title: "Studio", things: {
         desk:    { label: "ARIA",       project: "ARIA", record: [ "ARIA." ] },
         screen:  { label: "Island",     project: "The island", record: [ "This site." ] },
-        board:   { label: "Studio",     page: "place.html?id=studio" } } },
+        board:   { label: "Studio",     page: "sites/studio.html" } } },
     },
     // the places behind doors 3 and 6-9 (world/place.html?id=<id>). Each picks its content by title or lead from this file:
     // projects = home.projects titles, record = home.sections item leads, bench = matrix.items titles,
@@ -312,6 +332,7 @@ window.FLIGHT_SITE = {
     // what E does (world/game/Modes.js): the prompt by the truck, jet and computer, getting out, the five people
     // (talk/read, then their title), and the toast when you get in the truck
     prompts: {
+      car: "Drive the car",
       truck: "Drive the truck", jet: "Fly the jet", computer: "Use the computer",
       getOut: "Get out", climbOut: "Climb out", bailOut: "Bail out",
       talk: "Talk", read: "Read",

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADS-B position verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfaf6; --ink:#1c1d1f; --mu:#62666b; --line:#d9d6cc; --panel:#f1efe7;
+  --bench:#111416; --bench2:#1b2329; --bline:#2e3b44; --trace:#b6f04a; --bmu:#94a3ab; --bink:#e6ecee;
+  --link:#1d5f8a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.62 "Source Serif 4",Georgia,serif;-webkit-font-smoothing:antialiased}
+a{color:var(--link)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);font:600 13px/1 "Source Sans 3",sans-serif;color:var(--mu)}
+header.top .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+header.top .id{font:400 12px/1 "IBM Plex Mono",monospace;letter-spacing:.02em}
+#snd{font:inherit;background:none;border:1px solid var(--line);border-radius:3px;color:var(--mu);padding:5px 9px;cursor:pointer}
+#snd[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.15;font-weight:700;margin:44px 0 14px;letter-spacing:-.01em}
+.by{font:600 16px/1.4 "Source Sans 3",sans-serif;margin:0 0 4px}
+.venue{font:400 13px/1.4 "IBM Plex Mono",monospace;color:var(--mu);margin:0 0 28px}
+h2{font:600 13px/1 "Source Sans 3",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:44px 0 12px}
+.abstract{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:18px 0}
+.abstract h2{margin-top:0}
+.abstract p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.chips li{font:400 12px/1 "IBM Plex Mono",monospace;border:1px solid var(--line);padding:5px 8px;border-radius:3px;color:var(--mu);background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:26px 0 0;border:1px solid var(--line)}
+.stats div{padding:14px 12px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:600 28px/1 "Source Serif 4",serif}
+.stats span{display:block;font:400 12.5px/1.35 "Source Sans 3",sans-serif;color:var(--mu);margin-top:6px}
+/* figure */
+figure{margin:0}
+.fig{background:var(--bench);color:var(--bink);border-radius:4px;padding:18px 18px 8px;margin:0 -20px}
+@media (min-width:800px){.fig{margin:0 -60px}}
+.fig svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--bench2);stroke:var(--bline);stroke-width:1.2;transition:stroke .2s,fill .2s}
+.node text{font:500 12.5px "IBM Plex Mono",monospace;fill:var(--bmu);transition:fill .2s}
+.node{cursor:pointer;outline:none}
+.node.done rect{stroke:#566a52}
+.node.done text{fill:var(--bink)}
+.node.on rect{stroke:var(--trace);fill:#1f2b24;stroke-width:2}
+.node.on text{fill:var(--trace)}
+.node:focus-visible rect{stroke:#fff}
+.edge{fill:none;stroke:var(--bline);stroke-width:1.6;transition:stroke .2s}
+.edge.lit{stroke:var(--trace)}
+.arrowhead{fill:var(--bline);transition:fill .2s}
+.arrowhead.lit{fill:var(--trace)}
+.ctl{display:flex;align-items:center;gap:14px;padding:6px 2px 14px}
+.ctl button{font:500 13px "IBM Plex Mono",monospace;background:none;border:1px solid var(--bline);color:var(--bink);padding:7px 12px;border-radius:3px;cursor:pointer}
+.ctl button:hover{border-color:var(--trace)}
+.ctl button:disabled{opacity:.35;cursor:default}
+input[type=range]{flex:1;accent-color:var(--trace);min-width:0}
+.stage{border-top:1px solid var(--bline);padding:16px 2px 12px}
+.stage .code{font:500 12px "IBM Plex Mono",monospace;color:var(--trace);letter-spacing:.06em}
+.stage h3{font:600 21px/1.25 "Source Serif 4",serif;margin:6px 0 8px;color:#fff}
+.stage p{margin:0;color:var(--bink);font-size:16.5px;line-height:1.55}
+.stage .chips li{background:transparent;border-color:var(--bline);color:var(--bmu)}
+figcaption{font:400 14px/1.5 "Source Sans 3",sans-serif;color:var(--mu);margin:12px 0 0}
+figcaption b{color:var(--ink);font-weight:600}
+/* related */
+.rel{border-top:1px solid var(--line)}
+.rel article{padding:18px 0;border-bottom:1px solid var(--line)}
+.rel .tag{font:400 12px "IBM Plex Mono",monospace;color:var(--mu)}
+.rel h3{font-size:20px;line-height:1.3;margin:4px 0 6px}
+.rel p{margin:0;font-size:16.5px}
+.cite{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;font:400 13.5px/1.6 "IBM Plex Mono",monospace;white-space:pre-wrap;word-break:break-word;margin:0}
+.citebar{display:flex;gap:8px;margin-top:10px}
+.citebar button{font:600 13px "Source Sans 3",sans-serif;background:var(--ink);color:var(--paper);border:0;border-radius:3px;padding:8px 14px;cursor:pointer}
+.citebar button.alt{background:none;color:var(--ink);border:1px solid var(--ink)}
+.links{margin:0;padding:0;list-style:none}
+footer{height:90px}
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.node rect,.node text,.edge{transition:none}}
+@media (max-width:560px){body{font-size:17px}.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}.fig{padding:12px 12px 4px}.node text{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="id" id="hid"></span><button id="snd" type="button" aria-pressed="false" aria-label="Sound">♪</button></div></header>
+
+<main class="wrap">
+  <h1 id="title"></h1>
+  <p class="by" id="by"></p>
+  <p class="venue" id="venue"></p>
+
+  <section class="abstract reveal">
+    <h2>Abstract</h2>
+    <p id="abs"></p>
+    <ul class="chips" id="absChips"></ul>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <h2 class="reveal" id="figh"></h2>
+  <figure class="reveal">
+    <div class="fig">
+      <svg id="svg" viewBox="0 0 700 250" role="img" aria-label="Detection pipeline"></svg>
+      <div class="ctl">
+        <button type="button" id="prev" aria-label="Previous stage">&larr;</button>
+        <input type="range" id="scrub" min="0" max="3" step="1" value="0" aria-label="Stage">
+        <button type="button" id="next" aria-label="Next stage">&rarr;</button>
+      </div>
+      <div class="stage" id="stage" aria-live="polite"></div>
+    </div>
+    <figcaption id="cap"></figcaption>
+  </figure>
+
+  <h2 class="reveal">Related</h2>
+  <section class="rel reveal" id="rel"></section>
+
+  <h2 class="reveal">Cite</h2>
+  <div class="reveal">
+    <pre class="cite" id="cite"></pre>
+    <div class="citebar"><button type="button" id="copy">Copy</button></div>
+  </div>
+
+  <ul class="links reveal" id="links"></ul>
+  <footer></footer>
+</main>
+
+<script src="../../site.js"></script>
+<script>
+(function(){
+  try{history.scrollRestoration='manual'}catch(e){}
+  window.scrollTo(0,0);
+  window.addEventListener('pageshow',function(e){if(e.persisted)window.scrollTo(0,0)});
+
+  var S=window.FLIGHT_SITE, f=S.flagships.feature, layers=f.layers, D=S.world.destinations.lab;
+  var proj=S.home.projects.filter(function(p){return p.title==='ADS-B position verification'})[0];
+  function $(i){return document.getElementById(i)}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+  function chips(a){return (a||[]).map(function(c){return '<li>'+esc(c)+'</li>'}).join('')}
+
+  var title=f.title.split(' — ')[0];
+  document.title=proj.title;
+  $('title').textContent=f.title;
+  $('hid').textContent=S.name;
+  $('by').textContent=S.name;
+  $('venue').textContent=proj.tag;
+  $('abs').innerHTML=md(f.text);
+  $('absChips').innerHTML=chips(proj.chips);
+  $('stats').innerHTML=f.stats.map(function(s){return '<div><b>'+esc(s.value)+'</b><span>'+esc(s.label)+'</span></div>'}).join('');
+  $('figh').textContent=f.layersTitle;
+  $('cap').innerHTML='<b>Figure 1.</b> '+layers.map(function(l){return esc(l.tab)}).join(' → ');
+
+  /* figure: S1 and S2 feed S3 (fusion), S3 feeds S4 (evaluation) */
+  var NS='http://www.w3.org/2000/svg', svg=$('svg');
+  var pos=[{x:30,y:30},{x:30,y:150},{x:300,y:90},{x:540,y:90}], W=130, H=56;
+  var edges=[[0,2],[1,2],[2,3]], edgeEls=[], heads=[], nodeEls=[];
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+  edges.forEach(function(e){
+    var a=pos[e[0]],b=pos[e[1]],x1=a.x+W,y1=a.y+H/2,x2=b.x-6,y2=b.y+H/2,mx=(x1+x2)/2;
+    edgeEls.push(el('path',{'class':'edge',d:'M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2}));
+    heads.push(el('path',{'class':'arrowhead',d:'M'+(x2+6)+' '+y2+' l-9 -5 v10 z'}));
+  });
+  layers.forEach(function(l,i){
+    var g=el('g',{'class':'node',tabindex:0,role:'button','aria-label':l.tab}),p=pos[i];
+    el('rect',{x:p.x,y:p.y,width:W,height:H,rx:4},g);
+    var t=el('text',{x:p.x+W/2,y:p.y+H/2+4,'text-anchor':'middle'},g);t.textContent=l.tab;
+    g.addEventListener('click',function(){go(i,true)});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go(i,true)}});
+    nodeEls.push(g);
+  });
+  svg.setAttribute('viewBox','0 0 700 236');
+
+  /* sound: opt-in, synthesized */
+  var ac=null,snd=false;
+  function tick(i){
+    if(!snd)return;
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+      o.type='sine';o.frequency.value=330+i*110;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.18);
+    }catch(e){}
+  }
+  $('snd').addEventListener('click',function(){
+    snd=!snd;this.setAttribute('aria-pressed',snd);
+    if(snd){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}tick(0)}
+  });
+
+  var cur=-1;
+  function go(i,sound){
+    i=Math.max(0,Math.min(layers.length-1,i));
+    if(i===cur)return;
+    cur=i;
+    nodeEls.forEach(function(g,k){g.setAttribute('class','node'+(k===i?' on':(k<i?' done':'')))});
+    edges.forEach(function(e,k){
+      var lit=e[1]<=i, c=lit?' lit':'';
+      edgeEls[k].setAttribute('class','edge'+c);heads[k].setAttribute('class','arrowhead'+c);
+    });
+    var l=layers[i];
+    $('stage').innerHTML='<div class="code">'+esc(l.code)+'</div><h3>'+esc(l.title)+'</h3><p>'+esc(l.text)+'</p><ul class="chips">'+chips(l.chips)+'</ul>';
+    $('scrub').value=i;$('prev').disabled=i===0;$('next').disabled=i===layers.length-1;
+    if(sound)tick(i);
+  }
+  $('scrub').max=layers.length-1;
+  $('scrub').addEventListener('input',function(){go(+this.value,true)});
+  $('prev').addEventListener('click',function(){go(cur-1,true)});
+  $('next').addEventListener('click',function(){go(cur+1,true)});
+  go(0,false);
+
+  /* related */
+  var rel='';
+  S.home.projects.filter(function(p){return D.projects.indexOf(p.title)>-1&&p!==proj}).forEach(function(p){
+    rel+='<article><div class="tag">'+esc(p.tag)+'</div><h3>'+esc(p.title)+'</h3><p>'+esc(p.text)+'</p><ul class="chips">'+chips(p.chips)+'</ul></article>';
+  });
+  (S.matrix.items||[]).filter(function(m){return D.bench.indexOf(m.title)>-1}).forEach(function(m){
+    rel+='<article><div class="tag">'+esc(m.id)+' · '+esc(m.status)+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(m.text)+'</p><ul class="chips">'+chips(m.chips)+'</ul></article>';
+  });
+  $('rel').innerHTML=rel;
+
+  /* cite */
+  var cite=S.name+'. '+proj.title+'. '+proj.tag+'.';
+  $('cite').textContent=cite;
+  $('copy').addEventListener('click',function(){
+    var b=this,done=function(){var o=b.textContent;b.textContent='✓';setTimeout(function(){b.textContent=o},1200)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cite).then(done,function(){});
+  });
+
+  /* links */
+  $('links').innerHTML=D.links.map(function(l){return '<li><a href="'+esc(l.href)+'" target="_blank" rel="noopener">'+esc(l.label)+'</a></li>'}).join('');
+
+  /* reveals (decoration only) */
+  var els=[].slice.call(document.querySelectorAll('.reveal'));
+  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08});
+    els.forEach(function(e){io.observe(e)});
+  }else els.forEach(function(e){e.classList.add('in')});
+})();
+</script>
+<script src="orb.js" defer></script>
+</body>
+</html>
