@@ -176,7 +176,7 @@ export class Places
     {
         const g = this.game
         return g.reveal.active || (g.mailbox && g.mailbox.isOpen) || g.desk.state !== 'idle' || (g.room && (g.room.state !== 'off' || g.room.busy))
-            || !g.hud.$('h-panel').hidden || (g.map && g.map.open) || (g.modes && g.modes.locked) || (g.portal && (g.portal.busy || g.portal.open))
+            || !g.hud.$('h-panel').hidden || (g.map && g.map.open) || (g.modes && g.modes.locked) || (g.hangar && g.hangar.inside) || (g.portal && (g.portal.busy || g.portal.open))
     }
 
     // the point a place's label floats over, bobbing a little (the people's as Stations.js had it)

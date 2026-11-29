@@ -161,7 +161,7 @@ export class Look
     // a house that hides you opens a soft dithered hole around you on screen; the rest of it stays solid
     holeUniforms()
     {
-        if(!this.hole) this.hole = { center: uniform(vec2(0.5, 0.5)), radius: uniform(0.16), aspect: uniform(1) }
+        if(!this.hole) this.hole = { center: uniform(vec2(0.5, 0.5)), radius: uniform(0.11), aspect: uniform(1) }
         return this.hole
     }
     // 0 at the player's spot on screen, 1 away from it

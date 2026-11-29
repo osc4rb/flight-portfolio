@@ -18,8 +18,12 @@ const NEAR = 1.8                                             // m from the door'
 const TRUCK_DOOR = { x0: - 4, x1: 0, top: 3.6, z: 11.92 }    // the roll-up opening in the near wall
 const ROLL = 1.3                                             // s to roll up or down
 // the parts that fade, when (any of: inside, upstairs, under the mezzanine), and how far (0 hides it)
-const FADES = [ [ 'Roof', [ 'inside' ], 0 ], [ 'WallNear', [ 'inside' ], 0.12 ], [ 'TruckDoor', [ 'inside' ], 0.12 ],
-    [ 'OfficeFront', [ 'upstairs', 'under' ], 0.12 ], [ 'Mezzanine', [ 'under' ], 0.12 ] ]
+// Owner, 28 Nov night: less see-through. The camera now sits low and behind you inside the walls, so the walls and the
+// mezzanine stay solid; the roof goes only while the jet rolls out under the chase camera, and the office's front walls
+// thin while you are up in the office (the camera cannot fit inside it).
+const FADES = [ [ 'Roof', [ 'fly' ], 0 ], [ 'WallNear', [ 'inside' ], 1 ], [ 'TruckDoor', [ 'inside' ], 1 ],
+    [ 'OfficeFront', [ 'upstairs' ], 0.15 ], [ 'Mezzanine', [ 'under' ], 1 ] ]
+const KEEP_R = 45                                            // m: outside this from the hangar, the world is hidden while you are inside
 
 export class Hangar
 {
@@ -191,7 +195,7 @@ export class Hangar
     {
         const l = this.local(p)
         const inside = l.x > - 11.5 && l.x < 11.5 && l.z > - 12.5 && l.z < 12.5 && l.y < 9
-        return { inside, upstairs: inside && l.y > 3 && l.x < - 5.5, under: inside && l.y < 3 && l.x < - 5.6 }
+        return { inside, fly: inside && this.game.mode === 'fly', upstairs: inside && l.y > 3 && l.x < - 5.5, under: inside && l.y < 3 && l.x < - 5.6 }
     }
 
     wanted(f, w) { return f.when.some(k => w[k]) ? f.low : 1 }
@@ -239,6 +243,23 @@ export class Hangar
         if(solid !== this.truckSolid) { this.truckSolid = solid; this.enable(this.truckBody, solid) }
     }
 
+    // inside, the view holds only the hangar: everything farther than KEEP_R from it is hidden, and shown again on the way out
+    hideWorld(on)
+    {
+        const g = this.game, P = new THREE.Vector3()
+        this.inside = on
+        if(on)
+        {
+            this.hidden = []
+            for(const c of g.scene.children)
+            {
+                if(!c.visible || c === this.obj || c.isLight || c.isCamera || c.isSprite || c.userData.keepInside) continue
+                if(c.getWorldPosition(P).distanceTo(this.origin) > KEEP_R) { c.visible = false; this.hidden.push(c) }
+            }
+        }
+        else { for(const c of this.hidden || []) c.visible = true; this.hidden = [] }
+    }
+
     update()
     {
         const g = this.game, dt = Math.min(0.1, g.ticker.delta || 0.016)
@@ -255,6 +276,7 @@ export class Hangar
         this.updateTruckDoor(dt)
         // fade what stands between the camera and you while you are inside
         const w = this.where(g.modes ? g.modes.activePosition() : g.walker.position)
+        if(w.inside !== !!this.inside) this.hideWorld(w.inside)
         for(const f of this.fades)
         {
             const want = this.wanted(f, w)
