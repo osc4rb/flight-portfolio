@@ -553,8 +553,22 @@ export class Room
     }
 
     // arriving from a door's page (#from-<id>): no opening, you stand at that door, and a toast says so
+    // ?go=<door id> (a "Visit the garage" link on the home page): stand at that door and go in through the white light
+    visit()
+    {
+        const m = location.search.match(/[?&]go=([\w-]+)/), d = m && this.doors.find(x => x.id === m[1]); if(!d) return false
+        const g = this.game, spot = d.front.clone().add(new THREE.Vector3(Math.sin(d.face), 0, Math.cos(d.face)).multiplyScalar(1.6)).setY(d.front.y + 1.2)
+        g.walker.moveTo(spot, d.face + Math.PI)
+        const f = g.view.focusPoint; f.trackedPosition.copy(spot); f.smoothedPosition.copy(spot); f.position && f.position.copy(spot)
+        history.replaceState(null, '', location.pathname)
+        const tryGo = (n = 0) => { if(this.state !== 'off' || this.busy) return; if(n > 40 || !(g.mode === 'foot')) return; if(g.portal && (g.portal.busy || g.portal.open)) return setTimeout(() => tryGo(n + 1), 150); this.go(d) }
+        setTimeout(() => tryGo(), 700)
+        return true
+    }
+
     arrive()
     {
+        if(this.visit()) return
         const m = location.hash.match(/^#from-([\w-]+)/), d = m && this.doors.find(x => x.id === m[1]); if(!d) return
         const g = this.game, spot = d.front.clone().add(new THREE.Vector3(Math.sin(d.face), 0, Math.cos(d.face)).multiplyScalar(1.6)).setY(d.front.y + 1.2)
         g.walker.moveTo(spot, d.face)

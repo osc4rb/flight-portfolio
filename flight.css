@@ -509,6 +509,10 @@ html.plain-mode body{background:#100f0f}
 .ti h3 .arw{margin-left:6px;font-size:14px}
 .ti p{margin:6px 0 0;color:#aab1bf;font-size:14.5px;line-height:1.6}
 .ti p strong{color:var(--r-hi);font-weight:600}
+.visit{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:600;color:var(--r-hi);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+.visit .arw{transition:transform .2s}.visit:hover .arw,.visit:focus-visible .arw{transform:translateX(3px)}
+.visit.sec{margin:0 0 0 14px;white-space:nowrap}
+@media print{.visit{display:none}}
 /* the timeline: a line down the gutter and a dot per entry */
 .items.tl{position:relative;--tl-x:120px}
 .items.tl::before{content:"";position:absolute;top:30px;bottom:34px;left:calc(var(--tl-x) - 1px);width:2px;border-radius:1px;background:linear-gradient(to bottom,transparent,rgba(63,118,196,.55) 28px,rgba(110,163,220,.6) calc(100% - 28px),transparent)}
