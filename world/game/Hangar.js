@@ -23,6 +23,7 @@ const ROLL = 1.3                                             // s to roll up or 
 // thin while you are up in the office (the camera cannot fit inside it).
 const FADES = [ [ 'Roof', [ 'fly' ], 0 ], [ 'WallNear', [ 'inside' ], 1 ], [ 'TruckDoor', [ 'inside' ], 1 ],
     [ 'OfficeFront', [ 'upstairs' ], 0.15 ], [ 'Mezzanine', [ 'under' ], 1 ] ]
+const HIDE_FAR = false
 const KEEP_R = 45                                            // m: outside this from the hangar, the world is hidden while you are inside
 
 export class Hangar
@@ -248,6 +249,9 @@ export class Hangar
     {
         const g = this.game, P = new THREE.Vector3()
         this.inside = on
+        // The walls, roof and mezzanine are solid, so the walls hide what is behind them by themselves, and the open front
+        // (the runway ahead) and the truck door show the outside. Nothing is hidden by distance any more (owner, 28 Nov night).
+        if(on && !HIDE_FAR) return
         if(on)
         {
             this.hidden = []
@@ -281,7 +285,7 @@ export class Hangar
         {
             // something that was far when the world was hidden (the truck, the jet) has come inside: show it
             const P = this.tmp = this.tmp || new THREE.Vector3()
-            this.hidden = this.hidden.filter(c => c.getWorldPosition(P).distanceTo(this.origin) > KEEP_R || (c.visible = true, false))
+            this.hidden = (this.hidden || []).filter(c => c.getWorldPosition(P).distanceTo(this.origin) > KEEP_R || (c.visible = true, false))
         }
         for(const f of this.fades)
         {

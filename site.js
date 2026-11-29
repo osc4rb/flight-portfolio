@@ -242,6 +242,8 @@ window.FLIGHT_SITE = {
     // the 3D rooms behind doors 6-9 (world/game/Room.js): each thing's one-word hover label, and what a click opens:
     // project = a home.projects title (its panel), page = a page in the world's frame (relative to world/index.html),
     // record = home.sections item leads added to the project panel; the way out uses room.labels.exit
+    // every town house has a door into one of the rooms' models, without the project things (world/game/Room.js)
+    houses: { tab: "House", name: "House", go: "Go in", color: "#c98b4a" },
     interiors: {
       lab: { title: "RF lab", things: {
         monitor: { label: "ADS-B",      project: "ADS-B position verification", record: [ "ADS-B position verification, solo paper." ] },

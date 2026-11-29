@@ -102,6 +102,7 @@ export class Room
         this.setDoors(W.doors || [])
         this.setRoom()
         INTERIORS.forEach((id, i) => this.setInterior(id, i, W))
+        this.setHouseDoors(W.houses)
         this.setUi()
         this.setPointer()
         g.ticker.events.on('tick', () => this.update(), 998)
@@ -150,6 +151,26 @@ export class Room
             const p = HIDDEN_SPOTS.doors[spot++]; if(!p) continue
             if(!(PLACES[d.id] && this.setPlace(d, p[0], p[1]))) this.setDoorway(d, p[0], p[1], DOORWAY.yaw)
         }
+    }
+
+    // every town house gets a doorway on its front wall into one of the four rooms' models, without their project things:
+    // a lived-in room with only the way out (the words are site.js → world.houses)
+    setHouseDoors(H)
+    {
+        if(!H) return
+        const g = this.game, ids = INTERIORS.filter(i => this.spaces[i]); if(!ids.length) return
+        const P = new THREE.Vector3()
+        g.stage.houses.slice(0, 35).forEach((h, i) =>
+        {
+            const o = h.obj, yaw = o.rotation.y
+            o.rotation.y = 0; o.updateMatrixWorld(true)
+            const box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3())
+            o.rotation.y = yaw; o.updateMatrixWorld(true)
+            const dx = c.x - o.position.x, dz = box.max.z - o.position.z, cs = Math.cos(yaw), sn = Math.sin(yaw)       // the front wall's middle, turned about the house's own origin
+            const wall = P.set(o.position.x + dx * cs + dz * sn, 0, o.position.z - dx * sn + dz * cs).clone()
+            wall.x += Math.sin(yaw) * 0.12; wall.z += Math.cos(yaw) * 0.12
+            this.setDoorway({ id: 'house-' + i, tab: H.tab, name: H.name, go: H.go, color: H.color, interior: ids[i % ids.length], decor: true }, wall.x, wall.z, yaw)
+        })
     }
 
     setCabin(d)
@@ -538,6 +559,7 @@ export class Room
         const into = d.room ? 'room' : d.interior && this.spaces[d.interior] ? d.interior : null
         if(into) o.inside = async () => { this.enter(into); if(!d.room) this.through(d) }
         else { o.url = d.href; o.frame = !!d.frame; if(!d.frame) o.navigate = leave }
+        this.decor = !!d.decor                                            // a house: the room without its project things
         this.came = d                                                     // the door you go back out of (not this.door: a method)
         if(!P) { if(into) { g.modes.lock(true); o.inside() } else leave(); return }
         this.busy = true
@@ -584,7 +606,7 @@ export class Room
     {
         const g = this.game, v = g.view, S = this.spaces[id] || this.spaces.room; if(!S) return
         if(this.space && this.space !== S && !this.space.cabin) this.space.obj.visible = false
-        this.space = S; this.things = S.things; this.center.copy(S.center)
+        this.space = S; this.things = this.decor ? S.things.filter(t => t.id === 'exit') : S.things; this.center.copy(S.center)
         S.obj.visible = true
         for(const t of S.things) { if(t.tag) t.tag.visible = false }
         this.hover = null
