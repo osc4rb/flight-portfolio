@@ -453,8 +453,8 @@ html.plain-mode body{background:#100f0f}
 .pane-in .pns{margin-top:8px}
 .hx{position:relative;display:flex;align-items:flex-end;min-height:clamp(520px,90vh,800px);margin-top:calc(-1 * var(--hd));overflow:hidden}
 .hx-img{position:absolute;inset:0;z-index:0;display:block;overflow:hidden;background:#100f0f}
-.hx-img img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:50% 50%;transform:translateY(-17%) scale(1.04);animation:hxpan 48s ease-in-out infinite alternate}
-@keyframes hxpan{from{transform:translate(-3.5%,-17%) scale(1.04)}to{transform:translate(3.5%,-17%) scale(1.2)}}
+.hx-img img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:50% 50%;transform:translateY(-6%) scale(1.04);animation:hxpan 48s ease-in-out infinite alternate}
+@keyframes hxpan{from{transform:translate(-3%,-6%) scale(1.04)}to{transform:translate(3%,-6%) scale(1.14)}}
 @media (prefers-reduced-motion:reduce){.hx-img img{animation:none}}
 .hx-img::before,.hx-img::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
 .hx-img::before{background:linear-gradient(to bottom,rgba(16,15,15,.55) 0%,rgba(16,15,15,0) 22%)}
