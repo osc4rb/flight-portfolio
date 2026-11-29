@@ -253,3 +253,8 @@ button{font:inherit;cursor:pointer}
 .h-roomback:hover{transform:translateX(-50%) translateY(-2px) scale(1.04)}
 #hud.in-room .h-mapbtn,#hud.in-room .h-cv,#hud.in-room .h-msgs,#hud.in-room .h-prompt,#hud.in-room .h-qmark,#hud.in-room .h-bubble,#hud.in-room .r-exit{display:none}
 @media (min-width:900px){#hud.in-room .h-panel{place-items:center end;padding:24px 4vw;background:none}#hud.in-room .h-card{width:min(520px,44vw)}}
+
+.r-tag{position:absolute;left:0;top:0;z-index:25;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:999px;background:rgba(16,15,15,.9);color:#f2f0e5;font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.r-tag[hidden]{display:none}
+.r-tag i{width:10px;height:10px;border-radius:50%;flex:none}
+#hud:not(.in-room) .r-tag{display:none}

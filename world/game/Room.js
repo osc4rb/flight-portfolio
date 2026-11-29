@@ -264,9 +264,7 @@ export class Room
             const meshes = T.nodes.map(n => room.getObjectByName(n)).filter(Boolean)
             if(!meshes.length) continue
             const box = new THREE.Box3(); meshes.forEach(m => box.expandByObject(m))
-            const tag = L[T.id] ? label(L[T.id], '#f2c94c') : null
-            if(tag) { tag.scale.multiplyScalar(0.3); tag.position.set((box.min.x + box.max.x) / 2, box.max.y + 0.28, (box.min.z + box.max.z) / 2); tag.visible = false; g.scene.add(tag) }
-            this.things.push({ ...T, meshes, box, tag, lift: 0.28, glow: [], amount: 0 })
+            this.things.push({ ...T, meshes, box, tag: null, text: L[T.id] || '', tint: '#f2c94c', lift: 0.28, glow: [], amount: 0 })
         }
         this.spaces.room = { id: 'room', cabin: true, obj: room, center: this.center.clone(), things: this.things, view: ROOM_VIEW, bg: ROOM_BG.map(c => new THREE.Color(c)), anim: [] }
     }
@@ -310,9 +308,7 @@ export class Room
         const add = (thing, node, text) =>
         {
             const box = new THREE.Box3().setFromObject(node); if(box.isEmpty()) return
-            const tag = text ? label(text, color) : null
-            if(tag) { tag.scale.multiplyScalar(0.3 * s); tag.position.set((box.min.x + box.max.x) / 2, box.max.y + 0.28 * s, (box.min.z + box.max.z) / 2); tag.visible = false; g.scene.add(tag) }
-            S.things.push({ ...thing, meshes: [ node ], box, tag, lift: 0.28 * s, glow: [], amount: 0, ...this.facing(node, box, eye) })
+            S.things.push({ ...thing, meshes: [ node ], box, tag: null, text: text || '', tint: color, lift: 0.28 * s, glow: [], amount: 0, ...this.facing(node, box, eye) })
         }
         for(const key of Object.keys(T))
         {
@@ -499,6 +495,9 @@ export class Room
         this.exit.innerHTML = `<div class="r-sign"><div class="r-tab"></div><div class="r-name"></div><button type="button" class="r-go"><span></span> <kbd aria-hidden="true">E</kbd></button></div>`
         this.exit.querySelector('.r-go').addEventListener('click', () => this.signed && this.go(this.signed))
         hud.appendChild(this.exit)
+        // the hover tag: page text over the canvas, so it is always readable and never hidden behind the room's walls
+        this.tagEl = document.createElement('div'); this.tagEl.className = 'r-tag'; this.tagEl.innerHTML = '<i></i><span></span>'; this.tagEl.hidden = true
+        hud.appendChild(this.tagEl)
         this.back = document.createElement('button'); this.back.type = 'button'; this.back.className = 'h-btn h-roomback'; this.back.hidden = true
         this.back.innerHTML = `${esc(this.words.back)} <kbd>Esc</kbd>`; this.back.title = this.words.backTitle || ''
         this.back.addEventListener('click', () => this.close())
@@ -687,7 +686,7 @@ export class Room
         if(t === this.hover) return
         if(this.hover && this.hover.tag) this.hover.tag.visible = false
         this.hover = t
-        if(t && t.tag) t.tag.visible = true
+        if(t && t.text) { this.tagEl.querySelector('span').textContent = t.text; this.tagEl.firstChild.style.background = t.tint || '#f2c94c'; this.tagEl.hidden = false } else this.tagEl.hidden = true
         this.game.canvasElement.style.cursor = t ? 'pointer' : ''
         if(t) this.game.sound && this.game.sound.tick()
     }
@@ -975,7 +974,19 @@ export class Room
                 if(m.emissive) { m.emissive.setRGB(1, 0.85, 0.45); m.emissiveIntensity = pulse }
                 else if(base) m.color.setRGB(base.r * (1 + pulse * 1.4), base.g * (1 + pulse * 1.1), base.b * (1 + pulse * 0.6))   // unlit: brighten the baked colours
             }
-            if(t.tag) t.tag.position.y = t.box.max.y + (t.lift || 0.28) + Math.sin(time * 2) * 0.03
+        }
+        // the hover tag follows its thing's top on screen, kept inside the view
+        const el = this.tagEl, h = this.hover
+        if(el && !el.hidden)
+        {
+            if(!h || this.state !== 'orbit') el.hidden = true
+            else
+            {
+                const v = this._tv = this._tv || new THREE.Vector3()
+                v.set((h.box.min.x + h.box.max.x) / 2, h.box.max.y + (h.lift || 0.28) + Math.sin(time * 2) * 0.03, (h.box.min.z + h.box.max.z) / 2).project(this.game.view.camera)
+                const W = innerWidth, H = innerHeight, x = Math.min(W - 70, Math.max(70, (v.x + 1) / 2 * W)), y = Math.min(H - 40, Math.max(40, (1 - v.y) / 2 * H))
+                el.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) translate(-50%, -100%)`
+            }
         }
     }
 }
