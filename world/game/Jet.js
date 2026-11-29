@@ -7,6 +7,7 @@ import { JetLights } from './JetLights.js'
 import { HANGAR } from './Stage.js'
 
 const UP = new THREE.Vector3(0, 1, 0)
+const NAME_X = - 92                        // the name standing across the runway (Letters.js WALL.x): a westbound roll-out stops short of it
 
 export class Jet
 {
@@ -152,6 +153,7 @@ export class Jet
         // inside the start hangar on its lead-in line, nose at the stop bar, facing the runway (runway.z = HANGAR.z - 3)
         const x = HANGAR.x - 1, z = HANGAR.z - 3
         Object.assign(this.state, { yaw: 0, pitch: 0, bank: 0, v: 0, thr: 0, ground: true })
+        this.rollout = false; this.landing = false
         this.position.set(x, this.groundAt(x, z), z)
         this.applyPose(true)
     }
@@ -205,7 +207,11 @@ export class Jet
 
         if(s.ground)
         {
-            const brake = inp.brake ? 14 : (s.thr < 0.05 ? 2 : 0.4)
+            // after a touchdown the throttle is cut and the wheel brakes stop the jet on what is left of the strip (east:
+            // before its end, where the ground rises; west: before the name); W throttles up again for a touch-and-go
+            if(this.rollout && (inp.pitch > 0 || s.v < 0.5)) this.rollout = false
+            let brake = inp.brake ? 14 : (s.thr < 0.05 ? 2 : 0.4)
+            if(this.rollout) brake = Math.max(brake, this.rolloutBrake())
             s.v = Math.max(0, s.v + (thrust - 0.002 * s.v * s.v - (s.v > 0.1 ? brake : 0)) * dt)
             s.yaw -= inp.roll * 0.6 * Math.min(1, s.v / 4) * dt
             s.bank *= 0.8
@@ -248,7 +254,7 @@ export class Jet
             if(agl <= 0)
             {
                 const sink = - Math.sin(s.pitch) * s.v, onRunway = Math.abs(this.position.z - this.stage.runway.z) < 9 && this.position.x > this.stage.runway.x0 && this.position.x < this.stage.runway.x1
-                if(onRunway && sink < 6 && Math.abs(s.bank) < 0.4 && s.pitch > - 0.15) { s.ground = true; s.pitch = 0; this.position.y = gy; this.game.juice.shake(0.2 + sink * 0.05); this.game.sound.land(0.6); this.game.juice.ring(this.position.clone(), 18, '#d9d6cf', 7); this.say('down', true); this.game.achievements && this.game.achievements.unlock('land') }
+                if(onRunway && sink < 6 && Math.abs(s.bank) < 0.4 && s.pitch > - 0.15) { s.ground = true; s.pitch = 0; s.thr = 0; this.rollout = true; this.position.y = gy; this.game.juice.shake(0.2 + sink * 0.05); this.game.sound.land(0.6); this.game.juice.ring(this.position.clone(), 18, '#d9d6cf', 7); this.say('down', true); this.game.achievements && this.game.achievements.unlock('land') }
                 else this.crash(gy < - 0.4 ? 'splash' : 'crashed')
             }
             // rock: the course's peaks, arches and tunnel
@@ -260,9 +266,23 @@ export class Jet
         if(s.pilot && inp.boost && !s.ground) this.game.juice.shake(0.006)                                   // afterburner buzz
         this.updateFx(s.pilot && inp.boost)
         this.gear.visible = s.ground || this.position.y - this.stage.height(this.position.x, this.position.z) < 25
+        // landing: descending low along the strip on final, or rolling out after a touchdown (Letters.js reads it so a
+        // landing over or into the name does not set off the takeoff blast)
+        const rw = this.stage.runway, p = this.position
+        this.landing = this.rollout || (!s.ground && s.pitch < - 0.01 && p.y - rw.y < 16 && Math.abs(p.z - rw.z) < 16 && p.x > rw.x0 - 60 && p.x < rw.x1 + 60 && Math.abs(Math.sin(s.yaw)) < 0.5)
         this.applyPose()
 
         if(s.pilot) this.game.view.focusPoint.trackedPosition.copy(this.position)
+    }
+
+    // roll-out braking (m/s²): enough to stop 8 m short of the strip's east end or 12 m short of the name, 4 to 24
+    rolloutBrake()
+    {
+        const s = this.state, rw = this.stage.runway, x = this.position.x, dir = Math.cos(s.yaw)
+        if(Math.abs(dir) < 0.2) return 6
+        const stop = dir > 0 ? rw.x1 - 8 : (x > NAME_X ? NAME_X + 12 : rw.x0 - 2)
+        const room = Math.max(6, (stop - x) / dir)
+        return Math.min(24, Math.max(4, s.v * s.v / (2 * room) + 0.5))
     }
 
     crash(reason)

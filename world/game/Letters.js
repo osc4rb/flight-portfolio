@@ -128,7 +128,7 @@ export class Letters
         if(touched.length)
         {
             // the jet bursts through: a blast where it meets the name, every pass (the blast throws the rest)
-            if(jet.state.v > 6 && performance.now() - (this.boomAt || 0) > 2500)
+            if(jet.state.v > 6 && !jet.landing && performance.now() - (this.boomAt || 0) > 2500)   // a landing roll-out never blows up the name
             {
                 this.boomAt = performance.now()
                 const H = g.stage.height, ground = H(WALL.x, WALL.z), span = this.span || 9

@@ -16,7 +16,7 @@ const remapClamp = (v, a, b, c, d) => { const t = Math.min(1, Math.max(0, (v - a
 
 // clusters of crates: [ x, z, layout ] — a pyramid of 3 + 1, a row of 3, or a single crate
 const SPOTS = [
-    [ - 76, - 103.5, 'pyramid' ],         // beside the runway, past the name (Letters.js, x -92)
+    [ - 76, - 98.5, 'pyramid' ],          // beside the runway, past the name (Letters.js, x -92); 13.5 m off its centreline, so the jet (4 m reach) sets it off only off the strip
     [ 0, - 80, 'row' ],
     [ - 80, 10, 'pyramid' ],
     [ 20, 70, 'row' ],
