@@ -64,11 +64,11 @@
   else {
     try {
       const { Game } = await import('./engine/Game.js');
-      // the ring is the loader (Reveal.boot): this plain background only covers the moment before it first draws
-      const game = new Game({ onProgress: () => out() });
+      // the page stays white while the world builds; Opening.js clears it on the hangar office (or now, with ?skip / ?go)
+      const game = new Game({ onProgress: () => {} });
       if (/[?&]debug=1/.test(location.search)) window.game = game;
       await game.ready;
-      out(); setTimeout(() => loader.classList.contains('err') || loader.remove(), 700);
+      if (game.reveal.skip) { out(); setTimeout(() => loader.classList.contains('err') || loader.remove(), 700); }
     } catch (e) {
       console.error(e);
       fail('The 3D world could not start here (offline, or the network blocks the CDN).');

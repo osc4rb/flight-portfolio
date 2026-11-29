@@ -540,3 +540,5 @@ html.plain-mode body{background:#100f0f}
   .pane-cv .items>li{grid-template-columns:90px 1fr;padding:8px 0;border-top:0}
   .ti h3{font-size:12.5px;color:#000}.ti p{font-size:11.5px;color:#222}.pane-cv .when{color:#555}
 }
+
+.fly-glow{position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),#fff 0,rgba(255,255,255,.95) calc(var(--r,0px)*.55),rgba(255,255,255,0) var(--r,0px)),rgba(255,255,255,var(--f,0))}

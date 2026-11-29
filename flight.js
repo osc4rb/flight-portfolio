@@ -974,6 +974,23 @@
 
   // =================================================================== go
   if (/[?&]debug=1/.test(location.search)) window.__flight = { st, P, world: () => W, step(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60, performance.now() / 1000); W.renderer.render(W.scene, W.camera); } };
+  // Fly in: the click starts it. A white glow grows from the button until it fills the screen, then the world opens white
+  // and fades into the hangar office (world/game/Opening.js)
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href="world/index.html"]');
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
+    e.preventDefault();
+    const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.15;
+    const el = document.createElement('div'); el.className = 'fly-glow'; el.style.setProperty('--x', x + 'px'); el.style.setProperty('--y', y + 'px');
+    document.body.appendChild(el);
+    try { sessionStorage.setItem('ob-flyin', '1'); } catch (_) {}
+    const dur = RM_OS || RM() ? 200 : 750, t0 = performance.now();
+    const step = n => { const k = Math.min(1, (n - t0) / dur), q = k * k * (3 - 2 * k);
+      el.style.setProperty('--r', (R * q).toFixed(0) + 'px'); el.style.setProperty('--f', Math.max(0, (k - 0.55) / 0.45).toFixed(3));
+      if (k < 1) requestAnimationFrame(step); else location.href = a.href; };
+    requestAnimationFrame(step);
+  });
   if (/[?&]plain=1/.test(location.search)) renderPlain();
   else { document.title = NAME; renderDoor(); if (/[?&]fly=1/.test(location.search)) flyIn(); }
 })();
