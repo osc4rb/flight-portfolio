@@ -119,8 +119,9 @@ export class Reveal
         const g = this.game, j = g.jet, w = g.walker
         if(!j || !w) return
         // the walker stays where it is put: inactive, so no gravity, but shown, up in the canopy
-        const p = j.position.clone().addScaledVector(j.up, j.gearH + 0.1).addScaledVector(j.forward, 3.3)
+        const p = j.position.clone().addScaledVector(j.up, j.gearH + 0.3).addScaledVector(j.forward, 3.0)
         w.setActive(false); w.group.visible = true; w.group.position.copy(p); w.group.rotation.y = j.state.yaw
+        w.group.scale.setScalar(0.5)                       // small enough that the head stays under the canopy
     }
 
     updateStep(step)
@@ -164,6 +165,7 @@ export class Reveal
     {
         this.active = false
         // the opening ends with you in the jet's seat, nose to the name on the runway
+        if(!this.skip) this.game.walker.group.scale.setScalar(1)
         if(!this.skip && this.game.mode === 'foot') { try { this.game.modes.enter('fly') } catch(e) { console.warn('enter jet', e) } }
         this.game.chaseOn = true                                   // the camera from behind starts once the opening is over
         this.game.ticker.events.off('tick', this.update)
