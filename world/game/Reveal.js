@@ -14,7 +14,7 @@ import { Game } from '../engine/Game.js'
 import { HANGAR } from './Stage.js'
 import MeshGridMaterial, { MeshGridMaterialLine } from '../engine/Materials/MeshGridMaterial.js'
 
-const RADIUS = 13           // the disc you start in (his 3.5 m, for a 2.6 m car): ours holds the jet in its hangar with you in the cockpit
+const RADIUS = 13           // the disc you start in (his 3.5 m, for a 2.6 m car): ours holds the jet in its hangar with you standing in front of it
 // the disc's centre: where you stand in the start hangar's office (Stage START_SPOT = Hangar.start() less the walker's
 // 1.2 m lift), on the office floor. The ring shows here before anything else has loaded.
 const START = { x: HANGAR.x - 1, y: HANGAR.y, z: HANGAR.z - 3 }   // the jet on its lead-in line in the start hangar (Jet.park)
@@ -113,15 +113,13 @@ export class Reveal
         gsap.delayedCall(0.5, () => this.updateStep(0))
     }
 
-    // the person in the jet's cockpit while the reveal plays
+    // the person stands just in front of the jet while the reveal plays (outside it, as in the original opening)
     seat()
     {
         const g = this.game, j = g.jet, w = g.walker
         if(!j || !w) return
-        // the walker stays where it is put: inactive, so no gravity, but shown, up in the canopy
-        const p = j.position.clone().addScaledVector(j.up, j.gearH + 0.3).addScaledVector(j.forward, 3.0)
-        w.setActive(false); w.group.visible = true; w.group.position.copy(p); w.group.rotation.y = j.state.yaw
-        w.group.scale.setScalar(0.5)                       // small enough that the head stays under the canopy
+        const p = j.position.clone().add(new THREE.Vector3(8.6, 1.2, 3.4))
+        w.moveTo(p, Math.PI * 0.25)
     }
 
     updateStep(step)
@@ -164,9 +162,6 @@ export class Reveal
     finish()
     {
         this.active = false
-        // the opening ends with you in the jet's seat, nose to the name on the runway
-        if(!this.skip) this.game.walker.group.scale.setScalar(1)
-        if(!this.skip && this.game.mode === 'foot') { try { this.game.modes.enter('fly') } catch(e) { console.warn('enter jet', e) } }
         this.game.chaseOn = true                                   // the camera from behind starts once the opening is over
         this.game.ticker.events.off('tick', this.update)
         for(const callback of this.waiting.splice(0)) callback()
