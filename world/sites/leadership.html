@@ -3,95 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Oscar Basaula</title>
+<title>Leadership</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400&family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400&display=swap" rel="stylesheet">
 <style>
-:root{--text:rgba(0,0,0,.9);--muted:rgba(0,0,0,.6);--line:rgba(0,0,0,.08);--blue:#0a66c2;--bg:#fff}
+:root{--navy:#1c2347;--line:#707070;--bg:#fff}
 *{box-sizing:border-box}
-html{font-size:62.5%}
-body{margin:0;background:var(--bg);color:var(--text);font:400 1.6rem/1.5 -apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
-main{width:1128px;max-width:100%;margin:0 auto;padding-top:16px;display:flex}
-.core-rail{width:784px;max-width:790px;margin:0 auto}
-.details{margin:0 24px}
-h1,h2,h3,h4,p,ul{margin:0;padding:0}
-ul{list-style:none}
-.top{margin:0 -24px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.cover{min-height:87px;padding-bottom:25%;background:#e9e5df;border-radius:2px 2px 0 0}
-.top-body{padding:24px}
-.top h1{font-size:2.4rem;line-height:3.6rem;font-weight:600}
-.top h2{font-size:1.6rem;line-height:2.4rem;font-weight:400}
-.top h3{font-size:1.6rem;line-height:2.4rem;font-weight:400;color:var(--muted)}
-section.sec{padding:32px 0;border-bottom:1px solid var(--line)}
-.sec>h2{font-size:2.4rem;line-height:3rem;font-weight:400}
-.sec>ul{margin-top:8px}
-li.card{display:flex;width:100%;padding:12px 16px 16px 0}
-.logo{flex:none;width:56px;height:56px;border:4px solid transparent;border-radius:6px;margin-right:4px;background:#eef0f2;background-clip:padding-box}
-.body{flex:1;min-width:0;padding-left:2px;overflow-wrap:break-word}
-.body h3{font-size:1.8rem;line-height:2.25rem;font-weight:600}
-.body h4{font-size:1.6rem;line-height:2.8rem;font-weight:400}
-.date{font-size:1.6rem;line-height:2.4rem;color:var(--muted)}
-.desc{font-size:1.6rem;line-height:2.4rem;color:var(--text)}
-.desc .more{display:none}
-.desc.open .less{display:none}
-.desc.open .more{display:block}
-.btn{display:block;margin:8px 0;min-height:32px;padding:12px 16px;border:0;border-radius:24px;background:transparent;box-shadow:0 0 0 1px rgba(0,0,0,.75);color:rgba(0,0,0,.75);font-family:inherit;font-size:1.4rem;font-weight:600;line-height:1.5;cursor:pointer}
-.btn:hover{background:rgba(0,0,0,.04);color:var(--text)}
-.btn:active{background:rgba(0,0,0,.08)}
-.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-@media(max-width:767px){
- .top{border-radius:0}.cover{border-radius:0}
- .top-body{padding:16px}
- .top h1{font-size:2rem;line-height:3rem}
-}
+html{font-size:16px;line-height:1.5}
+@media (min-width:320px){html{font-size:calc(15.06494px + .29221vw)}}
+body{margin:0;background:var(--bg);color:var(--navy);font-family:Roboto,arial,helvetica,sans-serif;overflow-x:hidden}
+#bar{position:fixed;top:0;left:0;right:0;z-index:90;background:hsla(0,0%,100%,.75);border-bottom:1px solid var(--line);padding:.5rem 1rem;font:500 .9rem/1.5 "Roboto Condensed",Roboto,sans-serif;color:var(--navy);display:flex;gap:1.2rem;flex-wrap:wrap;backdrop-filter:blur(4px)}
+#bar a{color:var(--navy);text-decoration:none}
+#bar a:hover{border-bottom:2px solid}
+.container{max-width:none;margin:0 auto;padding:0 1rem}
+@media (min-width:992px){.container{max-width:960px}}
+@media (min-width:1200px){.container{max-width:1140px}}
+article{padding:4.5rem 0 1rem}
+@media (min-width:768px){article{padding:5rem 0 2rem}}
+header{display:flex;justify-content:space-between;align-items:flex-start}
+h1{font-family:Oswald,Roboto,sans-serif;font-weight:400;font-size:2.12rem;line-height:1.2;margin:0 0 1rem;padding:0 .5rem 0 0;color:var(--navy)}
+.share{white-space:nowrap;margin-bottom:1rem}
+.share button{font:inherit;color:var(--navy);display:inline-block;height:1.5rem;width:1.5rem;line-height:1.5rem;text-align:center;border:1px solid var(--navy);border-radius:50%;font-size:.8rem;margin-left:10px;background:none;padding:0;cursor:pointer}
+.share button:hover{background:var(--navy);color:#fff}
+.meta{font:400 .9rem/1.5 "Roboto Condensed",Roboto,sans-serif;margin-bottom:1rem}
+.content{margin:0 0 2rem}
+@media (min-width:768px){.content{margin:0 0 3rem}}
+.content p{margin:0 0 1rem}
+.content a{color:var(--navy);text-decoration:none;border-bottom:1px solid}
+.content a:hover{border-bottom:3px solid}
+strong{font-weight:700}
+h2{font:500 1.32rem/1.2 Roboto,sans-serif;margin:2rem 0 1rem}
+h3{font:500 1rem/1.2 Roboto,sans-serif;text-transform:uppercase;margin:0 0 .5rem}
+.tabs{display:flex;gap:1.2rem;border-bottom:1px solid var(--line);margin:0 0 1.5rem}
+.tabs button{font:500 .9rem/1.5 "Roboto Condensed",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:none;border:0;border-bottom:3px solid transparent;color:var(--navy);padding:.4rem 0;cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--navy)}
+.pane[hidden]{display:none}
+.order{list-style:none;margin:0;padding:0}
+.order li{display:flex;align-items:baseline;gap:.5rem;padding:.6rem 0;border-bottom:1px dotted var(--navy)}
+.order .n{flex:0 0 1.6rem;align-self:flex-start}
+.order .b{flex:1 1 0;min-width:0}
+.order button{font:700 1rem/1.5 Roboto,sans-serif;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.order button:hover{border-bottom:2px solid}
+.order .t{font-size:.9rem;margin-top:.2rem}
+.cover{text-align:center;border:1px solid var(--navy);padding:2rem 1rem;margin:0 0 1rem}
+.cover .ct{font:400 1.6rem/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.cover .cn{font:500 1rem/1.5 Roboto,sans-serif;margin-top:.6rem}
+.assign{margin:0;padding:0 0 0 1.6rem}.assign li{padding:.2rem 0}
+.rec{margin:0 0 1.2rem;scroll-margin-top:3.5rem}
+.rec.hl{background:rgba(59,89,153,.12)}
+.num{font-family:"Roboto Condensed",Roboto,sans-serif}
+@media print{#bar,.share,.tabs{display:none}.pane[hidden]{display:block}}
+.framed #bar{display:none}.framed article{padding-top:2rem}
 </style>
 </head>
 <body>
-<main><section class="core-rail"><div class="details">
- <section class="top">
-  <div class="cover"></div>
-  <div class="top-body"><h1 id="name"></h1><h2 id="headline"></h2><h3 id="sub"></h3></div>
- </section>
- <section class="sec"><h2 id="title"></h2><ul id="list"></ul></section>
-</div></section></main>
+<div id="bar"></div>
+<div class="container">
+<article>
+<header><h1 id="title"></h1><div class="share"><button type="button" id="print" title="Print" aria-label="Print">&#9113;</button></div></header>
+<section class="content">
+<div class="meta" id="meta"></div>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-p="sheet">Lineage and Assignments</button>
+<button role="tab" aria-selected="false" data-p="order">Program</button>
+</div>
+<div class="pane" id="sheet"></div>
+<div class="pane" id="order" hidden></div>
+</section>
+</article>
+</div>
 <script src="../../site.js"></script>
 <script>
 (function(){
- var S=window.FLIGHT_SITE,H=S.home;
- var plain=function(s){return s.replace(/\*\*/g,'')};
- document.getElementById('name').textContent='Oscar Basaula';
- var sents=plain(H.lede).split(/(?<![A-Z])\.\s+(?=[A-Z])/);
- document.getElementById('headline').textContent=sents[0].replace(/\.$/,'');
- document.getElementById('sub').textContent=sents.slice(1).join('. ');
- var sec=H.sections.filter(function(s){return s.id==='leadership'})[0];
- document.getElementById('title').textContent=sec.title;
- document.title='Oscar Basaula - '+sec.title;
- var list=document.getElementById('list');
- var LIM=500;
- function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
- function dateLine(w){return w.replace(/\s*[–-]\s*now/i,' - Present').replace(/–/g,' - ')}
- sec.items.forEach(function(it){
-  if(!it.lead)return;
-  var lead=it.lead.replace(/\.$/,''),i=lead.indexOf(',');
-  var role=i<0?lead:lead.slice(0,i),org=i<0?'':lead.slice(i+1).trim();
-  var li=el('li','card');li.appendChild(el('div','logo'));
-  var b=el('div','body');
-  b.appendChild(el('h3','',role));
-  if(org)b.appendChild(el('h4','',org));
-  b.appendChild(el('div','date',dateLine(it.when)));
-  var d=el('div','desc'),t=it.text||'';
-  if(t.length>LIM){
-   var cut=t.slice(0,LIM).replace(/\s+\S*$/,'')+'…';
-   var lp=el('p','less',cut),mp=el('p','more',t);
-   var m=el('button','btn','Show more'),l=el('button','btn','Show less');
-   m.setAttribute('aria-expanded','false');l.setAttribute('aria-expanded','true');
-   m.onclick=function(){d.classList.add('open')};l.onclick=function(){d.classList.remove('open')};
-   lp.appendChild(m);mp.appendChild(l);d.appendChild(lp);d.appendChild(mp);
-  }else d.appendChild(el('p','',t));
-  b.appendChild(d);li.appendChild(b);list.appendChild(li);
- });
- try{scrollTo(0,0)}catch(e){}
+if(location.search.indexOf('framed=1')>-1)document.documentElement.classList.add('framed');
+try{history.scrollRestoration='manual'}catch(e){}
+window.scrollTo(0,0);
+var S=window.FLIGHT_SITE||{},H=S.home||{},sec=(H.sections||[]).filter(function(s){return s.id==='leadership'})[0]||{items:[],say:[]};
+var items=(sec.items||[]).filter(function(i){return i.lead});
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+document.getElementById('title').textContent=sec.title||'';
+var sheet=document.getElementById('sheet'),order=document.getElementById('order');
+function split(l){var t=l.replace(/\.$/,''),i=t.indexOf(',');return i<0?[t,'']:[t.slice(0,i),t.slice(i+1).trim()]}
+function lab(p,t){p.appendChild(el('strong','',t+'.'));p.appendChild(document.createTextNode('  '))}
+// Lineage: roles in order, "; " separated
+var p=el('p','rec');lab(p,'Lineage');
+p.appendChild(document.createTextNode(items.map(function(it){var r=split(it.lead);return r[0]+(r[1]?', '+r[1]:'')+', '+it.when}).join('; ')+'.'));
+sheet.appendChild(p);
+// Assignments: full text of each
+var recs=[];
+items.forEach(function(it,i){
+  var q=el('p','rec');q.id='r'+i;
+  if(i===0)lab(q,'Assignments');else q.style.paddingLeft='0';
+  q.appendChild(el('strong','',it.lead));q.appendChild(document.createTextNode(' '+it.when+'. '+(it.text||'')));
+  if(it.href){var a=el('a','',it.href.replace(/^https?:\/\//,''));a.href=it.href;q.appendChild(a)}
+  sheet.appendChild(q);recs.push(q);
+});
+// Program: cover, order of events, biography
+var cover=el('div','cover');
+cover.appendChild(el('div','ct',sec.title||''));cover.appendChild(el('div','cn',S.name||''));
+order.appendChild(cover);
+order.appendChild(el('h2','','Order of Events'));
+var ol=el('ol','order');
+items.forEach(function(it,i){
+  var li=el('li');li.appendChild(el('span','n num',(i+1)+'.'));
+  var b=el('div','b');var bt=el('button','',it.lead);bt.type='button';
+  bt.onclick=function(){show('sheet');var r=recs[i];r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('hl');setTimeout(function(){r.classList.remove('hl')},1600)};
+  b.appendChild(bt);b.appendChild(el('div','t',it.text||''));li.appendChild(b);ol.appendChild(li);
+});
+order.appendChild(ol);
+order.appendChild(el('h2','','Biography'));
+var bio=el('ol','assign');
+items.forEach(function(it){var r=split(it.lead);bio.appendChild(el('li','num',it.when+(r[0]?' - '+r[0]:'')+(r[1]?', '+r[1]:'')))});
+order.appendChild(bio);
+var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+function show(id){tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.p===id)});sheet.hidden=id!=='sheet';order.hidden=id!=='order'}
+tabs.forEach(function(t){t.onclick=function(){show(t.dataset.p)}});
+document.getElementById('print').onclick=function(){window.print()};
 })();
 </script>
 <script src="orb.js" defer></script>
