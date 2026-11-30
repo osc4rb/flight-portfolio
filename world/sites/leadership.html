@@ -2,125 +2,117 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leadership</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400&family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400&display=swap" rel="stylesheet">
+<!-- Sources: Harry Beck's London Underground diagram (1933): lines only at 0, 45 and 90 degrees, one flat colour per line,
+     stations as short ticks with their names beside them, an interchange as a white ring, a key and title block in the
+     corner; and the station information boards that list a line's stops in order. Each organisation is a line, each role
+     a station on it, and the lines meet at the name. Words: site.js → home.sections (leadership). -->
 <style>
-:root{--navy:#1c2347;--line:#707070;--bg:#fff}
-*{box-sizing:border-box}
-html{font-size:16px;line-height:1.5}
-@media (min-width:320px){html{font-size:calc(15.06494px + .29221vw)}}
-body{margin:0;background:var(--bg);color:var(--navy);font-family:Roboto,arial,helvetica,sans-serif;overflow-x:hidden}
-#bar{position:fixed;top:0;left:0;right:0;z-index:90;background:hsla(0,0%,100%,.75);border-bottom:1px solid var(--line);padding:.5rem 1rem;font:500 .9rem/1.5 "Roboto Condensed",Roboto,sans-serif;color:var(--navy);display:flex;gap:1.2rem;flex-wrap:wrap;backdrop-filter:blur(4px)}
-#bar a{color:var(--navy);text-decoration:none}
-#bar a:hover{border-bottom:2px solid}
-.container{max-width:none;margin:0 auto;padding:0 1rem}
-@media (min-width:992px){.container{max-width:960px}}
-@media (min-width:1200px){.container{max-width:1140px}}
-article{padding:4.5rem 0 1rem}
-@media (min-width:768px){article{padding:5rem 0 2rem}}
-header{display:flex;justify-content:space-between;align-items:flex-start}
-h1{font-family:Oswald,Roboto,sans-serif;font-weight:400;font-size:2.12rem;line-height:1.2;margin:0 0 1rem;padding:0 .5rem 0 0;color:var(--navy)}
-.share{white-space:nowrap;margin-bottom:1rem}
-.share button{font:inherit;color:var(--navy);display:inline-block;height:1.5rem;width:1.5rem;line-height:1.5rem;text-align:center;border:1px solid var(--navy);border-radius:50%;font-size:.8rem;margin-left:10px;background:none;padding:0;cursor:pointer}
-.share button:hover{background:var(--navy);color:#fff}
-.meta{font:400 .9rem/1.5 "Roboto Condensed",Roboto,sans-serif;margin-bottom:1rem}
-.content{margin:0 0 2rem}
-@media (min-width:768px){.content{margin:0 0 3rem}}
-.content p{margin:0 0 1rem}
-.content a{color:var(--navy);text-decoration:none;border-bottom:1px solid}
-.content a:hover{border-bottom:3px solid}
-strong{font-weight:700}
-h2{font:500 1.32rem/1.2 Roboto,sans-serif;margin:2rem 0 1rem}
-h3{font:500 1rem/1.2 Roboto,sans-serif;text-transform:uppercase;margin:0 0 .5rem}
-.tabs{display:flex;gap:1.2rem;border-bottom:1px solid var(--line);margin:0 0 1.5rem}
-.tabs button{font:500 .9rem/1.5 "Roboto Condensed",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:none;border:0;border-bottom:3px solid transparent;color:var(--navy);padding:.4rem 0;cursor:pointer;margin-bottom:-1px}
-.tabs button[aria-selected=true]{border-bottom-color:var(--navy)}
-.pane[hidden]{display:none}
-.order{list-style:none;margin:0;padding:0}
-.order li{display:flex;align-items:baseline;gap:.5rem;padding:.6rem 0;border-bottom:1px dotted var(--navy)}
-.order .n{flex:0 0 1.6rem;align-self:flex-start}
-.order .b{flex:1 1 0;min-width:0}
-.order button{font:700 1rem/1.5 Roboto,sans-serif;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
-.order button:hover{border-bottom:2px solid}
-.order .t{font-size:.9rem;margin-top:.2rem}
-.cover{text-align:center;border:1px solid var(--navy);padding:2rem 1rem;margin:0 0 1rem}
-.cover .ct{font:400 1.6rem/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em}
-.cover .cn{font:500 1rem/1.5 Roboto,sans-serif;margin-top:.6rem}
-.assign{margin:0;padding:0 0 0 1.6rem}.assign li{padding:.2rem 0}
-.rec{margin:0 0 1.2rem;scroll-margin-top:3.5rem}
-.rec.hl{background:rgba(59,89,153,.12)}
-.num{font-family:"Roboto Condensed",Roboto,sans-serif}
-@media print{#bar,.share,.tabs{display:none}.pane[hidden]{display:block}}
-.framed #bar{display:none}.framed article{padding-top:2rem}
+*,*::before,*::after{box-sizing:border-box}
+html{background:#fff;-webkit-text-size-adjust:100%}
+body{margin:0;color:#111;font:17px/1.45 "Gill Sans","Gill Sans MT","Gill Sans Nova",Calibri,"Segoe UI",sans-serif;overflow-x:hidden;min-width:320px}
+.map{max-width:1240px;margin:0 auto;padding:28px 20px 10px;position:relative}
+.title{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;border-bottom:3px solid #111;padding-bottom:10px}
+.title h1{font-weight:600;font-size:clamp(40px,6vw,76px);line-height:.95;margin:0;letter-spacing:-.01em}
+.title span{font-size:18px;color:#444;letter-spacing:.04em}
+svg{display:block;width:100%;height:auto;margin:14px 0 0}
+.ln{fill:none;stroke-width:12;stroke-linecap:butt;stroke-linejoin:round}
+.tk{stroke-width:12;stroke-linecap:butt}
+.st text{font:500 21px "Gill Sans","Gill Sans MT",Calibri,sans-serif;fill:#111;cursor:pointer}
+.st:hover text,.st.on text{fill:#0019a8;text-decoration:underline}
+.term{font:600 15px "Gill Sans","Gill Sans MT",Calibri,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.ix{fill:#fff;stroke:#111;stroke-width:5}
+.me{font:600 23px "Gill Sans","Gill Sans MT",Calibri,sans-serif;fill:#111}
+.key{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;max-width:1240px;margin:0 auto;padding:18px 20px 120px}
+.say{border:3px solid #111;padding:16px 18px;align-self:start}
+.say p{margin:0 0 8px;font-size:18px}
+.say p:last-child{margin:0}
+.lines{display:grid;gap:22px}
+.line h2{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px}
+.line h2 i{display:block;width:48px;height:10px}
+.stop{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid #ddd;transition:background .25s}
+.stop b{display:block;font-weight:600;font-size:19px;line-height:1.25}
+.stop small{display:block;font-size:14px;color:#555;letter-spacing:.04em;margin:2px 0 4px}
+.stop p{margin:0;font-size:16px;line-height:1.5;color:#222}
+.stop .dot{width:14px;height:14px;border-radius:50%;border:4px solid currentColor;background:#fff;margin-top:5px}
+.stop.on{background:#fff4c2}
+@media (max-width:820px){.map{overflow-x:auto}.map svg{min-width:720px}.key{grid-template-columns:1fr;gap:22px}.st text{font-size:26px}.me{font-size:28px}.term{font-size:19px}}
 </style>
 </head>
 <body>
-<div id="bar"></div>
-<div class="container">
-<article>
-<header><h1 id="title"></h1><div class="share"><button type="button" id="print" title="Print" aria-label="Print">&#9113;</button></div></header>
-<section class="content">
-<div class="meta" id="meta"></div>
-<div class="tabs" role="tablist">
-<button role="tab" aria-selected="true" data-p="sheet">Lineage and Assignments</button>
-<button role="tab" aria-selected="false" data-p="order">Program</button>
-</div>
-<div class="pane" id="sheet"></div>
-<div class="pane" id="order" hidden></div>
-</section>
-</article>
-</div>
+<section class="map"><div class="title"><h1 id="h1"></h1><span id="who"></span></div><svg id="svg" viewBox="0 0 1200 640" role="img"></svg></section>
+<section class="key"><div class="say" id="say"></div><div class="lines" id="lines"></div></section>
 <script src="../../site.js"></script>
 <script>
 (function(){
-if(location.search.indexOf('framed=1')>-1)document.documentElement.classList.add('framed');
-try{history.scrollRestoration='manual'}catch(e){}
-window.scrollTo(0,0);
-var S=window.FLIGHT_SITE||{},H=S.home||{},sec=(H.sections||[]).filter(function(s){return s.id==='leadership'})[0]||{items:[],say:[]};
-var items=(sec.items||[]).filter(function(i){return i.lead});
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-document.getElementById('title').textContent=sec.title||'';
-var sheet=document.getElementById('sheet'),order=document.getElementById('order');
-function split(l){var t=l.replace(/\.$/,''),i=t.indexOf(',');return i<0?[t,'']:[t.slice(0,i),t.slice(i+1).trim()]}
-function lab(p,t){p.appendChild(el('strong','',t+'.'));p.appendChild(document.createTextNode('  '))}
-// Lineage: roles in order, "; " separated
-var p=el('p','rec');lab(p,'Lineage');
-p.appendChild(document.createTextNode(items.map(function(it){var r=split(it.lead);return r[0]+(r[1]?', '+r[1]:'')+', '+it.when}).join('; ')+'.'));
-sheet.appendChild(p);
-// Assignments: full text of each
-var recs=[];
-items.forEach(function(it,i){
-  var q=el('p','rec');q.id='r'+i;
-  if(i===0)lab(q,'Assignments');else q.style.paddingLeft='0';
-  q.appendChild(el('strong','',it.lead));q.appendChild(document.createTextNode(' '+it.when+'. '+(it.text||'')));
-  if(it.href){var a=el('a','',it.href.replace(/^https?:\/\//,''));a.href=it.href;q.appendChild(a)}
-  sheet.appendChild(q);recs.push(q);
-});
-// Program: cover, order of events, biography
-var cover=el('div','cover');
-cover.appendChild(el('div','ct',sec.title||''));cover.appendChild(el('div','cn',S.name||''));
-order.appendChild(cover);
-order.appendChild(el('h2','','Order of Events'));
-var ol=el('ol','order');
-items.forEach(function(it,i){
-  var li=el('li');li.appendChild(el('span','n num',(i+1)+'.'));
-  var b=el('div','b');var bt=el('button','',it.lead);bt.type='button';
-  bt.onclick=function(){show('sheet');var r=recs[i];r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('hl');setTimeout(function(){r.classList.remove('hl')},1600)};
-  b.appendChild(bt);b.appendChild(el('div','t',it.text||''));li.appendChild(b);ol.appendChild(li);
-});
-order.appendChild(ol);
-order.appendChild(el('h2','','Biography'));
-var bio=el('ol','assign');
-items.forEach(function(it){var r=split(it.lead);bio.appendChild(el('li','num',it.when+(r[0]?' - '+r[0]:'')+(r[1]?', '+r[1]:'')))});
-order.appendChild(bio);
-var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
-function show(id){tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.p===id)});sheet.hidden=id!=='sheet';order.hidden=id!=='order'}
-tabs.forEach(function(t){t.onclick=function(){show(t.dataset.p)}});
-document.getElementById('print').onclick=function(){window.print()};
-})();
+  var S = window.FLIGHT_SITE || {}
+  var sec = ((S.home || {}).sections || []).filter(function(s){ return s.id === 'leadership' })[0]; if(!sec) return
+  var $ = function(i){ return document.getElementById(i) }, NS = 'http://www.w3.org/2000/svg'
+  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
+  function sv(t, a, x){ var e = document.createElementNS(NS, t); for(var k in a) e.setAttribute(k, a[k]); if(x != null) e.textContent = x; return e }
+  document.title = sec.title; $('h1').textContent = sec.title; $('who').textContent = S.name || ''
+  ;(sec.say || []).forEach(function(l){ $('say').appendChild(el('p', '', l)) })
+
+  // lines: the organisation is the lead after its first comma, the role before it, in site.js order
+  var lines = [], by = {}
+  sec.items.filter(function(it){ return !it.sub }).forEach(function(it){
+    var m = it.lead.replace(/\.$/, '').split(/,\s*/), role = m[0], org = m.slice(1).join(', ') || role
+    if(!by[org]){ by[org] = { org: org, stops: [] }; lines.push(by[org]) }
+    by[org].stops.push({ role: role, it: it })
+  })
+  // Beck's colours: Central, Piccadilly, District, Bakerloo
+  var COL = [ '#dc241f', '#0019a8', '#007d32', '#b26300' ]
+  // each line leaves the interchange straight, then turns 45°: west then up, east then down, north then right, south then left
+  var C = [ 600, 330 ], PATHS = [ [ [ -1, 0, 170 ], [ -1, -1, 210 ] ], [ [ 1, 0, 150 ], [ 1, 1, 220 ] ], [ [ 0, -1, 130 ], [ 1, -1, 170 ] ], [ [ 0, 1, 120 ], [ -1, 1, 160 ] ] ]
+  var svg = $('svg'), stops = []
+  lines.forEach(function(L, li){
+    var col = COL[li % COL.length], P = [ C.slice() ], segs = PATHS[li % PATHS.length]
+    segs.forEach(function(s){ var p = P[P.length - 1], k = s[0] && s[1] ? Math.SQRT1_2 : 1; P.push([ p[0] + s[0] * s[2] * k, p[1] + s[1] * s[2] * k ]) })
+    svg.appendChild(sv('polyline', { class: 'ln', points: P.map(function(p){ return p.join(',') }).join(' '), stroke: col }))
+    // stops evenly along the line past the interchange; a tick on the outer side, the name beside it
+    var len = [], tot = 0; for(var i = 1; i < P.length; i++){ var d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); len.push(d); tot += d }
+    L.stops.forEach(function(st, si){
+      var at = 70 + (tot - 70) * (L.stops.length === 1 ? 0.55 : si / (L.stops.length - 1) * 0.85 + 0.15), j = 0
+      while(j < len.length - 1 && at > len[j]){ at -= len[j]; j++ }
+      var a = P[j], b = P[j + 1], ux = (b[0] - a[0]) / len[j], uy = (b[1] - a[1]) / len[j], x = a[0] + ux * at, y = a[1] + uy * at
+      var nx = - uy, ny = ux; if(nx < 0 || (nx === 0 && ny < 0)){ nx = - nx; ny = - ny }
+      var g = sv('g', { class: 'st', tabindex: 0, role: 'button' })
+      g.appendChild(sv('line', { class: 'tk', x1: x, y1: y, x2: x + nx * 18, y2: y + ny * 18, stroke: col }))
+      var t = sv('text', { x: x + nx * 28, y: y + ny * 28 + 7, 'text-anchor': Math.abs(nx) > 0.3 ? 'start' : 'middle' }, st.role)
+      if(Math.abs(nx) <= 0.3) t.setAttribute('y', y + ny * 28 + (ny > 0 ? 20 : - 4))
+      g.appendChild(t); svg.appendChild(g); st.g = g; stops.push(st)
+    })
+    // the terminus: the organisation's name in its colour, past the line's end
+    var e = P[P.length - 1], f = P[P.length - 2], ex = e[0] - f[0], ey = e[1] - f[1], el2 = Math.hypot(ex, ey)
+    svg.appendChild(sv('line', { class: 'tk', x1: e[0] - ey / el2 * 16, y1: e[1] + ex / el2 * 16, x2: e[0] + ey / el2 * 16, y2: e[1] - ex / el2 * 16, stroke: col }))
+    // past the end: above or below it when the line runs up or down, else beside it
+    var tt = Math.abs(ey) > 1 ? sv('text', { class: 'term', x: e[0], y: e[1] + (ey > 0 ? 40 : - 30), fill: col, 'text-anchor': 'middle' }, L.org)
+      : sv('text', { class: 'term', x: e[0] + (ex > 0 ? 26 : - 26), y: e[1] + 6, fill: col, 'text-anchor': ex > 0 ? 'start' : 'end' }, L.org)
+    svg.appendChild(tt)
+    L.col = col
+  })
+  // the interchange where the lines meet: the name
+  svg.appendChild(sv('circle', { class: 'ix', cx: C[0], cy: C[1], r: 20 }))
+  svg.appendChild(sv('text', { class: 'me', x: C[0] + 30, y: C[1] - 22 }, S.name || ''))
+  // keep every name inside the diagram
+  function clamp(){ svg.setAttribute('viewBox', '0 0 1200 640'); [].forEach.call(svg.querySelectorAll('text'), function(t){ var b = t.getBBox(), dx = b.x < 8 ? 8 - b.x : b.x + b.width > 1192 ? 1192 - b.x - b.width : 0; if(dx) t.setAttribute('x', + t.getAttribute('x') + dx) }); var B = svg.getBBox(); svg.setAttribute('viewBox', [ 0, B.y - 24, 1200, B.height + 48 ].join(' ')) }
+  clamp(); if(document.fonts) document.fonts.ready.then(clamp)
+
+  // the station boards: each line's stops in order
+  lines.forEach(function(L){
+    var box = el('div', 'line'), h = el('h2'), sw = el('i'); sw.style.background = L.col; h.appendChild(sw); h.appendChild(document.createTextNode(L.org)); box.appendChild(h)
+    L.stops.forEach(function(st){
+      var r = el('div', 'stop'), d = el('span', 'dot'); d.style.color = L.col; r.appendChild(d)
+      var tx = el('div'); tx.appendChild(el('b', '', st.role)); tx.appendChild(el('small', '', st.it.when)); tx.appendChild(el('p', '', st.it.text)); r.appendChild(tx)
+      box.appendChild(r); st.r = r
+    })
+    $('lines').appendChild(box)
+  })
+  function pick(st){ stops.forEach(function(x){ x.g.classList.toggle('on', x === st); x.r.classList.toggle('on', x === st) }); st.r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
+  stops.forEach(function(st){ st.g.addEventListener('click', function(){ pick(st) }); st.g.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(st) } }); st.r.addEventListener('mouseenter', function(){ stops.forEach(function(x){ x.g.classList.toggle('on', x === st) }) }) })
+  window.scrollTo(0, 0)
+})()
 </script>
 <script src="orb.js" defer></script>
 </body>
