@@ -345,6 +345,9 @@ window.FLIGHT_SITE = {
           "Day and night, wind, water and falling leaves." ],
         credits: [ [ "Engine", "folio-2025 by Bruno Simon (MIT)" ], [ "Rendering", "three.js" ], [ "Physics", "Rapier" ],
           [ "Art", "Kenney (CC0); City Builder Bits by Kay Lousberg (CC0)" ], [ "Models", "Built in Blender by Oscar Basaula" ] ] },
+      // the matcher as a dance card: its steps (from its own description) are the dances; the partner lines stay blank
+      matcher: { programme: "Programme", partners: [ "Coach", "Coachee" ], day: "Match day",
+        dances: [ "The form responses are read", "Every answer is weighed", "Each coachee is paired with a coach, within each coach's cap", "The group chats open", "The sheet is stamped" ] },
       // honours drawn as odds (Isotype): of = how many entered, in = how many got it, or pct = the top share; all from the items' own text
       honors: { oneIn: "1 in", top: "Top", odds: [
         { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336 },
