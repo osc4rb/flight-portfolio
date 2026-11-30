@@ -2,298 +2,145 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ADS-B position verification</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RF lab</title>
+<!-- Sources: the Hewlett-Packard 8566B spectrum analyzer's front panel (a grey case and dark panel, the CRT with its
+     10 x 8 graticule and annotation in the corners, softkeys down the screen's right edge, grey keys in labelled blocks,
+     the large tuning knob); the screen shows each project's real band, its markers and readouts, never a trace we do not
+     have. Below the instrument: the operating manual's page for the preset. Words: site.js → world.sites.lab,
+     world.destinations.lab, home.projects, matrix, flagships.feature. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Archivo+Narrow:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-html{font-size:14px;line-height:1.6em;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,"Fira Sans","Droid Sans","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
-@media(min-width:768px){html{font-size:16px}}
-body{margin:0;background:#fff;color:#000;overflow-x:hidden}
-a{color:#004276}
-figure{margin:0}
-.grid{display:grid;grid-template-columns:[screen-start] 8px [page-start kicker-start text-start gutter-start middle-start] repeat(8,1fr) [text-end gutter-end middle-end kicker-end page-end] 8px [screen-end];column-gap:8px;padding:0 8px}
-@media(min-width:768px){.grid{grid-template-columns:[screen-start] 1fr [page-start kicker-start middle-start text-start] repeat(8,45px) [text-end gutter-start] 45px [middle-end] 45px [page-end gutter-end] 1fr [screen-end];column-gap:16px;padding:0}}
-@media(min-width:1000px){.grid{grid-template-columns:[screen-start] 1fr [page-start kicker-start] 50px [middle-start] 50px [text-start kicker-end] repeat(8,50px) [text-end gutter-start] 50px [middle-end] 50px [page-end gutter-end] 1fr [screen-end];column-gap:16px}}
-@media(min-width:1180px){.grid{grid-template-columns:[screen-start] 1fr [page-start kicker-start] 60px [middle-start] 60px [text-start kicker-end] repeat(8,60px) [text-end gutter-start] 60px [middle-end] 60px [page-end gutter-end] 1fr [screen-end];column-gap:32px}}
-
-/* title */
-d-title{display:grid;padding:2rem 0 1.5rem}
-@media(min-width:768px){d-title{padding:4rem 0 1.5rem}}
-d-title .status{grid-column:kicker;font-size:12px;color:#009688;opacity:.8;margin-top:0}
-d-title .status span{display:inline-block;padding:6px 0;border-bottom:1px solid #80cbc4;font-size:11px;text-transform:uppercase;line-height:1}
-d-title h1{grid-column:text;font-size:40px;font-weight:700;line-height:1.1em;margin:0 0 .5rem}
-@media(min-width:768px){d-title h1{font-size:50px}}
-d-title p{grid-column:text;font-weight:300;font-size:1.2rem;line-height:1.55em;margin:0}
-@media(max-width:999px){d-title .status{grid-column:text}}
-
-/* byline */
-d-byline{display:grid;overflow:hidden;border-top:1px solid rgba(0,0,0,.1);font-size:.8rem;line-height:1.8em;padding:1.5rem 0;min-height:1.8em}
-.byline{display:grid;grid-column:text;grid-template-columns:1fr 1fr;column-gap:inherit}
-@media(min-width:768px){.byline{grid-template-columns:1fr 1fr 1fr 1fr}}
-.authors-affiliations{display:grid;grid-column-end:span 2;grid-template-columns:1fr 1fr;margin-bottom:1em;column-gap:inherit}
-@media(min-width:768px){.authors-affiliations{margin-bottom:0}}
-d-byline h3{font-size:.6rem;font-weight:400;color:rgba(0,0,0,.5);margin:0;text-transform:uppercase}
-d-byline p{margin:0}
-d-byline a{color:rgba(0,0,0,.8);text-decoration:none;border-bottom:none}
-d-byline a:hover{text-decoration:underline}
-d-byline p.author{font-weight:500}
-
-/* article */
-d-article{display:grid;border-top:1px solid rgba(0,0,0,.1);padding-top:2rem;color:rgba(0,0,0,.8);overflow-x:hidden}
-@media(min-width:1024px){d-article{font-size:1.06rem;line-height:1.7em}}
-d-article>*{grid-column:text;min-width:0}
-d-article h2{font-weight:600;font-size:24px;line-height:1.25em;margin:2rem 0 1.5rem;padding-bottom:1rem;border-bottom:1px solid rgba(0,0,0,.1)}
-d-article h3{font-weight:700;font-size:18px;line-height:1.4em;margin:2em 0 1em}
-@media(min-width:1024px){d-article h3{font-size:20px}}
-d-article h4{font-weight:600;text-transform:uppercase;font-size:14px;line-height:1.4em}
-d-article p,d-article ul{margin:0 0 1em}
-d-article a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(0,0,0,.4)}
-d-article a:hover{border-bottom-color:rgba(0,0,0,.8)}
-d-article ul{padding-left:24px}
-d-article li{margin-bottom:1em}
-d-article li:last-child{margin-bottom:0}
-d-article code{background:rgba(0,0,0,.04);border-radius:2px;padding:4px 7px;font-size:15px;color:rgba(0,0,0,.6);white-space:nowrap;margin-right:2px;line-height:2.2em}
-d-article section{margin:60px 0}
-figure.fig{grid-column:text;position:relative;margin:1.5em 0 2.5em}
-figure.fig.wide{grid-column:page}
-figcaption{color:rgba(0,0,0,.6);font-size:12px;line-height:1.5em;margin-top:.75em}
-@media(min-width:1024px){figcaption{font-size:13px}}
-figcaption b{font-weight:600;color:#000}
-
-/* footnote and cite markers */
-sup.fn,.cite{cursor:default}
-sup.fn{line-height:1em;font-size:.75em;position:relative;top:-.5em;vertical-align:baseline}
-sup.fn span{color:rgba(5,56,97,.7)}
-.cite{font-family:-apple-system,BlinkMacSystemFont,"Roboto",Helvetica,sans-serif;font-size:75%;color:rgba(5,56,97,.7);display:inline-block;line-height:1.1em;text-align:center;position:relative;top:-2px;margin:0 2px;white-space:nowrap}
-figcaption .cite{font-size:11px}
-#hover{position:absolute;width:100%;left:0;z-index:10000;display:none;white-space:normal;font-size:16px;font-weight:400;color:rgba(0,0,0,.8)}
-#hover .container{position:relative;width:704px;max-width:100vw;margin:0 auto}
-#hover .panel{position:absolute;font-size:1rem;line-height:1.5em;top:0;left:0;width:100%;border:1px solid rgba(0,0,0,.1);background:rgba(250,250,250,.95);box-shadow:0 0 7px rgba(0,0,0,.1);border-radius:4px;box-sizing:border-box;backdrop-filter:blur(2px)}
-#hover .box{padding:10px}
-#hover ul{margin:0;padding:0;list-style:none}
-#hover li{padding:15px 10px;border-bottom:1px solid rgba(0,0,0,.1)}
-#hover li:last-child{border-bottom:0}
-#hover a{color:#004276}
-
-/* interactive figure */
-.pipe{border:1px solid rgba(0,0,0,.1);padding:18px;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.1)}
-.slider{position:relative;height:48px;margin:0 40px 14px;touch-action:none;user-select:none}
-.slider .track{position:absolute;left:0;right:0;top:12px;height:3px;background:rgba(0,0,0,.2);border-radius:2px}
-.slider .knob{position:absolute;top:12px;width:13px;height:13px;margin:-5px 0 0 -6.5px;border-radius:50%;background:hsl(24,100%,50%);transition:transform .18s ease;cursor:pointer;z-index:2}
-.slider.press .knob{transform:scale(1.5)}
-.slider .tick{position:absolute;top:0;transform:translateX(-50%);font-size:12px;line-height:1.3em;color:rgba(0,0,0,.5);text-align:center;padding-top:22px;white-space:nowrap;cursor:pointer;background:none;border:0;font-family:inherit}
-.slider .tick.on{color:#000;font-weight:600}
-.slider .tick::before{content:"";position:absolute;left:50%;top:7px;width:1px;height:12px;background:rgba(0,0,0,.2)}
-.stage .code{font-size:11px;text-transform:uppercase;color:#009688;margin:0}
-.stage h4{font-size:18px;text-transform:none;margin:.2em 0 .4em;font-weight:700}
-.stage p{margin:0 0 .8em}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-@media(max-width:767px){.stats{grid-template-columns:1fr 1fr}}
-.stats div{border-top:1px solid rgba(0,0,0,.1);padding-top:8px}
-.stats b{display:block;font-size:30px;font-weight:700;line-height:1.1em;color:#000}
-.stats span{font-size:12px;line-height:1.4em;color:rgba(0,0,0,.6);display:block;margin-top:4px}
-
-/* appendix */
-d-appendix{display:grid;font-size:.8em;line-height:1.7em;margin-top:60px;border-top:1px solid rgba(0,0,0,.1);color:rgba(0,0,0,.5);padding-top:60px;padding-bottom:48px}
-d-appendix>*{grid-column:text;min-width:0}
-d-appendix h3{grid-column:text;font-size:15px;font-weight:500;margin:1em 0 0;color:rgba(0,0,0,.65)}
-@media(min-width:1000px){d-appendix h3{grid-column:page-start/text-start}}
-d-appendix h3+*{margin-top:1em}
-d-appendix a{color:rgba(0,0,0,.6)}
-d-appendix ol{padding:0 0 0 15px;margin:0}
-@media(min-width:768px){d-appendix ol{padding:0 0 0 30px;margin-left:-30px}}
-d-appendix li{margin-bottom:1em}
-d-appendix .title{font-weight:500}
-d-appendix p{margin:0}
-.fnback{color:rgba(0,0,0,.3);padding-left:.5em;text-decoration:none}
-pre.citation{font-size:11px;line-height:15px;border:1px solid rgba(0,0,0,.1);background:rgba(0,0,0,.02);padding:10px 18px;border-radius:3px;color:rgba(150,150,150,1);overflow:hidden;margin:8px 0 0;white-space:pre-wrap;word-wrap:break-word}
-.exp{display:inline-block;margin-top:14px}
-#bibbtn{color:#0000ee;text-transform:capitalize;font-weight:bold;padding:.35em;display:inline-block;background:none;border:none;font:bold 12.96px 'Lucida Grande',helvetica,arial,verdana,sans-serif;text-align:left;cursor:pointer}
-#bibbtn:hover,#bibbtn:focus{text-decoration:underline}
-#bibload{font:12.96px 'Lucida Grande',helvetica,arial,sans-serif;color:#000;margin-left:6px}
-
-/* arXiv BibTeX modal */
-#bibmodal{position:fixed;z-index:10000000;left:0;top:0;width:100%;height:100%;overflow:auto;background:rgba(0,0,0,.4);font-family:'Lucida Grande',helvetica,arial,verdana,sans-serif;color:#000;font-size:14.4px;line-height:normal}
-#bibmodal[hidden]{display:none}
-.bm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fefefe;padding:20px;border:1px solid #888;width:80%;max-width:600px}
-.bm h2{display:inline-block;margin:0 0 .3em;font-size:21.6px;font-weight:bold}
-.bm .x{float:right;font-size:28px;font-weight:bold;color:#aaa;background:#f0f0f0;border:2px outset #ddd;padding:1px 6px;font-family:Arial,sans-serif;cursor:pointer;line-height:1.1}
-.bm .x:hover,.bm .x:focus{color:#000}
-.bm textarea{width:100%;min-height:200px;resize:both;font:13.33px monospace;border:1px solid #767676;background:#fff;color:#000;padding:2px;display:block}
-
-.framed d-title{padding-top:2rem}
-.framed d-appendix{padding-bottom:120px}
+*,*::before,*::after{box-sizing:border-box}
+:root{--tr:#b6f04a;--crt:#06110a}
+html{background:#e7e4dc;-webkit-text-size-adjust:100%}
+body{margin:0;color:#222;font:17px/1.55 "Source Serif 4",Georgia,serif;overflow-x:hidden;min-width:320px}
+.bench{background:linear-gradient(180deg,#2b2d2e,#1c1d1e);padding:46px 20px 54px}
+.inst{max-width:1180px;margin:0 auto;background:#c9c5bb;border-radius:10px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 2px 0 #e4e0d6,inset 0 -3px 0 #9d998f}
+.panel{background:#3b3e41;border-radius:4px;padding:22px 22px 18px;display:grid;grid-template-columns:minmax(0,1fr) 108px 250px;gap:22px;align-items:start;box-shadow:inset 0 0 0 1px #24262a}
+.brand{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;color:#e9e6dc;font:600 13px/1 "Archivo Narrow",sans-serif;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid #55595e;padding-bottom:10px}
+.brand b{font-size:24px;letter-spacing:.06em;text-transform:none}
+.bezel{background:#151617;border-radius:12px;padding:16px;box-shadow:inset 0 3px 10px rgba(0,0,0,.8)}
+.crt{position:relative;aspect-ratio:10/8;background:radial-gradient(ellipse at 50% 45%,#0c1f13,var(--crt) 75%);border-radius:14px/18px;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.9)}
+.crt svg{position:absolute;inset:0;width:100%;height:100%}
+.crt .g{stroke:rgba(182,240,74,.22);stroke-width:1}
+.crt .g.c{stroke:rgba(182,240,74,.4)}
+.crt .band{fill:rgba(182,240,74,.07)}
+.crt .mk{stroke:var(--tr);stroke-width:2;stroke-dasharray:5 5}
+.crt .dia{fill:var(--tr)}
+.ann{position:absolute;font:24px/1.05 "VT323",monospace;color:var(--tr);text-shadow:0 0 6px rgba(182,240,74,.7);white-space:nowrap;letter-spacing:.02em}
+.ann.tl{left:4%;top:3%}.ann.tr{right:4%;top:3%;text-align:right}.ann.bl{left:4%;bottom:3%}.ann.br{right:4%;bottom:3%;text-align:right}
+.ann.mid{left:50%;top:44%;transform:translate(-50%,-50%);font-size:44px;text-align:center}
+.crt::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);pointer-events:none}
+.soft{display:grid;gap:10px;padding-top:6px}
+.key{all:unset;cursor:pointer;display:block;background:linear-gradient(180deg,#d9d6ce,#b3b0a7);border-radius:3px;height:52px;box-shadow:0 3px 0 #77746c,0 4px 6px rgba(0,0,0,.4);
+  font:700 13px/1.1 "Archivo Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#222;text-align:center;display:grid;place-items:center;padding:0 6px}
+.key:active,.key.on{transform:translateY(2px);box-shadow:0 1px 0 #77746c}
+.key.on{background:linear-gradient(180deg,#6f9be0,#3f6fb6);color:#fff;box-shadow:0 1px 0 #2a4c80}
+.key:focus-visible{outline:2px solid var(--tr);outline-offset:3px}
+.side{display:grid;gap:18px;color:#e9e6dc}
+.blk{border:1px solid #6a6e73;border-radius:3px;padding:12px 10px 12px}
+.blk h3{margin:-20px 0 10px;width:max-content;background:#3b3e41;padding:0 6px;font:600 11px/1.6 "Archivo Narrow",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#cfccc3}
+.read{font:30px/1 "VT323",monospace;color:var(--tr);background:#0b140e;border-radius:3px;padding:8px 10px;text-shadow:0 0 5px rgba(182,240,74,.6);min-height:46px}
+.read small{display:block;font-size:18px;color:#7fae38;margin-top:4px}
+.knob{width:150px;height:150px;margin:6px auto 0;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5b5f64,#2a2c2f 62%,#1a1b1d);box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 2px 2px rgba(255,255,255,.15);position:relative;cursor:grab;touch-action:none}
+.knob::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;left:50%;top:18%;margin-left:-12px;background:radial-gradient(circle at 40% 35%,#3a3d41,#1d1e20);box-shadow:inset 0 2px 3px rgba(0,0,0,.7)}
+/* ---------------------------------------------------------------- the manual page */
+.manual{max-width:1000px;margin:0 auto;padding:56px 24px 130px}
+.manual .sec{font:700 13px/1 "Archivo Narrow",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#3f6fb6;margin:0 0 10px}
+.manual h1{font:700 clamp(36px,5vw,60px)/1 "Archivo Narrow",sans-serif;margin:0 0 18px;letter-spacing:-.01em}
+.manual p.t{font-size:19px;max-width:66ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:2px solid #222;border-bottom:2px solid #222;margin:26px 0}
+.stats div{padding:14px 14px 12px 0}
+.stats b{display:block;font:700 40px/1 "Archivo Narrow",sans-serif}
+.stats span{font:600 13px/1.3 "Archivo Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#555}
+.steps{counter-reset:s;display:grid;gap:0;margin:18px 0 0}
+.steps div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:14px 0;border-top:1px solid #bbb}
+.steps div b{font:700 13px/1.3 "Archivo Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#3f6fb6}
+.steps h4{margin:0 0 4px;font:700 19px/1.2 "Archivo Narrow",sans-serif}
+.steps p{margin:0;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.chips span{font:600 12px/1 "Archivo Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;border:1px solid #888;padding:6px 8px}
+.manual a{color:#3f6fb6}
+@media (max-width:980px){.panel{grid-template-columns:minmax(0,1fr) 96px}.side{grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:start}.knob{width:110px;height:110px}}
+@media (max-width:600px){.bench{padding:20px 8px 28px}.inst{padding:8px}.panel{grid-template-columns:1fr;padding:14px}.soft{grid-template-columns:repeat(3,1fr)}.side{grid-template-columns:1fr}.ann{font-size:17px}.ann.mid{font-size:28px}.knob{display:none}.steps div{grid-template-columns:1fr;gap:4px}}
 </style>
 </head>
 <body>
-<d-title class="grid" id="title"></d-title>
-<d-byline class="grid" id="byline"></d-byline>
-<d-article class="grid" id="article"></d-article>
-<d-appendix class="grid" id="appendix"></d-appendix>
-<div id="hover"><div class="container"><div class="panel"><div class="box"></div></div></div></div>
-<div id="bibmodal" hidden role="dialog" aria-modal="true" aria-labelledby="bibh"><div class="bm"><button class="x" id="bibx" aria-label="Close">&times;</button><h2 id="bibh">BibTeX formatted citation</h2><textarea id="bibta" readonly></textarea></div></div>
+<section class="bench"><div class="inst"><div class="panel">
+  <div class="brand"><b id="title"></b><span id="who"></span></div>
+  <div class="bezel"><div class="crt"><svg id="scr" viewBox="0 0 1000 800" preserveAspectRatio="none"></svg>
+    <div class="ann tl" id="a-tl"></div><div class="ann tr" id="a-tr"></div><div class="ann bl" id="a-bl"></div><div class="ann br" id="a-br"></div><div class="ann mid" id="a-mid"></div></div></div>
+  <div class="soft" id="soft"></div>
+  <div class="side"><div class="blk"><h3 id="h-mkr"></h3><div class="read" id="read"></div></div><div class="knob" id="knob" aria-hidden="true"></div></div>
+</div></div></section>
+<section class="manual" id="manual"></section>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  if(location.search.indexOf('framed=1')>-1)document.documentElement.classList.add('framed');
-  var S=window.FLIGHT_SITE,W=S.world,D=W.destinations.lab,C=S.contact;
-  var F=S.flagships.feature,projects=S.home.projects;
-  function clean(t){return String(t||'').replace(/\*\*/g,'');}
-  function $(id){return document.getElementById(id);}
-  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
-  function proj(t){for(var i=0;i<projects.length;i++)if(projects[i].title===t)return projects[i];}
-  function item(lead){var secs=S.home.sections;for(var i=0;i<secs.length;i++){var it=secs[i].items||[];for(var j=0;j<it.length;j++)if(it[j].lead&&it[j].lead.indexOf(lead)===0)return it[j];}}
-  function bench(t){var it=S.matrix.items;for(var i=0;i<it.length;i++)if(it[i].title===t)return it[i];}
-  function plain(s){return s.replace(/[.]+$/,'');}
-  function first(s){var m=/^[^.]*\./.exec(s);return m?m[0]:s;}
+  var S = window.FLIGHT_SITE || {}, W = S.world || {}, L = (W.sites || {}).lab || {}, D = (W.destinations || {}).lab || {}, Wd = L.words || {}
+  var $ = function(i){ return document.getElementById(i) }, NS = 'http://www.w3.org/2000/svg'
+  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
+  function sv(t, a){ var e = document.createElementNS(NS, t); for(var k in a) e.setAttribute(k, a[k]); return e }
+  document.title = D.title || ''; $('title').textContent = D.title || ''; $('who').textContent = S.name || ''; $('h-mkr').textContent = Wd.mkr || ''
+  var projects = (S.home || {}).projects || [], bench = (S.matrix || {}).items || [], F = (S.flagships || {}).feature || {}
+  var presets = (L.presets || []).map(function(p){
+    var src = p.project ? projects.filter(function(x){ return x.title === p.project })[0] : bench.filter(function(x){ return x.title === p.bench })[0]
+    return { p: p, src: src || {} }
+  })
+  var f3 = function(v){ return v.toFixed(3) }
 
-  var P1=proj(D.projects[0]),P2=proj(D.projects[1]);
-  var I1=item(P1.title),I2=item(P2.title),B1=bench(D.bench[0]);
-  var authorName=S.name||'Oscar Basaula';
-  var aff=(/\*\*(U\.S\. Air Force Academy)\*\*/.exec(S.home.lede)||[])[1]||'';
-  var venue=(/AICAP 2027/.exec(P1.tag)||[])[0]||'';
-  var year=(I1.when.match(/\d{4}/)||[''])[0];
+  // the graticule: 10 x 8, the centre lines brighter
+  var scr = $('scr')
+  for(var i = 0; i <= 10; i++) scr.appendChild(sv('line', { class: 'g' + (i === 5 ? ' c' : ''), x1: i * 100, y1: 0, x2: i * 100, y2: 800 }))
+  for(var j = 0; j <= 8; j++) scr.appendChild(sv('line', { class: 'g' + (j === 4 ? ' c' : ''), x1: 0, y1: j * 100, x2: 1000, y2: j * 100 }))
+  var layer = sv('g', {}); scr.appendChild(layer)
 
-  /* title */
-  var t=$('title');
-  var st=el('div','status');st.appendChild(el('span',null,P1.tag));t.appendChild(st);
-  t.appendChild(el('h1',null,P1.title));
-  t.appendChild(el('p',null,F.title.replace(/^[^—]*—\s*/,'')));
-  document.title=P1.title;
-
-  /* byline */
-  var b=$('byline'),by=el('div','byline'),aa=el('div','authors-affiliations');
-  aa.appendChild(el('h3',null,'Authors'));aa.appendChild(el('h3',null,'Affiliations'));
-  var ap=el('p','author'),al=el('a',null,authorName);al.href=(C.links[0]||{}).href||'#';ap.appendChild(al);aa.appendChild(ap);
-  aa.appendChild(el('p','affiliation',aff));
-  by.appendChild(aa);
-  var d1=el('div');d1.appendChild(el('h3',null,'Published'));var e1=el('p',null,I1.when);d1.appendChild(e1);by.appendChild(d1);
-  var d2=el('div');d2.appendChild(el('h3',null,'DOI'));var e2=el('p');e2.appendChild(el('em',null,'No DOI yet.'));d2.appendChild(e2);by.appendChild(d2);
-  b.appendChild(by);
-
-  /* footnotes and citations */
-  var fns=[],refs=[],art=$('article');
-  function addRef(r){for(var i=0;i<refs.length;i++)if(refs[i].key===r.key)return i+1;refs.push(r);return refs.length;}
-  var locaLink=(D.links||[])[0]||{};
-  var ref1=addRef({key:'loca',title:locaLink.label,venue:'',href:locaLink.href});
-  function para(text,marks){
-    var p=el('p'),pos=0,list=[];
-    (marks||[]).forEach(function(m){var i=text.indexOf(m.at);if(i>-1)list.push({i:i,m:m});});
-    list.sort(function(a,b){return a.i-b.i;});
-    list.forEach(function(o){
-      p.appendChild(document.createTextNode(text.slice(pos,o.i+o.m.at.length)));pos=o.i+o.m.at.length;
-      if(o.m.note){var n=fns.push(o.m.note);var s=el('sup','fn');s.appendChild(el('span',null,String(n)));s.dataset.fn=n-1;p.appendChild(s);}
-      if(o.m.ref){var c=el('span','cite','['+o.m.ref+']');c.dataset.ref=o.m.ref-1;p.appendChild(c);}
-    });
-    p.appendChild(document.createTextNode(text.slice(pos)));return p;
+  var keys = presets.map(function(o, k){ var b = el('button', 'key', o.p.key); b.type = 'button'; b.addEventListener('click', function(){ show(k) }); $('soft').appendChild(b); return b })
+  var cur = 0, mk = 0
+  function x(f, p){ return (f - (p.center - p.span / 2)) / p.span * 1000 }
+  function show(k){
+    cur = k; mk = 0; var o = presets[k], p = o.p
+    keys.forEach(function(b, n){ b.classList.toggle('on', n === k) })
+    while(layer.firstChild) layer.removeChild(layer.firstChild)
+    // the band between the first and last marker, then each marker as a dashed line with its diamond on top
+    if(p.marks.length > 1) layer.appendChild(sv('rect', { class: 'band', x: x(p.marks[0], p), y: 0, width: x(p.marks[p.marks.length - 1], p) - x(p.marks[0], p), height: 800 }))
+    p.marks.forEach(function(m){ var X = x(m, p); layer.appendChild(sv('line', { class: 'mk', x1: X, y1: 120, x2: X, y2: 800 })); layer.appendChild(sv('path', { class: 'dia', d: 'M' + X + ' 96l14 16-14 16-14-16z' })) })
+    $('a-tl').textContent = o.p.key
+    $('a-tr').textContent = ''
+    $('a-bl').textContent = (Wd.center || '') + ' ' + f3(p.center) + ' ' + (Wd.mhz || '')
+    $('a-br').textContent = (Wd.span || '') + ' ' + f3(p.span) + ' ' + (Wd.mhz || '')
+    // the ADS-B preset carries the paper's result on the screen
+    var st = o.p.project && F.title && /ADS-B/.test(F.title) && o.p.key === 'ADS-B' ? (F.stats || [])[0] : null
+    $('a-mid').textContent = st ? st.value : ''
+    if(st) $('a-mid').appendChild(el('div', '', st.label)).style.fontSize = '22px'
+    readout(); manual(o)
   }
-  function marker(n){var m=el('div','marker',n);art.appendChild(m);}
-  function chips(arr){var p=el('p');(arr||[]).forEach(function(c){p.appendChild(el('code',null,c));p.appendChild(document.createTextNode(' '));});return p;}
+  function readout(){ var p = presets[cur].p, m = p.marks[mk % p.marks.length]; $('read').textContent = f3(m) + ' ' + (Wd.mhz || ''); if(p.marks.length > 1) $('read').appendChild(el('small', '', (mk % p.marks.length + 1) + ' / ' + p.marks.length)) }
+  // the knob steps the marker through the preset's marks
+  var kn = $('knob'), ang = 0, last = null
+  kn.addEventListener('pointerdown', function(e){ last = e.clientX; kn.setPointerCapture(e.pointerId) })
+  kn.addEventListener('pointermove', function(e){ if(last === null) return; var d = e.clientX - last; if(Math.abs(d) > 24){ mk += d > 0 ? 1 : presets[cur].p.marks.length - 1; last = e.clientX; ang += d > 0 ? 30 : - 30; kn.style.transform = 'rotate(' + ang + 'deg)'; readout() } })
+  kn.addEventListener('pointerup', function(){ last = null })
 
-  /* section 1 */
-  art.appendChild(el('h2',null,P1.title));
-  var feat=clean(F.text),i1=clean(I1.text);
-  art.appendChild(para(i1,[
-    {at:'90%',note:{t:F.stats[0].value+' — '+F.stats[0].label}},
-    {at:'LocaRDS',ref:ref1}
-  ]));
-  art.appendChild(para(feat,[{at:'LocaRDS',ref:ref1}]));
-  art.appendChild(chips(P1.chips));
-
-  /* pipeline figure */
-  var fig=el('figure','fig wide'),pipe=el('div','pipe');
-  var sl=el('div','slider'),track=el('div','track'),knob=el('div','knob');
-  knob.tabIndex=0;knob.setAttribute('role','slider');knob.setAttribute('aria-valuemin','1');knob.setAttribute('aria-valuemax',String(F.layers.length));
-  sl.appendChild(track);sl.appendChild(knob);
-  var n=F.layers.length,ticks=[],cur=0,stage=el('div','stage');
-  F.layers.forEach(function(L,i){var tk=el('button','tick',L.tab);tk.type='button';tk.style.left=(i/(n-1)*100)+'%';tk.onclick=function(){set(i);};sl.appendChild(tk);ticks.push(tk);});
-  function set(i){
-    cur=Math.max(0,Math.min(n-1,i));var L=F.layers[cur];
-    knob.style.left=(cur/(n-1)*100)+'%';knob.setAttribute('aria-valuenow',String(cur+1));knob.setAttribute('aria-valuetext',L.tab);
-    ticks.forEach(function(tk,j){tk.classList.toggle('on',j===cur);});
-    stage.textContent='';stage.appendChild(el('p','code',L.code));stage.appendChild(el('h4',null,L.title));stage.appendChild(el('p',null,L.text));stage.appendChild(chips(L.chips));if(typeof fct!=='undefined')fct.textContent=F.layersTitle.charAt(0)+F.layersTitle.slice(1).toLowerCase()+': '+L.title+'.';
+  // the manual page for the preset: its text, the numbers, the detection pipeline for the paper, and its links
+  function manual(o){
+    var M = $('manual'); M.innerHTML = ''; var s = o.src
+    M.appendChild(el('div', 'sec', o.p.key)); M.appendChild(el('h1', '', s.title || ''))
+    if(s.tag || s.status) M.appendChild(el('div', 'sec', s.tag || s.status))
+    M.appendChild(el('p', 't', s.text || ''))
+    if(o.p.key === 'ADS-B' && F.stats){
+      var g = el('div', 'stats'); F.stats.forEach(function(x){ var d = el('div'); d.appendChild(el('b', '', x.value)); d.appendChild(el('span', '', x.label)); g.appendChild(d) }); M.appendChild(g)
+      var st = el('div', 'steps'); (F.layers || []).forEach(function(l){ var d = el('div'); d.appendChild(el('b', '', l.code)); var t = el('div'); t.appendChild(el('h4', '', l.title)); t.appendChild(el('p', '', l.text)); d.appendChild(t); st.appendChild(d) }); M.appendChild(st)
+    }
+    var ch = el('div', 'chips'); (s.chips || []).forEach(function(c){ ch.appendChild(el('span', '', c)) }); if(ch.children.length) M.appendChild(ch)
+    if(o.p.key === 'ADS-B') (D.links || []).forEach(function(l){ var a = el('a', '', l.label); a.href = l.href; a.target = '_blank'; a.rel = 'noopener'; var p = el('p'); p.appendChild(a); M.appendChild(p) })
   }
-  function fromX(x){var r=track.getBoundingClientRect();return Math.round((x-r.left)/r.width*(n-1));}
-  sl.addEventListener('pointerdown',function(e){if(e.target.classList.contains('tick'))return;sl.classList.add('press');set(fromX(e.clientX));
-    var mv=function(ev){set(fromX(ev.clientX));},up=function(){sl.classList.remove('press');window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);};
-    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
-  knob.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowUp'){set(cur+1);e.preventDefault();}else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){set(cur-1);e.preventDefault();}});
-  pipe.appendChild(sl);pipe.appendChild(stage);fig.appendChild(pipe);
-  var fc=el('figcaption'),fcb=el('b',null,'Figure 1: '),fct=el('span');fc.appendChild(fcb);fc.appendChild(fct);
-  fig.appendChild(fc);art.appendChild(fig);
-  set(0);
-
-  /* stats figure */
-  var sf=el('figure','fig'),st2=el('div','stats');
-  F.stats.forEach(function(s){var d=el('div');d.appendChild(el('b',null,s.value));d.appendChild(el('span',null,s.label));st2.appendChild(d);});
-  sf.appendChild(st2);
-  var sc=el('figcaption');sc.appendChild(el('b',null,'Figure 2: '));sc.appendChild(document.createTextNode(F.stats[0].label+'.'));sf.appendChild(sc);art.appendChild(sf);
-
-  /* section 2 */
-  art.appendChild(el('h2',null,P2.title));var wp=el('p',null,I2.when);wp.style.cssText='font-size:12px;color:rgba(0,0,0,.5);margin-top:-1rem';art.appendChild(wp);
-  art.appendChild(para(I2.text,[{at:'ION GNSS+ 2027',note:{t:P2.tag+'. '+I2.text.match(/Aimed at[^.]*\./)[0]}}]));
-  art.appendChild(chips(P2.chips));
-
-  /* section 3 */
-  art.appendChild(el('h2',null,B1.title));
-  art.appendChild(para(B1.text,[]));
-  art.appendChild(chips(B1.chips));
-
-  /* appendix */
-  var ap2=$('appendix');
-  function h3(t){ap2.appendChild(el('h3',null,t));}
-  h3('Footnotes');
-  var ol=el('ol');ol.id='fnlist';
-  fns.forEach(function(f,i){var li=el('li',null,f.t);var a=el('a','fnback','↩');a.href='#';a.onclick=function(e){e.preventDefault();var s=document.querySelector('sup.fn[data-fn="'+i+'"]');if(s)s.scrollIntoView({block:'center'});};li.appendChild(a);ol.appendChild(li);});
-  ap2.appendChild(ol);
-  h3('References');
-  var rl=el('ol');
-  refs.forEach(function(r){var li=el('li');li.appendChild(el('span','title',r.title));li.appendChild(document.createTextNode(' '));if(r.href){var a=el('a',null,'['+(/doi\.org/.test(r.href)?'DOI':'link')+']');a.href=r.href;a.target='_blank';a.rel='noopener';li.appendChild(a);}rl.appendChild(li);});
-  ap2.appendChild(rl);
-  h3('Citation');
-  var sn=authorName.split(' '),sur=sn[sn.length-1],giv=sn.slice(0,-1).join(' ');
-  ap2.appendChild(el('p',null,'For attribution in academic contexts, please cite this work as'));
-  ap2.appendChild(el('pre','citation',sur+', "'+P1.title+'", submitted to '+venue+', '+year+'.'));
-  ap2.appendChild(el('p',null,'BibTeX citation'));
-  var slug=sur.toLowerCase()+year+P1.title.split(' ')[0].toLowerCase().replace(/[^a-z]/g,'');
-  var bib='@article{'+slug+',\n  author = {'+sur+', '+giv+'},\n  title = {'+P1.title+'},\n  year = {'+year+'},\n  note = {Submitted to '+venue+'}\n}';
-  ap2.appendChild(el('pre','citation',bib));
-  var ex=el('div','exp');var bb=el('button',null,'export BibTeX citation');bb.id='bibbtn';bb.type='button';var bl2=el('span',null,'Loading...');bl2.id='bibload';bl2.hidden=true;ex.appendChild(bb);ex.appendChild(bl2);ap2.appendChild(ex);
-
-  /* hover box */
-  var hv=$('hover'),hbox=hv.querySelector('.box'),tHide=null,tHide2=null;
-  function show(node,html){
-    clearTimeout(tHide);hbox.textContent='';
-    if(html.nodeType)hbox.appendChild(html);
-    var r=node.getBoundingClientRect();hv.style.display='block';hv.style.top=(r.top+window.scrollY+r.height+10)+'px';
-  }
-  function hideSoon(ms){clearTimeout(tHide);tHide=setTimeout(function(){hv.style.display='none';},ms);}
-  function content(node){
-    if(node.dataset.fn!=null){return el('div',null,fns[+node.dataset.fn].t);}
-    var r=refs[+node.dataset.ref],ul=el('ul'),li=el('li'),tt=el('span','title',r.title);tt.style.fontWeight='500';li.appendChild(tt);li.appendChild(document.createTextNode(' '));
-    if(r.href){var a=el('a',null,'['+(/doi\.org/.test(r.href)?'DOI':'link')+']');a.href=r.href;a.target='_blank';a.rel='noopener';li.appendChild(a);}
-    ul.appendChild(li);return ul;
-  }
-  document.addEventListener('mouseover',function(e){var n=e.target.closest&&e.target.closest('sup.fn,.cite');if(n){show(n,content(n));}});
-  document.addEventListener('mouseout',function(e){var n=e.target.closest&&e.target.closest('sup.fn,.cite');if(n)hideSoon(300);});
-  hv.addEventListener('mouseover',function(){clearTimeout(tHide);});
-  hv.addEventListener('mouseout',function(){hideSoon(500);});
-  document.addEventListener('touchstart',function(e){var n=e.target.closest&&e.target.closest('sup.fn,.cite');if(n){if(hv.style.display==='block'&&hv._n===n){hv.style.display='none';}else{hv._n=n;show(n,content(n));}}else if(!e.target.closest('#hover'))hv.style.display='none';},{passive:true});
-
-  /* BibTeX modal (arXiv) */
-  var modal=$('bibmodal'),ta=$('bibta'),xb=$('bibx');
-  function openM(){modal.hidden=false;ta.value=bib;xb.focus();}
-  function closeM(){modal.hidden=true;bb.focus();}
-  bb.onclick=function(){bl2.hidden=false;setTimeout(function(){bl2.hidden=true;openM();},250);};
-  xb.onclick=closeM;
-  document.addEventListener('keydown',function(e){
-    if(modal.hidden)return;
-    if(e.key==='Escape'){closeM();return;}
-    if(e.key==='Tab'){var f=[xb,ta],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();}
-  });
-  window.addEventListener('pageshow',function(e){if(e.persisted)window.scrollTo(0,0);});
-  window.scrollTo(0,0);
-})();
+  show(0)
+  window.scrollTo(0, 0)
+})()
 </script>
 <script src="orb.js" defer></script>
 </body>

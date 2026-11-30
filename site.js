@@ -328,6 +328,13 @@ window.FLIGHT_SITE = {
           { text: "100 ms timestamps with 41% duplicate rows.", fix: "Flight-Log Verifier checks timestamp granularity and duplicate rows before a flight is accepted. Timestamp-sync target: 10 ms." },
           { text: "Mislabeled IMU units.", fix: "Flight-Log Verifier checks units." },
           { text: "A frozen clock.", fix: "Flight-Log Verifier checks that every sensor is alive." } ] },
+      // the lab as a spectrum analyzer: each project a preset at its real band (ADS-B 1090 MHz; Iridium's L-band
+      // 1616–1626.5 MHz; Wi-Fi's 2.4 GHz ISM band 2400–2483.5 MHz), with its project (home.projects) or bench item (matrix)
+      lab: { words: { center: "Center", span: "Span", mkr: "Mkr", mhz: "MHz" },
+        presets: [
+          { key: "ADS-B", project: "ADS-B position verification", center: 1090, span: 10, marks: [ 1090 ] },
+          { key: "Iridium", project: "Satellite navigation without GPS", center: 1621.25, span: 12, marks: [ 1616, 1626.5 ] },
+          { key: "Wi-Fi CSI", bench: "Wi-Fi CSI Sensing on ESP32", center: 2441.75, span: 100, marks: [ 2400, 2483.5 ] } ] },
       // honours drawn as odds (Isotype): of = how many entered, in = how many got it, or pct = the top share; all from the items' own text
       honors: { oneIn: "1 in", top: "Top", odds: [
         { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336 },
