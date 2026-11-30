@@ -79,7 +79,7 @@ a{color:var(--link)}
 <script src="../../site.js"></script>
 <script>
 const S = window.FLIGHT_SITE, P = S.home.projects
-const SITES = {'ADS-B position verification':'lab','Satellite navigation without GPS':'lab','Drone flight-data logger':'garage','Spacesuit AR display':'mission','ARIA':'studio','The island':'studio','Honors coaching matcher':'matcher'}
+const SITES = {'ADS-B position verification':'lab','Satellite navigation without GPS':'lab','Drone flight-data logger':'garage','Spacesuit AR display':'mission','The island':'studio','Honors coaching matcher':'matcher'}
 const PLACE = {lab:'lab.html',garage:'garage.html',mission:'mission.html',studio:'studio.html',matcher:'matcher.html'}
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e }
 const split = tag => { const i = tag.indexOf(' · '); return i < 0 ? [tag, ''] : [tag.slice(0, i), tag.slice(i + 3)] }

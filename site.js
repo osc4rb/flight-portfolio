@@ -118,10 +118,9 @@ window.FLIGHT_SITE = {
     items: [
       { category: "RF & Navigation",    id: "#SYS-01", title: "LEO Doppler Navigation for GPS-Denied Drones", text: "Low-cost satellite navigation from Iridium/Orbcomm Doppler on an RTL-SDR or HackRF, fused with the drone IMU. The cheap-oscillator drift of consumer SDRs is the core problem.", chips: ["HackRF", "RTL-SDR", "IMU fusion"], status: "In progress" },
       { category: "RF & Navigation",    id: "#SYS-02", title: "Wi-Fi CSI Sensing on ESP32",                   text: "Channel-state-information experiments on commodity ESP32 radios for low-cost sensing and device fingerprinting.", chips: ["ESP32", "CSI", "DSP"], status: "Exploring" },
-      { category: "Autonomous Systems", id: "#SYS-03", title: "ARIA — Holographic Desktop Assistant",         text: "Electron desktop assistant whose WebGL hologram is the whole UI: streaming Claude as the brain, local TTS/STT and a hand-gesture layer. Eight phases, strict TypeScript.", chips: ["Electron", "React", "WebGL", "Claude API"], status: "Built" },
-      { category: "Autonomous Systems", id: "#SYS-04", title: "Flight-Log Verifier",                           text: "Data-QA script for UAV logs: timestamp granularity, duplicate rows, unit sanity and sensor liveness, run before a flight is accepted.", chips: ["Python", "pandas"], status: "In progress" },
-      { category: "Autonomous Systems", id: "#SYS-05", title: "Battery Telemetry Bench Test",                  text: "Bench verification of a custom ADS1115 battery-sense board against the autopilot power module; found both channels floating and traced the fix.", chips: ["ADS1115", "I2C", "Bench test"], status: "Done" },
-      { category: "Tooling",            id: "#SYS-06", title: "Two-PC Sync Hub",                               text: "USB-drive based project sync between two machines with a secrets-redaction list, so work moves without touching the cloud.", chips: ["PowerShell", "Git"], status: "Daily use" },
+      { category: "Autonomous Systems", id: "#SYS-03", title: "Flight-Log Verifier",                           text: "Data-QA script for UAV logs: timestamp granularity, duplicate rows, unit sanity and sensor liveness, run before a flight is accepted.", chips: ["Python", "pandas"], status: "In progress" },
+      { category: "Autonomous Systems", id: "#SYS-04", title: "Battery Telemetry Bench Test",                  text: "Bench verification of a custom ADS1115 battery-sense board against the autopilot power module; found both channels floating and traced the fix.", chips: ["ADS1115", "I2C", "Bench test"], status: "Done" },
+      { category: "Tooling",            id: "#SYS-05", title: "Two-PC Sync Hub",                               text: "USB-drive based project sync between two machines with a secrets-redaction list, so work moves without touching the cloud.", chips: ["PowerShell", "Git"], status: "Daily use" },
     ],
   },
 
@@ -148,7 +147,6 @@ window.FLIGHT_SITE = {
       { tag: "Shipped", title: "Falcon Bullets", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", chips: [ "JavaScript", "Supabase" ], href: "https://osc4rb.github.io/squad-tools/bullets/" },
       { tag: "Shipped", title: "Honors coaching matcher", text: "Pairs upper-class coaches with underclass cadets from a form, then opens the group chats on match day by itself.", chips: [ "TypeScript", "Power Automate" ], href: "https://github.com/osc4rb/martinson-coaching-match" },
       { tag: "In use", title: "CS-37 squadron site", text: "One site for my squadron: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
-      { tag: "Built", title: "ARIA", text: "A desktop assistant on the Claude API with a 3D interface. Camera hand-gesture control and on-screen hand effects work; voice is in progress.", chips: [ "Electron", "WebGL" ] },
       { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: Bruno Simon's open-source engine, models I built in Blender, a timed flight course and a lap leaderboard.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
     ],
     sections: [
@@ -168,7 +166,6 @@ window.FLIGHT_SITE = {
         { when: "2026–now", lead: "Falcon Bullets.", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", href: "https://osc4rb.github.io/squad-tools/bullets/" },
         { when: "2026", lead: "Honors coaching matcher.", text: "Pairs upper-class coaches with underclass cadets from a form, then opens the group chats on match day by itself.", href: "https://github.com/osc4rb/martinson-coaching-match" },
         { when: "2026–now", lead: "CS-37 squadron site.", text: "One site for my squadron: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
-        { when: "2026–now", lead: "ARIA.", room: "studio", text: "A desktop assistant on the Claude API with a 3D interface, built over several versions from an earlier prototype. Camera hand-gesture control and on-screen hand effects work; voice is in progress." },
         { when: "2026–now", lead: "This site.", room: "studio", text: "The résumé you're reading, plus a 3D island of it you can walk, drive and fly around. Built on Bruno Simon's open-source engine, with models I made in Blender, a timed flight course with a lap leaderboard, and the résumé on a computer inside the world.", href: "world/index.html" },
       ] },
       { id: "leadership", room: "room", title: "Leadership", say: ["Class of 2029 representative on the Martinson honors council.", "He mentors a Class of 2030 cadet and co-writes the squadron newsletter."],
@@ -278,7 +275,6 @@ window.FLIGHT_SITE = {
         wall:    { label: "Mission",    page: "sites/mission.html" },
         board:   { label: "NASA",       page: "sites/mission.html" } } },
       studio: { title: "Studio", things: {
-        desk:    { label: "ARIA",       project: "ARIA", page: "sites/studio.html", record: [ "ARIA." ] },
         screen:  { label: "Island",     project: "The island", page: "sites/studio.html", record: [ "This site." ] },
         board:   { label: "Studio",     page: "sites/studio.html" } } },
     },
@@ -289,7 +285,7 @@ window.FLIGHT_SITE = {
     //   lab     an RF lab: carbon-loaded absorber foam (near black), an ESD bench mat, a yellow-green analyzer trace
     //   garage  a mechanic's garage: painted block wall, sealed concrete, tool-chest red (Pantone 186 C, #C8102E)
     //   mission mission control: NASA blue #0B3D91 deepened for the room, NASA red #FC3D21 (NASA graphics standards)
-    //   studio  ARIA's own studio: the tokens of ARIA's theme.css (--bg #070b12, --core #4fe3ff, --text #b8c7d9)
+    //   studio  a dark studio lit by its screens: near-black #070b12, screen cyan #4fe3ff
     //   matcher the door's own mint (#9fe0b7) on a dark green-grey
     destinations: {
       matcher: { title: "Coaching matcher",
@@ -314,7 +310,7 @@ window.FLIGHT_SITE = {
         links: [ { label: "NASA SUITS", href: "https://www.nasa.gov/learning-resources/spacesuit-user-interface-technologies-for-students/" } ] },
       studio: { title: "Studio",
         palette: { bg: "#070b12", panel: "#0c131e", line: "#173440", ink: "#eaf6ff", mu: "#8a9bb0", ac: "#4fe3ff" },
-        projects: [ "ARIA", "The island" ] },
+        projects: [ "The island" ] },
     },
     // the page each of the five people opens in the frame (world/game/Stations.js), by home.sections id
     pages: { research: "sites/research.html", building: "sites/building.html", leadership: "sites/leadership.html", honors: "sites/honors.html", life: "sites/outside.html" },

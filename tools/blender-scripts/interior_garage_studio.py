@@ -733,7 +733,7 @@ def garage():
 
 # ================================================================================================ the studio
 def studio():
-    """A dark studio: the desk with two monitors and ARIA's hologram on its pad (desk), a big screen on the left wall
+    """A dark studio: the desk with two monitors (desk), a big screen on the left wall
     showing the island (screen), the whiteboard of sticky notes over the couch (board), a 3D printer on its cabinet,
     a slatted acoustic wall with a magenta neon, a floor lamp, a wooden door out (Exit)."""
     start()
@@ -777,10 +777,9 @@ def studio():
     for xx in (-3.3, -2.4, -1.5):
         cy('standoff', 0.008, 0.04, (xx, Y1 - 0.05, 2.35), metal, rot=(math.pi / 2, 0, 0), verts=8)
 
-    # ---- the desk (desk): two monitors, keyboard, the ARIA pad and its hologram, speakers, odds
+    # ---- the desk (desk): two monitors, keyboard, speakers, odds
     DX0, DX1, DZ = -3.75, -1.25, 0.74
     DY = Y1 - 0.42
-    HOLO = Vector((-3.4, DY + 0.05, DZ + 0.36))
     with group('Thing_desk'):
         bx('desktop', (DX1 - DX0, 0.75, 0.04), ((DX0 + DX1) / 2, DY, DZ - 0.02), '#7a5236', bev=0.012)
         for x in (DX0 + 0.06, DX1 - 0.06):
@@ -820,18 +819,6 @@ def studio():
         torus('hpband', 0.085, 0.01, (-1.45, DY - 0.05, DZ + 0.23), black, rot=(math.pi / 2, 0, math.pi / 2), seg=16, mseg=4)
         for s in (-1, 1):
             cy('hpcup', 0.04, 0.03, (-1.45, DY - 0.05 + s * 0.085, DZ + 0.17), '#3a3a44', rot=(math.pi / 2, 0, 0), verts=14)
-        # ARIA: the pad and the hologram over it
-        cy('holobase', 0.1, 0.035, (HOLO.x, HOLO.y, DZ + 0.018), black2, verts=24, bev=0.006)
-        g = cy('holoring', 0.085, 0.006, (HOLO.x, HOLO.y, DZ + 0.038), cyan, verts=24); B._glow(g, cyan, 12)
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.1, location=HOLO)
-        core = B.finish(bpy.context.active_object, cyan, 'holocore', smooth=0); B._glow(core, cyan, 10)
-        for k, (rx, ry) in enumerate(((70, 0), (60, 55), (110, -40))):
-            t = torus('holoorbit', 0.16 + k * 0.02, 0.004, tuple(HOLO), '#8ff8ff', rot=(math.radians(rx), math.radians(ry), 0), seg=32, mseg=4)
-            B._glow(t, '#8ff8ff', 8)
-        for k in range(6):
-            a = k / 6 * math.tau
-            p = HOLO + Vector((math.cos(a) * 0.22, math.sin(a) * 0.22, math.sin(a * 2) * 0.06))
-            g = ball('holodot', 0.008, tuple(p), cyan); B._glow(g, cyan, 10)
         # PC tower under the desk with a lit edge
         bx('tower', (0.22, 0.46, 0.48), (-1.55, DY + 0.05, 0.25), '#1a1a20', bev=0.01)
         g = bx('towerled', (0.004, 0.42, 0.012), (-1.661, DY + 0.05, 0.47), magenta, bev=0); B._glow(g, magenta, 6)
@@ -1020,7 +1007,6 @@ def studio():
     def lights():
         bx('__ceil', (X1 - X0 + 0.8, Y1 - Y0 + 0.8, 0.05), (0, 0, H + 0.06), wallc, bev=0)
         world_fill('#232842', float(os.environ.get('STUDIO_FILL', '14')))
-        B._light('POINT', '__holo', tuple(HOLO), '#5ff3ff', 30, shadow_soft_size=0.12)
         for mx, col in ((-2.92, '#2f6bff'), (-2.14, '#7a5cff')):
             B._light('AREA', '__mon', (mx, DY + 0.09, DZ + 0.42), col, 14, aim=(0, -1, -0.1), shape='RECTANGLE', size=0.6, size_y=0.34)
         B._light('AREA', '__tv', (X0 + 0.1, SY, SZ), '#7fb0d8', 70, aim=(1, 0, -0.1), shape='RECTANGLE', size=SW, size_y=SH)

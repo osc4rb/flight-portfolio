@@ -167,8 +167,10 @@ section.s{padding:160px 0}
   // hero (first product) and story (second)
   var a = projects[0], b = projects[1];
   $('h-tag').textContent = a.tag; $('h-title').textContent = a.title; $('h-text').textContent = a.text;
-  $('s-tag').textContent = b.tag; $('s-title').textContent = b.title; $('s-text').textContent = b.text;
-  if (b.href) { var l = $('s-link'); l.hidden = false; l.href = '../index.html'; l.textContent = b.title + ' ›'; l.target = '_top' }
+  if (b) {
+    $('s-tag').textContent = b.tag; $('s-title').textContent = b.title; $('s-text').textContent = b.text;
+    if (b.href) { var l = $('s-link'); l.hidden = false; l.href = '../index.html'; l.textContent = b.title + ' ›'; l.target = '_top' }
+  } else $('p1').hidden = true;
 
   // tiles
   $('tl').innerHTML = projects.map(function(p, i){

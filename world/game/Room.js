@@ -47,7 +47,7 @@ const PLACES = {
     garage:  { model: 'place-garage', door: - 1.75, face: 2.3, top: 4.6, body: [ 6.2, 3.95, 4.8 ], centre: [ 0, 1.98, 0 ],
                parts: [ [ [ 0.2, 3.4, 0.2 ], [ - 3.8, 1.7, 2.9 ] ] ] },
     mission: { model: 'place-mission', door: - 1.9, face: 2.2, top: 4.9, body: [ 6.3, 3.4, 4.7 ], centre: [ 0, 1.7, 0 ] },
-    studio:  { model: 'place-studio', door: - 1.55, face: 2.2, top: 5.9, body: [ 5.3, 4.1, 4.7 ], centre: [ 0, 2.05, 0 ] },
+    studio:  { model: 'place-studio', door: - 1.55, face: 2.2, top: 4.9, body: [ 5.3, 4.1, 4.7 ], centre: [ 0, 2.05, 0 ] },
 }
 // what you can use in the room: its nodes, the way the camera looks at it, and how much of it fills the view (m)
 const THINGS = [
@@ -266,7 +266,7 @@ export class Room
         this.collide(obj, P.body, P.centre)
         for(const [ size, centre ] of P.parts || []) this.collide(obj, size, centre)
         this.door({ ...d, lift: 0.6, anchor: leaf ? anchor : null }, obj, [ P.door, P.face ], 1.5, P.top)
-        // what moves: the dish tracks, the props spin, the sock sways, the beacon blinks, the hologram turns
+        // what moves: the dish tracks, the props spin, the sock sways, the beacon blinks
         obj.traverse(c =>
         {
             const n = c.name || ''
@@ -274,7 +274,6 @@ export class Room
             else if(/^Prop/.test(n)) this.anim.push({ obj: c, kind: 'prop', y: c.rotation.y, k: this.anim.length % 2 ? 1 : - 1 })
             else if(n === 'Sock') this.anim.push({ obj: c, kind: 'sock', y: c.rotation.y })
             else if(n === 'GlowBeacon' && c.isMesh) this.anim.push({ obj: c, kind: 'beacon', col: c.material.color.clone() })
-            else if(n === 'GlowHolo' || n === 'GlowHoloRing') this.anim.push({ obj: c, kind: n === 'GlowHolo' ? 'holo' : 'ring', y: c.position.y, q: c.quaternion.clone() })
         })
         this.anim.forEach(a => { a.home = obj })
         return true
@@ -1038,8 +1037,6 @@ export class Room
             else if(a.kind === 'prop') o.rotation.y = a.y + time * 9 * a.k
             else if(a.kind === 'sock') o.rotation.y = a.y + Math.sin(time * 0.7) * 0.3 + Math.sin(time * 2.3) * 0.06
             else if(a.kind === 'beacon') o.material.color.copy(a.col).multiplyScalar(time % 1.6 < 0.18 ? 2.2 : 0.25)
-            else if(a.kind === 'holo') { o.position.y = a.y + Math.sin(time * 1.6) * 0.08; o.rotation.y = time * 0.8 }
-            else if(a.kind === 'ring') { o.position.y = a.y + Math.sin(time * 1.6) * 0.08; o.quaternion.copy(SPIN.setFromAxisAngle(Y, - time * 0.5)).multiply(a.q) }
         }
     }
 

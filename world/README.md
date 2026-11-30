@@ -348,7 +348,7 @@ multiplies it in.
   (`SH_PREVIEW=<dir>` also writes two renders).
 - `place-lab.glb`, `place-garage.glb`, `place-mission.glb`, `place-studio.glb`: the four project buildings (an RF lab
   with a tracking dish and an ADS-B mast, a drone garage with a landing pad and a quadcopter, mission control with
-  screens and a radome, a studio with ARIA's hologram), each with `Panel`, `knob`, `Inside` and `Glow*` parts, by
+  screens and a radome, a studio with a sawtooth roof), each with `Panel`, `knob`, `Inside` and `Glow*` parts, by
   `tools/blender-scripts/bake_places.py`:
   `tools/blender/blender-4.5.17-windows-x64/blender.exe -b --factory-startup -P tools/blender-scripts/bake_places.py -- world/models`
 - `interior-lab.glb` (2.1 MB) and `interior-mission.glb` (2.5 MB), by `tools/blender-scripts/interior_lab_mission.py`;

@@ -10,8 +10,8 @@ Nodes Room.js uses:
   Panel     the door leaf, its origin on the hinge (the left jamb), closed; it swings open about Z (glTF Y), negative
             angles outward. The knob is its child.
   Inside    the dark doorway behind the leaf
-  Glow*     parts drawn unlit and bright (lit windows, screens, the beacon, the hologram)
-  Dish, Prop*, Sock, Holo*, Beacon   small animations (the dish tracks, the props spin, the sock sways, the hologram turns)
+  Glow*     parts drawn unlit and bright (lit windows, screens, the beacon)
+  Dish, Prop*, Sock, Beacon   small animations (the dish tracks, the props spin, the sock sways)
 The sizes Room.js builds colliders from are printed as PLACE lines.
 """
 import bpy, math, os, sys
@@ -246,7 +246,7 @@ def mission():
 
 # ------------------------------------------------------------------------------------------------ the studio (studio)
 def studio():
-    """A dark studio with a glass front and a sawtooth roof; the assistant's hologram turns over the roof."""
+    """A dark studio with a glass front and a sawtooth roof."""
     reset()
     wall, trim, glass = '#2a2d34', '#17191d', '#4fd2e0'
     W, D, H = 5.0, 4.4, 3.0
@@ -267,18 +267,10 @@ def studio():
         box('northlight', (W - 0.1, 0.06, 0.8), (0, y0 + D / 2 - 0.04, H + 0.2 + 0.45), '#7fa6b5', 0)
         for x in (-W / 2 + 0.05, W / 2 - 0.05):                                # the tooth's ends
             slab('toothend', [(x, y0, H + 0.2), (x, y0 + D / 2, H + 0.2), (x, y0 + D / 2, H + 0.2 + 0.9)], 0.1, wall)
-    # the plinth on the roof and the hologram over it
-    cyl('holopost', 0.08, 0.5, (0, -0.3, H + 1.0), trim, verts=12)
-    cyl('holobase', 0.45, 0.16, (0, -0.3, H + 1.25), trim, verts=32)
-    cyl('GlowHolopad', 0.36, 0.02, (0, -0.3, H + 1.34), '#5ff3ff', verts=32, bevel=0)
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.42, location=(0, -0.3, H + 2.05))
-    B.finish(bpy.context.active_object, '#7ff6ff', 'GlowHolo', smooth=0)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.62, minor_radius=0.018, major_segments=48, minor_segments=6, location=(0, -0.3, H + 2.05), rotation=(math.radians(70), 0, 0))
-    B.finish(bpy.context.active_object, '#7ff6ff', 'GlowHoloRing', smooth=1.2)
     box('planter', (1.2, 0.4, 0.4), (1.2, yf - 0.6, 0.2), '#5a5d63', 0.03)
     sphere('shrub', 0.32, (0.9, yf - 0.6, 0.55), '#3f7d2a', (1.4, 0.8, 0.8))
     sphere('shrub', 0.28, (1.5, yf - 0.6, 0.5), '#4a8f32', (1.2, 0.8, 0.8))
-    print('PLACE studio body', W + 0.3, H + 1.1, D + 0.3, 'door x -1.55 front', D / 2, 'top', H + 2.6)
+    print('PLACE studio body', W + 0.3, H + 1.1, D + 0.3, 'door x -1.55 front', D / 2, 'top', H + 1.1)
     bake('studio', 1.2)
 
 
