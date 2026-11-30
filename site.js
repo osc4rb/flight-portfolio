@@ -316,6 +316,9 @@ window.FLIGHT_SITE = {
     // labels of the pages in world/sites/ that are not in home.sections (each page's own furniture)
     sites: {
       research: { ids: [ "NULI", "ADSB", "IRDM", "SUITS", "NCRC", "WRHC", "JSR" ], clock: "UTC" },
+      // in home.sections → building order: each tool's picture (a real screenshot) and its repo for the commit days (tools/commit_days.py)
+      building: { images: [ "img/bullets.jpg", "img/matcher.jpg", "img/cs37.jpg", "../../assets/world-hero-800.webp" ],
+        repos: [ "squad-tools/bullets", "martinson-coaching-match", "squad-tools", "flight-portfolio" ], from: "from:", commits: "commits", commit: "commit" },
     },
     pages: { research: "sites/research.html", building: "sites/building.html", leadership: "sites/leadership.html", honors: "sites/honors.html", life: "sites/outside.html" },
     // the frame a door opens inside the world (Room.js): its button back

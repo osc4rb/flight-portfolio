@@ -104,7 +104,7 @@ a{color:inherit}
   function sv(t, a){ var e = document.createElementNS(NS, t); for(var k in a) e.setAttribute(k, a[k]); return e }
   document.title = sec.title
   $('h1').textContent = sec.title
-  $('who').textContent = (S.pilot && S.pilot.name) || ''
+  $('who').textContent = S.name || ''
   ;(sec.say || []).forEach(function(l, i){ var li = el('li'); li.appendChild(el('b', '', String(i + 1).padStart(2, '0'))); li.appendChild(document.createTextNode(l)); $('say').appendChild(li) })
   function tick(){ var d = new Date(); $('clock').textContent = String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + ':' + String(d.getUTCSeconds()).padStart(2, '0') + ' ' + (L.clock || '') }
   tick(); setInterval(tick, 1000)
