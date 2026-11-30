@@ -192,8 +192,10 @@ kept read-only in `../vendor/folio-2025/` for reference.
     Contact (`contact`). On wide screens the panel docks right and the thing sits in the left half. The computer
     reuses `Desk.js` (`use({ screen, scale, back })`), so the live CV lies on the room's screen.
   - One door per `site.js` → `world.doors` entry, any number. The one without `href` is the cabin. `hangar` keeps its
-    side door on the old hangar's back wall (−18, −89.4). Every other door takes the next `Stage.HIDDEN_SPOTS.doors`
-    spot in site.js order. lab, garage, mission and studio each get a building of their own (`place-*.glb`): its
+    side door on the old hangar's back wall (−18, −89.4). Every other door stands at its own spot, by id, in
+    `Stage.HIDDEN_SPOTS.doors` (`[x, z, yaw]`): the cadet tools (bullets, cs37, matcher, studio) on the ring's four inner
+    corners facing the fountain, the flight work (garage, lab, mission) on the airfield apron facing the apron road, the
+    cabin on the town's north-west corner. Each project gets a building of its own (`place-*.glb`): its
     `Panel` is tinted the door's colour, its `Inside` is renamed `dark`, and its `Glow*` parts are drawn unlit. The
     leaf, knob and `dark` are moved under a `Doorway` anchor on the door axis, which is what Portal.js aims at.
   - Going through a door is `Portal.js` (below); the circle wipe and its big name are gone. Doors open only on foot.
@@ -346,11 +348,13 @@ multiplies it in.
   `Lamps`), Mezzanine, OfficeFront, OfficeDoor (origin at the hinge), Stairs, Platform. Rebuild:
   `blender -b --factory-startup -P tools/blender-scripts/bake_models.py -- world/models starthangar`
   (`SH_PREVIEW=<dir>` also writes two renders).
-- `place-lab.glb`, `place-garage.glb`, `place-mission.glb`, `place-studio.glb`: the four project buildings (an RF lab
-  with a tracking dish and an ADS-B mast, a drone garage with a landing pad and a quadcopter, mission control with
-  screens and a radome, a studio with a sawtooth roof), each with `Panel`, `knob`, `Inside` and `Glow*` parts, by
+- `place-{lab,garage,mission,studio,bullets,matcher,cs37}.glb`: the project buildings (an RF lab with a tracking dish
+  and an ADS-B mast, a drone garage with a landing pad and a quadcopter, mission control with screens and a radome, a
+  studio with a sawtooth roof, a brick records office with a board of pinned cards, two cottages joined by a glass
+  link, a two-storey squadron building with a canopy and a flag), each with `Panel`, `knob`, `Inside` and `Glow*` parts, by
   `tools/blender-scripts/bake_places.py`:
-  `tools/blender/blender-4.5.17-windows-x64/blender.exe -b --factory-startup -P tools/blender-scripts/bake_places.py -- world/models`
+  `tools/blender/blender-4.5.17-windows-x64/blender.exe -b --factory-startup -P tools/blender-scripts/bake_places.py -- tools/models-src [names]`,
+  then `node tools/compress_models.mjs place-<name>`
 - `interior-lab.glb` (2.1 MB) and `interior-mission.glb` (2.5 MB), by `tools/blender-scripts/interior_lab_mission.py`;
   `interior-garage.glb` (1.6 MB) and `interior-studio.glb` (2.2 MB), by `tools/blender-scripts/interior_garage_studio.py`.
   About 8 x 6 m round the origin, floor top at y 0, walls at the back (−z) and left (−x), open toward +x/+z; Cycles

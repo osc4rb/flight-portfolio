@@ -2,10 +2,10 @@
    (ideas, not code; the sign's structure was measured from his page): walk up to a door and a sign slides up with
    "Go in" (E or Enter); Portal.js takes you through it (the camera behind your head, the door swings, white light
    fills the screen, and the place behind it fades in).
-   - every entry of site.js → world.doors is a real object somewhere on the island, found by exploring:
+   - every entry of site.js → world.doors is a real building in its district (Stage.HIDDEN_SPOTS), found by going near:
      the cabin (no href) leads into the room; each project has a building of its own (bake_places.py: the RF lab,
-     the drone garage, mission control, the studio); the other sites get a free-standing doorway in their colour;
-     the hangar's page is the side door on the hangar's back wall
+     the drone garage, mission control and the studio, Falcon Bullets, the matcher and the CS-37 ready room); the
+     hangar's page is the side door on the hangar's back wall
    - the room, our Blender scene far under the island: a fixed orbit camera you can nudge with a drag or the wheel;
      the things you can use glow under the pointer and a click dives the camera into them: the computer (the CV,
      through Desk.js), the board (projects), the shelf (papers), the laptop (what I build), the trophy (honours), the
@@ -33,7 +33,7 @@ const ROOM_BG = [ '#161314', '#0c0b0b' ]                            // the dark 
 const INTERIORS = [ 'lab', 'garage', 'mission', 'studio', 'bullets', 'matcher', 'cs37', 'hangar' ]
 const STEP = 80
 const HOUSE_KEEP = 6                                                  // houses kept built (hidden) after you leave
-const CABIN = { x: HIDDEN_SPOTS.cabin[0], z: HIDDEN_SPOTS.cabin[1], yaw: Math.PI / 4, scale: 1.4 }   // out in the hills, found by exploring
+const CABIN = { x: HIDDEN_SPOTS.cabin[0], z: HIDDEN_SPOTS.cabin[1], yaw: HIDDEN_SPOTS.cabin[2], scale: 1.4 }   // on the town's corner
 const HANGAR_DOOR = HIDDEN_SPOTS.hangarDoor || [ - 18, - 89.4, 0 ]  // the hangar page's side door, on the hangar's back wall
 const DOORWAY = { scale: 1.05, yaw: Math.PI / 4 }
 const YAW = Math.PI / 4                                             // every door faces the play camera's corner
@@ -48,6 +48,12 @@ const PLACES = {
                parts: [ [ [ 0.2, 3.4, 0.2 ], [ - 3.8, 1.7, 2.9 ] ] ] },
     mission: { model: 'place-mission', door: - 1.9, face: 2.2, top: 4.9, body: [ 6.3, 3.4, 4.7 ], centre: [ 0, 1.7, 0 ] },
     studio:  { model: 'place-studio', door: - 1.55, face: 2.2, top: 4.9, body: [ 5.3, 4.1, 4.7 ], centre: [ 0, 2.05, 0 ] },
+    bullets: { model: 'place-bullets', door: - 1.6, face: 2.2, top: 4.0, body: [ 5.9, 3.55, 4.7 ], centre: [ 0, 1.78, 0 ],
+               parts: [ [ [ 0.2, 5.4, 0.2 ], [ 3.5, 2.7, 2.7 ] ], [ [ 0.5, 1.1, 0.45 ], [ - 0.35, 0.55, 2.75 ] ] ] },
+    matcher: { model: 'place-matcher', door: 0, face: 1.7, top: 4.35, body: [ 2.0, 3.0, 3.4 ], centre: [ 0, 1.5, 0 ],
+               parts: [ [ [ 2.9, 4.05, 4.5 ], [ - 2.3, 2.0, 0 ] ], [ [ 2.9, 4.05, 4.5 ], [ 2.3, 2.0, 0 ] ], [ [ 1.3, 0.5, 0.45 ], [ - 2.3, 0.25, 3.2 ] ], [ [ 1.3, 0.5, 0.45 ], [ 2.3, 0.25, 3.2 ] ] ] },
+    cs37:    { model: 'place-cs37', door: 0, face: 2.4, top: 6.5, body: [ 6.9, 6.0, 5.1 ], centre: [ 0, 3.0, 0 ],
+               parts: [ [ [ 0.2, 7.2, 0.2 ], [ 4.2, 3.6, 3.0 ] ], [ [ 0.14, 2.4, 0.14 ], [ - 1.15, 1.4, 3.78 ] ], [ [ 0.14, 2.4, 0.14 ], [ 1.15, 1.4, 3.78 ] ] ] },
 }
 // what you can use in the room: its nodes, the way the camera looks at it, and how much of it fills the view (m)
 const THINGS = [
@@ -179,17 +185,15 @@ export class Room
         this.doors.push(d)
     }
 
-    // site.js order: the cabin (no href), then each door with an href takes the next of Stage.HIDDEN_SPOTS.doors,
-    // except the hangar's, which is on the hangar
+    // the cabin (no href), the hangar's side door, and every other door at its own spot in Stage.HIDDEN_SPOTS.doors
     setDoors(list)
     {
-        let spot = 0
         for(const d of list)
         {
             if(!d.href) { this.setCabin(d); continue }
             if(d.id === 'hangar') { this.setDoorway(d, HANGAR_DOOR[0], HANGAR_DOOR[1], HANGAR_DOOR[2]); continue }
-            const p = HIDDEN_SPOTS.doors[spot++]; if(!p) continue
-            if(!(PLACES[d.id] && this.setPlace(d, p[0], p[1]))) this.setDoorway(d, p[0], p[1], DOORWAY.yaw)
+            const p = HIDDEN_SPOTS.doors[d.id]; if(!p) continue
+            if(!(PLACES[d.id] && this.setPlace(d, p[0], p[1], p[2]))) this.setDoorway(d, p[0], p[1], p[2])
         }
     }
 
@@ -200,8 +204,9 @@ export class Room
         if(!H) return
         const g = this.game
         const P = new THREE.Vector3()
-        // the 35 ring houses, the old runway hangar (its door faces the runway, -z) and the five people's houses
-        const list = [ ...g.stage.houses.slice(0, 35).map((h, i) => [ h, i, false ]), [ g.stage.houses[37], 37, true ], ...g.stage.houses.slice(38, 43).map((h, i) => [ h, 38 + i, false ]) ]
+        // the ring houses, the old runway hangar (its door faces the runway, -z) and the five people's houses
+        const S = g.stage, n = S.ringCount, k = S.hangarIndex
+        const list = [ ...S.houses.slice(0, n).map((h, i) => [ h, i, false ]), [ S.houses[k], k, true ], ...S.houses.slice(k + 1, k + 6).map((h, i) => [ h, k + 1 + i, false ]) ]
         list.forEach(([ h, i, back ]) =>
         {
             if(!h) return
@@ -242,9 +247,9 @@ export class Room
 
     // a project's building: its door leaf in the door's colour, the doorway dark until the light comes, the lit parts
     // drawn unlit (bright enough for the bloom), and its small animations
-    setPlace(d, x, z)
+    setPlace(d, x, z, yaw = YAW)
     {
-        const P = PLACES[d.id], obj = this.put(P.model, x, z, YAW, 1); if(!obj) return false
+        const P = PLACES[d.id], obj = this.put(P.model, x, z, yaw, 1); if(!obj) return false
         this.tint(obj, d.color || '#3d5a73')
         const inside = obj.getObjectByName('Inside'); if(inside) inside.name = 'dark'      // Portal.js hides it while the light pours out
         // the door's own anchor on the doorway's axis: Portal.js aims from it to the front, so the walk, the camera and

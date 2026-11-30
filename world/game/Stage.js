@@ -54,6 +54,9 @@ const MODELS = {
     'place-garage': 'models/place-garage.glb',
     'place-mission': 'models/place-mission.glb',
     'place-studio': 'models/place-studio.glb',
+    'place-bullets': 'models/place-bullets.glb',
+    'place-matcher': 'models/place-matcher.glb',
+    'place-cs37': 'models/place-cs37.glb',
     'interior-lab': 'models/interior-lab.glb',
     'interior-garage': 'models/interior-garage.glb',
     'interior-mission': 'models/interior-mission.glb',
@@ -99,8 +102,21 @@ const FLAT = [
 ]
 export const STATION_SPOTS = [ [ 0, 92 ], [ -96, 34 ], [ 96, 30 ], [ -70, -80 ], [ 82, -60 ] ]   // the fourth stands 35 m from the start disc
 STATION_SPOTS.forEach(([ x, z ]) => FLAT.push({ x, z, w: 13, d: 13 }))
-// the places you find by exploring, out in the hills (Room.js): the cabin, then the three doorways in site.js order
-export const HIDDEN_SPOTS = { cabin: [ - 100, 100 ], doors: [ [ - 132, - 20 ], [ 35, 128 ], [ 128, 40 ], [ 98, 88 ], [ - 105, - 60 ], [ - 50, 110 ], [ 130, - 10 ] ] }
+// the places, in districts (Room.js): [ x, z, yaw ], the door facing along (sin yaw, cos yaw)
+// - the cadet software round the plaza, one on each of the ring's four inner corners, its door toward the fountain
+// - the flight work on the airfield's apron, its doors toward the apron road and the town
+// - the cabin (my room) on the town's north-west corner, facing the plaza
+const towardPlaza = (x, z) => [ x, z, Math.atan2(- x, - z) ]
+export const TOWN_CORNERS = [ [ - 28, - 28 ], [ 28, - 28 ], [ 28, 28 ], [ - 28, 28 ] ]
+export const APRON = { z: - 80, x0: - 62, x1: 72 }          // the apron road along the airfield, north of the places
+export const HIDDEN_SPOTS = {
+    cabin: towardPlaza(- 55, 55),
+    doors: {
+        bullets: towardPlaza(- 28, - 28), cs37: towardPlaza(28, - 28), matcher: towardPlaza(28, 28), studio: towardPlaza(- 28, 28),
+        garage: [ - 50, - 87, 0 ], lab: [ 44, - 87, 0 ], mission: [ 62, - 87, 0 ],
+    },
+}
+FLAT.push({ x: 5, z: - 87, w: 74, d: 9 })                   // the apron
 
 // the hills before any levelling
 function rise(x, z)
@@ -109,14 +125,15 @@ function rise(x, z)
     return (vnoise(x * 0.025, z * 0.025) - 0.5) * 9 + (vnoise(x * 0.07 + 9, z * 0.07) - 0.5) * 2.5 + 2.2
         + smooth(90, 140, r) * smooth(0, 1, vnoise(x * 0.012 + 40, z * 0.012)) * 9     // hills near the edge
 }
-// each hidden place stands on a small level pad at the hill's own height there
-export const PADS = [ HIDDEN_SPOTS.cabin, ...HIDDEN_SPOTS.doors ].map(([ x, z ]) => ({ x, z, w: 8.5, d: 8.5, y: rise(x, z) }))
+// each place stands on a small level pad at the ground's own height there (before any pad)
+const PAD_SPOTS = [ HIDDEN_SPOTS.cabin, ...Object.values(HIDDEN_SPOTS.doors) ]
+export let PADS = []
+PADS = PAD_SPOTS.map(([ x, z ]) => ({ x, z, w: 8.5, d: 8.5, y: height(x, z) }))
 
 export function height(x, z)
 {
     const r = Math.hypot(x, z)
     let h = rise(x, z)
-    for(const f of PADS) { const k = 1 - smooth(0.75, 1.25, Math.max(Math.abs(x - f.x) / f.w, Math.abs(z - f.z) / f.d)); if(k > 0) h += (f.y - h) * k }
     let flat = 0
     for(const f of FLAT) flat = Math.max(flat, 1 - smooth(0.75, 1.25, Math.max(Math.abs(x - f.x) / f.w, Math.abs(z - f.z) / f.d)))
     // the airfield: flat from the runway north past the start disc, the letters and the hangar (fading 26–40 m out),
@@ -129,7 +146,9 @@ export function height(x, z)
     flat = Math.max(flat, west)
     h = h * (1 - flat) + 0.6 * flat
     const rc = coastR(x, z), coast = smooth(rc, rc + 28, r) * (1 - rwX * (1 - smooth(10, 16, Math.abs(dz)))) * (1 - west)   // beach down into the sea; not under the runway's ends
-    return h * (1 - coast) - 4 * coast
+    h = h * (1 - coast) - 4 * coast
+    for(const f of PADS) { const k = 1 - smooth(0.75, 1.25, Math.max(Math.abs(x - f.x) / f.w, Math.abs(z - f.z) / f.d)); if(k > 0) h += (f.y - h) * k }
+    return h
 }
 
 export class Stage
@@ -231,7 +250,7 @@ export class Stage
             const a = points[Math.max(0, k - 1)], b = points[Math.min(points.length - 1, k + 1)], p = points[k]
             const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = - dz / l * width / 2, nz = dx / l * width / 2
             P.push(p[0] + nx, height(p[0] + nx, p[1] + nz) + lift, p[1] + nz, p[0] - nx, height(p[0] - nx, p[1] - nz) + lift, p[1] - nz)
-            if(k) { const o = (k - 1) * 2; I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2) }
+            if(k) { const o = (k - 1) * 2; I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3) }      // wound to face up (it faced down and was culled)
         }
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals()
         const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: - 2 }))
@@ -249,6 +268,7 @@ export class Stage
         // spokes out to the stations and the airstrip
         const spokes = [ [ 0, 40, 0, 84 ], [ - 40, 30, - 88, 34 ], [ 40, 28, 88, 30 ], [ - 40, - 40, - 72, - 52 ], [ 40, - 40, 76, - 54 ], [ 0, - 40, 0, - 100 ] ]
         spokes.forEach(s => this.ribbon(this.path(...s), 6, asphalt))
+        this.ribbon(this.path(APRON.x0, APRON.z, APRON.x1, APRON.z), 6, asphalt)                   // the apron road past the flight places
         // (no centre line: the roads are slab paths now)
         for(let k = 0; k < 0; k++)
         {
@@ -332,10 +352,13 @@ export class Stage
         for(const [ x, z, r ] of spots)
         {
             if(Math.hypot(x, z - 40) < 9 || Math.hypot(x + 40, z - 30) < 9 || Math.hypot(x - 40, z - 28) < 9 || Math.abs(x) < 6 && z < 0) continue
+            if(TOWN_CORNERS.some(([ cx, cz ]) => Math.abs(x - cx) < 1 && Math.abs(z - cz) < 1)) continue      // the four places' lots (Room.js)
             this.place(houses[Math.floor(R() * houses.length)], x, z, { size: 8 + R() * 2.5, by: 'height', rotation: r })      // KayKit blocks: scale by height
         }
+        this.ringCount = this.houses.length                                                        // Room.setHouseDoors: the ring houses come first
         this.place('fountain', 0, 0, { size: 9 })
         this.setStreet(spots)
+        this.hangarIndex = this.houses.length                                                      // the old runway hangar, then the five people's houses
         this.place('garage', - 22, - 96.5, { size: 19.4, rotation: 0 })                           // our hangar with its annex, at 1:1, doors at the runway's edge
         this.place('tents', 24, - 98, { size: 18, collide: false })
     }
@@ -358,7 +381,7 @@ export class Stage
         const spots = []
         for(const [ x, z, r ] of houseSpots)
         {
-            if(R() < 0.25) continue
+            if(R() < 0.25 || TOWN_CORNERS.some(([ cx, cz ]) => Math.abs(x - cx) < 1 && Math.abs(z - cz) < 1)) continue
             const fx = Math.sin(r), fz = Math.cos(r), sx = fz, sz = - fx
             for(const side of [ - 1, 1 ]) spots.push([ x + fx * 5.2 + sx * side * (3 + R()), z + fz * 5.2 + sz * side * (3 + R()), 0.8 + R() * 0.5 ])
         }

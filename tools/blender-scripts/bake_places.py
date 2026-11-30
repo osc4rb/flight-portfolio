@@ -1,4 +1,4 @@
-"""bake_places.py - the four project places out on the island, each with a door that opens (Room.js, Portal.js).
+"""bake_places.py - the project places on the island, each with a door that opens (Room.js, Portal.js).
 
 Run (Blender 4.5 LTS portable, unpacked in tools/blender/):
     tools/blender/blender-4.5.17-windows-x64/blender.exe -b --factory-startup -P tools/blender-scripts/bake_places.py -- world/models [lab garage mission studio]
@@ -274,7 +274,140 @@ def studio():
     bake('studio', 1.2)
 
 
+def flag(x, y, h, color):
+    """A flagpole with its flag (Sock: it sways about the pole)."""
+    rod('pole', (x, y, 0), (x, y, h), 0.045, '#d8d8d8')
+    sphere('finial', 0.07, (x, y, h + 0.04), '#f2c94c')
+    f = box('Sock', (0.95, 0.03, 0.6), (x + 0.5, y, h - 0.4), color, 0.005)
+    bpy.context.scene.cursor.location = (x, y, h - 0.4)
+    bpy.context.view_layer.objects.active = f; f.select_set(True)
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR'); f.select_set(False)
+    bpy.context.scene.cursor.location = (0, 0, 0)
+
+
+def gable(cx, W, D, H, RH, wall, roof, z0=0.2):
+    """A gabled block: walls, the two gable ends and a roof of two planes meeting at the ridge."""
+    box('walls', (W, D, H), (cx, 0, H / 2 + z0), wall, 0.04)
+    L = math.hypot(W / 2, RH) + 0.3
+    for s in (-1, 1):
+        slab('gable', [(cx - W / 2, s * D / 2, H + z0), (cx + W / 2, s * D / 2, H + z0), (cx, s * D / 2, H + z0 + RH)], 0.1, wall)
+        r = box('roof', (L, D + 0.4, 0.1), (cx + s * W / 4, 0, H + z0 + RH / 2 + 0.05), roof, 0.02)
+        r.rotation_euler.y = s * math.atan2(RH, W / 2)
+        B.finish(r, roof)
+    box('ridge', (0.16, D + 0.45, 0.12), (cx, 0, H + z0 + RH + 0.06), roof, 0.02)
+
+
+# ------------------------------------------------------------------------------------------------ Falcon Bullets (bullets)
+def bullets():
+    """A brick records office: a flat roof behind a white cornice, a canopy over the door, a cork board of pinned
+    cards on the front wall (the bullets), a mail drop and a flag."""
+    reset()
+    brick, trim, board = '#a9583f', '#e8e2d4', '#c49a6c'
+    W, D, H = 5.6, 4.4, 3.0
+    box('plinth', (W + 0.3, D + 0.3, 0.2), (0, 0, 0.1), '#8e8a83', 0.03)
+    box('walls', (W, D, H), (0, 0, H / 2 + 0.2), brick, 0.04)
+    for z in (0.75, 1.45, 2.15, 2.85):                                       # brick courses
+        box('course', (W + 0.02, D + 0.02, 0.025), (0, 0, z), '#954a35', 0)
+    box('cornice', (W + 0.26, D + 0.26, 0.3), (0, 0, H + 0.35), trim, 0.03)
+    box('roof', (W - 0.1, D - 0.1, 0.06), (0, 0, H + 0.5), '#6f6c67', 0.01)
+    yf = -D / 2
+    door(-1.6, yf, 1.0, 2.15, trim, '#5fb3cf', z0=0.2)
+    box('canopy', (1.8, 0.95, 0.1), (-1.6, yf - 0.47, 2.78), '#2d3a4f', 0.02)
+    for x in (-2.4, -0.8):
+        rod('bracket', (x, yf, 2.3), (x, yf - 0.85, 2.73), 0.02, '#2d3a4f', 6)
+    # the board: a frame, the cork and four rows of pinned cards
+    box('boardframe', (2.5, 0.1, 1.5), (1.15, yf - 0.03, 1.65), '#5a3b2a', 0.02)
+    box('cork', (2.3, 0.04, 1.3), (1.15, yf - 0.08, 1.65), board, 0)
+    cards = ('#f4f0e6', '#f2c94c', '#bfe4ff', '#f4f0e6', '#e8a0a0')
+    k = 0
+    for r in range(4):
+        for c in range(5):
+            if (r * 5 + c) % 7 == 3:
+                continue
+            x, z = 0.27 + c * 0.44, 1.12 + r * 0.31
+            o = box('card', (0.34, 0.012, 0.22), (x, yf - 0.105, z), cards[k % len(cards)], 0)
+            o.rotation_euler.y = ((k * 37) % 9 - 4) * 0.02
+            B.finish(o, cards[k % len(cards)])
+            k += 1
+    for x in (-W / 2 - 0.03, W / 2 + 0.03):                                   # lit windows on the sides
+        box('winframe', (0.1, 1.3, 0.95), (x, 0.4, 1.75), trim, 0.02)
+        box('GlowWin', (0.04, 1.15, 0.8), (x * 1.008, 0.4, 1.75), '#ffe2a8', 0)
+    box('maildrop', (0.5, 0.42, 0.85), (-0.35, yf - 0.55, 0.43), '#2d4f8a', 0.03)
+    cyl('maildome', 0.25, 0.42, (-0.35, yf - 0.55, 0.86), '#2d4f8a', rot=(math.pi / 2, 0, 0), verts=20)
+    box('mailslot', (0.3, 0.02, 0.05), (-0.35, yf - 0.77, 0.75), '#1d2a40', 0)
+    flag(W / 2 + 0.7, yf - 0.5, 5.4, '#5fb3cf')
+    box('ac', (0.8, 0.5, 0.45), (1.2, 0.9, H + 0.75), '#b9bcc0', 0.03)
+    print('PLACE bullets body', W + 0.3, H + 0.55, D + 0.3, 'door x -1.6 front', D / 2, 'top', H + 1.0)
+    bake('bullets', 1.2)
+
+
+# ------------------------------------------------------------------------------------------------ the coaching matcher (matcher)
+def matcher():
+    """Two gabled cottages, a pair, joined by a glass link with the door in it; a bench in front of each."""
+    reset()
+    D, H, RH, CW, CX = 4.2, 2.6, 1.15, 2.6, 2.3
+    box('plinth', (2 * CX + CW + 0.3, D + 0.3, 0.2), (0, 0, 0.1), '#8e8a83', 0.03)
+    for cx, wall, roof in ((-CX, '#e9e4d8', '#4b5560'), (CX, '#d3e2d6', '#3f5a52')):
+        gable(cx, CW, D, H, RH, wall, roof)
+        box('winframe', (1.0, 0.1, 0.9), (cx, -D / 2 - 0.02, 1.55), '#3a4048', 0.02)
+        box('GlowWin', (0.86, 0.04, 0.76), (cx, -D / 2 - 0.06, 1.55), '#ffe2a8', 0)
+        box('sill', (1.1, 0.16, 0.06), (cx, -D / 2 - 0.1, 1.07), '#3a4048', 0.01)
+        box('bench', (1.3, 0.42, 0.08), (cx, -D / 2 - 1.1, 0.45), '#84543c', 0.02)
+        for dx in (-0.5, 0.5):
+            box('benchleg', (0.08, 0.36, 0.42), (cx + dx, -D / 2 - 1.1, 0.21), '#3a4048', 0.01)
+    # the link: set back 0.4 m, dark frame, lit glass either side of the door and over it
+    LW, LD, LH = 2.0, D - 0.8, 2.75
+    yf = -LD / 2
+    box('link', (LW, LD, LH), (0, 0, LH / 2 + 0.2), '#2f3b3a', 0.02)
+    box('linkroof', (LW + 0.2, LD + 0.2, 0.12), (0, 0, LH + 0.26), '#3a4048', 0.02)
+    door(0, yf, 1.0, 2.15, '#3a4048', '#9fe0b7', z0=0.2)
+    for x in (-0.78, 0.78):
+        box('GlowGlass', (0.3, 0.04, 2.1), (x, yf - 0.03, 1.27), '#cfeee0', 0)
+    box('GlowTransom', (1.9, 0.04, 0.32), (0, yf - 0.03, 2.62), '#cfeee0', 0)
+    print('PLACE matcher body', 2 * CX + CW + 0.3, H + RH + 0.3, D + 0.3, 'door x 0 front', LD / 2, 'top', H + RH + 0.6)
+    bake('matcher', 1.2)
+
+
+# ------------------------------------------------------------------------------------------------ the CS-37 ready room (cs37)
+def cs37():
+    """A two-storey squadron building: tan stucco, a dark band between the floors, a canopy on two posts over the
+    door, a plain sign panel with the squadron's disc, lit windows, and a flag."""
+    reset()
+    wall, band, trim = '#cdb89a', '#6b4f3c', '#3a4048'
+    W, D, H = 6.6, 4.8, 5.4
+    box('plinth', (W + 0.3, D + 0.3, 0.2), (0, 0, 0.1), '#8e8a83', 0.03)
+    box('walls', (W, D, H), (0, 0, H / 2 + 0.2), wall, 0.05)
+    box('band', (W + 0.04, D + 0.04, 0.3), (0, 0, 2.95), band, 0.02)
+    box('parapet', (W + 0.2, D + 0.2, 0.3), (0, 0, H + 0.35), band, 0.03)
+    box('roof', (W - 0.1, D - 0.1, 0.06), (0, 0, H + 0.45), '#6f6c67', 0.01)
+    yf = -D / 2
+    door(0, yf, 1.0, 2.2, trim, '#ef8a6f', z0=0.2)
+    box('canopy', (2.6, 1.5, 0.14), (0, yf - 0.75, 2.62), trim, 0.02)
+    for x in (-1.15, 1.15):
+        rod('post', (x, yf - 1.38, 0.2), (x, yf - 1.38, 2.56), 0.05, trim, 10)
+    box('sign', (2.7, 0.08, 0.62), (0, yf - 0.05, 3.55), '#2d3a4f', 0.02)
+    cyl('emblem', 0.24, 0.04, (-0.95, yf - 0.1, 3.55), '#ef8a6f', rot=(math.pi / 2, 0, 0), verts=28)
+    for k in range(3):                                                        # three stripes beside the disc
+        box('stripe', (1.5 - k * 0.3, 0.02, 0.08), (0.15 - k * 0.15, yf - 0.1, 3.72 - k * 0.17), '#e8e2d4', 0)
+    for x in (-2.35, 2.35):                                                   # ground floor windows
+        box('winframe', (1.3, 0.1, 1.05), (x, yf - 0.02, 1.55), trim, 0.02)
+        box('GlowWin', (1.16, 0.04, 0.9), (x, yf - 0.06, 1.55), '#ffe2a8', 0)
+    for x in (-2.4, 2.4):                                                     # upper floor windows
+        box('winframe', (1.1, 0.1, 1.0), (x, yf - 0.02, 4.35), trim, 0.02)
+        box('GlowWin', (0.96, 0.04, 0.86), (x, yf - 0.06, 4.35), '#ffe2a8', 0)
+    for y in (-1.2, 1.2):                                                     # side windows, both floors
+        for z in (1.55, 4.35):
+            for x in (-W / 2 - 0.03, W / 2 + 0.03):
+                box('winframe', (0.1, 1.1, 0.95), (x, y, z), trim, 0.02)
+                box('GlowWin', (0.04, 0.96, 0.8), (x * 1.006, y, z), '#ffe2a8', 0)
+    box('hvac', (1.2, 0.9, 0.6), (1.6, 0.8, H + 0.8), '#b9bcc0', 0.03)
+    rod('antenna', (-2.2, 1.2, H + 0.5), (-2.2, 1.2, H + 2.4), 0.025, '#2a2d33', 6)
+    sphere('GlowBeacon', 0.06, (-2.2, 1.2, H + 2.45), '#ff3b2f')
+    flag(W / 2 + 0.9, yf - 0.6, 7.2, '#ef8a6f')
+    print('PLACE cs37 body', W + 0.3, H + 0.6, D + 0.3, 'door x 0 front', D / 2, 'top', H + 1.1)
+    bake('cs37', 1.3)
+
 only = sys.argv[sys.argv.index('--') + 2:] if '--' in sys.argv else []
-for fn in (lab, garage, mission, studio):
+for fn in (lab, garage, mission, studio, bullets, matcher, cs37):
     if not only or fn.__name__ in only:
         fn()
