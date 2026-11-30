@@ -335,6 +335,8 @@ window.FLIGHT_SITE = {
           { key: "ADS-B", project: "ADS-B position verification", center: 1090, span: 10, marks: [ 1090 ] },
           { key: "Iridium", project: "Satellite navigation without GPS", center: 1621.25, span: 12, marks: [ 1616, 1626.5 ] },
           { key: "Wi-Fi CSI", bench: "Wi-Fi CSI Sensing on ESP32", center: 2441.75, span: 100, marks: [ 2400, 2483.5 ] } ] },
+      // mission control as the Apollo DSKY (its own panel words) beside a flight plan page
+      mission: { dsky: { prog: "Prog", verb: "Verb", noun: "Noun", comp: "Comp acty", keys: [ "Verb", "Noun", "Clr", "Pro", "Key rel", "Entr", "Rset" ] } },
       // honours drawn as odds (Isotype): of = how many entered, in = how many got it, or pct = the top share; all from the items' own text
       honors: { oneIn: "1 in", top: "Top", odds: [
         { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336 },

@@ -2,135 +2,127 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mission control</title>
+<!-- Sources: the Apollo DSKY (display and keyboard: the grey case, the electroluminescent green seven-segment PROG,
+     VERB and NOUN pairs and three five-digit registers, the 19 square keys) and the Apollo flight plan pages (a time
+     column on the left, ruled rows of activities, typewriter caps). PROG picks an item: its year in R1, its month in R2
+     when the item names one. Words: site.js → world.sites.mission, world.destinations.mission, home.sections,
+     home.projects. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Inter:wght@500;700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-html{background:#fff}
-body{margin:0;background:#fff;color:#000;font:16px/normal "Times New Roman",Tinos,serif;overflow-x:hidden}
-a{color:#4040b0}a:visited{color:#805050}
-div{padding-top:5px;padding-bottom:5px;color:#000}
-div:not([class]){text-indent:-70px;padding-left:70px}
-.unindented{padding-left:0;text-indent:0}
-.cc{color:#802080;text-indent:-70px;padding-left:70px}
-.comment{font-style:italic;padding-left:70px;color:#000080}
-.comment::before{content:"["}.comment::after{content:"]"}
-.fd{color:#f00;text-indent:-70px;padding-left:70px}
-.onboard{text-indent:-70px;padding-left:70px;color:#800000}
-.monosp{font-family:"Courier Prime",monospace}
-.wrap{padding:0 16px}
-.sec{padding:0;margin-top:18px;border-top:6px solid #fc3d21;text-indent:0!important}.sec .num{display:inline-block;font:700 13px/1 Inter,Helvetica,Arial,sans-serif;color:#fc3d21;padding-top:6px}
-.logo{text-align:center;padding:24px 0 0;font:700 28px/1 Inter,Helvetica,Arial,sans-serif;letter-spacing:-.5px}
-.logo span{display:inline-block;border-top:6px solid #fc3d21;padding-top:10px}
-.nav{margin:0 auto;width:80%;padding-top:20px;border-collapse:collapse}
-.nav td{padding:4px 8px;vertical-align:top;font-size:16px}
-.nav td.r{text-align:right}
-h1{font-size:2em;margin:.67em 0;font-weight:700}
-h2{font-size:1.5em;margin:.83em 0;font-weight:700}
-h3{font-size:1.17em;margin:1em 0}
-h5{font-size:.83em;margin:1.67em 0}
-h1.t,h3.t{text-align:center}
-h1.t,h2.t{font-family:Inter,Helvetica,Arial,sans-serif}
-h1.t{color:#0b3d91}
-hr{border:0;border-top:1px solid #000;margin:8px 0}
-ul{list-style:none;padding-left:40px;margin:1em 0}
-ul li{padding:2px 0}
-table.idx{width:80%;border:1px solid #111;border-collapse:collapse;margin:8px 0}
-table.idx td{border:1px solid #111;text-align:center;padding:0}
-table.idx td:first-child{width:70%}
-table.idx td:last-child{width:30%}
-.idxt{font-weight:700;padding-left:0;text-indent:0}
-.pt{padding-left:0;text-indent:0}
-.bot{margin-top:24px}
-@media(max-width:600px){
-div:not([class]),.cc,.fd,.onboard{text-indent:-56px;padding-left:56px}
-.comment{padding-left:56px}
-.nav,table.idx{width:100%}
-ul{padding-left:16px}
-h1{font-size:1.6em}
-}
+*,*::before,*::after{box-sizing:border-box}
+html{background:#06142f;-webkit-text-size-adjust:100%}
+body{margin:0;color:#f2f5fb;font:16px/1.5 "Courier Prime",monospace;overflow-x:hidden;min-width:320px}
+.wrap{max-width:1240px;margin:0 auto;padding:40px 20px 120px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:40px;align-items:start}
+h1{grid-column:1/-1;margin:0;font:700 clamp(44px,7vw,96px)/.9 "Archivo Narrow",sans-serif;letter-spacing:-.01em;text-transform:uppercase}
+h1 span{display:block;font:500 16px/1 "Archivo Narrow",sans-serif;letter-spacing:.24em;color:#9fb0d0;margin-top:14px}
+/* ---------------------------------------------------------------- the DSKY */
+.dsky{position:sticky;top:20px;background:linear-gradient(180deg,#9a9c98,#7f817d);border-radius:6px;padding:16px;box-shadow:0 24px 50px rgba(0,0,0,.6),inset 0 1px 0 #c3c5c0}
+.dsky .disp{background:#1b1c1b;border-radius:3px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;box-shadow:inset 0 2px 8px rgba(0,0,0,.8)}
+.lit{font:700 11px/1 "Archivo Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;border-radius:2px;padding:6px 4px;color:#1b1c1b;background:#3e5a2d}
+.lit.on{background:#7cf36a;box-shadow:0 0 10px rgba(124,243,106,.7)}
+.cell .lab{font:700 11px/1 "Archivo Narrow",sans-serif;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:#1b1c1b;background:#7cf36a;border-radius:2px;padding:4px;margin-bottom:4px}
+.seg{display:block;height:54px;width:auto;margin:0 auto}
+.reg .seg{height:46px;margin:0 0 0 auto}
+.lit{align-self:start}
+.seg .on{fill:#7cf36a;filter:drop-shadow(0 0 3px rgba(124,243,106,.8))}
+.seg .off{fill:#232823}
+.reg{grid-column:1/-1;border-top:3px solid #7cf36a;padding-top:6px}
+.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.keys button{all:unset;cursor:pointer;aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(180deg,#3a3b3a,#232423);color:#f2f5fb;border-radius:3px;
+  font:700 12px/1.05 "Archivo Narrow",sans-serif;text-transform:uppercase;text-align:center;letter-spacing:.04em;box-shadow:0 3px 0 #111,0 4px 6px rgba(0,0,0,.5)}
+.keys button:active{transform:translateY(2px);box-shadow:0 1px 0 #111}
+.keys button:focus-visible{outline:2px solid #7cf36a}
+.keys button.n{font-size:20px}
+/* ---------------------------------------------------------------- the flight plan */
+.plan{background:#f4f1e8;color:#161616;padding:26px 26px 30px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.plan .hd{display:flex;justify-content:space-between;border-bottom:3px solid #161616;padding-bottom:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr);border-bottom:1px solid #a9a496;cursor:pointer;transition:background .2s}
+.row>div{padding:12px 12px 14px}
+.row .t{border-right:2px solid #161616;font-weight:700;text-transform:uppercase;font-size:14px;letter-spacing:.04em}
+.row .p{font-size:13px;color:#555;font-weight:700}
+.row h2{margin:0 0 6px;font:700 17px/1.3 "Courier Prime",monospace;text-transform:uppercase}
+.row p{margin:0;font-size:15px;line-height:1.5}
+.row.on{background:#e8f6d8}
+.row.on .t{color:#1b6d12}
+.row a{color:#0b3d91}
+.proj{margin-top:26px;border:2px solid #161616;padding:14px 16px}
+.proj b{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin-bottom:6px;color:#fc3d21}
+.proj h3{margin:0 0 6px;font:700 20px/1.2 "Courier Prime",monospace}
+.proj p{margin:0}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:26px;padding-top:24px}.dsky{position:static;max-width:440px}.row{grid-template-columns:96px minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div class="wrap">
+  <h1 id="h1"></h1>
+  <div class="dsky"><div class="disp" id="disp"></div><div class="keys" id="keys"></div></div>
+  <div class="plan"><div class="hd"><span id="hd"></span><span id="who"></span></div><div id="rows"></div><div id="proj"></div></div>
+</div>
 <script src="../../site.js"></script>
 <script>
 (function(){
-var S=window.FLIGHT_SITE||{},H=S.home||{},W=S.world||{},D=(W.destinations||{}).mission||{};
-var app=document.getElementById('app');
-if(D.title)document.title=D.title;
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-var all=[];(H.sections||[]).forEach(function(s){(s.items||[]).forEach(function(i){all.push(i)})});
-function item(lead){return all.filter(function(i){return i.lead===lead})[0]}
-var proj=(H.projects||[]).filter(function(p){return p.title===(D.projects||[])[0]})[0]||{};
-var leads=["NASA SUITS, team."].concat(D.record||[]);
-var recs=leads.map(item).filter(Boolean);
-var cls=["","cc","onboard"];
-var pages=[
- {id:"project",title:proj.title,sub:proj.tag},
- {id:"record",title:"Record",sub:"Index to events"}
-];
-function hash(){var h=location.hash.slice(1);return h==='index'?h:(h==='record'?h:'project')}
-function link(text,href,click){var a=el('a',null,text);a.href=href;if(click)a.onclick=click;return a}
-function navTable(i){
- var t=el('table','nav'),r=t.insertRow(),a=r.insertCell(),b=r.insertCell();
- a.appendChild(link('Contents','#index'));
- b.className='r';
- var n=pages[i+1],p=pages[i-1];
- if(p){b.appendChild(link('Previous: '+p.title,'#'+p.id));}
- if(n){if(p)b.appendChild(document.createTextNode(' | '));b.appendChild(link('Next: '+n.title,'#'+n.id));}
- if(!n&&!p){}
- return t}
-function speaker(l){return l.replace(/\.$/,'')+':'}
-function entry(it,i,n){
- var w=el('div','sec');w.appendChild(el('span','num','1.'+n));
- var d=el('div',cls[i%cls.length]);
- d.id='e'+i;
- d.appendChild(el('b',null,it.when+' '+speaker(it.lead)));
- d.appendChild(document.createTextNode(' '+it.text));
- var f=document.createDocumentFragment();f.appendChild(w);f.appendChild(d);return f}
-function indexTable(list,pre){
- app.appendChild(el('div','unindented idxt','Index to events'));
- var t=el('table','idx');
- list.forEach(function(it,k){var r=t.insertRow();r.insertCell().textContent=speaker(it.lead).replace(/:$/,'');var c=r.insertCell();
-  c.appendChild(link(it.when,'#'+pre,function(e){e.preventDefault();document.getElementById('e'+k).scrollIntoView()}))});
- app.appendChild(t)}
-function render(){
- var h=hash();app.textContent='';
- if(h==='project'||h==='record'){
-  var i=h==='project'?0:1;
-  app.appendChild(navTable(i));
-  app.appendChild(el('h1','t',D.title));
-  app.appendChild(el('h2',null,'Day '+(i+1)+': '+pages[i].title));
-  var list;
-  if(h==='project'){
-   list=[{when:(recs[0]||{}).when||'',lead:proj.title||'',text:proj.text||''}];
-  }else list=recs;
-  indexTable(list,h);
-  list.forEach(function(it,k){app.appendChild(entry(it,k,k+1))});
-  if(h==='project')(D.links||[]).forEach(function(l){var c=el('div','comment');var a=link(l.label,l.href);a.target='_blank';a.rel='noopener';c.appendChild(a);app.appendChild(c)});
-  var bot=el('div','bot unindented');bot.appendChild(navTable(i));app.appendChild(bot);
- }else{
-  app.appendChild(el('h1','t',D.title));
-  app.appendChild(el('hr'));
-  app.appendChild(el('h5',null,'Project'));
-  var u=el('ul');var li=el('li');li.appendChild(link('Day 1: '+(proj.title||''),'#project'));u.appendChild(li);app.appendChild(u);
-  app.appendChild(el('h5',null,'Record'));
-  var u2=el('ul');var l2=el('li');l2.appendChild(link('Day 2: '+recs.map(function(r){return speaker(r.lead).replace(/:$/,'')}).join(' '),'#record'));u2.appendChild(l2);
-  recs.forEach(function(it,k){var l=el('li');l.appendChild(link(speaker(it.lead).replace(/:$/,'')+' ('+it.when+')','#record'));u2.appendChild(l)});
-  app.appendChild(u2);
-  app.appendChild(el('h5',null,'Links'));
-  var u3=el('ul');(D.links||[]).forEach(function(x){var l=el('li');var a=link(x.label,x.href);a.target='_blank';a.rel='noopener';l.appendChild(a);u3.appendChild(l)});app.appendChild(u3);
-  app.appendChild(el('hr'));
- }
- window.scrollTo(0,0);
-}
-window.addEventListener('hashchange',render);
-render();
-})();
+  var S = window.FLIGHT_SITE || {}, W = S.world || {}, K = ((W.sites || {}).mission || {}).dsky || {}, D = (W.destinations || {}).mission || {}
+  var $ = function(i){ return document.getElementById(i) }, NS = 'http://www.w3.org/2000/svg'
+  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
+  document.title = D.title || ''; $('h1').textContent = D.title || ''; $('who').textContent = S.name || ''; $('hd').textContent = D.title || ''
+  // the record: NASA SUITS first (the project), then the destination's record, as site.js items
+  var all = []; ((S.home || {}).sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ all.push(i) }) })
+  var leads = [ 'NASA SUITS, team.' ].concat(D.record || []), items = leads.map(function(l){ return all.filter(function(i){ return i.lead === l })[0] }).filter(Boolean)
+  var proj = ((S.home || {}).projects || []).filter(function(p){ return (D.projects || []).indexOf(p.title) > - 1 })
+
+  // seven segments: a b c d e f g
+  var SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', '+': 'g', ' ': '' }
+  var P = { a: 'M6 2h20l-4 4H10z', b: 'M27 3v20l-4-3V7z', c: 'M27 25v20l-4-4V28z', d: 'M6 46h20l-4-4H10z', e: 'M5 25v20l4-4V28z', f: 'M5 3v20l4-3V7z', g: 'M7 24l3-3h12l3 3-3 3H10z' }
+  function digits(str, n){
+    var s = String(str).padStart(n, ' ').slice(- n), svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'seg'); svg.setAttribute('viewBox', '0 0 ' + (n * 34) + ' 48')
+    for(var i = 0; i < n; i++){ var on = SEG[s[i]] || ''; for(var k in P){ var p = document.createElementNS(NS, 'path'); p.setAttribute('d', P[k]); p.setAttribute('transform', 'translate(' + (i * 34) + ',0)'); p.setAttribute('class', on.indexOf(k) > - 1 ? 'on' : 'off'); svg.appendChild(p) } }
+    if(s[0] === '+'){ var v = document.createElementNS(NS, 'path'); v.setAttribute('d', 'M13 12h6v24h-6z'); v.setAttribute('class', 'on'); svg.appendChild(v) }
+    return svg
+  }
+  var disp = $('disp'), comp = el('div', 'lit', K.comp)
+  function cell(label, val, n){ var c = el('div', 'cell'); c.appendChild(el('div', 'lab', label)); c.appendChild(digits(val, n)); return c }
+  var MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+  var prog = 1, verb = '06', noun = '01', typed = null, mode = null
+  function draw(){
+    disp.innerHTML = ''
+    var it = items[prog - 1] || {}, w = it.when || '', y = (w.match(/\d{4}/) || [ '' ])[0], m = w.match(/\b([A-Z][a-z]{2})\b/), mo = m ? MON.indexOf(m[1]) + 1 : 0
+    disp.appendChild(comp); disp.appendChild(cell(K.prog, String(prog).padStart(2, '0'), 2))
+    disp.appendChild(cell(K.verb, typed !== null && mode === 'v' ? typed : verb, 2)); disp.appendChild(cell(K.noun, typed !== null && mode === 'n' ? typed : noun, 2))
+    ;[ y ? '+' + y : '', mo ? '+' + String(mo).padStart(4, '0') : '', '' ].forEach(function(v){ var r = el('div', 'reg'); r.appendChild(digits(v, 5)); disp.appendChild(r) })
+    rows.forEach(function(r, i){ r.classList.toggle('on', i === prog - 1) })
+  }
+  // the keys: a digit after PRO, or PRO alone, picks the next program; VERB and NOUN take two digits then ENTR
+  var KEYS = [ K.keys[0], '+', '7', '8', '9', K.keys[2], K.keys[3], K.keys[1], '-', '4', '5', '6', K.keys[4], K.keys[5], '', '0', '1', '2', '3', K.keys[6], '' ]
+  KEYS.forEach(function(k){
+    var b = el('button', /^\d$/.test(k) ? 'n' : '', k); b.type = 'button'; if(!k){ b.style.visibility = 'hidden'; b.tabIndex = - 1 }
+    b.addEventListener('click', function(){ key(k) }); $('keys').appendChild(b)
+  })
+  function key(k){
+    comp.classList.add('on'); setTimeout(function(){ comp.classList.remove('on') }, 180)
+    if(k === K.keys[0]){ mode = 'v'; typed = '' } else if(k === K.keys[1]){ mode = 'n'; typed = '' }
+    else if(/^\d$/.test(k)){
+      if(mode){ typed = (typed + k).slice(- 2) } else { var n = + k; if(n >= 1 && n <= items.length) prog = n }
+    }
+    else if(k === K.keys[5]){ if(mode === 'v' && typed) verb = typed.padStart(2, '0'); if(mode === 'n' && typed) noun = typed.padStart(2, '0'); mode = null; typed = null }
+    else if(k === K.keys[3]){ prog = prog % items.length + 1 }
+    else if(k === K.keys[2] || k === K.keys[6]){ mode = null; typed = null; if(k === K.keys[6]){ verb = '06'; noun = '01' } }
+    draw(); if(rows[prog - 1]) rows[prog - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+
+  // the flight plan: one row per item, the time on the left
+  var rows = items.map(function(it, i){
+    var r = el('div', 'row'), t = el('div', 't', it.when); t.appendChild(el('div', 'p', K.prog + ' ' + String(i + 1).padStart(2, '0'))); r.appendChild(t)
+    var b = el('div'); b.appendChild(el('h2', '', it.lead.replace(/\.$/, ''))); b.appendChild(el('p', '', it.text)); r.appendChild(b)
+    r.addEventListener('click', function(){ prog = i + 1; draw() }); $('rows').appendChild(r); return r
+  })
+  proj.forEach(function(p){ var c = el('div', 'proj'); c.appendChild(el('b', '', p.tag)); c.appendChild(el('h3', '', p.title)); c.appendChild(el('p', '', p.text)); (D.links || []).forEach(function(l){ var a = el('a', '', l.label); a.href = l.href; a.target = '_blank'; a.rel = 'noopener'; var q = el('p'); q.style.marginTop = '8px'; q.appendChild(a); c.appendChild(q) }); $('proj').appendChild(c) })
+  draw()
+  window.scrollTo(0, 0)
+})()
 </script>
 <script src="orb.js" defer></script>
 </body>
