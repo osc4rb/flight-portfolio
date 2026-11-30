@@ -6,160 +6,130 @@
 <title>Mission control</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Inter:wght@400;700&family=Public+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Inter:wght@500;700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html{background:#000;scroll-behavior:smooth}
-body{margin:0;background:#fff;color:#1b1b1b;font-family:"Public Sans",sans-serif;font-size:16px;line-height:1.65;overflow-x:hidden}
-h1,h2,h3,a,button{font-family:Inter,sans-serif}
-h1,h2,h3,p{margin:0}
-a{color:inherit;text-decoration:none}
-.label{font-family:"DM Mono",monospace;font-weight:400;font-size:.7rem;line-height:1em;letter-spacing:3.5px;text-transform:uppercase}
-.wrap{max-width:85rem;margin:0 auto}
-:focus-visible{outline:.25rem solid #2491ff}
-
-/* header */
-.top{background:#000;color:#fff;height:87px;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
-.top .site{font:700 17.6px/1 Inter,sans-serif;padding:16px 0}
-.top .where{font:400 16px/1.4 Inter,sans-serif;color:#b9b9bb}
-@media(max-width:1023px){.top{height:84px}}
-
-/* secondary nav */
-.sec{background:#fff;border-bottom:1px solid #d1d1d1;min-height:47px;display:flex;justify-content:center;flex-wrap:wrap}
-.sec a{font:700 14px/1 Inter,sans-serif;color:#2e2e32;padding:16px;display:block}
-.sec a.cur{box-shadow:inset 0 -2px #1b1b1b;color:#000}
-.sec a:hover{color:#000}
-
-/* hero */
-.hero{padding:80px 24px 32px}
-.hero .wrap{max-width:1360px;display:flex;flex-wrap:wrap;align-items:flex-end;padding:0 8px}
-.hero .l{width:100%}
-.hero .r{width:100%;margin-top:32px}
-@media(min-width:1024px){.hero .l{width:50%}.hero .r{width:50%;padding-left:5rem;margin-top:0}}
-@media(max-width:800px){.hero{padding-top:100px}}
-.hero h1{font-weight:700;font-size:5rem;line-height:.95;color:#1b1b1b;margin:53.6px 0}
-.tag{display:flex;align-items:center;color:#1b1b1b}
-.tag i{width:9px;height:9px;border-radius:50%;background:#b9b9bb;margin-right:10px;display:block}
-.hero .lede{font-size:1.1rem;line-height:1.65em;margin:17.6px 0}
-.facts{display:grid;grid-template-columns:1fr 1fr;row-gap:32px;column-gap:8px}
-.fact{border-top:1px solid #d1d1d1;padding-top:16px;margin-right:8px}
-.fact .label{color:#717173;margin-bottom:8px}
-.fact b{display:block;font:700 17.6px/17.6px Inter,sans-serif}
-@media(min-width:1024px){.facts{column-gap:0}.fact{margin-right:40px}}
-@media(max-width:992px){.hero h1{font-size:5rem}}
-@media(max-width:576px){.hero h1{font-size:3rem;line-height:45.6px}.fact b{font-size:16px;line-height:1.1}.hero .lede{font-size:1rem}}
-
-/* media block */
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;font-weight:700;font-size:1.4rem;line-height:1em;color:#000;transition:all .2s ease;cursor:pointer;background:none;border:0;padding:0}
-.btn.sm{font-size:1rem}
-.btn span{margin-right:.4em}
-.btn svg{width:1.2rem;height:1.2rem;flex:none}
-.btn circle{fill:#f64137;transition:all .2s ease}
-.btn:hover{color:#2e2e32}
-.btn:hover circle{fill:#b60109}
-.btn.on-dark{color:#fff}
-.btn.on-dark:hover{color:#d1d1d1}
-
-/* tabs */
-.tabsec{padding:48px 24px}
-.tabsec .in{max-width:85rem;margin:0 auto;padding:0 32px}
-.tablist{display:flex;flex-wrap:wrap;list-style:none;margin:0 0 -2px;padding:0;border-bottom:1px solid #b9b9bb}
-.tablist li{margin-right:40px}
-.tablist button{font:700 18px/1em Inter,sans-serif;color:#000;background:none;border:0;border-bottom:4px solid transparent;padding:10px 0;cursor:pointer}
-.tablist button.on{border-bottom-color:#000}
-@media(max-width:800px){.tablist li{margin-right:20px}}
-.panels{margin-top:48px}
-.panel{display:none}
-.panel.on{display:block}
-.panel .tx{padding-bottom:32px}
-.panel h2{font-size:1.813rem;line-height:1.05;font-weight:700;margin-bottom:16px}
-.panel p{margin-bottom:24px}
-@media(min-width:1024px){.panel.on{display:flex}.panel .tx{max-width:48rem;padding-right:40px}}
-@media(max-width:992px){.panel h2{font-size:1.375rem}}
-@media(max-width:576px){.tabsec{padding:48px 24px}.tabsec .in{padding:0}.panel p{font-size:.9rem}}
-
-/* callout */
-.callout{background:#000;color:#fff;min-height:55rem;display:flex;position:relative;background-image:linear-gradient(65.99deg,#000 0,#17171b 99.04%)}
-.callout .fg{padding:72px 24px;max-width:75rem;margin:auto auto 0 0;width:100%}
-.callout .fg>div{width:50%}
-.callout h2{font-size:3rem;line-height:1;font-weight:700;margin:39.84px 0}
-.callout h2{margin-bottom:32px}
-.callout .label{color:#b9b9bb}
-@media(max-width:1023px){.callout .fg>div{width:100%}.callout{min-height:0}.callout .fg{padding:72px 24px}}
-
-/* content list */
-.list{padding:56px 24px}
-.list .in{max-width:1400px;margin:0 auto}
-.list h2{font-size:2.5rem;line-height:1;font-weight:700;margin-bottom:24px}
-@media(max-width:576px){.list{padding:40px 24px}.list h2{font-size:1.5rem}}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
-@media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:800px){.grid{grid-template-columns:1fr}}
-.card h3{font-size:1.375rem;line-height:1.05;font-weight:700;color:#000;margin-bottom:.5rem}
-.card .label{display:block;margin-bottom:8px}
-.card .when{color:#1b1b1b}
-.card .ty{color:#58585b}
-.card p{font-size:.875rem;color:#2e2e32}
-@media(max-width:1023px){.card h3{font-size:1.125rem}}
-
-/* footer */
-footer{background:#000;color:#fff;padding:56px 24px}
-footer .in{max-width:1400px;margin:0 auto}
-footer h3{font-size:1.375rem;line-height:1.25;font-weight:700}
-footer p{font-size:.875rem;line-height:1.65;color:#b9b9bb;max-width:22rem;margin:8px 0 16px}
-footer .btn{color:#fff}
-footer .sub{border-top:1px solid #58585b;margin-top:24px;padding-top:24px}
-footer .sub a{color:#b9b9bb;font-size:.9rem;padding:.5rem .75rem .5rem 0;display:inline-block}
-footer .sub a:hover{text-decoration:underline dashed;text-underline-offset:.3em}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font:16px/normal "Times New Roman",Tinos,serif;overflow-x:hidden}
+a{color:#4040b0}a:visited{color:#805050}
+div{padding-top:5px;padding-bottom:5px;color:#000}
+div:not([class]){text-indent:-70px;padding-left:70px}
+.unindented{padding-left:0;text-indent:0}
+.cc{color:#802080;text-indent:-70px;padding-left:70px}
+.comment{font-style:italic;padding-left:70px;color:#000080}
+.comment::before{content:"["}.comment::after{content:"]"}
+.fd{color:#f00;text-indent:-70px;padding-left:70px}
+.onboard{text-indent:-70px;padding-left:70px;color:#800000}
+.monosp{font-family:"Courier Prime",monospace}
+.wrap{padding:0 16px}
+.sec{padding:0;margin-top:18px;border-top:6px solid #fc3d21;text-indent:0!important}.sec .num{display:inline-block;font:700 13px/1 Inter,Helvetica,Arial,sans-serif;color:#fc3d21;padding-top:6px}
+.logo{text-align:center;padding:24px 0 0;font:700 28px/1 Inter,Helvetica,Arial,sans-serif;letter-spacing:-.5px}
+.logo span{display:inline-block;border-top:6px solid #fc3d21;padding-top:10px}
+.nav{margin:0 auto;width:80%;padding-top:20px;border-collapse:collapse}
+.nav td{padding:4px 8px;vertical-align:top;font-size:16px}
+.nav td.r{text-align:right}
+h1{font-size:2em;margin:.67em 0;font-weight:700}
+h2{font-size:1.5em;margin:.83em 0;font-weight:700}
+h3{font-size:1.17em;margin:1em 0}
+h5{font-size:.83em;margin:1.67em 0}
+h1.t,h3.t{text-align:center}
+h1.t,h2.t{font-family:Inter,Helvetica,Arial,sans-serif}
+h1.t{color:#0b3d91}
+hr{border:0;border-top:1px solid #000;margin:8px 0}
+ul{list-style:none;padding-left:40px;margin:1em 0}
+ul li{padding:2px 0}
+table.idx{width:80%;border:1px solid #111;border-collapse:collapse;margin:8px 0}
+table.idx td{border:1px solid #111;text-align:center;padding:0}
+table.idx td:first-child{width:70%}
+table.idx td:last-child{width:30%}
+.idxt{font-weight:700;padding-left:0;text-indent:0}
+.pt{padding-left:0;text-indent:0}
+.bot{margin-top:24px}
+@media(max-width:600px){
+div:not([class]),.cc,.fd,.onboard{text-indent:-56px;padding-left:56px}
+.comment{padding-left:56px}
+.nav,table.idx{width:100%}
+ul{padding-left:16px}
+h1{font-size:1.6em}
+}
 </style>
 </head>
 <body>
-<header class="top"><a class="site" id="site" href="#">Oscar Basaula</a><span class="where" id="where"></span></header>
-<nav class="sec" id="sec"></nav>
-<main id="main"></main>
-<footer><div class="in"><h3 id="fname"></h3><div id="flinks" class="sub"></div></div></footer>
+<div class="wrap" id="app"></div>
 <script src="../../site.js"></script>
 <script>
 (function(){
 var S=window.FLIGHT_SITE||{},H=S.home||{},W=S.world||{},D=(W.destinations||{}).mission||{};
-var ARROW='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><path d="M9 16h12M16 10l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.4"/></svg>';
-var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var app=document.getElementById('app');
+if(D.title)document.title=D.title;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var all=[];(H.sections||[]).forEach(function(s){(s.items||[]).forEach(function(i){all.push(i)})});
-var find=function(l){return all.filter(function(i){return i.lead===l})[0]};
+function item(lead){return all.filter(function(i){return i.lead===lead})[0]}
 var proj=(H.projects||[]).filter(function(p){return p.title===(D.projects||[])[0]})[0]||{};
-var recs=["NASA SUITS, team."].concat(D.record||[]).map(function(l){return find(l)}).filter(Boolean);
-var ptext=(H.projects||[]).filter(function(p){return p.title===(D.projects||[])[0]}).map(function(p){return p.text})[0];
-recs=recs.filter(function(r){return r.text!==ptext});   // the SUITS item repeats the hero word for word
-var link=(D.links||[])[0];
-var title=D.title||"";
-document.title=title;
-document.getElementById("where").textContent=title;
-document.getElementById("fname").textContent="Oscar Basaula";
-var m=(proj.text||"").match(/testing at ([^.]*?)(?:\.|$)/i);
-var test=m?m[1].replace(/^(NASA Johnson), (spring 2027)$/,"$1, $2"):"";
-var suits=find("NASA SUITS, team.")||{};
-var facts=[["Challenge","NASA SUITS"],["Team",proj.tag&&/team/.test(proj.tag)?"Team":""],["Year",suits.when||""],["Testing",test.replace(/^./,function(c){return c.toUpperCase()})]].filter(function(f){return f[1]});
-var status=/submitted/i.test(proj.text||"")?"Proposal submitted":"";
-if(status)facts.splice(1,0,["Status",status]);
-facts=facts.filter(function(f){return f[0]!=="Team"}).slice(0,4);
-var lede=(proj.text||"").replace(/;.*$/,"").replace(/\.$/,"")+".";
-var h='';
-h+='<section class="hero"><div class="wrap"><div class="l"><h1>'+esc(proj.title||title)+'</h1>'+(proj.tag?'<p class="label tag"><i></i>'+esc(proj.tag)+'</p>':'')+'<p class="lede">'+esc(proj.text||"")+'</p></div>';
-h+='<div class="r"><div class="facts">'+facts.map(function(f){return '<div class="fact"><p class="label">'+esc(f[0])+'</p><b>'+esc(f[1])+'</b></div>'}).join("")+'</div></div></div></section>';
-h+='<section class="tabsec"><div class="in"><ul class="tablist" role="tablist">'+recs.map(function(r,i){return '<li><button role="tab" id="t'+i+'" aria-controls="p'+i+'" aria-selected="'+(i===0)+'" class="'+(i===0?'on':'')+'">'+esc(r.lead.replace(/\.$/,"").replace(/, team$/,""))+'</button></li>'}).join("")+'</ul><div class="panels">'+recs.map(function(r,i){
-  var lk=(i===0&&link)?'<a class="btn sm" href="'+esc(link.href)+'" target="_blank" rel="noopener"><span>'+esc(link.label)+'</span>'+ARROW+'</a>':'';
-  return '<div class="panel'+(i===0?' on':'')+'" role="tabpanel" id="p'+i+'" aria-labelledby="t'+i+'"'+(i===0?'':' hidden')+'><div class="tx"><h2>'+esc(r.lead.replace(/\.$/,""))+'</h2><p>'+esc(r.text)+'</p>'+lk+'</div></div>'}).join("")+'</div></div></section>';
-if(link){h+='<section class="callout"><div class="fg"><div><p class="label">'+esc(suits.when||"")+'</p><h2>'+esc(link.label)+'</h2><a class="btn on-dark" href="'+esc(link.href)+'" target="_blank" rel="noopener"><span>'+esc(link.label)+'</span>'+ARROW+'</a></div></div></section>'}
-document.getElementById("main").innerHTML=h;
-document.getElementById("sec").innerHTML='<a class="cur" href="#">'+esc(title)+'</a>';
-var fl=document.getElementById("flinks");fl.innerHTML=link?'<a href="'+esc(link.href)+'" target="_blank" rel="noopener">'+esc(link.label)+'</a>':'';
-if(!link)fl.style.display="none";
-var tabs=[].slice.call(document.querySelectorAll(".tablist button")),panels=[].slice.call(document.querySelectorAll(".panel"));
-function pick(i){tabs.forEach(function(t,j){t.classList.toggle("on",i===j);t.setAttribute("aria-selected",i===j)});panels.forEach(function(p,j){p.classList.toggle("on",i===j);p.hidden=i!==j})}
-tabs.forEach(function(t,i){t.addEventListener("click",function(){pick(i)});t.addEventListener("keydown",function(e){var n=e.key==="ArrowRight"?i+1:e.key==="ArrowLeft"?i-1:null;if(n!=null&&tabs[n]){pick(n);tabs[n].focus()}})});
-window.scrollTo(0,0);
+var leads=["NASA SUITS, team."].concat(D.record||[]);
+var recs=leads.map(item).filter(Boolean);
+var cls=["","cc","onboard"];
+var pages=[
+ {id:"project",title:proj.title,sub:proj.tag},
+ {id:"record",title:"Record",sub:"Index to events"}
+];
+function hash(){var h=location.hash.slice(1);return h==='index'?h:(h==='record'?h:'project')}
+function link(text,href,click){var a=el('a',null,text);a.href=href;if(click)a.onclick=click;return a}
+function navTable(i){
+ var t=el('table','nav'),r=t.insertRow(),a=r.insertCell(),b=r.insertCell();
+ a.appendChild(link('Contents','#index'));
+ b.className='r';
+ var n=pages[i+1],p=pages[i-1];
+ if(p){b.appendChild(link('Previous: '+p.title,'#'+p.id));}
+ if(n){if(p)b.appendChild(document.createTextNode(' | '));b.appendChild(link('Next: '+n.title,'#'+n.id));}
+ if(!n&&!p){}
+ return t}
+function speaker(l){return l.replace(/\.$/,'')+':'}
+function entry(it,i,n){
+ var w=el('div','sec');w.appendChild(el('span','num','1.'+n));
+ var d=el('div',cls[i%cls.length]);
+ d.id='e'+i;
+ d.appendChild(el('b',null,it.when+' '+speaker(it.lead)));
+ d.appendChild(document.createTextNode(' '+it.text));
+ var f=document.createDocumentFragment();f.appendChild(w);f.appendChild(d);return f}
+function indexTable(list,pre){
+ app.appendChild(el('div','unindented idxt','Index to events'));
+ var t=el('table','idx');
+ list.forEach(function(it,k){var r=t.insertRow();r.insertCell().textContent=speaker(it.lead).replace(/:$/,'');var c=r.insertCell();
+  c.appendChild(link(it.when,'#'+pre,function(e){e.preventDefault();document.getElementById('e'+k).scrollIntoView()}))});
+ app.appendChild(t)}
+function render(){
+ var h=hash();app.textContent='';
+ if(h==='project'||h==='record'){
+  var i=h==='project'?0:1;
+  app.appendChild(navTable(i));
+  app.appendChild(el('h1','t',D.title));
+  app.appendChild(el('h2',null,'Day '+(i+1)+': '+pages[i].title));
+  var list;
+  if(h==='project'){
+   list=[{when:(recs[0]||{}).when||'',lead:proj.title||'',text:proj.text||''}];
+  }else list=recs;
+  indexTable(list,h);
+  list.forEach(function(it,k){app.appendChild(entry(it,k,k+1))});
+  if(h==='project')(D.links||[]).forEach(function(l){var c=el('div','comment');var a=link(l.label,l.href);a.target='_blank';a.rel='noopener';c.appendChild(a);app.appendChild(c)});
+  var bot=el('div','bot unindented');bot.appendChild(navTable(i));app.appendChild(bot);
+ }else{
+  app.appendChild(el('h1','t',D.title));
+  app.appendChild(el('hr'));
+  app.appendChild(el('h5',null,'Project'));
+  var u=el('ul');var li=el('li');li.appendChild(link('Day 1: '+(proj.title||''),'#project'));u.appendChild(li);app.appendChild(u);
+  app.appendChild(el('h5',null,'Record'));
+  var u2=el('ul');var l2=el('li');l2.appendChild(link('Day 2: '+recs.map(function(r){return speaker(r.lead).replace(/:$/,'')}).join(' '),'#record'));u2.appendChild(l2);
+  recs.forEach(function(it,k){var l=el('li');l.appendChild(link(speaker(it.lead).replace(/:$/,'')+' ('+it.when+')','#record'));u2.appendChild(l)});
+  app.appendChild(u2);
+  app.appendChild(el('h5',null,'Links'));
+  var u3=el('ul');(D.links||[]).forEach(function(x){var l=el('li');var a=link(x.label,x.href);a.target='_blank';a.rel='noopener';l.appendChild(a);u3.appendChild(l)});app.appendChild(u3);
+  app.appendChild(el('hr'));
+ }
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',render);
+render();
 })();
 </script>
 <script src="orb.js" defer></script>

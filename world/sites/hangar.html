@@ -6,127 +6,273 @@
 <title>Hangar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Roboto:wght@700&family=Ubuntu:wght@400&display=swap" rel="stylesheet">
 <style>
+:root{--theme:#00bcd4;--text-light:#263238;--dim:#888;--border:darkgray;--rule:#eee;--alt:#EFEFEF;--anchor:#4983B7;--h2:#767676;--hbase:#444;--menu-bg:#fafafa;--menu-sel:#cdcdcd;--sv:#4D7FA5;--svlink:#0161ab}
 *{box-sizing:border-box}
-html{font-size:16px}
-body{margin:0;background:#fff;color:#272727;font:12px/normal Roboto,Arial,Helvetica,sans-serif;overflow-x:hidden}
-a{color:#07c;text-decoration:underline}
-#topWrapper{background:linear-gradient(#002F5D,#002F5D 60%,#021624);box-shadow:0 1px 1px -1px #888;color:#fff}
-.topMenuBarWrapper{background:#022241;height:23.4px}
-.topMenuBar{width:98%;max-width:1500px;margin:0 auto;font-size:13px;line-height:1.8;color:#fff;white-space:nowrap;overflow:hidden}
-.topMenuBar a{color:#fff;text-decoration:none;display:inline-block;padding:0 5px;margin-right:10px}
-.topMenuBar a:hover{background:rgba(0,0,0,.2)}
-#topContent{padding:14px 10px 0;margin:0 10px;min-height:76px}
-#siteName{font:700 26px/1.2 Lato,sans-serif;letter-spacing:1px;color:#fff;margin:0 0 0 5px}
-#navcontainer{margin:20px 10px 0}
-#profileNavlist{list-style:none;padding:6px 0;margin:0;font:12px Lato,sans-serif;white-space:nowrap;border-bottom:1px solid #d1d1d1;text-transform:uppercase}
-#profileNavlist li{display:inline}
-#profileNavlist a{font:500 12px/14.4px Lato,sans-serif;letter-spacing:1px;padding:10px 6px;border-radius:4px;border-left:2px solid #fff;background:#E7E7E7;color:#272727;text-decoration:none}
-#profileNavlist li:first-child a{margin-left:10px}
-#profileNavlist a:hover{color:#fff;background:linear-gradient(180deg,#b4b4b4 30%,#a0a0a0 70%)}
-#profileNavlist a.current{background:#fff;font-size:14px;color:#07c;border-bottom:2px solid #fff;box-shadow:0 0 5px #888;padding:12px 6px}
-#profileNavlist a.current:hover{color:#002F5D;background:#fff}
-main{margin:0 10px;padding:0 15px 30px}
-h1.mainHeader{font:300 14px/28px Lato,sans-serif;letter-spacing:1px;color:#fff;text-transform:uppercase;text-align:center;padding:4px;margin:0 0 10px;background:linear-gradient(#267BAE,#3A5F97),#ACACAC;box-shadow:0 1px 5px rgba(50,50,50,.5);overflow-wrap:anywhere}
-.airportBoardContainer{box-shadow:0 1px 5px rgba(50,50,50,.5);line-height:20px;margin:0 0 30px}
-table.airportBoard{border-collapse:collapse;width:100%;background:#fff;font:13px/20px Roboto,Arial,sans-serif;table-layout:auto}
-th.mainHeader{padding:3px 8px;text-align:center;font:400 14px/28px Lato,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#fff;background:linear-gradient(#267BAE,#3A5F97),#ACACAC}
-th.mainHeader h2{display:inline;font:700 14px/28px Lato,sans-serif;margin:0}
-th.mainHeader span{font:700 12px Lato,sans-serif}
-th.mainHeader a{color:#fff}
-tr.secondaryHeader th{background:#07c;color:#fff;font:400 14px/20px Lato,sans-serif;text-align:left;padding:3px 5px;height:26px}
-tr.secondaryHeader th:first-child{padding-left:12px}
-td{font:12px/20px Roboto,Arial,sans-serif;color:#000;padding:5px;border:0;height:17px;vertical-align:top}
-td:first-child{padding-left:12px}
-tr.smallrow1{background:#FFFFFF}
-tr.smallrow2{background:#f3f3f3}
-tr.infoRow td{padding:10px 12px 14px}
-tr.infoRow[hidden]{display:none}
-.info{max-width:760px;font-size:13px;line-height:20px;color:#272727}
-.info p{margin:0 0 8px}
-.info .chips{margin:0 0 8px;color:#272727}
-.info a.site{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px}
-.chip{display:inline}
-.tools{overflow-wrap:anywhere}
-@media(max-width:970px){#profileNavlist{display:none}#navcontainer{display:none}}
-@media(max-width:700px){#siteName{font-size:22px}.topMenuBar a{margin-right:2px}}
-@media(max-width:480px){th.mainHeader{padding:3px 4px}td,tr.secondaryHeader th{padding-left:4px;padding-right:4px}td:first-child,tr.secondaryHeader th:first-child{padding-left:6px}main{margin:0 5px;padding:0 5px 30px}#topContent{margin:0 5px;padding:14px 5px 0}}
+html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;padding:0 5px 70px;max-width:1400px;background:#fff;color:#000;font:400 13.33px/1.35 "Open Sans","Trebuchet MS","Lucida Sans Unicode",Arial,sans-serif;overflow-x:hidden}
+a{color:var(--anchor);text-decoration:none}
+button{font:inherit;cursor:pointer}
+.rb{font-family:Roboto,"Open Sans",sans-serif;font-weight:700}
+/* SkyVector top bar */
+.sv_topbarbg{height:24px;background:#000;width:100%;margin:0 -5px;padding:0 5px;box-sizing:content-box;position:relative;font:14px Arial,Verdana,sans-serif}
+.sv_topbar{height:22px;border-top:1px solid #ccc;border-bottom:1px solid #666;color:#fff;display:flex;align-items:center;position:relative}
+.sv_topbarlink{margin:0 10px;color:#fff;background:none;border:0;padding:0;font:13px/22px Arial,Verdana,sans-serif;cursor:pointer}
+.sv_topbarlink:hover{text-decoration:underline}
+.sv_topbarlink.on{text-decoration:underline}
+.sv_mid{margin:0 auto;font:10px/22px Arial,sans-serif;color:#fff;width:220px;text-align:center}
+.sv_right{display:flex;margin-left:auto}
+.sv_right .sv_topbarlink{margin:0 1em}
+/* header */
+#headerBar{border-top:7px solid var(--theme);text-align:center;padding:3px 0}
+#headerTrusted{font:700 20pt/30pt Roboto,sans-serif;text-transform:uppercase;color:var(--theme);margin:0}
+h1{font-size:14pt;font-weight:700;color:#000;width:100%;background:var(--theme);padding:4px;text-align:center;margin:0}
+h2{font-size:12pt;font-weight:700;color:var(--h2);margin:12px 0 4px}
+h3{font-size:10pt;font-weight:700;margin:6px 0}
+/* menu bar */
+#menu-bar{height:34px;margin:2px 0 5px;padding:0;list-style:none;display:flex}
+#menu-bar li{margin:0 1px;height:34px;position:relative}
+#menu-bar button{font:700 10pt Roboto,sans-serif;color:#000;padding:8px;display:block;background:none;border:0;height:34px}
+#menu-bar button:hover,#menu-bar button.cur{background:var(--menu-sel);color:var(--text-light)}
+/* logbook table */
+.wrap{overflow-x:auto;margin-top:6px;max-width:100%}
+table.lb td:nth-child(5){min-width:300px}
+table.lb{min-width:720px;border-collapse:separate;border-spacing:0;width:100%;font-size:10pt}
+table.lb th{text-align:left;vertical-align:bottom;position:sticky;top:0;background:#fff;border-bottom:1px solid var(--rule);padding:.5em 1em;z-index:2}
+table.lb th button{background:none;border:0;padding:0;font-weight:400;color:var(--hbase)}
+table.lb th button:hover{color:var(--anchor)}
+table.lb th button.asc,table.lb th button.desc{font-weight:700}
+table.lb th button.asc::after{content:"▲"}
+table.lb th button.desc::after{content:"▼"}
+table.lb td{vertical-align:top;padding:.5em 1em;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}
+table.lb td:first-child{border-left:1px solid var(--rule)}
+table.lb tr.row.alt{background:var(--alt)}
+table.lb tr.row{cursor:pointer}
+table.lb tr.row.open td{border-bottom-color:var(--rule)}
+tr.sub td{font-weight:700}
+td .ctx{position:relative;display:inline-block}
+.ctxbtn{width:21px;height:21px;border:0;background:none;color:var(--text-light);padding:0;font-size:12px;line-height:21px}
+.pop{display:none;position:absolute;left:0;top:21px;z-index:100;min-width:150px;background:var(--menu-bg);border:1px solid var(--border);padding:3px;box-shadow:2px 2px 3px 0 rgba(0,0,0,.75);color:var(--text-light)}
+.ctx:hover .pop,.ctx.show .pop{display:block}
+.pop button{display:block;width:100%;text-align:left;border:0;background:none;line-height:26px;padding:0 8px;color:var(--text-light)}
+.pop button:hover{background:var(--menu-sel)}
+tr.detail td{background:#fff;padding:0;border-right:0}
+.entry{border:1px solid var(--border);border-radius:7px;margin:8px 15px;padding:4px 4px 4px 10px}
+.entry .header{font-weight:700;border-bottom:1px solid var(--border);margin-bottom:2px;color:var(--text-light)}
+.entry dl{margin:4px 0;display:grid;grid-template-columns:140px 1fr;gap:3px 10px}
+.entry dt{color:var(--text-light);font-weight:700}
+.entry dd{margin:0}
+.chip{display:inline-block;border:1px solid var(--border);border-radius:4px;background:var(--alt);padding:0 6px;margin:0 4px 2px 0;font-size:smaller}
+.none{padding:18px;text-align:center;color:var(--dim)}
+/* SkyVector panels */
+.panel{position:absolute;right:0;top:25px;z-index:140;color:#000;padding:9px;font:13px Arial,Verdana,sans-serif;background:#eee;display:none;width:300px}
+.panel.on{display:block}
+.panel .page{border:1px solid #808080;background:#fff;padding:6px 3px;max-height:285px;overflow-y:auto}
+.panel .tabs{display:flex;margin:0 0 -1px;padding:0;list-style:none}
+.panel .tabs li{width:80px;height:22px;text-align:center;padding-top:3px;background:#e0e0e0;border:1px solid #808080;border-bottom:0;margin-right:2px}
+.panel .tabs li.cur{background:#fff}
+.sv_settingsbox{border:1px solid #AAA;border-radius:10px;margin:14px 3px 10px;padding:10px 10px 6px}
+.sv_settingsbox>b{display:block;color:#AAA;font:400 14px Arial,sans-serif;background:#fff;padding:0 5px;margin:-17px 0 4px 15px;width:max-content}
+.sv_settingsbox label{display:block;margin:0 0 4px;font-size:13px}
+#sv_link{width:400px}
+#sv_plan{width:min(420px,100%);left:20px;right:auto;top:25px}
+.planfield{background:#fff;border:1px solid #999;width:100%;min-height:70px;padding:3px;font:13px Arial,sans-serif;word-break:break-word}
+.planfield span{border-bottom:2px solid #fff;cursor:pointer}
+.planfield span:hover{border-bottom-color:currentColor}
+.p1{color:#b60}.p2{color:#080}.p3{color:#0161ab}.p4{color:#bbb;font-weight:700}
+.panel input[type=text]{width:100%;background:#ddd;border:1px inset #eee;font:14px Arial,sans-serif;padding:2px}
+.sv_x{position:absolute;right:6px;top:0;border:0;background:none;font-size:20px;color:#666}
+.sv_info{font-size:11px;line-height:20px;margin-top:6px}
+.tabsel{display:flex;flex-wrap:wrap;gap:0}
+.tabsel button{font:smaller Arial,sans-serif;line-height:18pt;min-width:80px;margin:2px;border:1px solid var(--border);border-radius:4px;background:#fff;text-align:center;font-weight:700;padding:0 8px}
+.tabsel button.on{background:var(--border)}
+footer{position:fixed;bottom:0;left:0;font:13px Ubuntu,sans-serif;padding:3px 5px;background:#fff}
+footer a{color:var(--sv);margin:0 4px}
+.hide{display:none!important}
+.relw{position:relative}
+@media(max-width:767px){
+  #headerTrusted{font-size:15pt;line-height:24pt}
+  .entry dl{grid-template-columns:1fr}
+  .sv_mid{display:none}
+  .panel,#sv_link,#sv_plan{width:100%;left:0;right:0}
+  footer{display:none}
+  table.lb td:first-child,table.lb th:first-child{position:sticky;left:0;background:#fff;z-index:3}
+  table.lb tr.row.alt td:first-child{background:var(--alt)}
+}
+@media print{.noprint{display:none}}
 </style>
 </head>
 <body>
-<div id="mainBody">
-<header id="topWrapper" role="banner">
-  <div class="topMenuBarWrapper"><nav class="topMenuBar" id="topMenu"></nav></div>
-  <div id="topContent"><div id="siteName"></div></div>
-</header>
-<div id="navcontainer"><ul id="profileNavlist"></ul></div>
-<main>
-  <h1 class="mainHeader" id="title" style="margin-top:12px"></h1>
-  <div class="airportBoardContainer">
-    <table class="fullWidth airportBoard" id="board" data-type="projects">
-      <thead>
-        <tr><th class="mainHeader" colspan="3"><h2 id="boardTitle"></h2> <span>(<a id="more" href="../../index.html#projects">More</a>)</span></th></tr>
-        <tr class="secondaryHeader"><th>Project</th><th>Status</th><th>Tools</th></tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+<div class="sv_topbarbg noprint relw"><div class="sv_topbar">
+  <button class="sv_topbarlink" data-panel="sv_settings" id="b-layers">Layers</button>
+  <button class="sv_topbarlink" data-panel="sv_link" id="b-link">Link</button>
+  <button class="sv_topbarlink" id="f-print">Print</button>
+  <span class="sv_mid" id="clock"></span>
+  </div></div>
+<div class="relw noprint" id="panels">
+  <div class="panel" id="sv_settings"><button class="sv_x" data-close>×</button>
+    <ul class="tabs"><li class="cur">Columns</li></ul>
+    <div class="page">
+      <div class="sv_settingsbox"><b>Columns</b><div id="colchecks"></div></div>
+      <div class="sv_settingsbox"><b>Rows</b>
+        <label><input type="checkbox" id="zebra" checked> Alternate row shading</label>
+        <label><input type="checkbox" id="open-all"> Show all entries open</label></div>
+    </div>
   </div>
-</main>
+  <div class="panel" id="sv_link"><button class="sv_x" data-close>×</button>
+    <div style="margin-bottom:4px">Link to this view</div>
+    <input type="text" id="linkbox" readonly>
+    <div class="sv_info" id="linkmsg"></div>
+  </div>
 </div>
+
+<h1 id="h1"></h1>
+<div class="tabsel noprint" id="typesel"></div>
+<div class="wrap"><table class="lb" id="lb"></table></div>
+<div class="none hide" id="none">No entries</div>
+
 <script src="../../site.js"></script>
 <script>
-(function () {
-  var S = window.FLIGHT_SITE || {}, W = S.world || {}, H = S.home || {}, hg = W.hangar || {};
-  var pages = {
-    "ADS-B position verification": "lab.html",
-    "Satellite navigation without GPS": "lab.html",
-    "Drone flight-data logger": "garage.html",
-    "Spacesuit AR display": "mission.html"
-  };
-  var visit = { "lab.html": "lab", "garage.html": "garage", "mission.html": "mission" };
-  var framed = /[?&]framed=1/.test(location.search);
-  var q = framed ? "?framed=1" : "";
-  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-  document.title = hg.title || document.title;
-  document.getElementById("siteName").textContent = hg.title || "";
-  document.getElementById("title").textContent = hg.title || "";
-  document.getElementById("boardTitle").textContent = (H.tabs && H.tabs.projects) || "";
-  var top = document.getElementById("topMenu");
-  if (hg.back && !framed) { var b = el("a", null, hg.back); b.href = "../index.html"; top.appendChild(b); }
-  var nav = document.getElementById("profileNavlist"), li = el("li"), cur = el("a", "current", hg.title || "");
-  cur.href = "#"; li.appendChild(cur); nav.appendChild(li);
-  var rows = document.getElementById("rows"), list = H.projects || [], n = 0, byId = {};
-  (hg.projects || []).forEach(function (name) {
-    var p = list.filter(function (x) { return x.title === name; })[0];
-    if (!p) return;
-    var id = "p" + n, cls = (n % 2) ? "smallrow2" : "smallrow1"; n++;
-    var tr = el("tr", cls), td = el("td"), a = el("a", null, p.title);
-    a.href = "#" + id; a.setAttribute("aria-expanded", "false"); a.setAttribute("aria-controls", id + "-info");
-    td.appendChild(a); tr.appendChild(td);
-    tr.appendChild(el("td", null, p.tag || ""));
-    tr.appendChild(el("td", "tools", (p.chips || []).join(", ")));
-    var ir = el("tr", cls + " infoRow"); ir.id = id + "-info"; ir.hidden = true;
-    var ic = el("td"); ic.colSpan = 3;
-    var info = el("div", "info"); info.appendChild(el("p", null, p.text || ""));
-    var pg = pages[p.title], href = p.href || (pg ? pg + q : "");
-    if (href) {
-      var l = el("a", "site", (H.visit && H.visit[visit[pg]]) || p.title); l.href = href;
-      var lp = el("p"); lp.appendChild(l); info.appendChild(lp);
-    }
-    ic.appendChild(info); ir.appendChild(ic);
-    rows.appendChild(tr); rows.appendChild(ir);
-    byId[id] = { a: a, ir: ir };
-    a.addEventListener("click", function (e) { e.preventDefault(); toggle(id); });
-  });
-  function toggle(id, force) {
-    var o = byId[id]; if (!o) return;
-    var open = force != null ? force : o.ir.hidden;
-    o.ir.hidden = !open; o.a.setAttribute("aria-expanded", String(open));
-    if (history.replaceState) history.replaceState(null, "", open ? "#" + id : location.pathname + location.search);
+(function(){
+  var S = window.FLIGHT_SITE || {};
+  var hg = (S.world && S.world.hangar) || {};
+  var home = S.home || {};
+  var projects = (home.projects || []);
+  var sections = home.sections || [];
+  var items = [];
+  sections.forEach(function(s){ (s.items||[]).forEach(function(it){ if(it.lead) items.push(it); }); });
+  function norm(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
+  function findItem(p){
+    var t = norm(p.title);
+    for(var i=0;i<items.length;i++){ if(norm(items[i].lead).indexOf(t)===0) return items[i]; }
+    for(var j=0;j<items.length;j++){ if(items[j].room==="garage" && /drone/i.test(p.title)) return items[j]; }
+    for(var k=0;k<items.length;k++){ if(items[k].room==="mission" && /suits|spacesuit/i.test(p.title)) return items[k]; }
+    return null;
   }
-  var h = location.hash.slice(1); if (byId[h]) toggle(h, true);
-  window.scrollTo(0, 0);
+  var rows = [];
+  (hg.projects||[]).forEach(function(title,i){
+    var p = projects.filter(function(x){return x.title===title;})[0]; if(!p) return;
+    var it = findItem(p);
+    rows.push({n:i, title:p.title, tag:p.tag||"", text:p.text||"", chips:p.chips||[], when:(it&&it.when)||"", full:(it&&it.text)||"", href:(it&&it.href)||""});
+  });
+  function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
+  document.title = hg.title || "Hangar";
+  document.getElementById("h1").textContent = hg.title || "";
+
+  var COLS = [
+    {k:"when",   label:"Date"},
+    {k:"tag",    label:"Type"},
+    {k:"title",  label:"Entry"},
+    {k:"text",   label:"Remarks"},
+    {k:"chips",  label:"Tools"}
+  ];
+  var visible = {}; COLS.forEach(function(c){visible[c.k]=true;});
+  var sortKey = "when", sortDir = 1, typeF = "", openSet = {}, openAll = false, zebra = true;
+  var tbl = document.getElementById("lb");
+
+  function val(r,k){ return k==="chips" ? r.chips.join(", ") : (r[k]||""); }
+  function sorted(){
+    var a = rows.filter(function(r){ return !typeF || r.tag===typeF; });
+    a.sort(function(x,y){
+      var c = val(x,sortKey).localeCompare(val(y,sortKey), undefined, {numeric:true});
+      if(!c) c = x.n - y.n;
+      return c*sortDir;
+    });
+    return a;
+  }
+  function render(){
+    tbl.innerHTML = "";
+    var vc = COLS.filter(function(c){return visible[c.k];});
+    var thead = el("thead"), tr = el("tr");
+    tr.appendChild(el("th")); // context column
+    vc.forEach(function(c){
+      var th = el("th"), b = el("button", sortKey===c.k ? (sortDir>0?"asc":"desc") : "", c.label);
+      b.onclick = function(){ if(sortKey===c.k) sortDir=-sortDir; else {sortKey=c.k; sortDir=1;} render(); };
+      th.appendChild(b); tr.appendChild(th);
+    });
+    thead.appendChild(tr); tbl.appendChild(thead);
+    var tb = el("tbody"), list = sorted(), n = 0;
+    list.forEach(function(r){
+      var row = el("tr","row"+((n%2)?" alt":"")); n++;
+      if(!zebra) row.style.background = "#fff";
+      var isOpen = openAll || openSet[r.n];
+      if(isOpen) row.className += " open";
+      var c0 = el("td"), ctx = el("span","ctx"), cb = el("button","ctxbtn","▾"), pop = el("div","pop");
+      cb.setAttribute("aria-label","Entry menu");
+      var v = el("button",null,"View entry"); v.onclick=function(e){e.stopPropagation();toggle(r.n);ctx.classList.remove("show");};
+      var cp = el("button",null,"Copy entry"); cp.onclick=function(e){e.stopPropagation();copy(r.title+"\n"+(r.when?r.when+"\n":"")+(r.full||r.text));ctx.classList.remove("show");};
+      pop.appendChild(v); pop.appendChild(cp);
+      cb.onclick=function(e){e.stopPropagation();ctx.classList.toggle("show");};
+      ctx.appendChild(cb); ctx.appendChild(pop); c0.appendChild(ctx); row.appendChild(c0);
+      vc.forEach(function(c){
+        var td = el("td");
+        if(c.k==="chips") r.chips.forEach(function(x){ td.appendChild(el("span","chip",x)); });
+        else td.textContent = r[c.k];
+        row.appendChild(td);
+      });
+      row.onclick = function(){ toggle(r.n); };
+      tb.appendChild(row);
+      if(isOpen){
+        var d = el("tr","detail"), td = el("td"); td.colSpan = vc.length+1;
+        var box = el("div","entry"); box.appendChild(el("div","header",r.title));
+        var dl = el("dl");
+        function add(t,v){ if(!v) return; dl.appendChild(el("dt",null,t)); var dd = el("dd"); if(typeof v==="string") dd.textContent=v; else dd.appendChild(v); dl.appendChild(dd); }
+        add("Date", r.when); add("Type", r.tag); add("Remarks", r.full || r.text);
+        if(r.chips.length){ var s = el("span"); r.chips.forEach(function(x){ s.appendChild(el("span","chip",x)); }); add("Tools", s); }
+        box.appendChild(dl); td.appendChild(box); d.appendChild(td); tb.appendChild(d);
+      }
+    });
+    tbl.appendChild(tb);
+    document.getElementById("none").classList.toggle("hide", list.length>0);
+  }
+  function toggle(n){ if(openAll) return; if(openSet[n]) delete openSet[n]; else openSet[n]=true; render(); }
+  function copy(t){ try{ navigator.clipboard.writeText(t); }catch(e){} }
+
+  // menu bar and type selector
+  var types = []; rows.forEach(function(r){ if(r.tag && types.indexOf(r.tag)<0) types.push(r.tag); });
+  var tsel = document.getElementById("typesel");
+  function typeButtons(){
+    tsel.innerHTML = "";
+    [""].concat(types).forEach(function(t){
+      var b = el("button", typeF===t?"on":"", t || "All");
+      b.onclick=function(){ typeF=t; typeButtons(); render(); };
+      tsel.appendChild(b);
+    });
+  }
+  typeButtons();
+
+  // layers panel: column checkboxes
+  var cc = document.getElementById("colchecks");
+  COLS.forEach(function(c){
+    var l = el("label"), i = el("input"); i.type="checkbox"; i.checked=true;
+    i.onchange=function(){ visible[c.k]=i.checked; render(); };
+    l.appendChild(i); l.appendChild(document.createTextNode(" "+c.label)); cc.appendChild(l);
+  });
+  document.getElementById("zebra").onchange=function(e){ zebra=e.target.checked; render(); };
+  document.getElementById("open-all").onchange=function(e){ openAll=e.target.checked; render(); };
+
+  // panels
+  var panels = ["sv_settings","sv_link"];
+  function showPanel(id){
+    panels.forEach(function(p){ var e=document.getElementById(p); e.classList.toggle("on", p===id && !e.classList.contains("on")); });
+    ["b-layers","b-link"].forEach(function(b){ var bt=document.getElementById(b); bt.classList.toggle("on", document.getElementById(bt.dataset.panel).classList.contains("on")); });
+    if(id==="sv_link"){ var lb=document.getElementById("linkbox"); lb.value=location.href.split("#")[0]; }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-panel]"),function(b){ b.onclick=function(){ showPanel(b.dataset.panel); }; });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){ b.onclick=function(){ showPanel(null); }; });
+  document.getElementById("linkbox").onclick=function(){ this.select(); copy(this.value); };
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") showPanel(null); });
+  document.addEventListener("click",function(e){ if(!e.target.closest(".ctx")) Array.prototype.forEach.call(document.querySelectorAll(".ctx.show"),function(c){c.classList.remove("show");}); });
+  document.getElementById("f-print").onclick=function(e){ window.print(); };
+
+  // UTC clock
+  function tick(){ var d=new Date(), p=function(n){return (n<10?"0":"")+n;}; document.getElementById("clock").textContent=p(d.getUTCHours())+":"+p(d.getUTCMinutes())+":"+p(d.getUTCSeconds())+" Z"; }
+  tick(); setInterval(tick,1000);
+
+  render();
+  window.scrollTo(0,0);
+  window.addEventListener("pageshow",function(e){ if(e.persisted) window.scrollTo(0,0); });
 })();
 </script>
 <script src="orb.js" defer></script>
