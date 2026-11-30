@@ -319,6 +319,15 @@ window.FLIGHT_SITE = {
       building: { images: [ "img/bullets.jpg", "img/matcher.jpg", "img/cs37.jpg", "../../assets/world-hero-800.webp" ],
         repos: [ "squad-tools/bullets", "martinson-coaching-match", "squad-tools", "flight-portfolio" ], from: "from:", commits: "commits", commit: "commit" },
       outside: { sides: [ "Side one", "Side two" ] },
+      // the garage's discrepancies: what the legacy logs showed (home.sections research, NASA ULI) and what checks or fixed
+      // it (matrix: Flight-Log Verifier, Battery Telemetry Bench Test; flagships card: the 10 ms target)
+      garage: { streamer: "Remove before flight", cols: [ "Discrepancy", "Corrective action" ], logged: "Logged", target: "Target", dupLabel: "duplicate rows",
+        ms: [ 100, 10 ], dup: 41,
+        findings: [
+          { text: "A battery board that wasn't reading the battery.", fix: "Bench test of the ADS1115 battery-sense board against the autopilot power module: both channels were floating. Traced the fix." },
+          { text: "100 ms timestamps with 41% duplicate rows.", fix: "Flight-Log Verifier checks timestamp granularity and duplicate rows before a flight is accepted. Timestamp-sync target: 10 ms." },
+          { text: "Mislabeled IMU units.", fix: "Flight-Log Verifier checks units." },
+          { text: "A frozen clock.", fix: "Flight-Log Verifier checks that every sensor is alive." } ] },
       // honours drawn as odds (Isotype): of = how many entered, in = how many got it, or pct = the top share; all from the items' own text
       honors: { oneIn: "1 in", top: "Top", odds: [
         { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336 },
