@@ -312,7 +312,6 @@ window.FLIGHT_SITE = {
         palette: { bg: "#070b12", panel: "#0c131e", line: "#173440", ink: "#eaf6ff", mu: "#8a9bb0", ac: "#4fe3ff" },
         projects: [ "The island" ] },
     },
-    // the page each of the five people opens in the frame (world/game/Stations.js), by home.sections id
     // labels of the pages in world/sites/ that are not in home.sections (each page's own furniture)
     sites: {
       research: { ids: [ "NULI", "ADSB", "IRDM", "SUITS", "NCRC", "WRHC", "JSR" ], clock: "UTC" },
@@ -320,7 +319,14 @@ window.FLIGHT_SITE = {
       building: { images: [ "img/bullets.jpg", "img/matcher.jpg", "img/cs37.jpg", "../../assets/world-hero-800.webp" ],
         repos: [ "squad-tools/bullets", "martinson-coaching-match", "squad-tools", "flight-portfolio" ], from: "from:", commits: "commits", commit: "commit" },
       outside: { sides: [ "Side one", "Side two" ] },
+      // honours drawn as odds (Isotype): of = how many entered, in = how many got it, or pct = the top share; all from the items' own text
+      honors: { oneIn: "1 in", top: "Top", odds: [
+        { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336 },
+        { lead: "National Merit Commended Scholar.", pct: [ 2, 3 ] },
+        { lead: "USA Biology Olympiad, national top 50.", of: 12000, in: 50 },
+        { lead: "AIME qualifier.", pct: [ 5, 5 ] } ] },
     },
+    // the page each of the five people opens in the frame (world/game/Stations.js), by home.sections id
     pages: { research: "sites/research.html", building: "sites/building.html", leadership: "sites/leadership.html", honors: "sites/honors.html", life: "sites/outside.html" },
     // the frame a door opens inside the world (Room.js): its button back
     portal: { back: "← Back to the island" },

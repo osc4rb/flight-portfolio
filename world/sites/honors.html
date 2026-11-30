@@ -3,245 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Oscar Basaula - Honors</title>
+<title>Honors</title>
+<!-- Sources: a school honours board (gold leaf on dark varnished wood, a moulded frame, a centred roll of years and
+     names, one board per era) and Otto Neurath and Gerd Arntz's Isotype charts (Vienna, 1930: one flat figure stands for
+     a fixed number, rows of repeated figures, a label column on the left, two colours). The odds are counted from the
+     items' own numbers. Words: site.js → home.sections (honors), world.sites.honors. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;1,400&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-:root{--sans:"Source Sans 3","Helvetica Neue",Arial,sans-serif;--serif:"Source Serif 4",Times,"Times New Roman",serif;--text:#2e2a25;--muted:#5d5b58;--gold:#8e6518;--ngold:#cea152;--pampas:#f4f2f0;--westar:#e4e2df;--rule:#c8c8c8}
-html{font-size:clamp(14.17px,12.9px + .33vw,17px);scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--text);font:400 1rem/1.5 var(--serif);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:var(--text);text-decoration:none}
-a:hover{color:var(--gold);opacity:.7}
-h1,h2,h3{font-family:var(--sans);font-weight:400;margin:0}
-.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
-header.site{border-bottom:1px solid var(--rule);text-align:center;padding:24px 0 20px}
-header.site .mark{font:400 1.6rem/1.2 var(--sans);letter-spacing:.02em}
-header.site nav{margin-top:16px;font:400 1rem/1.3 var(--sans);display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
-header.site nav a[aria-current=page]{color:var(--ngold)}
-.layout{display:flex;flex-flow:row wrap;justify-content:space-between;gap:2.5rem;margin:56px 0 64px}
-aside.side{display:none;width:calc(20% - 1.25rem);padding-right:16px;font-family:var(--sans)}
-aside.side .heading{font-size:1.5rem;line-height:1.4;margin-bottom:16px}
-.side nav{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:16px 0;margin:16px 0}
-.side ul{list-style:none;margin:0;padding:0;display:flex;flex-flow:column wrap;gap:16px}
-.side ul ul{padding-left:24px;margin-top:16px;gap:8px;font-size:.96rem;line-height:1.4}
-.side a[aria-current=page]{color:var(--ngold)}
-.sel{display:block;width:100%;margin:0 0 16px;padding:16px 48px 16px 16px;font:400 1rem var(--sans);color:var(--text);background:#fff;border:0;border-bottom:1px solid var(--rule);border-radius:0;appearance:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232e2a25' stroke-width='1.5'/></svg>") no-repeat right 20px center}
-.page{width:100%;max-width:687px;margin:0 auto;min-width:0}
-h1.title{font-size:2.3rem;line-height:1.08;color:var(--gold);margin-bottom:24px}
-.laureates{display:flex;flex-direction:column;border-top:.5px solid var(--rule);padding-top:24px;margin-bottom:48px}
-.laureates figure{margin:0 0 32px;width:100%;font-family:var(--sans)}
-.laureates figure .when{font:400 .875rem/1.4 var(--serif);color:var(--muted);margin-bottom:8px}
-.laureates h3{font-size:1.5em;line-height:1.3;margin-bottom:8px}
-.laureates h3 a{color:var(--text)}
-.laureates h3 a:hover{color:var(--gold);opacity:1}
-.laureates .grp{font:400 .8125em/1.4 var(--serif);color:var(--muted)}
-blockquote.motiv{margin:0 0 40px;border-top:.5px solid var(--rule);border-bottom:.5px solid var(--rule);padding:20px 0}
-blockquote.motiv+blockquote.motiv{margin-top:-41px;border-top:0}
-blockquote.motiv p{margin:0;font:400 1.5rem/1.4 var(--sans)}
-h2.sub{font-size:1.5rem;line-height:1.4;margin:0 0 12px}
-.wt-wrap{overflow-x:auto;margin-bottom:24px}
-table.wikitable{background:#f8f9fa;color:#202122;margin:1em 0;border:1px solid #a2a9b1;border-collapse:collapse;width:auto;max-width:100%;font:400 16px/26px -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-.wikitable th,.wikitable td{border:1px solid #a2a9b1;padding:.2em .4em;vertical-align:middle;text-align:start}
-.wikitable th{background:#eaecf0;text-align:center;font-weight:700}
-.wikitable th.sortable{cursor:pointer;padding-right:21px;background-repeat:no-repeat;background-position:center right;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='21' height='9' viewBox='0 0 21 9'><path d='m14.5 5-4 4-4-4zm0-1-4-4-4 4z' fill='%23000' fill-opacity='.55'/></svg>")}
-.wikitable th.sortable[aria-sort=ascending]{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='21' height='9' viewBox='0 0 21 9'><path d='m14.5 4-4-4-4 4z' fill='%23000'/></svg>")}
-.wikitable th.sortable[aria-sort=descending]{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='21' height='9' viewBox='0 0 21 9'><path d='m14.5 5-4 4-4-4z' fill='%23000'/></svg>")}
-.wikitable th.sortable:focus-visible{outline:2px solid #36c;outline-offset:-2px}
-.wikitable td a{color:#36c}
-.wikitable td a:hover{text-decoration:underline;opacity:1;color:#36c}
-.wikitable tr.grp td{background:#eaecf0;font-weight:700;text-align:center}
-.pagecite{font:400 .8125rem/1.2 var(--sans);color:var(--muted);margin-top:24px}
-.pagecite .text{border-top:.5px solid var(--rule);padding-top:21px}
-.pagecite .text p{margin:0 0 4px}
-.totop{margin-top:24px;font:400 .86rem/1.5 var(--sans)}
-.totop a{color:var(--text)}
-/* facts */
-.facts{display:flex;flex-wrap:wrap}
-.facts .section-header{width:100%;border-bottom:1px solid var(--westar);border-top:1px solid var(--rule);padding:16px 0;margin-bottom:32px}
-.facts h1{font-size:2.3rem;line-height:1.3;color:var(--gold)}
-.facts h2{font-size:1.5rem;line-height:1.4;margin-top:8px}
-.facts .content{width:100%;font-size:1rem;line-height:1.5}
-.facts .content p{margin:0;padding-bottom:24px}
-.facts .content p .k{display:inline}
-.facts .description{width:100%;border-top:1px solid var(--rule)}
-.facts .description h3{font-size:1.75rem;line-height:1.3;padding-top:24px;margin-bottom:24px}
-.facts .description p{margin:0 0 32px}
-.pn{display:flex;justify-content:space-between;gap:16px;border-top:.5px solid var(--rule);padding-top:16px;font:400 1rem/1.3 var(--sans)}
-@media(min-width:980px){
-  .wrap{padding:0 40px}
-  aside.side{display:block}.sel{display:none}
-  .page{margin:0 auto}
-  h1.title{font-size:3.04rem}
-  .laureates{flex-direction:row;flex-wrap:nowrap}
-  .facts h1{font-size:2.6rem}
+*,*::before,*::after{box-sizing:border-box}
+html{background:#efe9dc;-webkit-text-size-adjust:100%}
+body{margin:0;color:#1e1e1e;font:17px/1.5 "Jost",Futura,sans-serif;overflow-x:hidden;min-width:320px}
+/* ---------------------------------------------------------------- the boards */
+.wall{background:#d8d0bf;padding:56px 20px 64px;border-bottom:1px solid #bdb4a1}
+.boards{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px;align-items:start}
+.board{position:relative;padding:44px 36px 46px;text-align:center;border:16px solid #2a160b;border-radius:3px;
+  box-shadow:inset 0 0 0 2px #6e4524,inset 0 0 0 7px #3a1f0f,inset 0 0 60px rgba(0,0,0,.55),0 22px 40px rgba(0,0,0,.35),0 0 0 2px #1a0d05;
+  background:repeating-linear-gradient(91deg,rgba(255,220,180,.025) 0 2px,transparent 2px 11px),
+    repeating-linear-gradient(89deg,rgba(0,0,0,.08) 0 1px,transparent 1px 23px),
+    linear-gradient(180deg,#4a2a15,#3a2010 45%,#43260f)}
+.gold{background:linear-gradient(180deg,#f7e3a1 0%,#d7ab4c 48%,#a67a25 52%,#e9c877 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.board h1,.board h2{font:700 clamp(30px,4.2vw,46px)/1 "Cormorant SC",Georgia,serif;letter-spacing:.14em;margin:0 0 6px}
+.board h2{font-size:clamp(22px,3vw,32px)}
+.board .rule{height:2px;width:58%;margin:16px auto 26px;background:linear-gradient(90deg,transparent,#c99b3e,transparent)}
+.board ol{list-style:none;margin:0;padding:0}
+.board li{margin:0 0 18px}
+.board .y{display:block;font:700 17px/1.2 "Cormorant SC",Georgia,serif;letter-spacing:.2em}
+.board .n{display:block;font:600 clamp(19px,2.2vw,24px)/1.2 "Cormorant Garamond",Georgia,serif}
+/* ---------------------------------------------------------------- the Isotype report */
+.report{max-width:1100px;margin:0 auto;padding:56px 20px 120px}
+.say{font:500 clamp(20px,2.4vw,27px)/1.35 "Jost",sans-serif;max-width:860px;margin:0 0 48px}
+.say p{margin:0 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;padding:22px 0;border-top:2px solid #1e1e1e}
+.row:last-child{border-bottom:2px solid #1e1e1e}
+.lab .w{font:700 13px/1.2 "Jost",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c8102e}
+.lab h3{font:700 19px/1.2 "Jost",sans-serif;margin:6px 0 0}
+.fig p{margin:0;max-width:70ch;font-size:16px;line-height:1.55;color:#333}
+.iso{display:flex;flex-wrap:wrap;gap:3px 2px;margin:0 0 12px;max-width:100%}
+.iso svg{width:12px;height:28px;fill:#2b2b2b}
+.iso svg.hit{fill:#c8102e}
+.iso svg.half{fill:none;stroke:#c8102e;stroke-width:1.3}
+.odds{font:700 clamp(30px,3.6vw,46px)/1 "Jost",sans-serif;letter-spacing:-.01em;margin:0 0 10px;color:#c8102e}
+.odds small{font-size:.42em;letter-spacing:.06em;color:#1e1e1e;margin-left:10px;text-transform:uppercase}
+.sub{font:700 13px/1 "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;margin:44px 0 12px}
+@media (max-width:720px){
+  .wall{padding:28px 12px 40px}
+  .board{padding:30px 16px 30px;border-width:11px}
+  .row{grid-template-columns:1fr;gap:10px}
+  .iso svg{width:9px;height:21px}
 }
-@media(min-width:980px) and (max-width:1100px){.laureates{flex-wrap:wrap}}
-@media(min-width:980px){
-  .laureates{flex-wrap:wrap;gap:0}
-  .laureates figure{width:calc(33.3333% - 16px);margin-right:24px;margin-bottom:32px}
-  .laureates figure:nth-child(3n){margin-right:0}
-}
-@media(min-width:600px){.facts .content{width:100%}}
-.framed header.site{padding-top:16px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="site"><div class="wrap"><div class="mark" id="mark"></div><nav id="topnav"></nav></div></header>
-<div class="wrap">
-<div class="layout">
-  <aside class="side" aria-label="Navigate"><div class="heading" id="sideh"></div><nav id="sidenav"></nav></aside>
-  <main class="page" id="page"></main>
-</div>
-</div>
+<svg width="0" height="0" style="position:absolute"><symbol id="man" viewBox="0 0 12 28"><circle cx="6" cy="3.4" r="3"/><path d="M1.6 8h8.8l1.1 9.4H9.8l-.5 10.6H6.7L6 19.6 5.3 28H2.7l-.5-10.6H.5z"/></symbol></svg>
+<section class="wall"><div class="boards" id="boards"></div></section>
+<section class="report"><div class="say" id="say"></div><div id="rows"></div></section>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  if(location.search.indexOf('framed=1')>-1)document.documentElement.classList.add('framed');
-  var S=window.FLIGHT_SITE||{},H=S.home||{};
-  var sec=(H.sections||[]).filter(function(s){return s.id==="honors"})[0]||{items:[]};
-  var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-  var rows=[],grp="",groups=[];
-  sec.items.forEach(function(it){
-    if(it.sub){grp=it.sub;return}
-    if(!it.lead)return;
-    var lead=it.lead.replace(/\.$/,"");
-    var w=it.when||"",m=/\b(\d{4})/.exec(w),e=/\d{4}\s*[–-]\s*(\d{2})\b/.exec(w),ye=m?(e?+(m[1].slice(0,2)+e[1]):+m[1]):0;
-    if(groups.indexOf(grp)<0)groups.push(grp);
-    rows.push({gi:groups.indexOf(grp),i:rows.length,lead:lead,when:it.when||"",year:m?+m[1]:0,end:ye,text:it.text||"",group:grp,href:it.href||""});
-  });
-  document.getElementById("mark").textContent=S.name||"";
-  var page=document.getElementById("page");
-  var titleText=sec.title||"Honors";
-  document.title=(S.name||"")+" - "+titleText;
-  var top=document.getElementById("topnav");
-  var a=el("a",null,titleText);a.href="#";a.setAttribute("aria-current","page");top.appendChild(a);
-  document.getElementById("sideh").textContent=titleText;
+  var S = window.FLIGHT_SITE || {}, L = ((S.world || {}).sites || {}).honors || {}
+  var sec = ((S.home || {}).sections || []).filter(function(s){ return s.id === 'honors' })[0]; if(!sec) return
+  var $ = function(i){ return document.getElementById(i) }
+  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
+  document.title = sec.title
+  var groups = [ { title: sec.title, items: [] } ]
+  sec.items.forEach(function(it){ if(it.sub) groups.push({ title: it.sub, items: [] }); else groups[groups.length - 1].items.push(it) })
 
-  function sideNav(cur){
-    var n=document.getElementById("sidenav");n.textContent="";
-    var ul=el("ul"),li=el("li"),s=el("a",null,"Summary");s.href="#";if(cur<0)s.setAttribute("aria-current","page");li.appendChild(s);
-    var sub=el("ul");
-    rows.forEach(function(r){var l=el("li"),x=el("a",null,r.lead);x.href="#"+r.i;if(r.i===cur)x.setAttribute("aria-current","page");l.appendChild(x);sub.appendChild(l)});
-    li.appendChild(sub);ul.appendChild(li);n.appendChild(ul);
-  }
-  function select(cur){
-    var s=el("select","sel");s.setAttribute("aria-label","Navigate to:");
-    var o=el("option",null,"Navigate to:");o.value="";s.appendChild(o);
-    var o2=el("option",null,"Summary");o2.value="#";if(cur<0)o2.selected=true;s.appendChild(o2);
-    rows.forEach(function(r){var p=el("option",null,r.lead);p.value="#"+r.i;if(r.i===cur)p.selected=true;s.appendChild(p)});
-    s.onchange=function(){if(s.value)location.hash=s.value==="#"?"":s.value};
-    return s;
-  }
-  function cite(t){
-    var c=el("div","pagecite"),x=el("div","text");
-    x.appendChild(el("p",null,"To cite this section"));
-    x.appendChild(el("p",null,"MLA style: "+t+". "+(S.name||"")+". "+location.href.split("#")[0]));
-    c.appendChild(x);
-    var b=el("div","totop"),l=el("a",null,"Go to the top of the page ↑");l.href="#top";l.onclick=function(e){e.preventDefault();window.scrollTo(0,0)};b.appendChild(l);c.appendChild(b);
-    return c;
-  }
+  // one board per era, the newest first, the first headed with the section's title
+  groups.forEach(function(g, gi){
+    if(!g.items.length) return
+    var b = el('div', 'board'), h = el(gi ? 'h2' : 'h1', 'gold', g.title); b.appendChild(h); b.appendChild(el('div', 'rule'))
+    var ol = el('ol'); g.items.forEach(function(it){ var li = el('li'); li.appendChild(el('span', 'y gold', it.when)); li.appendChild(el('span', 'n gold', it.lead.replace(/\.$/, ''))); ol.appendChild(li) })
+    b.appendChild(ol); $('boards').appendChild(b)
+  })
+  ;(sec.say || []).forEach(function(l){ $('say').appendChild(el('p', '', l)) })
 
-  var sortKey=null,sortDir=1;
-  function sortRows(){
-    var r=rows.slice();
-    {
-      r.sort(function(a,b){
-        var c=a.gi!==b.gi?a.gi-b.gi:!sortKey?0:sortKey==="year"?(a.end-b.end||a.year-b.year):a[sortKey].toLowerCase().localeCompare(b[sortKey].toLowerCase());
-        return c?c*(a.gi!==b.gi?1:sortDir):a.i-b.i;
-      });
-    }
-    return r;
-  }
-  function renderTable(tbody,ths){
-    tbody.textContent="";
-    var lastG=null;
-    sortRows().forEach(function(r){
-      if(r.group!==lastG){lastG=r.group;if(r.group){var gr=el('tr','grp'),gc=el('td',null,r.group);gc.colSpan=3;gr.appendChild(gc);tbody.appendChild(gr)}}
-      var tr=el("tr"),td=el("td",null,r.when),n=el("td"),a=el("a",null,r.lead);a.href="#"+r.i;n.appendChild(a);
-      var c=el("td",null,r.text?"“"+r.text+"”":"");
-      tr.appendChild(td);tr.appendChild(n);tr.appendChild(c);tbody.appendChild(tr);
-    });
-    ths.forEach(function(t){
-      var k=t.getAttribute("data-k");
-      if(k===sortKey)t.setAttribute("aria-sort",sortDir>0?"ascending":"descending");else t.removeAttribute("aria-sort");
-    });
-  }
-
-  function summary(){
-    page.textContent="";
-    sideNav(-1);
-    var h=el("h1","title",titleText);page.appendChild(h);
-    page.appendChild(select(-1));
-    var lau=el("div","laureates");
-    rows.forEach(function(r){
-      var f=el("figure"),w=el("div","when",r.when),h3=el("h3"),a=el("a",null,r.lead);a.href="#"+r.i;h3.appendChild(a);
-      f.appendChild(w);f.appendChild(h3);
-      if(r.group)f.appendChild(el("div","grp",r.group));
-      lau.appendChild(f);
-    });
-    page.appendChild(lau);
-    (sec.say||[]).forEach(function(say){var bq=el("blockquote","motiv");bq.appendChild(el("p",null,say));page.appendChild(bq)});
-    page.appendChild(el("h2","sub",titleText));
-    var wrap=el("div","wt-wrap"),t=el("table","wikitable"),thead=el("thead"),hr=el("tr"),tb=el("tbody");
-    var ths=[];
-    [["year","Year",1],["lead","Honor",1],["text","Citation",0]].forEach(function(c){
-      var th=el("th",c[2]?"sortable":"",c[1]);th.setAttribute("scope","col");th.setAttribute("data-k",c[0]);
-      if(c[2]){
-        th.tabIndex=0;th.setAttribute("role","columnheader");
-        var go=function(){
-          var k=c[0]==="year"?"year":"lead";
-          if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1}
-          renderTable(tb,ths);
-        };
-        th.onclick=go;th.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};
-        th.setAttribute("data-k",k0(c[0]));
+  // the report: every item; where its text gives the odds, a row of figures, one red for each that got it
+  var odds = {}; (L.odds || []).forEach(function(o){ odds[o.lead] = o })
+  function man(cls){ var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 12 28'); if(cls) s.setAttribute('class', cls); var u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#man'); s.appendChild(u); return s }
+  groups.forEach(function(g, gi){
+    if(!g.items.length) return
+    if(gi) $('rows').appendChild(el('div', 'sub', g.title))
+    var box = el('div'); $('rows').appendChild(box)
+    g.items.forEach(function(it){
+      var r = el('div', 'row'), lab = el('div', 'lab'); lab.appendChild(el('div', 'w', it.when)); lab.appendChild(el('h3', '', it.lead.replace(/\.$/, ''))); r.appendChild(lab)
+      var f = el('div', 'fig'), o = odds[it.lead]
+      if(o){
+        var iso = el('div', 'iso'), big = el('div', 'odds')
+        if(o.of){
+          var n = Math.round(o.of / o.in); for(var k = 0; k < n; k++) iso.appendChild(man(k ? '' : 'hit'))
+          big.textContent = (L.oneIn || '') + ' ' + n
+          var sm = el('small', '', o.in.toLocaleString('en-US') + ' / ' + o.of.toLocaleString('en-US')); big.appendChild(sm)
+        } else {
+          for(var j = 0; j < 100; j++) iso.appendChild(man(j < o.pct[0] ? 'hit' : j < o.pct[1] ? 'hit half' : ''))
+          big.textContent = (L.top || '') + ' ' + (o.pct[0] === o.pct[1] ? o.pct[0] : o.pct[0] + '–' + o.pct[1]) + '%'
+        }
+        f.appendChild(big); f.appendChild(iso)
       }
-      ths.push(th);hr.appendChild(th);
-    });
-    function k0(x){return x==="year"?"year":"lead"}
-    thead.appendChild(hr);t.appendChild(thead);t.appendChild(tb);wrap.appendChild(t);page.appendChild(wrap);
-    renderTable(tb,ths);
-    page.appendChild(cite(titleText));
-  }
-
-  function facts(i){
-    var r=rows[i];
-    page.textContent="";
-    sideNav(i);
-    page.appendChild(select(i));
-    var f=el("div","facts"),hd=el("div","section-header");
-    hd.appendChild(el("h1",null,r.lead));hd.appendChild(el("h2",null,"Facts"));
-    f.appendChild(hd);
-    var c=el("div","content");
-    var p1=el("p");p1.appendChild(document.createTextNode(r.lead));p1.appendChild(document.createElement("br"));p1.appendChild(document.createTextNode(titleText));c.appendChild(p1);
-    if(r.when)c.appendChild(el("p",null,r.when));
-    if(r.group)c.appendChild(el("p",null,r.group));
-    c.appendChild(el("p",null,"Prize motivation: “"+r.lead+"”"));
-    if(r.href){var p=el("p"),l=el("a",null,r.href);l.href=r.href;p.appendChild(l);c.appendChild(p)}
-    f.appendChild(c);
-    if(r.text){var d=el('div','description');d.appendChild(el('h3',null,'Work'));d.appendChild(el('p',null,r.text));f.appendChild(d)}
-    page.appendChild(f);
-    var nav=el("div","pn"),pv=rows[i-1],nx=rows[i+1];
-    var L=el("span"),R=el("span");
-    if(pv){var a=el("a",null,"← "+pv.lead);a.href="#"+pv.i;L.appendChild(a)}
-    if(nx){var b=el("a",null,nx.lead+" →");b.href="#"+nx.i;R.appendChild(b)}
-    var M=el("span"),bk=el("a",null,"Summary");bk.href="#";M.appendChild(bk);nav.appendChild(L);nav.appendChild(M);nav.appendChild(R);page.appendChild(nav);
-    page.appendChild(cite(r.lead));
-  }
-
-  function route(){
-    var h=location.hash.replace("#","");
-    var i=/^\d+$/.test(h)?+h:-1;
-    if(i>=0&&rows[i])facts(i);else summary();
-    window.scrollTo(0,0);
-  }
-  window.addEventListener("hashchange",route);
-  window.addEventListener("pageshow",function(e){if(e.persisted)route()});
-  route();
-})();
+      f.appendChild(el('p', '', it.text)); r.appendChild(f); box.appendChild(r)
+    })
+  })
+  window.scrollTo(0, 0)
+})()
 </script>
 <script src="orb.js" defer></script>
 </body>
