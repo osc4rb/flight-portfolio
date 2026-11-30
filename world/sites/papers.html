@@ -2,278 +2,62 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Papers</title>
+<!-- Sources: the library card catalog (an oak drawer with a brass label holder and pull; 3 x 5 inch cards typed on a
+     typewriter: the date where the call number goes, the main entry under the author's name, the title and imprint,
+     the note, a red rule at the top and the rod hole at the foot). One card per paper. Words: site.js → world.room
+     (labels.shelf, papers), home.sections. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Cormorant+SC:wght@600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-html{font-size:16px;scrollbar-gutter:stable}
-@media (max-width:767px){html{font-size:14px}}
-html,body{margin:0;padding:0}
-body{font-family:"Noto Sans","Helvetica Neue",Helvetica,Arial,sans-serif;font-size:.875rem;line-height:1.42857143;color:#333;background:#fffdfa;border-top:2px solid #ddd;min-height:100vh;overflow-x:hidden}
-a{color:#337ab7;text-decoration:none;cursor:pointer}
-a:hover{color:#23527c;text-decoration:underline}
-h1,h2,h3,h4{color:#2c3a4a}
-.container{padding:0 15px;margin:0 auto;width:100%;padding-bottom:64px}
-@media (min-width:768px){.container{width:750px}}
-@media (min-width:992px){.container{width:970px}}
-@media (min-width:1200px){.container{width:1170px}}
-h1{font-size:1.875rem;font-weight:700;margin:.75rem 0 .5rem}
-@media (max-width:767px){h1{font-size:1.625rem}}
-
-.nav-tabs{list-style:none;margin:1.25rem 0 0;padding:0;border-bottom:1px solid #ddd;display:flex;flex-wrap:wrap}
-.nav-tabs>li{margin-bottom:-1px}
-.nav-tabs>li>a{display:block;margin-right:4px;padding:.625rem 1rem;font-weight:700;color:#337ab7;background:#efece3;border:1px solid transparent;border-bottom-color:#ddd;border-radius:0;line-height:1.42857143}
-.nav-tabs>li>a:hover{border-color:#eee #eee #ddd;text-decoration:none}
-.nav-tabs>li.active>a{color:#555;background:#fffdfa;border:1px solid;border-color:#ddd #ddd transparent;cursor:default}
-.badge{display:inline-block;margin-left:.375rem;margin-top:-2px;min-width:10px;padding:2px 7px;font-size:.75rem;font-weight:700;line-height:1;color:#fff;background:#777;border-radius:10px;text-align:center;vertical-align:middle}
-.nav-tabs>li.active .badge{background:#3e6775}
-
-.search-form{margin:0 0 10px;border:1px solid #ddd;border-top:0;padding:.75rem 1rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
-.form-control{font:inherit;font-size:.875rem;padding:.375rem .75rem;background:#fffaf4;border:2px solid rgb(80,132,150);border-radius:0;color:#333;height:34px}
-.form-control:focus{outline:0;box-shadow:0 0 1px 1px #3e6775}
-.search-form input{width:330px;max-width:100%}
-.search-form label{font-weight:700;color:#2c3a4a}
-.btn{font:inherit;font-size:.875rem;padding:6px 12px;border-radius:4px;cursor:pointer;display:inline-block;line-height:1.42857143}
-.btn-xs{font-size:.75rem;font-weight:700;padding:2px 10px}
-.btn-default{color:#3e6775;background:#fffdfa;border:2px solid #3f6978}
-.btn-default:hover{background:#efece3}
-.btn:focus{outline:0;box-shadow:0 0 1px 1px #3e6775}
-
-.submissions-list{padding:.5rem 0}
-.note{padding:.375rem 0}
-.note h4{font-size:1.125rem;line-height:1.375rem;margin:0 0 .125rem;font-weight:700}
-.note h4 a{color:#337ab7}
-.note h4 a:hover{text-decoration:underline}
-.pdf-link{font-size:.75rem;line-height:1.125rem;margin-left:1rem;font-weight:400}
-.note-authors{color:#2c3a4a;font-style:italic;margin-bottom:.125rem}
-.note-meta-info{font-size:.75rem;line-height:1.25rem;color:#616161;margin-bottom:.125rem}
-.note-meta-info>span{padding-right:.75rem}
-.note-meta-info>span:last-child{padding-right:0}
-.note-venue{display:inline-block;padding:0 .25rem;font-size:.75rem;background:#fafafa;border:1px solid #d9d9d9;color:#616161}
-.note-contents-toggle{font-size:.75rem;font-weight:700;display:inline-block;margin-right:.75rem}
-.note-contents-collapse{margin:.25rem 0}
-.note-contents-collapse>ul{border-left:2px solid #ddd;margin:0;padding:0 0 0 .75rem;list-style:none}
-.note-content{font-size:.75rem;max-width:850px;line-height:1.125rem}
-.note-content li{padding:.125rem 0}
-.note-content strong,.field-name{color:#8c1b13;padding-right:.25rem}
-.note-content-value{white-space:pre-wrap;color:#333}
-.empty{padding:1.5rem 0;color:#616161}
-.hidden{display:none!important}
-
-.forum-note{padding-top:.25rem}
-.forum-back{font-size:.75rem;display:inline-block;margin:.75rem 0 .25rem}
-.forum-title{display:flex;justify-content:space-between;align-items:flex-start}
-.forum-title h2{font-size:2.125rem;font-weight:700;line-height:2.5rem;letter-spacing:-.5px;padding-right:.5rem;margin:0 auto 0 0;color:#2c3a4a}
-@media (max-width:767px){.forum-title h2{font-size:1.75rem}}
-.forum-content-link{margin-left:.5rem;font-weight:700;font-size:.75rem;padding-top:.5rem}
-.forum-authors h3{font-size:1.25rem;font-style:italic;line-height:1.5rem;margin:.25rem 0 0;font-weight:400}
-.forum-meta{display:flex;flex-wrap:wrap;margin:.375rem 0;max-width:85%}
-.forum-meta .item{font-size:.75rem;color:#616161;padding-right:1rem}
-.forum-actions{margin:.5rem 0}
-.forum-actions .btn{margin-right:.375rem}
-.forum-note ul.note-content{margin:0 0 .5rem;padding:0;list-style:none}
-.forum-note ul.note-content li{padding:.125rem 0;font-size:.75rem;line-height:1.125rem}
-.forum-note ul.note-content li:first-child,.forum-note ul.note-content li:last-child{padding:0}
-.note-content-container{position:relative}
-.note-content-container.collapsed{overflow:hidden;max-height:160px}
-.gradient-overlay{display:none;position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,transparent 0,rgba(255,253,250,.4) 25%,#fffdfa 98%)}
-.collapsed .gradient-overlay{display:block}
-.toggle-more{font-size:.75rem;font-weight:700}
-
-/* Scholar Cite dialog */
-#md_s{position:fixed;inset:0;background:#fff;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;z-index:1000}
-#md_s.vis{opacity:.5;visibility:visible}
-#cit{position:fixed;left:50%;width:520px;max-width:80%;transform:translateX(-50%);background:#fff;border:1px solid rgba(0,0,0,.2);box-shadow:2px 2px 8px rgba(0,0,0,.2);font-family:Arial,sans-serif;font-size:13px;line-height:1.24;color:#222;z-index:1001;visibility:hidden;opacity:0;max-height:0;margin-top:-1000px;overflow:hidden;transition:opacity .13s,visibility .13s,max-height .13s,margin-top .13s}
-#cit.vis{visibility:visible;opacity:1;max-height:calc(100vh - 20px);margin-top:0;overflow:auto}
-#cit a{color:#1a0dab}
-#cit .hdr{display:flex;height:47px;background:#f5f5f5;border-bottom:1px solid rgba(0,0,0,.12);position:relative;align-items:center;justify-content:center}
-#cit h2{font-family:Arial,sans-serif;font-size:18px;font-weight:400;color:#666;margin:0}
-#cit .x{position:absolute;left:0;top:0;width:41px;height:47px;border:0;background:none;cursor:pointer;color:#666;font-size:22px;font-family:Arial,sans-serif;line-height:47px;padding:0}
-#cit .bdy{padding:24px 41px 24px}
-#cit table{width:100%;border-collapse:collapse;margin-top:-8px}
-#cit th{text-align:right;font-weight:400;color:#777;padding:8px 16px 8px 0;white-space:nowrap;vertical-align:top}
-#cit td{padding:8px 0;vertical-align:top}
-#cit .citr{font-size:13px;line-height:16.12px;color:#222;user-select:text}
-#cit .links{margin:16px 0 0;text-align:center}
-#cit .links a{margin-right:16px;padding:7px 0 5px;white-space:nowrap}
-#cit pre{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;font-family:"Courier New",monospace;font-size:12px;background:#f5f5f5;padding:8px;user-select:text}
-@media (max-width:599px){
-  #cit{width:100%;max-width:100%;left:0;transform:none;top:auto!important;bottom:0;border:0;box-shadow:none}
-  #cit .bdy{padding:16px 16px 88px}
-  #md_s{background:#666}
-}
-@media (prefers-reduced-motion:reduce){#md_s,#cit{transition:none}}
+*,*::before,*::after{box-sizing:border-box}
+html{background:#2c1d12;-webkit-text-size-adjust:100%}
+body{margin:0;color:#262321;font:16px/1.5 "Special Elite","Courier New",monospace;overflow-x:hidden;min-width:320px;
+  background:repeating-linear-gradient(90deg,rgba(255,220,170,.03) 0 3px,transparent 3px 17px),linear-gradient(180deg,#4a3020,#2c1d12)}
+.drawer{max-width:1000px;margin:44px auto 0;padding:0 18px}
+.front{position:relative;height:170px;border-radius:6px;display:grid;place-items:center;
+  background:repeating-linear-gradient(88deg,rgba(0,0,0,.06) 0 2px,transparent 2px 14px),linear-gradient(180deg,#b9874f,#9c6c3a 60%,#8a5d31);
+  box-shadow:inset 0 0 0 3px #7b5129,inset 0 6px 10px rgba(255,255,255,.18),0 18px 30px rgba(0,0,0,.5)}
+.holder{position:relative;width:min(300px,70vw);padding:12px 16px;border-radius:4px;background:linear-gradient(180deg,#e9cf86,#b8923d);box-shadow:inset 0 0 0 2px #8f6c22,0 3px 5px rgba(0,0,0,.4)}
+.holder span{display:block;background:#f6f0de;text-align:center;font:600 30px/1.2 "Cormorant SC",Georgia,serif;letter-spacing:.12em;padding:6px 8px;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+.pull{position:absolute;left:50%;bottom:26px;width:120px;height:22px;margin-left:-60px;border-radius:0 0 60px 60px/0 0 22px 22px;border:5px solid #c9a24f;border-top:0;box-shadow:0 4px 5px rgba(0,0,0,.4)}
+.cards{max-width:1000px;margin:0 auto;padding:30px 18px 130px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:26px}
+.card{position:relative;min-height:280px;background:#fbf8ef;padding:22px 26px 46px 26px;box-shadow:0 12px 24px rgba(0,0,0,.45);
+  background-image:linear-gradient(180deg,transparent 46px,#d9473c 46px,#d9473c 48px,transparent 48px),repeating-linear-gradient(180deg,transparent 0 23px,rgba(70,110,170,.18) 23px 24px);background-position:0 0,0 47px}
+.card:nth-child(odd){transform:rotate(-.6deg)}.card:nth-child(even){transform:rotate(.7deg)}
+.card::after{content:"";position:absolute;left:50%;bottom:10px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#2c1d12;box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
+.card .call{position:absolute;left:26px;top:20px;width:80px;font-size:14px;line-height:1.3}
+.card .entry{margin-left:96px;font-size:16px}
+.card .ti{margin:30px 0 0 120px;font-size:15.5px;line-height:24px}
+.card .ti a{color:inherit}
+.card .note{margin:0 0 0 120px;font-size:14px;line-height:24px;color:#3a3633}
+@media (max-width:560px){.card{padding:20px 16px 44px}.card .entry{margin-left:84px}.card .ti,.card .note{margin-left:12px}.card .call{left:16px}}
 </style>
 </head>
 <body>
-<div class="container" id="app"></div>
-<div id="md_s"></div>
-<div id="cit" role="dialog" aria-modal="true" aria-label="Cite">
-  <div class="hdr"><button class="x" id="citx" aria-label="Cancel">&times;</button><h2>Cite</h2></div>
-  <div class="bdy"><table><tbody id="citrows"></tbody></table><div class="links" id="citlinks"></div><pre id="citbib" class="hidden"></pre></div>
-</div>
+<section class="drawer"><div class="front"><div class="holder"><span id="label"></span></div><div class="pull"></div></div></section>
+<section class="cards" id="cards"></section>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  var S = window.FLIGHT_SITE, home = S.home, room = S.world.room
-  var esc = function(t){ return String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
-  document.title = room.labels.shelf
-
-  // items: home.sections entries whose lead is listed in world.room.papers
-  var items = []
-  home.sections.forEach(function(sec){
-    (sec.items || []).forEach(function(it){
-      if (!it.lead || room.papers.indexOf(it.lead) < 0) return
-      var q = (it.text.match(/“([^”]+)”/) || [])[1]
-      var au = (it.text.match(/\(([^)]+,[^)]+)\)/) || [])[1]
-      var lead = it.lead.replace(/\.$/, '')
-      var solo = /solo paper/i.test(lead)
-      var title = q || (solo ? lead.replace(/,\s*solo paper$/i, '') : it.text.split(/\.\s/)[0].replace(/\.$/, ''))
-      items.push({
-        id: 'p' + items.length, title: title, venue: solo ? null : lead, when: it.when,
-        year: (it.when.match(/\d{4}/) || [])[0], text: it.text, href: it.href,
-        authors: au ? au.split(/,\s*/) : (solo ? [S.name] : null),
-        submitted: /^Submitted/.test(it.text)
-      })
-    })
+  var S = window.FLIGHT_SITE || {}, R = (S.world || {}).room || {}
+  var $ = function(i){ return document.getElementById(i) }
+  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
+  var label = (R.labels || {}).shelf || ''; document.title = label; $('label').textContent = label
+  var all = []; ((S.home || {}).sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ if(i.lead) all.push(i) }) })
+  var items = (R.papers || []).map(function(l){ return all.filter(function(i){ return i.lead === l })[0] }).filter(Boolean)
+  // the main entry: the author's name, surname first
+  var n = (S.name || '').split(' '), entry = n.length > 1 ? n.slice(- 1) + ', ' + n.slice(0, - 1).join(' ') : S.name || ''
+  items.forEach(function(it){
+    var c = el('article', 'card')
+    c.appendChild(el('div', 'call', it.when)); c.appendChild(el('div', 'entry', entry))
+    var ti = el('div', 'ti')
+    if(it.href){ var a = el('a', '', it.lead); a.href = it.href; a.target = '_blank'; a.rel = 'noopener'; ti.appendChild(a) } else ti.textContent = it.lead
+    c.appendChild(ti); c.appendChild(el('p', 'note', it.text)); $('cards').appendChild(c)
   })
-  var submitted = items.filter(function(p){ return p.submitted })
-  var app = document.getElementById('app')
-  var tab = 'all', query = ''
-
-  function meta(p){
-    var m = ['<span>' + esc(p.when) + '</span>']
-    if (p.venue) m.push('<span>' + esc(p.venue) + '</span>')
-    if (p.submitted) m.push('<span><span class="note-venue">Submitted</span></span>')
-    return m.join('')
-  }
-  function fields(p){
-    var h = '<li><strong class="field-name">Abstract:</strong><span class="note-content-value">' + esc(p.text) + '</span></li>'
-    if (p.href) h += '<li><strong class="field-name">DOI:</strong><span class="note-content-value"><a href="' + esc(p.href) + '" target="_blank" rel="noopener">' + esc(p.href.replace(/^https?:\/\//, '')) + '</a></span></li>'
-    return h
-  }
-  function authorsLine(p){ return p.authors ? '<div class="note-authors">' + esc(p.authors.join(', ')) + '</div>' : '' }
-
-  function listView(){
-    var shown = items.filter(function(p){
-      return !query || (p.title + ' ' + p.text + ' ' + (p.authors || []).join(' ') + ' ' + (p.venue || '')).toLowerCase().indexOf(query) >= 0
-    })
-    var h = '<h1>' + esc(room.labels.shelf) + '</h1>'
-    h += '<ul class="nav-tabs" role="tablist"><li class="active"><a role="tab">Submissions</a></li></ul>'
-    h += '<form class="search-form" id="sf" onsubmit="return false"><label for="q">Search</label><input class="form-control" id="q" type="search" autocomplete="off" value="' + esc(query) + '"></form>'
-    h += '<div class="submissions-list">'
-    if (!shown.length) h += '<div class="empty">No results</div>'
-    shown.forEach(function(p){
-      h += '<div class="note" id="' + p.id + '"><h4><a href="#' + p.id + '">' + esc(p.title) + '</a>' +
-        (p.href ? '<a class="pdf-link" href="' + esc(p.href) + '" target="_blank" rel="noopener">DOI</a>' : '') + '</h4>' +
-        authorsLine(p) + '<div class="note-meta-info">' + meta(p) + '<span><a data-cite="' + p.id + '">Cite</a></span></div>' +
-        '<div class="note-contents-collapse"><a class="note-contents-toggle" data-toggle="' + p.id + '" aria-expanded="true">Hide details</a>' +
-        '<ul class="note-content" id="d-' + p.id + '">' + fields(p) + '</ul></div></div>'
-    })
-    h += '</div>'
-    app.innerHTML = h
-    var q = document.getElementById('q')
-    q.addEventListener('input', function(){ query = q.value.trim().toLowerCase(); var pos = q.selectionStart; listView(); var n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos) })
-  }
-
-  function forumView(p){
-    var h = '<a class="forum-back" href="#">&larr; ' + esc(room.labels.shelf) + '</a><div class="forum-note">'
-    h += '<div class="forum-title"><h2>' + esc(p.title) + '</h2>' + (p.href ? '<a class="forum-content-link" href="' + esc(p.href) + '" target="_blank" rel="noopener">DOI</a>' : '') + '</div>'
-    if (p.authors) h += '<div class="forum-authors"><h3>' + esc(p.authors.join(', ')) + '</h3></div>'
-    h += '<div class="forum-meta"><span class="item">' + esc(p.when) + '</span>' + (p.venue ? '<span class="item">' + esc(p.venue) + '</span>' : '') +
-      (p.submitted ? '<span class="item"><span class="note-venue">Submitted</span></span>' : '') + '</div>'
-    h += '<div class="forum-actions"><button class="btn btn-default btn-xs" data-cite="' + p.id + '">Cite</button>' + (p.href ? '<a class="btn btn-default btn-xs" href="' + esc(p.href) + '" target="_blank" rel="noopener">DOI</a>' : '') + '</div>'
-    h += '<div class="note-content-container" id="ncc"><ul class="note-content">' + fields(p) + '</ul><div class="gradient-overlay"></div></div></div>'
-    app.innerHTML = h
-    var c = document.getElementById('ncc')
-    if (c.scrollHeight > 160) {
-      c.classList.add('collapsed')
-      var t = document.createElement('a'); t.className = 'toggle-more'; t.textContent = 'Show more'; t.href = 'javascript:void 0'
-      c.after(t)
-      t.addEventListener('click', function(){ var col = c.classList.toggle('collapsed'); t.textContent = col ? 'Show more' : 'Show less' })
-    }
-  }
-
-  function route(){
-    var id = location.hash.slice(1), p = items.filter(function(x){ return x.id === id })[0]
-    closeCite()
-    if (p) forumView(p); else listView()
-    window.scrollTo(0, 0)
-  }
-
-  // Cite dialog (Scholar's own layout)
-  function names(p, f){
-    if (!p.authors) return ''
-    var a = p.authors.map(function(n){
-      if (n !== S.name) return n
-      var parts = n.split(' '), last = parts.pop()
-      return f === 'mla' || f === 'chi' ? last + ', ' + parts.join(' ') : last + ', ' + parts.map(function(x){ return x[0] + '.' }).join(' ')
-    })
-    if (f === 'mla') return a.length > 2 ? a[0] + ', et al' : a.length === 2 ? a[0] + ', and ' + a[1] : a[0]
-    if (f === 'apa') return a.length > 1 ? a.slice(0, -1).join(', ') + ', & ' + a[a.length - 1] : a[0]
-    return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]
-  }
-  function formats(p){
-    var y = p.year, v = p.venue
-    var j = function(parts, sep){ return parts.filter(Boolean).join(sep) }
-    var t = esc(p.title)
-    var a = function(f){ var n = names(p, f); return n ? esc(n.replace(/\.$/, '')) + '. ' : '' }
-    var ven = v ? ' <i>' + esc(v) + '</i>,' : ''
-    return [
-      ['MLA', a('mla') + '“' + t + '.”' + (v ? ' <i>' + esc(v) + '</i>,' : '') + ' ' + y + '.'],
-      ['APA', (p.authors ? esc(names(p, 'apa').replace(/\.$/, '')) + '. ' : '') + '(' + y + '). ' + t + '.' + (v ? ' <i>' + esc(v) + '</i>.' : '')],
-      ['Chicago', a('chi') + '“' + t + '.”' + ven + ' ' + y + '.'],
-      ['Harvard', (p.authors ? esc(names(p, 'har').replace(/\.$/, '')) + (p.authors.length === 1 && p.authors[0] === S.name ? '. ' : ' ') : '') + '(' + y + ') ‘' + t + '’' + (v ? ', <i>' + esc(v) + '</i>' : '') + '.'],
-      ['Vancouver', a('van') + t + '.' + (v ? ' ' + esc(v) + ';' : '') + ' ' + y + '.']
-    ]
-  }
-  function bibtex(p){
-    var key = (p.authors ? p.authors[0].replace(/\W/g, '') : 'paper') + p.year
-    var l = ['@misc{' + key + ',', '  title={' + p.title + '},']
-    if (p.authors) l.push('  author={' + p.authors.join(' and ') + '},')
-    if (p.venue) l.push('  howpublished={' + p.venue + '},')
-    l.push('  year={' + p.year + '}' + (p.href ? ',' : ''))
-    if (p.href) l.push('  doi={' + p.href.replace(/^https?:\/\/doi\.org\//, '') + '}')
-    l.push('}')
-    return l.join('\n')
-  }
-  var cit = document.getElementById('cit'), scrim = document.getElementById('md_s'), lastFocus = null
-  function openCite(id){
-    var p = items.filter(function(x){ return x.id === id })[0]; if (!p) return
-    lastFocus = document.activeElement
-    document.getElementById('citrows').innerHTML = formats(p).map(function(r){ return '<tr><th scope="row">' + r[0] + '</th><td><div class="citr" tabindex="0">' + r[1] + '</div></td></tr>' }).join('')
-    var pre = document.getElementById('citbib'); pre.textContent = bibtex(p); pre.classList.add('hidden')
-    document.getElementById('citlinks').innerHTML = '<a href="javascript:void 0" id="bibl">BibTeX</a>'
-    document.getElementById('bibl').onclick = function(){ pre.classList.toggle('hidden') }
-    scrim.classList.add('vis'); cit.classList.add('vis')
-    var h = cit.offsetHeight
-    cit.style.top = Math.max((innerHeight - h) / 2, 10) + 'px'
-    document.getElementById('citx').focus()
-  }
-  function closeCite(){
-    if (!cit.classList.contains('vis')) return
-    cit.classList.remove('vis'); scrim.classList.remove('vis')
-    if (lastFocus && lastFocus.focus) lastFocus.focus()
-  }
-  scrim.addEventListener('click', closeCite)
-  document.getElementById('citx').addEventListener('click', closeCite)
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeCite() })
-
-  app.addEventListener('click', function(e){
-    var t = e.target.closest('[data-tab],[data-cite],[data-toggle]'); if (!t) return
-    if (t.dataset.tab) { tab = t.dataset.tab; listView() }
-    else if (t.dataset.cite) { e.preventDefault(); openCite(t.dataset.cite) }
-    else if (t.dataset.toggle) {
-      var d = document.getElementById('d-' + t.dataset.toggle), hid = d.classList.toggle('hidden')
-      t.textContent = hid ? 'Show details' : 'Hide details'; t.setAttribute('aria-expanded', String(!hid))
-    }
-  })
-  window.addEventListener('hashchange', route)
-  window.addEventListener('pageshow', function(e){ if (e.persisted) route() })
-  route()
+  window.scrollTo(0, 0)
 })()
 </script>
 <script src="orb.js" defer></script>
