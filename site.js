@@ -348,6 +348,7 @@ window.FLIGHT_SITE = {
       // the matcher as a dance card: its steps (from its own description) are the dances; the partner lines stay blank
       matcher: { programme: "Programme", partners: [ "Coach", "Coachee" ], day: "Match day",
         dances: [ "The form responses are read", "Every answer is weighed", "Each coachee is paired with a coach, within each coach's cap", "The group chats open", "The sheet is stamped" ] },
+      hangar: { cols: [ "Project", "Where", "Status" ] },
       // honours drawn as odds (Isotype): of = how many entered, in = how many got it, or pct = the top share; all from the items' own text
       honors: { oneIn: "1 in", top: "Top", odds: [
         { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336 },
