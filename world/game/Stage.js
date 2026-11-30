@@ -116,7 +116,7 @@ export const HIDDEN_SPOTS = {
         garage: [ - 50, - 87, 0 ], lab: [ 44, - 87, 0 ], mission: [ 62, - 87, 0 ],
     },
 }
-FLAT.push({ x: 5, z: - 87, w: 74, d: 9 })                   // the apron
+FLAT.push({ x: 5, z: - 86, w: 74, d: 14 })                  // the apron and the slope up to the town
 
 // the hills before any levelling
 function rise(x, z)

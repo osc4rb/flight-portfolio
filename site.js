@@ -337,6 +337,14 @@ window.FLIGHT_SITE = {
           { key: "Wi-Fi CSI", bench: "Wi-Fi CSI Sensing on ESP32", center: 2441.75, span: 100, marks: [ 2400, 2483.5 ] } ] },
       // mission control as the Apollo DSKY (its own panel words) beside a flight plan page
       mission: { dsky: { prog: "Prog", verb: "Verb", noun: "Noun", comp: "Comp acty", keys: [ "Verb", "Noun", "Clr", "Pro", "Key rel", "Entr", "Rset" ] } },
+      // the studio as a film release: real renders of the island, what it has, and who made what
+      studio: { stills: [ "img/still-town.webp", "img/still-plaza.webp", "img/still-airfield.webp", "../../assets/world-hero-1200.webp" ],
+        featuresLabel: "Features", creditsLabel: "Credits",
+        features: [ "Walk, drive the truck and fly the jet anywhere on the island.", "A timed flight course through sea arches and gates, with a lap leaderboard.",
+          "The résumé on a computer inside the world.", "Rooms behind doors: my room, and a room for each project.", "Bail out of the jet and land by hang glider.",
+          "Day and night, wind, water and falling leaves." ],
+        credits: [ [ "Engine", "folio-2025 by Bruno Simon (MIT)" ], [ "Rendering", "three.js" ], [ "Physics", "Rapier" ],
+          [ "Art", "Kenney (CC0); City Builder Bits by Kay Lousberg (CC0)" ], [ "Models", "Built in Blender by Oscar Basaula" ] ] },
       // honours drawn as odds (Isotype): of = how many entered, in = how many got it, or pct = the top share; all from the items' own text
       honors: { oneIn: "1 in", top: "Top", odds: [
         { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336 },

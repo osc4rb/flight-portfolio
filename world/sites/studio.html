@@ -2,189 +2,72 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The island</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio</title>
+<!-- Sources: Criterion Collection releases: the front cover, a full-bleed still with the title small and spaced in one
+     corner; the back cover on black, a synopsis, the special-features list set with bullets, a row of stills and the
+     small-capital credit block. The stills are real renders of the island. Words: site.js → world.sites.studio,
+     world.destinations.studio, home.projects. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
-body{font:12px Arial,Helvetica,sans-serif;color:#c6d4df;background:#1b2838;overflow-x:hidden;position:relative;min-height:100vh}
-a{color:#fff;text-decoration:none}a:hover{color:#66c0f4}
-.mo{font-family:"Open Sans","Motiva Sans",Arial,sans-serif}
-/* page background art */
-.bgctn{position:absolute;top:0;left:0;right:0;margin-inline:auto;width:100%;height:760px;min-width:800px;max-width:2300px;z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 30%,#000 70%,transparent 96%);mask-image:linear-gradient(90deg,transparent 4%,#000 30%,#000 70%,transparent 96%)}
-.bgctn img{display:block;width:100%}
-.bgctn .tex{filter:saturate(.1) opacity(.2);-webkit-mask-image:linear-gradient(180deg,#000 38%,rgba(0,0,0,.5) 96%);mask-image:linear-gradient(180deg,#000 38%,rgba(0,0,0,.5) 96%);mix-blend-mode:lighten}
-.bgctn .col{position:absolute;inset:0;filter:blur(60px);opacity:.5;-webkit-mask-image:linear-gradient(180deg,#000 200px,transparent 700px);mask-image:linear-gradient(180deg,#000 200px,transparent 700px);mix-blend-mode:color}
-.glow{position:absolute;z-index:-1;top:0;left:0;height:200px;width:100%;background:radial-gradient(1000px 153px at 50% top,hsl(212 35% 24%),rgba(0,0,0,0))}
-.page{max-width:940px;width:100%;margin:0 auto;padding-bottom:40px}
-@media (max-width:1245px) and (min-width:500px){.page{width:98%}}
-.crumbs{color:#56707f;font-size:12px;padding-top:10px}
-.crumbs a{color:#8f98a0}.crumbs a:hover{color:#fff}
-h1.name{color:#fff;font-weight:400;font-size:26px;line-height:32px;word-break:break-word;margin:6px 0 0;padding-bottom:10px}
-.cols::after,.mid::after{content:"";display:block;clear:both}
-.left{float:left;width:616px}.right{float:right;width:324px}
-#hl{background:linear-gradient(to right,rgba(0,0,0,0) 50%,rgba(0,0,0,.4) 100%);padding-bottom:12px}
-#hl .left{margin-inline-end:0}
-.hdr{display:block;width:324px;height:151px;object-fit:cover;margin-bottom:7px}
-.snip{font-size:13px;line-height:18px;padding-inline-end:16px;color:#c6d4df;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
-.row{display:flex;line-height:16px;margin-top:10px}
-.sub{text-transform:uppercase;font-size:10px;padding-inline-end:10px;min-width:94px;color:#798a95}
-.val{color:#8f98a0}
-.tagsctn{margin:14px 0 0;font-size:11px}
-.tagslabel{line-height:19px;font-size:12px;color:#556772}
-.tags{margin-top:2px}
-.tag{display:inline-block;line-height:19px;padding:0 7px;color:#67c1f5;background:rgba(103,193,245,.2);margin-inline-end:2px;margin-bottom:3px;border-radius:2px;cursor:pointer;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
-.tag:hover{color:#fff;background:linear-gradient(-60deg,#67c1f5 0%,#417a9b 100%)}
-/* carousel */
-.player{position:relative;overflow:hidden;aspect-ratio:600/338;background:rgba(0,0,0,.2);width:100%}
-.player img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .2s ease}
-.player img.on{opacity:1}
-.player .nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:60px;border:0;background:rgba(0,0,0,.4);color:#c6d4df;font-size:22px;cursor:pointer;opacity:0;transition:opacity .2s}
-.player:hover .nav,.player:focus-within .nav{opacity:1}
-.player .nav:hover{background:linear-gradient(-45deg,#3d6c8d,#2e5470);color:#fff}
-.player .prev{left:0;border-radius:0 3px 3px 0}.player .next{right:0;border-radius:3px 0 0 3px}
-.strip{height:65px;margin:6px 0;background:rgba(0,0,0,.2);overflow:hidden;white-space:nowrap}
-.strip .it{display:inline-block;vertical-align:top;height:65px;width:116px;margin:0;padding:0;border:0;background:#000;cursor:pointer;position:relative;margin-inline-end:4px}
-.strip .it img{display:block;width:100%;height:100%;object-fit:cover;opacity:.7}
-.strip .it:hover img{opacity:1}
-.strip .it.focus{border:3px solid #d6d7d8}.strip .it.focus img{opacity:1}
-.slider{position:relative;height:18px}
-.slider .track{position:absolute;left:39px;right:39px;top:0;bottom:0;background:rgba(0,0,0,.2);border-radius:3px}
-.slider .handle{position:absolute;top:0;height:18px;border-radius:3px;background:rgba(35,60,81,.4);transition:left .2s ease}
-.slider button{position:absolute;top:0;bottom:0;width:38px;border:0;border-radius:3px;background:rgba(35,60,81,.4);color:#c6d4df;cursor:pointer;font-size:11px}
-.slider button:hover:not(:disabled){background:linear-gradient(-45deg,#3d6c8d,#2e5470);color:#fff}
-.slider button:disabled{opacity:.4;cursor:default}
-.slider .sl{left:0}.slider .sr{right:0}
-.slider .handle{cursor:pointer}
-/* purchase */
-.buy{position:relative;background:linear-gradient(60deg,rgba(117,176,34,.7) 5%,rgba(88,138,27,.6) 95%);border-radius:4px;font-size:13px;color:#d0e3ba;padding:16px 16px 26px;margin:30px 0 28px;max-width:616px}
-.buy h2{font-size:21px;line-height:23px;font-weight:400;color:#fff}
-.buy .act{position:absolute;right:16px;bottom:-17px;left:16px;text-align:right;white-space:nowrap}
-.buy .bg{display:inline-block;height:32px;background:#000;padding:2px;border-radius:2px}
-.btn{display:inline-block;border:0;border-radius:2px;padding:1px;color:#d2efa9;text-shadow:1px 1px 0 rgba(0,0,0,.3);background:none;cursor:pointer;font-family:inherit}
-.btn span{display:block;border-radius:2px;background:linear-gradient(to right,#75b022 5%,#588a1b 95%);padding:0 15px;font-size:15px;line-height:30px}
-.btn:hover{color:#fff}.btn:hover span{background:linear-gradient(to right,#8ed629 5%,#6aa621 95%)}
-/* description */
-.mid{margin-top:16px}
-.desc{float:left;width:616px;font-size:14px;color:#acb2b8}
-.desc h2{line-height:26px;font-weight:700;font-size:14px;color:#fff;text-transform:uppercase;position:relative;margin-bottom:1px}
-.desc h2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(to right,#3b6e8c,transparent)}
-.desc .body{line-height:1.5em;margin-top:30px;max-width:100%}
-.desc .body p{margin-bottom:8px}
-.meta{float:right;width:324px;margin-top:16px}
-.block{background:linear-gradient(90deg,rgba(0,0,0,.5) 5%,rgba(0,0,0,.65) 95%);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);padding:16px;margin-bottom:8px}
-.block.head{background:rgba(0,0,0,.2);color:#fff;font-size:16px;padding:10px 18px;font-weight:400}
-.det{color:#8f98a0;line-height:20px}
-.det b{font-weight:400;color:#798a95;text-transform:uppercase;font-size:11px}
-.det a{color:#67c1f5;font-weight:300}.det a:hover{color:#fff}
-@media (max-width:910px){
-  .page{width:auto;margin:0 2%}
-  .left,.right,.desc,.meta{float:none;width:auto}
-  #hl{background:none}
-  .hdr{display:none}
-  .meta{margin-top:16px}
-}
-@media (max-width:500px){
-  h1.name{font-size:20px;line-height:24px}
-  .snip{display:flex;flex-direction:column;margin:15px 0;font-size:14px;-webkit-line-clamp:unset}
-  .tags{font-size:14px}.tag{padding:3px 14px;margin-inline-end:4px;font-size:14px}
-  .tagsctn{margin-top:0;width:100%}
-  .player .nav{opacity:1}
-  .bgctn{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*,*::before,*::after{box-sizing:border-box}
+html{background:#0b0b0b;-webkit-text-size-adjust:100%}
+body{margin:0;color:#ecebe7;font:17px/1.6 "Jost",Futura,sans-serif;overflow-x:hidden;min-width:320px}
+.front{position:relative;height:min(92vh,880px);min-height:440px;overflow:hidden;background:#000}
+.front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.front::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
+.front .t{position:absolute;left:clamp(20px,5vw,64px);bottom:clamp(22px,6vh,64px);z-index:1}
+.front h1{margin:0;font:400 clamp(40px,6vw,84px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.02em}
+.front .who{font:500 14px/1 "Jost",sans-serif;letter-spacing:.42em;text-transform:uppercase;margin-top:14px}
+.back{max-width:1180px;margin:0 auto;padding:64px 24px 130px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px}
+.syn{font:500 clamp(22px,2.3vw,28px)/1.45 "Cormorant Garamond",Georgia,serif;margin:0 0 34px;color:#f4f3ef}
+h2{font:600 13px/1 "Jost",sans-serif;letter-spacing:.32em;text-transform:uppercase;margin:0 0 16px;color:#bdbab2}
+ul{list-style:none;margin:0;padding:0}
+li{position:relative;padding:0 0 12px 22px;font-weight:300;font-size:17px}
+li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;background:#ecebe7;border-radius:50%}
+.stills{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 40px}
+.stills button{all:unset;cursor:pointer;display:block;aspect-ratio:16/9;overflow:hidden;outline:1px solid #2a2a2a;outline-offset:0}
+.stills button img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.92);transition:transform .4s,filter .4s}
+.stills button:hover img,.stills button.on img{transform:scale(1.04);filter:none}
+.stills button.on{outline:2px solid #ecebe7;outline-offset:2px}
+.cred{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;font-size:15px}
+.cred dt{font:500 12px/1.9 "Jost",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#9d9a92}
+.cred dd{margin:0;font-weight:300}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 0}
+.chips span{font:500 12px/1 "Jost",sans-serif;letter-spacing:.2em;text-transform:uppercase;border:1px solid #555;padding:7px 10px}
+@media (max-width:860px){.back{grid-template-columns:1fr;gap:34px;padding-top:40px}.front{height:62vh}}
 </style>
 </head>
-<body class="mo">
-<div class="glow"></div>
-<div class="bgctn" aria-hidden="true"><img class="tex" src="../../assets/world-hero.webp" alt=""><img class="col" src="../../assets/world-hero.webp" alt=""></div>
-<div class="page">
-  <div class="crumbs"><span id="c1"></span> &gt; <span id="c2"></span></div>
-  <h1 class="name" id="name"></h1>
-  <div id="hl" class="cols">
-    <div class="right">
-      <div class="snip" id="snip"></div>
-      <div class="tagsctn"><div class="tagslabel" id="tl"></div><div class="tags" id="tags"></div></div>
-    </div>
-    <div class="left">
-      <div class="player" id="player" tabindex="0" aria-roledescription="carousel" aria-label="Images">
-        <button class="nav prev" id="pp" aria-label="Previous">&#8249;</button>
-        <button class="nav next" id="pn" aria-label="Next">&#8250;</button>
-      </div>
-      <div class="strip" id="strip"></div>
-      <div class="slider"><button class="sl" id="sl" aria-label="Scroll left">&#9664;</button><div class="track" id="trk"><div class="handle" id="hd"></div></div><button class="sr" id="sr" aria-label="Scroll right">&#9654;</button></div>
-    </div>
-  </div>
-  <div class="buy">
-    <h2 id="buyT"></h2>
-    <div class="act"><div class="bg"><button class="btn" id="play" type="button"><span>Play</span></button></div></div>
-  </div>
-  <div class="mid">
-    <div class="desc"><h2>About This Game</h2><div class="body" id="about"></div></div>
-      </div>
-</div>
+<body>
+<section class="front"><img id="hero" alt=""><div class="t"><h1 id="h1"></h1><div class="who" id="who"></div></div></section>
+<section class="back">
+  <div><p class="syn" id="syn"></p><h2 id="fl"></h2><ul id="feat"></ul><div class="chips" id="chips"></div></div>
+  <div><div class="stills" id="stills"></div><h2 id="cl"></h2><dl class="cred" id="cred"></dl></div>
+</section>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  var S = window.FLIGHT_SITE || {}, W = S.world || {}, H = S.home || {};
-  var dest = (W.destinations && W.destinations.studio) || {};
-  var proj = (H.projects || []).filter(function(p){ return p.title === (dest.projects || [])[0]; })[0] || {};
-  var item = null;
-  (H.sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ if(i.lead === 'This site.') item = i; }); });
-  item = item || {};
-  var title = proj.title || dest.title || '';
-  document.title = title;
-  document.getElementById('name').textContent = title;
-  document.getElementById('c1').textContent = dest.title || '';
-  document.getElementById('c2').textContent = title;
-  document.getElementById('buyT').textContent = title;
-  document.getElementById('snip').textContent = proj.text || '';
-  document.getElementById('tl').textContent = 'Popular user-defined tags for this product:';
-  var tags = document.getElementById('tags');
-  [proj.tag].concat(proj.chips || []).filter(Boolean).forEach(function(t){
-    var s = document.createElement('span'); s.className = 'tag'; s.textContent = t; tags.appendChild(s);
-  });
-  var about = document.getElementById('about');
-  var p = document.createElement('p'); p.textContent = item.text || proj.text || ''; about.appendChild(p);
-
-  // carousel: our own renders only
-  var imgs = ['../../assets/world-hero.webp', '../../assets/fly-in.webp'];
-  var player = document.getElementById('player'), strip = document.getElementById('strip');
-  var main = [], thumbs = [], cur = 0;
-  imgs.forEach(function(src, i){
-    var im = document.createElement('img'); im.src = src; im.alt = title; if(i === 0) im.className = 'on';
-    player.insertBefore(im, player.firstChild); main[i] = im;
-    var t = document.createElement('button'); t.className = 'it' + (i === 0 ? ' focus' : ''); t.type = 'button'; t.setAttribute('aria-label', String(i + 1));
-    var ti = document.createElement('img'); ti.src = src; ti.alt = ''; t.appendChild(ti);
-    t.addEventListener('click', function(){ show(i); }); strip.appendChild(t); thumbs[i] = t;
-  });
-  var hd2 = document.getElementById('hd'), trk = document.getElementById('trk');
-  function show(i){
-    cur = (i + imgs.length) % imgs.length;
-    main.forEach(function(m, k){ m.classList.toggle('on', k === cur); });
-    thumbs.forEach(function(t, k){ t.classList.toggle('focus', k === cur); });
-    var w = trk.clientWidth, hw = Math.max(30, w / imgs.length);
-    hd2.style.width = hw + 'px'; hd2.style.left = ((w - hw) * cur / Math.max(1, imgs.length - 1)) + 'px';
-    document.getElementById('sl').disabled = cur === 0; document.getElementById('sr').disabled = cur === imgs.length - 1;
-    thumbs[cur].scrollIntoView && thumbs[cur].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }
-  document.getElementById('pp').onclick = function(){ show(cur - 1); };
-  document.getElementById('pn').onclick = function(){ show(cur + 1); };
-  document.getElementById('sl').onclick = function(){ show(cur - 1); };
-  document.getElementById('sr').onclick = function(){ show(cur + 1); };
-  trk.addEventListener('click', function(e){ var r = trk.getBoundingClientRect(); show(Math.round((e.clientX - r.left) / r.width * (imgs.length - 1))); });
-  player.addEventListener('keydown', function(e){ if(e.key === 'ArrowLeft') show(cur - 1); if(e.key === 'ArrowRight') show(cur + 1); });
-  window.addEventListener('resize', function(){ show(cur); });
-  show(0);
-
-  // play: close the frame, or go to the world
-  var framed = window.parent !== window || new URLSearchParams(location.search).get('framed') === '1';
-  function play(){ if(window.parent !== window) window.parent.postMessage({ type: 'portal-close' }, '*'); else location.href = '../index.html'; }
-  document.getElementById('play').addEventListener('click', play);
-})();
+  var S = window.FLIGHT_SITE || {}, W = S.world || {}, L = (W.sites || {}).studio || {}, D = (W.destinations || {}).studio || {}
+  var $ = function(i){ return document.getElementById(i) }
+  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
+  var p = ((S.home || {}).projects || []).filter(function(x){ return (D.projects || []).indexOf(x.title) > - 1 })[0] || {}
+  document.title = D.title || p.title || ''
+  $('h1').textContent = p.title || D.title || ''; $('who').textContent = S.name || ''; $('syn').textContent = p.text || ''
+  $('fl').textContent = L.featuresLabel || ''; $('cl').textContent = L.creditsLabel || ''
+  ;(L.features || []).forEach(function(f){ $('feat').appendChild(el('li', '', f)) })
+  ;(p.chips || []).forEach(function(c){ $('chips').appendChild(el('span', '', c)) })
+  ;(L.credits || []).forEach(function(c){ $('cred').appendChild(el('dt', '', c[0])); $('cred').appendChild(el('dd', '', c[1])) })
+  // the stills: the first is the cover; any other takes its place
+  var hero = $('hero'), btns = (L.stills || []).map(function(src, i){
+    var b = el('button'), im = el('img'); im.src = src; im.alt = ''; im.loading = i ? 'lazy' : 'eager'; b.appendChild(im); b.type = 'button'
+    b.addEventListener('click', function(){ set(i); hero.scrollIntoView({ behavior: 'smooth' }) }); $('stills').appendChild(b); return b
+  })
+  function set(i){ hero.style.opacity = 0; setTimeout(function(){ hero.src = L.stills[i]; hero.onload = function(){ hero.style.opacity = 1 } }, 200); btns.forEach(function(b, n){ b.classList.toggle('on', n === i) }) }
+  if(L.stills && L.stills[0]){ hero.src = L.stills[0]; btns[0].classList.add('on') }
+  window.scrollTo(0, 0)
+})()
 </script>
 <script src="orb.js" defer></script>
 </body>
