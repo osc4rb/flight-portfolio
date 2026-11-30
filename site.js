@@ -313,6 +313,10 @@ window.FLIGHT_SITE = {
         projects: [ "The island" ] },
     },
     // the page each of the five people opens in the frame (world/game/Stations.js), by home.sections id
+    // labels of the pages in world/sites/ that are not in home.sections (each page's own furniture)
+    sites: {
+      research: { ids: [ "NULI", "ADSB", "IRDM", "SUITS", "NCRC", "WRHC", "JSR" ], clock: "UTC" },
+    },
     pages: { research: "sites/research.html", building: "sites/building.html", leadership: "sites/leadership.html", honors: "sites/honors.html", life: "sites/outside.html" },
     // the frame a door opens inside the world (Room.js): its button back
     portal: { back: "← Back to the island" },

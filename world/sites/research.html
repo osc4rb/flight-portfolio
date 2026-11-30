@@ -3,183 +3,198 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Oscar Basaula - Research</title>
+<title>Research</title>
+<!-- Sources: an approach-control radar scope (the ARTS / STARS terminal display: range rings, primary targets, history
+     trails, leader lines and data blocks, the system status area) and FAA flight progress strips (FAA Order JO 7110.65,
+     2-3: buff strips printed in boxes, held in coloured holders in a strip bay). Each research item is one target and one
+     strip. The rings are years: a target sits where the work ended, "now" at the centre, and its trail runs back to the
+     year it started. Words: site.js → home.sections (research), world.doors, world.sites.research. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;background:#fff;color:#222;font:1.125rem/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;overflow-x:hidden;min-width:320px}
-a{color:#069;text-decoration:underline;text-underline-offset:.25rem;text-decoration-thickness:.0625rem}
-a:hover{text-decoration:none}
-h1,h2,h3{font-family:"Source Serif 4",Harding,Palatino,serif;font-weight:700;margin:0}
-.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
-header{background:#fff;border-bottom:5px solid #000;margin-bottom:16px}
-header .name{display:block;padding:14px 0;font:700 1.25rem/1.2 "Source Serif 4",Palatino,serif;color:#000}
-.crumbs{font-size:1rem;color:#666;margin:0 0 16px;display:flex;gap:.5em;flex-wrap:wrap}
-.crumbs span+span::before{content:"\203A";margin-right:.5em}
-.titlerow{margin-bottom:16px}
-h1{font-size:min(max(1.5rem,4vw),2rem);line-height:2.25rem;letter-spacing:-.0390625rem}
-.cover{background:#eee;font-size:.875rem;margin-bottom:16px}
-.cover .copy{padding:16px}
-.cover h2{font-size:min(max(1.125rem,3vw),1.25rem);line-height:1.4rem;letter-spacing:-.011715625rem;margin-bottom:8px}
-.cover p{margin:0 0 8px;line-height:1.4}
-.cover p:last-child{margin:0}
-.cover p+p{margin-top:0}
-.layout{display:flex;flex-direction:column;gap:0}
-aside.toc{border:2px solid #eee;padding:16px;margin-bottom:16px;margin-right:0;align-self:flex-start;width:100%}
-.toc h2{font-size:min(max(1.125rem,3vw),1.25rem);line-height:1.4rem;letter-spacing:-.011715625rem;border-bottom:1px solid #888;padding-bottom:8px;margin-bottom:8px}
-.toc ol{list-style:none;margin:0;padding:0}
-.toc li{font-size:.875rem;line-height:1em}
-.toc a{display:inline-block;line-height:1.2;padding:8px 0;color:#069}
-.toc a.on{color:#000;font-weight:700;text-decoration:none}
-.toc .grp{font-size:.875rem;color:#666;padding-top:8px;line-height:1.2}
-main{min-width:0;flex:1}
-section{margin:0 0 48px}
-.sh{border-top:5px solid #000;border-bottom:1px solid #000;padding:8px 0;margin-bottom:24px;line-height:1.4}
-.sh h2{font-size:min(max(1.25rem,3.5vw),1.5rem);line-height:1.6rem;letter-spacing:-.011715625rem}
-ul.rows{list-style:none;margin:0;padding:0}
-li.row{border-bottom:1px solid #d4d4d4;padding-bottom:16px;margin-bottom:16px;font-size:.875rem;scroll-margin-top:16px}
-li.row:last-child{margin-bottom:0}
-article{display:grid;grid-template-columns:100%;gap:8px}
-.body{padding:16px;display:flow-root;min-width:0}
-.meta{font-size:.875rem;line-height:1.4;margin-bottom:8px;padding:0 0 0 0}
-.meta .ty{font-weight:700}
-.body h3{font-size:min(max(1.125rem,3vw),1.25rem);line-height:1.2;letter-spacing:-.01875rem;margin:0 0 8px}
-.body h3 a{color:inherit}
-.row.first .body h3{font-size:min(max(1.25rem,3.5vw),1.5rem);line-height:min(max(1.4rem,3.5vw),1.6rem)}
-.sum{font-size:.875rem;line-height:1.4;margin:0 0 16px;color:#222}
-.row.first .sum{font-size:1rem}
-.doi{font-size:.875rem;line-height:1.4;margin:0}
-/* Tufte sidenotes */
-body{counter-reset:sn}
-.sn-num{counter-increment:sn;cursor:pointer;display:inline-block;max-height:2rem}
-.sn-num::after{content:counter(sn);font-size:.75rem;position:relative;top:-.5rem;left:.1rem;color:#069;font-weight:700}
-input.sn-t{display:none}
-.sidenote{display:none;font-family:"Source Serif 4",Palatino,"Palatino Linotype",Georgia,serif;font-size:.9375rem;line-height:1.3;color:#111;transition:background .2s}
-.sidenote::before{content:counter(sn) " ";font-size:.75rem;position:relative;top:-.5rem;color:#069;font-weight:700}
-.sn-t:checked+.sidenote{display:block;float:left;clear:both;width:95%;margin:1rem 2.5% 0;position:relative;background:#fffff8;padding:8px}
-@media (min-width:540px){.body{padding:16px 16px 16px 0}.sum{display:block}}
+html{background:#000;-webkit-text-size-adjust:100%}
+body{margin:0;color:#e8f2ea;font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace;overflow-x:hidden;min-width:320px}
+a{color:inherit}
 
-@media (min-width:768px){
-}
+/* ---------------------------------------------------------------- the scope */
+.scope{position:relative;background:#000;padding:24px 16px 32px;display:grid;grid-template-columns:1fr;justify-items:center}
+.ssa{position:absolute;left:24px;top:22px;z-index:2;font:15px/1.35 "Share Tech Mono",monospace;color:#3fdc6e;letter-spacing:.04em;max-width:min(330px,40vw);text-transform:uppercase}
+.ssa .clock{color:#e8f2ea;font-size:17px}
+.ssa .who{color:#9aa6ad;margin-top:6px}
+.ssa h1{font:400 clamp(44px,6.4vw,92px)/.9 "Share Tech Mono",monospace;color:#e8f2ea;margin:14px 0 14px;letter-spacing:-.01em}
+.ssa ol{list-style:none;margin:0;padding:0;color:#3fdc6e;text-transform:none;font-size:14px;letter-spacing:.01em}
+.ssa li{margin:0 0 8px;padding-left:2.2em;text-indent:-2.2em}
+.ssa li b{font-weight:400;color:#9aa6ad;margin-right:.6em}
+.disc{position:relative;width:min(92vh,96vw,980px);aspect-ratio:1}
+.disc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sweep{position:absolute;inset:5.2%;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(63,220,110,0) 0deg,rgba(63,220,110,0) 318deg,rgba(63,220,110,.05) 340deg,rgba(63,220,110,.2) 359.6deg,rgba(63,220,110,0) 360deg);
+  transform:rotate(var(--a,0deg))}
+.ring{fill:none;stroke:#26323a;stroke-width:1}
+.ring.now{stroke:#3a4a52}
+.rlab{fill:#7d8b93;font:15px "Share Tech Mono",monospace;letter-spacing:.05em}
+.tick{stroke:#1a2329}
+.map{stroke:#33404a;fill:none;stroke-width:1.2;stroke-dasharray:2 5}
+.trail{fill:#3fdc6e}
+.tgt{cursor:pointer}
+.tgt .pos{fill:#e8f2ea}
+.tgt .lead{stroke:#3fdc6e;stroke-width:1}
+.tgt text{fill:#3fdc6e;font:21px "Share Tech Mono",monospace;letter-spacing:.06em}
+.tgt text.l2{fill:#8fe8a9;font-size:16px}
+.tgt .hit{fill:transparent}
+.tgt.on text,.tgt.on .lead{fill:#ffe066;stroke:#ffe066}
+.tgt.on text{stroke:none}
+.tgt.on .pos{fill:#ffe066}
 
-@media (min-width:1024px){
-  .layout{flex-direction:row;align-items:flex-start;gap:0}
-  aside.toc{position:sticky;top:16px;width:385px;flex:0 0 385px;max-height:calc(100vh - 32px);overflow:auto}
-  .body{padding:16px 0 16px 0}
+/* ---------------------------------------------------------------- the strip bay */
+.bay{background:#2b302d;padding:40px 16px 96px;border-top:1px solid #444b47}
+.bay .in{max-width:1180px;margin:0 auto}
+.plate{display:inline-block;background:#161917;color:#cfd3c8;font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;padding:7px 10px 6px;margin:28px 0 10px;border:1px solid #444b47;border-radius:2px}
+.plate:first-child{margin-top:0}
+.rail{background:#1d211f;padding:6px;border-radius:3px;display:grid;gap:6px}
+.strip{display:grid;grid-template-columns:12px 132px 104px 1fr;background:#f1e8c6;color:#1d1b16;min-height:84px;border-radius:1px;scroll-margin-top:24px;
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.12);transition:transform .18s,box-shadow .18s}
+.strip .holder{background:#8a8f98}
+.strip.live .holder{background:#2f8f46}
+.strip.old .holder{background:#2d5aa0}
+.strip>div{padding:10px 12px;border-left:1px solid #b5a982}
+.strip>div.holder{padding:0;border:0}
+.strip .id{font:700 22px/1 "IBM Plex Mono",monospace;letter-spacing:.02em}
+.strip .when{font:500 12px/1.3 "IBM Plex Mono",monospace;text-transform:uppercase;margin-top:8px;letter-spacing:.06em}
+.strip .place{font:500 12px/1.3 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#5a5440}
+.strip h3{font:700 15px/1.35 "IBM Plex Mono",monospace;margin:0 0 6px}
+.strip h3 a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.strip p{margin:0;font-size:13.5px;line-height:1.55;max-width:78ch}
+.strip.on{transform:translateX(10px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.12),-10px 0 0 #ffe066}
+@media (max-width:1180px){
+  .ssa{position:static;max-width:760px;padding:0 8px 8px;justify-self:stretch;margin:0 auto}
 }
-@media (min-width:760px){
-  label.sn-num{pointer-events:none}
-  .sidenote{display:block;float:right;clear:right;width:63.8%;margin:.3rem -72.4% 0 0;position:relative}
-  .sn-t:checked+.sidenote{float:right;clear:right;width:63.8%;margin:.3rem -72.4% 0 0;padding:0;background:none}
-  .row .body{width:58%}
-  .row.hl .sidenote{background:#fffff8;box-shadow:-3px 0 0 #069;padding-left:8px;margin-left:-8px}
+@media (max-width:760px){
+  .scope{padding:16px 0 20px}
+  .ssa{padding:0 16px 8px}
+  .ssa h1{margin:8px 0 10px}
+  .disc{width:min(100vw,560px)}
+  .tgt text{font-size:24px}.tgt text.l2{font-size:19px}.rlab{font-size:18px}
+  .strip{grid-template-columns:10px 1fr}
+  .strip>.idbox{grid-column:2;display:flex;gap:14px;align-items:baseline;border-left:0;border-bottom:1px solid #b5a982}
+  .strip .when{margin:0}
+  .strip>.place{grid-column:2;border-left:0;border-bottom:1px solid #b5a982;padding-top:6px;padding-bottom:6px}
+  .strip>.txt{grid-column:2;border-left:0}
+  .strip>.holder{grid-row:1/span 3}
 }
-@media (max-width:759px){.row .body{width:100%}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.sweep{display:none}.strip{transition:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><span class="name" id="who"></span></div></header>
-<div class="wrap">
-  <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
-  <div class="titlerow"><h1 id="h1"></h1></div>
-  <div class="cover" id="cover"></div>
-  <div class="layout">
-    <aside class="toc" id="toc"><h2>Table of Contents</h2><ol id="tocl"></ol></aside>
-    <main id="main"></main>
-  </div>
-</div>
+<section class="scope" aria-label="Scope">
+  <div class="ssa"><div class="clock" id="clock"></div><div class="who" id="who"></div><h1 id="h1"></h1><ol id="say"></ol></div>
+  <div class="disc" id="disc"><svg id="svg" viewBox="-500 -500 1000 1000" role="img"></svg><div class="sweep" id="sweep"></div></div>
+</section>
+<section class="bay"><div class="in" id="bay"></div></section>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  var S=window.FLIGHT_SITE||{};
-  var sec=((S.home||{}).sections||[]).filter(function(s){return s.id==='research'})[0];
-  if(!sec)return;
-  var $=function(i){return document.getElementById(i)};
-  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-  var who=(S.pilot&&S.pilot.name)||'Oscar Basaula';
-  $('who').textContent=who;
-  $('crumbs').appendChild(el('span','',who));
-  $('crumbs').appendChild(el('span','',sec.title));
-  $('h1').textContent=sec.title;
+  var S = window.FLIGHT_SITE || {}, W = S.world || {}, L = (W.sites || {}).research || {}
+  var sec = ((S.home || {}).sections || []).filter(function(s){ return s.id === 'research' })[0]; if(!sec) return
+  var $ = function(i){ return document.getElementById(i) }
+  var NS = 'http://www.w3.org/2000/svg'
+  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
+  function sv(t, a){ var e = document.createElementNS(NS, t); for(var k in a) e.setAttribute(k, a[k]); return e }
+  document.title = sec.title
+  $('h1').textContent = sec.title
+  $('who').textContent = (S.pilot && S.pilot.name) || ''
+  ;(sec.say || []).forEach(function(l, i){ var li = el('li'); li.appendChild(el('b', '', String(i + 1).padStart(2, '0'))); li.appendChild(document.createTextNode(l)); $('say').appendChild(li) })
+  function tick(){ var d = new Date(); $('clock').textContent = String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + ':' + String(d.getUTCSeconds()).padStart(2, '0') + ' ' + (L.clock || '') }
+  tick(); setInterval(tick, 1000)
 
-  // cover panel: the section's own lines
-  var cv=$('cover'),copy=el('div','copy');
-  (sec.say||[]).forEach(function(l){copy.appendChild(el('p','',l))});
-  cv.appendChild(copy);
-  var cr=(S.contact&&S.contact.footer&&S.contact.footer[0])||'';
-  if(cr){var cl=el('p','',cr);cl.style.color='#666';copy.appendChild(cl)}
-  if(!(sec.say||[]).length)cv.remove();
+  // the items, in groups at each { sub }
+  var groups = [ { title: sec.title, items: [] } ]
+  sec.items.forEach(function(it){ if(it.sub) groups.push({ title: it.sub, items: [] }); else groups[groups.length - 1].items.push(it) })
+  var all = []; groups.forEach(function(g, gi){ g.items.forEach(function(it){ all.push({ it: it, gi: gi }) }) })
+  var doors = W.doors || [], placeOf = function(id){ var d = doors.filter(function(x){ return x.id === id })[0]; return d ? (d.label || d.name) : '' }
 
-  // groups: items before the sub, then each sub
-  var groups=[{title:sec.title,items:[]}];
-  sec.items.forEach(function(it){
-    if(it.sub){groups.push({title:it.sub,items:[]});return}
-    groups[groups.length-1].items.push(it);
-  });
-
-  // first sentence is the summary; the rest is the sidenote
-  function split(t){
-    var m=t.split(/(?<!\bDr\.)(?<=[.!?])\s+(?=[A-Z“])/);
-    return [m[0],m.slice(1).join(' ')];
+  // time: a year as a fraction; "now" is today
+  var D = new Date(), NOW = D.getFullYear() + (D.getMonth() + D.getDate() / 31) / 12
+  var MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+  function span(w){
+    var ys = (w || '').match(/\d{4}/g) || [], m = (w || '').match(/\b([A-Z][a-z]{2})\b/), mo = m ? MONTHS.indexOf(m[1]) : - 1
+    var a = ys.length ? + ys[0] + (mo >= 0 ? mo / 12 : 0) : NOW, b = /now/i.test(w) ? NOW : ys.length > 1 ? + ys[1] + 0.99 : mo >= 0 ? a + 1 / 12 : a + 0.99
+    return [ a, Math.min(b, NOW), /now/i.test(w) ]
   }
+  all.forEach(function(o){ o.t = span(o.it.when) })
+  var Y0 = Math.floor(Math.min.apply(null, all.map(function(o){ return o.t[0] }))) - 1
+  // a square-root scale, so the last year (where most of the work is) gets half the scope
+  var R = 440, r0 = 118, rad = function(y){ return r0 + Math.pow(Math.max(0, NOW - y) / (NOW - Y0), 0.7) * (R - r0) }
 
-  var main=$('main'),tocl=$('tocl'),n=0,rows=[];
-  groups.forEach(function(g,gi){
-    if(!g.items.length)return;
-    if(gi>0){var gl=el('li','grp',g.title);tocl.appendChild(gl)}
-    var s=el('section');s.id='g'+gi;
-    var sh=el('div','sh');sh.appendChild(el('h2','',g.title));s.appendChild(sh);
-    var ul=el('ul','rows');
-    g.items.forEach(function(it,i){
-      n++;
-      var li=el('li','row'+(gi===0&&i===0?' first':''));li.id='e'+n;
-      var ar=el('article'),b=el('div','body');
-      var meta=el('div','meta');
-      if(it.when){var tm=el('time','',it.when);tm.className='ty';meta.appendChild(tm)}
-      b.appendChild(meta);
-      var h=el('h3');
-      if(it.href){var a=el('a','',it.lead);a.href=it.href;a.target='_blank';a.rel='noopener';h.appendChild(a)}
-      else h.textContent=it.lead;
-      b.appendChild(h);
-      var parts=split(it.text||'');
-      var p=el('p','sum',parts[0]);
-      if(parts[1]){
-        var lab=el('label','sn-num');lab.setAttribute('for','sn'+n);lab.setAttribute('aria-label','Note '+n);
-        var inp=el('input','sn-t');inp.type='checkbox';inp.id='sn'+n;
-        var sn=el('span','sidenote',parts[1]);
-        p.appendChild(lab);p.appendChild(inp);p.appendChild(sn);
-        li.addEventListener('mouseenter',function(){li.classList.add('hl')});
-        li.addEventListener('mouseleave',function(){li.classList.remove('hl')});
-      }
-      b.appendChild(p);
-      if(it.href){var d=el('p','doi');var a2=el('a','',it.href.replace(/^https?:\/\//,''));a2.href=it.href;a2.target='_blank';a2.rel='noopener';d.appendChild(a2);b.appendChild(d)}
-      ar.appendChild(b);li.appendChild(ar);ul.appendChild(li);
-      var tl=el('li'),ta=el('a','',it.lead.replace(/\.$/,''));ta.href='#e'+n;tl.appendChild(ta);tocl.appendChild(tl);
-      rows.push({li:li,a:ta});
-    });
-    s.appendChild(ul);main.appendChild(s);
-  });
-
-  if(rows[0])rows[0].a.classList.add('on');
-  // scroll-spy
-  if('IntersectionObserver' in window){
-    var cur=null;
-    var io=new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(e.isIntersecting){
-          rows.forEach(function(r){r.a.classList.toggle('on',r.li===e.target)});
-        }
-      });
-    },{rootMargin:'-10% 0px -70% 0px'});
-    rows.forEach(function(r){io.observe(r.li)});
+  // rings at each 1 January, the centre ring is now, a compass tick every 10°, a dashed coast line for the map
+  var svg = $('svg')
+  for(var a = 0; a < 360; a += 10){ var t = a * Math.PI / 180, k = a % 30 ? 8 : 16; svg.appendChild(sv('line', { class: 'tick', x1: Math.sin(t) * (R + 8), y1: - Math.cos(t) * (R + 8), x2: Math.sin(t) * (R + 8 + k), y2: - Math.cos(t) * (R + 8 + k) })) }
+  svg.appendChild(sv('circle', { class: 'ring now', r: r0 }))
+  for(var y = Y0; y <= NOW; y++){
+    var rr = rad(y); svg.appendChild(sv('circle', { class: 'ring', r: rr }))
+    var lab = sv('text', { class: 'rlab', x: - Math.SQRT1_2 * rr - 6, y: Math.SQRT1_2 * rr + 16, 'text-anchor': 'end' }); lab.textContent = y; svg.appendChild(lab)
   }
-  if(location.search.indexOf('framed=1')>-1)document.documentElement.classList.add('framed');
-  window.scrollTo(0,0);
-})();
+  svg.appendChild(sv('circle', { class: 'ring', r: R + 8 }))
+
+  // targets: evenly round the scope by item, the trail back to the start year, a leader line and a two-line data block
+  var tg = []
+  all.forEach(function(o, i){
+    var b = (i / all.length) * Math.PI * 2 + 0.42, sx = Math.sin(b), cy = - Math.cos(b)
+    var r1 = rad(o.t[1]), r2 = rad(o.t[0])
+    for(var r = r1 + 9; r < r2; r += 9){ var f = 1 - (r - r1) / Math.max(1, r2 - r1); svg.appendChild(sv('circle', { class: 'trail', cx: sx * r, cy: cy * r, r: 1.6 + f * 1.4, opacity: (0.18 + 0.6 * f).toFixed(2) })) }
+    var x = sx * r1, y = cy * r1, g = sv('g', { class: 'tgt', tabindex: 0, role: 'button' })
+    var lx = Math.sin(b + 0.75), ly = - Math.cos(b + 0.75), right = lx >= 0, dx = lx * 46, dy = ly * 46      // the leader turned off the trail's line
+    g.appendChild(sv('line', { class: 'lead', x1: x + lx * 8, y1: y + ly * 8, x2: x + dx, y2: y + dy }))
+    g.appendChild(o.t[2] ? sv('rect', { class: 'pos', x: x - 5, y: y - 5, width: 10, height: 10 }) : sv('circle', { class: 'pos', cx: x, cy: y, r: 5 }))
+    var id = (L.ids || [])[i] || String(i + 1), anchor = right ? 'start' : 'end', tx = x + dx + (right ? 5 : - 5), ty = y + dy + (ly < - 0.5 ? - 16 : ly > 0.5 ? 14 : - 3)
+    var t1 = sv('text', { x: tx, y: ty, 'text-anchor': anchor }); t1.textContent = id
+    var t2 = sv('text', { class: 'l2', x: tx, y: ty + 19, 'text-anchor': anchor }); t2.textContent = (o.it.when || '').toUpperCase()
+    g.appendChild(t1); g.appendChild(t2)
+    g.appendChild(sv('rect', { class: 'hit', x: Math.min(x, tx) - 14, y: Math.min(y, ty - 16) - 8, width: Math.abs(tx - x) + 90, height: Math.abs(ty + 20 - y) + 20 }))
+    g.setAttribute('aria-label', id + ' ' + (o.it.lead || ''))
+    svg.appendChild(g); o.g = g; o.b = b; o.id = id; tg.push(o)
+  })
+
+  // the strip bay
+  var bay = $('bay')
+  groups.forEach(function(gr, gi){
+    if(!gr.items.length) return
+    bay.appendChild(el('div', 'plate', gr.title))
+    var rail = el('div', 'rail'); bay.appendChild(rail)
+    tg.filter(function(o){ return o.gi === gi }).forEach(function(o){
+      var it = o.it, s = el('article', 'strip' + (gi > 0 ? ' old' : o.t[2] ? ' live' : '')); s.id = 's-' + o.id
+      s.appendChild(el('div', 'holder'))
+      var idb = el('div', 'idbox'); idb.appendChild(el('div', 'id', o.id)); idb.appendChild(el('div', 'when', it.when)); s.appendChild(idb)
+      s.appendChild(el('div', 'place', placeOf(it.room)))
+      var tx = el('div', 'txt'), h = el('h3')
+      if(it.href){ var a = el('a', '', it.lead); a.href = it.href; a.target = '_blank'; a.rel = 'noopener'; h.appendChild(a) } else h.textContent = it.lead
+      tx.appendChild(h); tx.appendChild(el('p', '', it.text)); s.appendChild(tx)
+      rail.appendChild(s); o.s = s
+    })
+  })
+
+  // one picked at a time: the data block turns yellow and its strip slides out of the bay
+  function pick(o, go){
+    tg.forEach(function(x){ x.g.classList.toggle('on', x === o); x.s.classList.toggle('on', x === o) })
+    if(go && o) o.s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
+  }
+  tg.forEach(function(o){
+    o.g.addEventListener('click', function(){ pick(o, true) })
+    o.g.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(o, true) } })
+    o.s.addEventListener('mouseenter', function(){ pick(o) })
+  })
+
+  // the sweep: one turn in 6 s; each target paints bright as it passes, then fades
+  var sw = $('sweep'), still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(!still) (function loop(t){
+    var a = (t / 6000 % 1) * 360; sw.style.setProperty('--a', a + 'deg')
+    tg.forEach(function(o){ var d = ((a - o.b * 180 / Math.PI) % 360 + 360) % 360; o.g.style.opacity = (0.45 + 0.55 * Math.max(0, 1 - d / 300)).toFixed(2) })
+    requestAnimationFrame(loop)
+  })(0)
+  window.scrollTo(0, 0)
+})()
 </script>
 <script src="orb.js" defer></script>
 </body>
