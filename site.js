@@ -319,6 +319,7 @@ window.FLIGHT_SITE = {
       // in home.sections → building order: each tool's picture (a real screenshot) and its repo for the commit days (tools/commit_days.py)
       building: { images: [ "img/bullets.jpg", "img/matcher.jpg", "img/cs37.jpg", "../../assets/world-hero-800.webp" ],
         repos: [ "squad-tools/bullets", "martinson-coaching-match", "squad-tools", "flight-portfolio" ], from: "from:", commits: "commits", commit: "commit" },
+      outside: { sides: [ "Side one", "Side two" ] },
     },
     pages: { research: "sites/research.html", building: "sites/building.html", leadership: "sites/leadership.html", honors: "sites/honors.html", life: "sites/outside.html" },
     // the frame a door opens inside the world (Room.js): its button back
