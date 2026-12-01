@@ -40,6 +40,7 @@ export class Grass
             let m = 1
             if(h < 0.2 || (h < 0.9 && r > coastR(x, z) - 6)) m = 0                                          // sand and water
             m *= 1 - Math.min(1, Math.max(0, (st.ground.path(x, z) - 0.04) / 0.36))                                      // slab paths and the plaza (Ground.js): short at the edge, none on the slabs
+            if(st.grassMask) m *= Math.min(1, Math.max(0, (st.grassMask(x, z) - 0.3) / 0.4))                                                  // his sand between the grass islands (Stage.grassMask)
             if(Math.abs(z - rw.z) < 10.5 && x > rw.x0 - 2 && x < rw.x1 + 2) m = 0                    // runway
             if(x > HANGAR.x - 14 && x < HANGAR.x + 17 && z > HANGAR.z - 14 && z < HANGAR.z + 14) m = 0     // the start hangar's floor and apron: no grass through it
             for(const bx of boxes) if(x > bx.min.x && x < bx.max.x && z > bx.min.z && z < bx.max.z) { m = 0; break }

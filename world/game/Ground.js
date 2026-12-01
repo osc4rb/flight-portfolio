@@ -30,8 +30,9 @@ export function curve(pts, step = 2.5)
     return out
 }
 
-// the map: roads = [{ points, width }], discs = [{ x, z, r }] (the plaza), height(x, z), coastR(x, z)
-export function buildGround({ roads, discs = [], height, coastR, TE })
+// the map: roads = [{ points, width }], discs = [{ x, z, r }] (the plaza), height(x, z), coastR(x, z), grassMask(x, z) (0 sand to 1
+// grass, Stage.grassMask: his grass islands on sand)
+export function buildGround({ roads, discs = [], height, coastR, TE, grassMask = null })
 {
     const RES = GROUND_RES, k = RES / (2 * TE)
     // paths painted white on black with a little blur, then read back as the R channel
@@ -55,7 +56,7 @@ export function buildGround({ roads, discs = [], height, coastR, TE })
     {
         const x = - TE + (i + 0.5) / k, z = - TE + (j + 0.5) / k, h = height(x, z), r = Math.hypot(x, z)
         // grass: land that is not the beach (the beach is the lower ground near the coast) — Grass.js's old sand test, softened
-        const grass = smooth(0.05, 0.35, h) * Math.max(1 - smooth(coastR(x, z) - 8, coastR(x, z) - 4, r), smooth(0.9, 1.5, h))
+        const grass = smooth(0.05, 0.35, h) * Math.max(1 - smooth(coastR(x, z) - 8, coastR(x, z) - 4, r), smooth(0.9, 1.5, h)) * (grassMask ? grassMask(x, z) : 1)
         const depth = Math.min(1, Math.max(0, (SEA - h) / DEPTH))
         const o = (i + j * RES) * 4
         data[o] = paint[o]; data[o + 1] = Math.round(grass * 255); data[o + 2] = Math.round(depth * 255); data[o + 3] = 255

@@ -1,9 +1,10 @@
-/* Stations.js — the résumé in the world. Each section of site.js `home.sections` gets a station: a house, a flag,
-   a floating label and a person (Kenney character, CC0) who hands you that part of the résumé when you press E.
+/* Stations.js — the résumé in the world. Each section of site.js `home.sections` gets a station: a person (Kenney
+   character, CC0) on a slab forecourt at the end of a path, his fence behind them (Stage.setStreet), who hands you that
+   part of the résumé when you press E. Their marker is an interactive point (InteractivePoints.js).
    Also the coins: pick them all up for the "Island collector" note. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
-import { STATION_SPOTS, rng } from './Stage.js'
+import { STATION_SPOTS } from './Stage.js'
 import { Spring } from './Juice.js'
 
 const COLORS = [ '#f2c94c', '#5fb3cf', '#9fe0b7', '#ef8a6f', '#b9a6ff' ]
@@ -52,19 +53,11 @@ export class Stations
         this.coins = { got: 0, total: this.stage.coins.length }
 
         const sections = (this.game.site.home && this.game.site.home.sections) || []
-        const R = rng(77), houses = [ 'houseE', 'houseF', 'houseG', 'houseH', 'houseB' ]
         sections.slice(0, STATION_SPOTS.length).forEach((sec, i) =>
         {
-            const [ x, z ] = STATION_SPOTS[i], color = COLORS[i % COLORS.length], face = Math.atan2(- x, - z)  // face the town
-            const gy = this.stage.height(x, z)
-            const back = new THREE.Vector3(Math.sin(face), 0, Math.cos(face)).multiplyScalar(- 7)
-            this.stage.place(houses[i % houses.length], x + back.x, z + back.z, { size: 9, by: 'height', rotation: face })
-            const flag = this.stage.place('flag', x + 4, z + 1, { size: 4, by: 'height', collide: false })
-            const tag = label(sec.title, color); tag.position.set(x, gy + 6.2, z); this.game.scene.add(tag)
-            const ring = new THREE.Mesh(new THREE.RingGeometry(2.2, 2.6, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.75 }))
-            ring.rotation.x = - Math.PI / 2; ring.position.set(x, gy + 0.09, z); this.game.scene.add(ring)
+            const [ x, z ] = STATION_SPOTS[i], color = COLORS[i % COLORS.length], face = Math.atan2(- x, - z)  // face the square
             const npc = this.person(x, z, face, color)
-            const st = { section: sec, x, z, color, tag, ring, npc, flag, seen: false, face, voice: VOICES[i % VOICES.length], line: 0, talking: false, tagScale: tag.scale.clone(), tagSpring: new Spring(300, 12) }
+            const st = { section: sec, x, z, color, npc, seen: false, face, voice: VOICES[i % VOICES.length], line: 0, talking: false }
             if(npc) this.game.juice.addTarget(npc.model, 'person', () => this.game.modes.interact())
             this.list.push(st)
         })
@@ -105,7 +98,7 @@ export class Stations
 
     update()
     {
-        const dt = this.game.ticker.delta, t = this.game.ticker.elapsed
+        const dt = this.game.ticker.delta
         const p = this.game.modes ? this.game.modes.activePosition() : null
         let near = null, talker = null, td = Infinity
         for(const st of this.list)
@@ -134,13 +127,9 @@ export class Stations
                 n.model.scale.set(n.k * (1 - sq * 0.5), n.k * (1 + sq), n.k * (1 - sq * 0.5))
                 if(d < TALK && this.game.mode === 'foot' && d < td) { td = d; talker = st }
             }
-            const ts = 1 + st.tagSpring.update(dt) * 0.08
-            st.tag.scale.set(st.tagScale.x * ts, st.tagScale.y * ts, 1)
-            st.tag.position.y = this.stage.height(st.x, st.z) + 6.2 + Math.sin(t * 1.6 + st.x) * 0.12
-            st.ring.material.opacity = 0.5 + Math.sin(t * 3 + st.z) * 0.25
             if(p && this.game.mode !== 'fly' && Math.hypot(p.x - st.x, p.z - st.z) < (this.game.mode === 'drive' ? 8 : 5)) near = st
         }
-        if(near !== this.near) { if(near) near.tagSpring.kick(6); this.near = near; this.game.modes && this.game.modes.refreshPrompt() }
+        if(near !== this.near) { this.near = near; this.game.modes && this.game.modes.refreshPrompt() }
 
         // speech bubble over the nearest person in range, typed out with their voice
         if(talker !== this.talker)

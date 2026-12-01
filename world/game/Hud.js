@@ -1,4 +1,5 @@
-/* Hud.js — the 2D layer over the world: back link, coin count, controls, the E prompt, résumé panels, toasts,
+/* Hud.js — the 2D layer over the world: back link, coin count, controls, the E prompt (only for what has no
+   interactive point: getting out, bailing out), résumé panels, toasts,
    the flight readout and a diagonal wipe for respawns. Words come from site.js; the panel shows a section's items
    the same way the résumé page does. */
 import { Game } from '../engine/Game.js'
@@ -65,6 +66,7 @@ export class Hud
     prompt(text)
     {
         const p = this.$('h-prompt')
+        if(text && this.game.points && this.game.points.covers()) text = null     // its interactive point shows the label and the key
         if(!text) { p.hidden = true; this.promptText = null; return }
         if(text === this.promptText && !p.hidden) return
         this.promptText = text

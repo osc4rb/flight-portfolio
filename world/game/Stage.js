@@ -1,41 +1,27 @@
 /* Stage.js — our island, built for folio-2025's engine scale (his car is 2.6 m long, the camera 15-30 m away).
-   A small, dense world: a town ring road, five résumé stations, an airstrip, coins and knock-over crates.
-   Models: Kenney starter kits (CC0), loaded from GitHub through jsDelivr at pinned commits. Everything else is code. */
+   Laid out in his spirit: open ground of grass islands on sand, a square with a fountain in the middle, and each place
+   (the seven project buildings, the cabin, the five people) its own clearing, joined by slab paths, with signposts where
+   the paths meet. The airstrip, the start hangar, coins and knock-over props. Models: his (world/bruno/), ours from
+   Blender (world/models/), and a few Kenney starter-kit pieces (CC0) from GitHub through jsDelivr at pinned commits. */
 import * as THREE from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'   // our GLBs are meshopt-compressed (tools/compress_models.mjs)
 import { Game } from '../engine/Game.js'
-import { PropSet, TreeStand, baseParts, makeBushes, makeFlowers } from './Props.js'
+import { PropSet, TreeStand, baseParts, makeBushes, makeFlowers, makeSignpost, toPalette, loadFont } from './Props.js'
 import { buildGround, curve } from './Ground.js'
 
 const KIT = {
     racing: 'https://cdn.jsdelivr.net/gh/KenneyNL/Starter-Kit-Racing@2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/',
     city: 'https://cdn.jsdelivr.net/gh/KenneyNL/Starter-Kit-City-Builder@4535092b740b378b700efd9df9e27a631815b84a/models/',
     platformer: 'https://cdn.jsdelivr.net/gh/KenneyNL/Starter-Kit-3D-Platformer@3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0/models/',
-    // KayKit City Builder Bits 1.0 by Kay Lousberg (CC0)
-    kaykit: 'https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0@63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/',
 }
 const MODELS = {
     truckRed: KIT.racing + 'vehicle-truck-red.glb',
     truckGreen: KIT.racing + 'vehicle-truck-green.glb',
     character: KIT.platformer + 'character.glb',
     coin: KIT.platformer + 'coin.glb',
-    flag: KIT.platformer + 'flag.glb',
-    cloud: KIT.platformer + 'cloud.glb',
-    houseA: KIT.kaykit + 'building_A_withoutBase.gltf',
-    houseB: KIT.kaykit + 'building_B_withoutBase.gltf',
-    houseC: KIT.kaykit + 'building_C_withoutBase.gltf',
-    houseD: KIT.kaykit + 'building_D_withoutBase.gltf',
-    houseE: KIT.kaykit + 'building_E_withoutBase.gltf',
-    houseF: KIT.kaykit + 'building_F_withoutBase.gltf',
-    houseG: KIT.kaykit + 'building_G_withoutBase.gltf',
-    houseH: KIT.kaykit + 'building_H_withoutBase.gltf',
-    carA: KIT.kaykit + 'car_sedan.gltf',
-    carB: KIT.kaykit + 'car_taxi.gltf',
-    carC: KIT.kaykit + 'car_hatchback.gltf',
-    carD: KIT.kaykit + 'car_stationwagon.gltf',
     // folio-2025's models (Bruno Simon, MIT), Draco and KTX2: the trees and the things that stand in his world
     birchTree: 'bruno/birchTrees/birchTreesVisual.glb',
     oakTree: 'bruno/oakTrees/oakTreesVisual.glb',
@@ -86,10 +72,9 @@ export function gltfLoader(renderer)
     return sharedLoader
 }
 
-// leaf colours, shadow side then sun side (his Foliage colorA, colorB). His trees are autumn orange, yellow and pink; ours stand
-// on green grass, so birch and oak are summer greens and the cherry keeps his pink
-const TREE_COLORS = { birch: [ '#7fb336', '#e4ec62' ], oak: [ '#4a8f38', '#b4e060' ], cherry: [ '#ff6d6d', '#ff9990' ] }
-const BUSH_COLORS = [ '#4a8f36', '#b4d44a' ]
+// leaf colours, shadow side then sun side: his World.js (birch, oak, cherry) and Bushes.js
+const TREE_COLORS = { birch: [ '#ff4f2b', '#ff903f' ], oak: [ '#b4b536', '#d8cf3b' ], cherry: [ '#ff6d6d', '#ff9990' ] }
+const BUSH_COLORS = [ '#b4b536', '#d8cf3b' ]
 
 // ground colours shared by the terrain, the grass blades and the light bounce (Look.js)
 export const PALETTE = { grass: '#b8b62e', grass2: '#a9a828', hill: '#b8b62e', sand: '#ffa94e', wet: '#ffa94e', teal: '#5bc2b9', deep: '#13375f', slabHigh: '#ffcf8b', slabLow: '#a87762', asphalt: '#6a6b7c', marking: '#ffe9c4' }   // his terrain gradient and slab colours (Terrain.js, Floor.js)
@@ -122,23 +107,42 @@ const FLAT = [
     { x: 0, z: 0, w: 62, d: 62 },
     { x: 0, z: -112, w: 118, d: 16 },
 ]
-export const STATION_SPOTS = [ [ 0, 92 ], [ -96, 34 ], [ 96, 30 ], [ -70, -80 ], [ 82, -60 ] ]   // the fourth stands 35 m from the start disc
-STATION_SPOTS.forEach(([ x, z ]) => FLAT.push({ x, z, w: 13, d: 13 }))
-// the places, in districts (Room.js): [ x, z, yaw ], the door facing along (sin yaw, cos yaw)
-// - the cadet software round the plaza, one on each of the ring's four inner corners, its door toward the fountain
-// - the flight work on the airfield's apron, its doors toward the apron road and the town
-// - the cabin (my room) on the town's north-west corner, facing the plaza
-const towardPlaza = (x, z) => [ x, z, Math.atan2(- x, - z) ]
-export const TOWN_CORNERS = [ [ - 28, - 28 ], [ 28, - 28 ], [ 28, 28 ], [ - 28, 28 ] ]
+// open parkland in his spirit: a square in the middle, and each place its own clearing with room round it, joined by
+// slab paths (planRoads). The five people stand at the paths' far ends, out toward the coast
+export const STATION_SPOTS = [ [ 0, 96 ], [ - 100, 24 ], [ 100, 22 ], [ - 96, - 42 ], [ 84, - 62 ] ]
+// the places: [ x, z, yaw ], the door facing along (sin yaw, cos yaw)
+// - the cadet software on four clearings round the square, each door turned toward the square, but never more than
+//   50° from the play camera's corner, so the door is in view as you walk up
+// - the flight work on the airfield's apron, its doors toward the apron road and the square
+// - the cabin (my room) past the studio, on the high ground
+const CORNER = Math.PI / 4
+const facing = (x, z) => { const a = Math.atan2(- x, - z), d = Math.atan2(Math.sin(a - CORNER), Math.cos(a - CORNER)); return [ x, z, CORNER + Math.max(- 0.87, Math.min(0.87, d)) ] }
 export const APRON = { z: - 80, x0: - 62, x1: 72 }          // the apron road along the airfield, north of the places
 export const HIDDEN_SPOTS = {
-    cabin: towardPlaza(- 55, 55),
+    cabin: facing(- 60, 66),
     doors: {
-        bullets: towardPlaza(- 28, - 28), cs37: towardPlaza(28, - 28), matcher: towardPlaza(28, 28), studio: towardPlaza(- 28, 28),
-        garage: [ - 50, - 87, 0 ], lab: [ 44, - 87, 0 ], mission: [ 62, - 87, 0 ],
+        bullets: facing(- 46, - 30), cs37: facing(46, - 32), matcher: facing(46, 40), studio: facing(- 44, 38),
+        garage: [ - 50, - 87, 0 ], lab: [ 18, - 87, 0 ], mission: [ 58, - 87, 0 ],
     },
 }
-FLAT.push({ x: 5, z: - 86, w: 74, d: 14 })                  // the apron and the slope up to the town
+export const PLAZA = { x: 0, z: 0, r: 16 }
+FLAT.push({ x: 5, z: - 86, w: 74, d: 14 })                  // the apron and the slope up to the square
+// a point `out` m in front of a spot's door
+export const front = ([ x, z, yaw ], out) => [ x + Math.sin(yaw) * out, z + Math.cos(yaw) * out ]
+// every area's centre and the radius kept clear of trees (setTrees) and coins
+export const AREAS = () => [ { x: PLAZA.x, z: PLAZA.z, r: 26 }, ...[ HIDDEN_SPOTS.cabin, ...Object.values(HIDDEN_SPOTS.doors) ].map(([ x, z ]) => ({ x, z, r: 15 })),
+    ...STATION_SPOTS.map(([ x, z ]) => ({ x, z, r: 12 })) ]
+
+// his ground: grass in islands on sand (0 sand, 1 grass), and sand round every area, so each place stands in its own
+// clearing. Ground.js paints it, Grass.js grows blades only where it is high, the trees stand on it (setTrees)
+let AREA_LIST = null
+export function grassMask(x, z)
+{
+    AREA_LIST = AREA_LIST || AREAS()
+    let k = smooth(0.36, 0.52, vnoise(x * 0.035 + 11, z * 0.035 - 4) * 0.75 + vnoise(x * 0.12 + 2, z * 0.12 + 9) * 0.25)
+    for(const c of AREA_LIST) { const d = Math.hypot(x - c.x, z - c.z); if(d < c.r + 8) k *= smooth(c.r * 0.7, c.r + 8, d) }
+    return k
+}
 
 // the hills before any levelling
 function rise(x, z)
@@ -148,9 +152,9 @@ function rise(x, z)
         + smooth(90, 140, r) * smooth(0, 1, vnoise(x * 0.012 + 40, z * 0.012)) * 9     // hills near the edge
 }
 // each place stands on a small level pad at the ground's own height there (before any pad)
-const PAD_SPOTS = [ HIDDEN_SPOTS.cabin, ...Object.values(HIDDEN_SPOTS.doors) ]
+const PAD_SPOTS = [ HIDDEN_SPOTS.cabin, ...Object.values(HIDDEN_SPOTS.doors), ...STATION_SPOTS ]
 export let PADS = []
-PADS = PAD_SPOTS.map(([ x, z ]) => ({ x, z, w: 8.5, d: 8.5, y: height(x, z) }))
+PADS = PAD_SPOTS.map(([ x, z ]) => ({ x, z, w: 11, d: 11, y: height(x, z), round: true }))      // round, so no square terrace shows
 
 export function height(x, z)
 {
@@ -169,7 +173,7 @@ export function height(x, z)
     h = h * (1 - flat) + 0.6 * flat
     const rc = coastR(x, z), coast = smooth(rc, rc + 28, r) * (1 - rwX * (1 - smooth(10, 16, Math.abs(dz)))) * (1 - west)   // beach down into the sea; not under the runway's ends
     h = h * (1 - coast) - 4 * coast
-    for(const f of PADS) { const k = 1 - smooth(0.75, 1.25, Math.max(Math.abs(x - f.x) / f.w, Math.abs(z - f.z) / f.d)); if(k > 0) h += (f.y - h) * k }
+    for(const f of PADS) { const k = 1 - smooth(0.6, 1.25, f.round ? Math.hypot(x - f.x, z - f.z) / f.w : Math.max(Math.abs(x - f.x) / f.w, Math.abs(z - f.z) / f.d)); if(k > 0) h += (f.y - h) * k }
     return h
 }
 
@@ -184,6 +188,7 @@ export class Stage
         this.occluders = []                    // houses that fade when they hide the player from the camera
         this.houses = []                       // big placed models that squash when the truck hits them (Juice)
         this.height = height
+        this.grassMask = grassMask
 
         const respawn = (name, x, z, rotation = 0, lift = 1.6) => ({ name, position: new THREE.Vector3(x, height(x, z) + lift, z), rotation })
         // the first is the truck's start: inside the start hangar, nose toward its roll-up door (Hangar.js)
@@ -203,12 +208,14 @@ export class Stage
         this.setWater()
         this.setRoads()
         this.setRunway()
+        const font = loadFont()                                  // the signs' type, while the models load
         await this.loadModels(progress)
+        await font
         this.setTown()
         this.setTrees()
         this.setProps()
         this.setCoins()
-        this.setClouds()
+        this.setSigns()
         this.game.ticker.events.on('tick', () => this.update(), 8)
     }
 
@@ -234,7 +241,7 @@ export class Stage
     {
         // the data map (Ground.js): paths, grass and water depth, read by Look.js; the mesh carries no vertex colours
         if(!this.roads) this.planRoads()
-        this.ground = buildGround({ roads: this.roads, discs: [ { x: 0, z: 0, r: 16 } ], height, coastR, TE })
+        this.ground = buildGround({ roads: this.roads, discs: this.discs, height, coastR, TE, grassMask })
         const geo = new THREE.PlaneGeometry(TE * 2, TE * 2, SEG, SEG); geo.rotateX(- Math.PI / 2)
         const pos = geo.attributes.position
         for(let i = 0; i < pos.count; i++) pos.setY(i, height(pos.getX(i), pos.getZ(i)))
@@ -290,41 +297,47 @@ export class Stage
         return out
     }
 
-    // every place joins the town: the start hangar and its driveway, the mailbox, the plaza, the five people, the cabin,
-    // the doorways on the apron, the podium at the course's start. Coordinates come from HANGAR, STATION_SPOTS,
-    // HIDDEN_SPOTS and APRON above; the mailbox (Mailbox.js) and the podium (Course.js) are noted where used
+    // every area joins the square: the start hangar's driveway past the mailbox to the apron, the avenue up to the
+    // square, a path out of the square to each of the four places, on from each place to a person, the cabin past the
+    // studio, the flight doors off the apron, the podium at the course's start. Each place and person stands on a slab
+    // forecourt (discs), like his areas. Coordinates: HANGAR, STATION_SPOTS, HIDDEN_SPOTS, APRON and PLAZA above; the
+    // mailbox (Mailbox.js) and the podium (Course.js) are noted where used
     planRoads()
     {
         this.roads = []
+        this.discs = [ { x: PLAZA.x, z: PLAZA.z, r: PLAZA.r } ]
         const add = (pts, w) => this.ribbon(pts, w)
-        // the ring and the plaza's four avenues, then the diagonal walks to the doors that face the fountain
-        add(this.roundedRing(40, 9), 7)
-        add(this.path(0, 16, 0, 40), 4); add(this.path(0, - 16, 0, - 40), 4); add(this.path(16, 0, 40, 0), 4); add(this.path(- 16, 0, - 40, 0), 4)
-        TOWN_CORNERS.forEach(([ cx, cz ]) => add(this.path(Math.sign(cx) * 11, Math.sign(cz) * 11, cx - Math.sign(cx) * 5, cz - Math.sign(cz) * 5), 3.5))
-        // out to the five people (STATION_SPOTS), each ending at its front door, which faces the town
-        const stationDoor = ([ x, z ]) => { const f = Math.atan2(- x, - z); return [ x + Math.sin(f) * 5, z + Math.cos(f) * 5 ] }
-        const S = STATION_SPOTS.map(stationDoor)
-        add(this.wander([ 0, 40 ], S[0], 4, 11), 5)                       // south of the plaza
-        add(this.wander([ - 40, 30 ], S[1], 4, 12), 5)
-        add(this.wander([ 40, 28 ], S[2], 4, 13), 5)
-        add(this.wander([ - 37.4, - 37.4 ], S[3], 3, 14), 5)
-        add(this.wander([ 37.4, - 37.4 ], S[4], 3, 15), 5)
-        // the cabin (HIDDEN_SPOTS.cabin) faces the plaza: its door to the ring's north-west corner
-        const [ cbx, cbz, cby ] = HIDDEN_SPOTS.cabin
-        add(this.wander([ cbx + Math.sin(cby) * 6, cbz + Math.cos(cby) * 6 ], [ - 38.5, 38.5 ], 2, 16, 3), 3.5)
-        // the airfield: the apron road in front of the flight doorways, the avenue down to it, a link from the west spoke
-        const apron = this.wander([ APRON.x0 + 6, APRON.z ], [ APRON.x1, APRON.z ], 2.5, 17, 8)
-        add(apron, 6)
-        add(this.wander([ 0, - 40 ], [ 0, APRON.z + 1 ], 3, 18), 4)
+        const D = HIDDEN_SPOTS.doors, F = k => front(D[k], 6.5)
+        const onSquare = ([ x, z ]) => { const l = Math.hypot(x, z); return [ x / l * (PLAZA.r - 2), z / l * (PLAZA.r - 2) ] }
+        const person = ([ x, z ]) => { const f = Math.atan2(- x, - z); return [ x + Math.sin(f) * 5.5, z + Math.cos(f) * 5.5 ] }
+        const P = STATION_SPOTS.map(person)
+        // out of the square to the four places, and on from each to a person
+        const four = [ [ 'bullets', 3 ], [ 'cs37', 4 ], [ 'matcher', 2 ], [ 'studio', 1 ] ]
+        four.forEach(([ k, i ], n) =>
+        {
+            add(this.wander(onSquare(F(k)), F(k), 4, 31 + n), 4)
+            add(this.wander(F(k), P[i], 5, 41 + n), 3)
+        })
+        add(this.wander(onSquare(P[0]), P[0], 5, 11), 4)                 // the square to the person in the south
+        const cabin = front(HIDDEN_SPOTS.cabin, 6.5)
+        add(this.wander(F('studio'), cabin, 3, 21), 3)                    // the cabin past the studio
+        // the airfield: the apron road in front of the flight doors, the avenue up to the square
+        add(this.wander([ APRON.x0 + 6, APRON.z ], [ APRON.x1, APRON.z ], 2.5, 17, 8), 5.5)
+        add(this.wander([ 0, APRON.z ], [ 0, - PLAZA.r + 2 ], 3, 18), 4)
         add(this.path(0, APRON.z, 0, - 98), 4)                            // on to the runway's edge
-        add(this.wander(S[3], [ APRON.x0 + 8, APRON.z ], 1.5, 19, 2), 3.5)
-        for(const k of [ 'garage', 'lab', 'mission' ]) { const [ x, z ] = HIDDEN_SPOTS.doors[k]; add(this.path(x, z + 2, x, APRON.z), 3.5) }
+        for(const k of [ 'garage', 'lab', 'mission' ]) { const [ x, z ] = D[k]; add(this.path(x, z + 4, x, APRON.z), 3.5) }
         const hd = HIDDEN_SPOTS.hangarDoor || [ - 18, - 89.4, 0 ]; add(this.path(hd[0], hd[1] + 3, hd[0], APRON.z), 3.5)    // the hangar page's side door
+        add(this.wander(P[3], [ APRON.x0 + 8, APRON.z ], 3, 19), 3.5)       // the person in the north-west to the apron's west end
+        add(this.wander(P[4], [ APRON.x1 - 4, APRON.z ], 3, 22), 3.5)       // the person in the north-east to its east end
         // from the start hangar's roll-up door past the mailbox (-88, -95) to the apron's west end
         const door = [ HANGAR.x - 2, HANGAR.z + 12.6 ]
         add(curve([ door, [ door[0] - 0.5, door[1] + 4 ], [ door[0] + 5, door[1] + 7.5 ], [ door[0] + 16, door[1] + 7 ], [ - 100, - 91.5 ], [ - 88, - 92.5 ], [ - 76, - 91 ], [ - 66, - 87 ], [ APRON.x0 + 7, APRON.z - 1 ] ], 2.5), 4.5)
         // the course's start: the podium (Course.js PODIUM) stands at (80, -99.5)
         add(this.wander([ APRON.x1, APRON.z ], [ 80, - 96 ], 2, 20, 3), 3.5)
+        // forecourts
+        for(const k of Object.keys(D)) { const [ x, z ] = front(D[k], k === 'garage' || k === 'lab' || k === 'mission' ? 5 : 4.5); this.discs.push({ x, z, r: 5 }) }
+        this.discs.push({ x: cabin[0], z: cabin[1], r: 4.5 })
+        STATION_SPOTS.forEach(([ x, z ]) => this.discs.push({ x, z, r: 6 }))
     }
 
     setRoads()
@@ -352,6 +365,8 @@ export class Stage
         const loader = gltfLoader(this.game.rendering.renderer), names = Object.keys(MODELS)
         let done = 0
         await Promise.all(names.map(name => loader.loadAsync(MODELS[name]).then(g => { this.models[name] = g }).catch(e => { console.warn('model failed', name, e) }).finally(() => progress(++done / names.length))))
+        // our Blender buildings in his palette's colours (Props.toPalette); every copy shares these materials
+        for(const name of [ 'cabin', 'garage', 'fountain', 'starthangar', 'doorway', ...names.filter(n => /^place-/.test(n)) ]) if(this.models[name]) toPalette(this.models[name].scene)
     }
 
     // a placed copy of a model, scaled so its footprint (or height) matches `size`, sitting on the ground
@@ -383,84 +398,132 @@ export class Stage
         return obj
     }
 
+    // the square: the fountain in the middle, then the old runway hangar. No filler houses: every building on the
+    // island is a place you can go into (Room.js puts them at HIDDEN_SPOTS)
     setTown()
     {
-        const houses = [ 'houseA', 'houseB', 'houseC', 'houseD', 'houseE', 'houseF', 'houseG', 'houseH' ], R = rng(4)
-        // houses facing the ring road, inside and outside the block
-        const spots = []
-        for(let t = - 28; t <= 28; t += 14)
-        {
-            spots.push([ t, - 52, 0 ], [ t, 52, Math.PI ], [ - 52, t, Math.PI / 2 ], [ 52, t, - Math.PI / 2 ])
-            if(Math.abs(t) > 10) spots.push([ t, - 28, Math.PI ], [ t, 28, 0 ], [ - 28, t, - Math.PI / 2 ], [ 28, t, Math.PI / 2 ])
-        }
-        for(const [ x, z, r ] of spots)
-        {
-            if(Math.hypot(x, z - 40) < 9 || Math.hypot(x + 40, z - 30) < 9 || Math.hypot(x - 40, z - 28) < 9 || Math.abs(x) < 6 && z < 0) continue
-            if(TOWN_CORNERS.some(([ cx, cz ]) => Math.abs(x - cx) < 1 && Math.abs(z - cz) < 1)) continue      // the four places' lots (Room.js)
-            this.place(houses[Math.floor(R() * houses.length)], x, z, { size: 8 + R() * 2.5, by: 'height', rotation: r })      // KayKit blocks: scale by height
-        }
-        this.ringCount = this.houses.length                                                        // Room.setHouseDoors: the ring houses come first
-        this.place('fountain', 0, 0, { size: 9 })
-        this.setStreet(spots)
-        this.hangarIndex = this.houses.length                                                      // the old runway hangar, then the five people's houses
+        this.ringCount = 0                                                                         // Room.setHouseDoors: no town houses
+        this.place('fountain', PLAZA.x, PLAZA.z, { size: 9 })
+        this.setStreet()
+        this.hangarIndex = this.houses.length                                                      // the old runway hangar
         this.place('garage', - 22, - 96.5, { size: 19.4, rotation: 0 })                           // our hangar with its annex, at 1:1, doors at the runway's edge
     }
 
-    // ---------------------------------------------------------------- street life (folio-2025's benches and fences; the parked cars are KayKit's), bushes and flowers
-    setStreet(houseSpots)
+    // ---------------------------------------------------------------- his benches and fences, bushes and flowers, round the square and the places
+    setStreet()
     {
         const R = rng(8)
         const M = this.models, toward = this.cameraDirection()
-        // benches around the plaza, facing the fountain (his Benches: light bodies you can knock over)
+        // benches round the square, facing the fountain (his Benches: light bodies you can knock over); the places have their own
         const seats = []
         for(let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.26; seats.push({ x: Math.cos(a) * 13.5, z: Math.sin(a) * 13.5, yaw: Math.atan2(- Math.cos(a), - Math.sin(a)) }) }
+        const spots = [ HIDDEN_SPOTS.cabin, ...Object.values(HIDDEN_SPOTS.doors) ]
         if(M.benches) this.benches = new PropSet(M.benches, seats)
-        // parked cars along the outside of the ring road (drivable: Cars.js)
-        const cars = [ 'carA', 'carB', 'carC', 'carD' ], parked = [ [ - 20, 46.5, 0 ], [ 14, 46.5, 0 ], [ 46.5, - 16, Math.PI / 2 ], [ - 46.5, 8, Math.PI / 2 ], [ 24, - 46.5, 0 ], [ - 8, - 46.5, Math.PI ] ]
-        parked.forEach(([ x, z, r ], i) => this.place(cars[i % cars.length], x, z, { size: 4.2, rotation: r }))
-        // a paddock fence beside the hangar, where the tents stood (his Fences)
+        // a paddock fence beside the hangar (his Fences), and a short run behind each person
         if(M.fences)
         {
             const run = []
             for(let k = 0; k < 8; k++) run.push({ x: 40 + k * 2.16, z: - 98, yaw: 0 })
             for(let k = 0; k < 3; k++) run.push({ x: 56.2, z: - 95.9 + k * 2.16, yaw: Math.PI / 2 })
+            for(const [ x, z ] of STATION_SPOTS)
+            {
+                const f = Math.atan2(- x, - z), bx = x - Math.sin(f) * 4.2, bz = z - Math.cos(f) * 4.2, sx = Math.cos(f), sz = - Math.sin(f)
+                for(let k = - 2; k <= 2; k++) run.push({ x: bx + sx * k * 2.16, z: bz + sz * k * 2.16, yaw: f })
+            }
             this.fences = new PropSet(M.fences, run)
         }
-        // bushes: two in front of most houses, a ring round the plaza
-        const spots = []
-        for(const [ x, z, r ] of houseSpots)
+        // bushes: a pair flanking each door and a pair at the back corners, a ring round the square
+        const bush = []
+        for(const sp of spots)
         {
-            if(R() < 0.25 || TOWN_CORNERS.some(([ cx, cz ]) => Math.abs(x - cx) < 1 && Math.abs(z - cz) < 1)) continue
-            const fx = Math.sin(r), fz = Math.cos(r), sx = fz, sz = - fx
-            for(const side of [ - 1, 1 ]) spots.push([ x + fx * 5.2 + sx * side * (3 + R()), z + fz * 5.2 + sz * side * (3 + R()), 0.8 + R() * 0.5 ])
+            const [ x, z, yaw ] = sp, fx = Math.sin(yaw), fz = Math.cos(yaw), sx = fz, sz = - fx
+            for(const side of [ - 1, 1 ]) bush.push([ x + fx * 4.4 + sx * side * (4.6 + R()), z + fz * 4.4 + sz * side * (4.6 + R()), 0.8 + R() * 0.5 ])
+            for(const side of [ - 1, 1 ]) bush.push([ x - fx * 3 + sx * side * (5.5 + R()), z - fz * 3 + sz * side * (5.5 + R()), 1 + R() * 0.5 ])
         }
-        for(let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; spots.push([ Math.cos(a) * 17.5, Math.sin(a) * 17.5, 0.9 + R() * 0.4 ]) }
-        this.bushes = makeBushes(toward, spots.map(([ x, z, k ]) => [ x, height(x, z), z, k ]), BUSH_COLORS)
-        // flowers (his Flowers): a cluster beside some bushes and a ring outside the plaza's
-        const beds = spots.filter((_, i) => i % 3 === 0).map(([ x, z ]) => [ x + 1.6, 0, z + 1.2 ])
+        for(let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, x = Math.cos(a) * 17.5, z = Math.sin(a) * 17.5; if(!this.nearRoad(x, z, 2)) bush.push([ x, z, 0.9 + R() * 0.4 ]) }
+        // clumps along the paths, as his line his roads: every 9 m or so, on one side or the other, clear of the areas
+        const areas = AREAS()
+        for(const r of this.roads)
+        {
+            let run = 0
+            for(let i = 1; i < r.points.length; i++)
+            {
+                const [ ax, az ] = r.points[i - 1], [ bx, bz ] = r.points[i], l = Math.hypot(bx - ax, bz - az) || 1
+                run += l
+                if(run < 7 + R() * 6) continue
+                run = 0
+                if(R() < 0.35) continue
+                const side = R() < 0.5 ? - 1 : 1, o = r.width / 2 + 1.6 + R() * 1.2, x = bx - (bz - az) / l * o * side, z = bz + (bx - ax) / l * o * side
+                if(Math.hypot(x, z) > 140 || areas.some(c => Math.hypot(x - c.x, z - c.z) < c.r * 0.6) || this.nearRoad(x, z, 4.6) || height(x, z) < 0.4) continue
+                if(Math.abs(z + 112) < 14 || (z < - 74 && x < - 96)) continue                            // not on the runway or the start hangar's ground
+                bush.push([ x, z, 0.7 + R() * 0.6 ])
+            }
+        }
+        this.bushes = makeBushes(toward, bush.map(([ x, z, k ]) => [ x, height(x, z), z, k ]), BUSH_COLORS)
+        // flowers (his Flowers): a cluster beside every other bush and a ring outside the square's
+        const beds = bush.filter((_, i) => i % 2 === 0).map(([ x, z ]) => [ x + 1.6, 0, z + 1.2 ])
         for(let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * Math.PI * 2; beds.push([ Math.cos(a) * 20.5, 0, Math.sin(a) * 20.5 ]) }
         this.flowers = makeFlowers(beds)
+    }
+
+    // ---------------------------------------------------------------- signposts where the paths meet
+    // each board points at a place and carries its one-word name: door labels (site.js world.doors), the people's section
+    // titles (home.sections), world.places, and world.signs for the square and any shorter name
+    setSigns()
+    {
+        const S = this.game.site, W = S.world || {}, short = W.signs || {}, secs = (S.home && S.home.sections) || []
+        const doors = {}; for(const d of W.doors || []) doors[d.id] = d.label
+        const at = { square: [ PLAZA.x, PLAZA.z ], room: HIDDEN_SPOTS.cabin, hangar: HIDDEN_SPOTS.hangarDoor || [ - 18, - 89.4 ], circuit: [ 80, - 99.5 ], mailbox: [ - 88, - 95 ] }   // the podium: Course.js PODIUM; the mailbox: Mailbox.js
+        for(const [ k, v ] of Object.entries(HIDDEN_SPOTS.doors)) at[k] = v
+        secs.slice(0, STATION_SPOTS.length).forEach((s, i) => { at[s.id] = STATION_SPOTS[i] })
+        const name = id => short[id] || doors[id] || (secs.find(s => s.id === id) || {}).title || (W.places || {})[id]
+        const sign = (x, z, ids) =>
+        {
+            const boards = ids.filter(id => at[id] && name(id)).map(id => ({ text: name(id), yaw: Math.atan2(- (at[id][1] - z), at[id][0] - x) }))
+            if(boards.length) makeSignpost(x, z, boards)
+        }
+        const D = HIDDEN_SPOTS.doors, beside = (sp, out, side) => { const [ fx, fz ] = front(sp, out); return [ fx - Math.cos(sp[2]) * side, fz + Math.sin(sp[2]) * side ] }
+        const id = i => (secs[i] || {}).id
+        sign(- 93, - 87.5, [ 'square', 'garage', 'hangar', 'circuit' ])                  // out of the start hangar, by the mailbox
+        sign(- 4.5, - 74, [ 'square', 'lab', 'mission', 'garage', 'circuit' ])            // the apron's middle
+        sign(- 4, - PLAZA.r - 1.5, [ 'bullets', 'cs37', 'matcher', 'studio', id(0) ])      // arriving on the square
+        sign(...beside(D.bullets, 6, 6), [ id(3), 'square' ])
+        sign(...beside(D.cs37, 6, 6), [ id(4), 'square' ])
+        sign(...beside(D.matcher, 6, 6), [ id(2), 'square' ])
+        sign(...beside(D.studio, 6, 6), [ id(1), 'room', 'square' ])
     }
 
     // ---------------------------------------------------------------- folio-2025's trees (birch, oak, cherry), instanced
     setTrees()
     {
-        const R = rng(9), spots = []
-        for(let n = 0; n < 900 && spots.length < 260; n++)
+        // groves on the grass islands like his (grassMask), a few strays on the sand; never on a path,
+        // in an area's clearing, on the airfield or on the beach
+        const R = rng(9), spots = [], areas = AREAS(), keep = FLAT.slice(1)
+        const ok = (x, z, road = 6) => !(spots.some(([ sx, sz ]) => Math.hypot(sx - x, sz - z) < 3.2)
+            || keep.some(f => Math.abs(x - f.x) < f.w + 4 && Math.abs(z - f.z) < f.d + 4) || PADS.some(f => Math.hypot(x - f.x, z - f.z) < f.w + 2)
+            || areas.some(c => Math.hypot(x - c.x, z - c.z) < c.r) || this.nearRoad(x, z, road) || height(x, z) < 1.2)
+        // a grove behind every place and person, so each stands in a clearing with its back to the trees, open to its path
+        const behind = [ ...[ HIDDEN_SPOTS.cabin, ...Object.values(HIDDEN_SPOTS.doors).slice(0, 4) ].map(([ x, z, yaw ]) => [ x, z, yaw, 16 ]),
+            ...STATION_SPOTS.map(([ x, z ]) => [ x, z, Math.atan2(- x, - z), 13 ]) ]
+        for(const [ x, z, yaw, r0 ] of behind) for(let n = 0; n < 40; n++)
         {
-            const a = R() * Math.PI * 2, r = 30 + Math.sqrt(R()) * (R_LAND - 34), x = Math.cos(a) * r, z = Math.sin(a) * r
-            if([ ...FLAT, ...PADS ].some(f => Math.abs(x - f.x) < f.w + 4 && Math.abs(z - f.z) < f.d + 4)) continue
-            if(this.nearRoad(x, z, 7) || height(x, z) < 1.2) continue
-            spots.push([ x, z, 0.8 + R() * 0.7 ])
+            const a = yaw + Math.PI + (R() - 0.5) * 2.6, r = r0 + R() * 9, tx = x + Math.sin(a) * r, tz = z + Math.cos(a) * r
+            if(ok(tx, tz, 5)) spots.push([ tx, tz ])
         }
-        // three species at our spots: cherry near the plaza and the roads, patches of birch and oak elsewhere
+        for(let n = 0; n < 4000 && spots.length < 760; n++)
+        {
+            const a = R() * Math.PI * 2, r = 18 + Math.sqrt(R()) * (R_LAND - 20), x = Math.cos(a) * r, z = Math.sin(a) * r
+            if(grassMask(x, z) < 0.6 && R() > 0.04) continue                                // on the grass islands, a few strays on the sand
+            if(ok(x, z)) spots.push([ x, z ])
+        }
+        // his mix: mostly oak, patches of birch, cherry near the areas
         const P = rng(19), M = this.models, items = [], list = []
         spots.forEach(([ x, z ], i) =>
         {
-            const near = Math.hypot(x, z) < 62 || this.nearRoad(x, z, 16)
-            let sp = vnoise(x * 0.045 + 5, z * 0.045) > 0.52 ? 'birch' : 'oak'
-            if(near && P() < 0.6) sp = 'cherry'
-            const s = 0.55 + P() * 0.4, rot = P() * Math.PI * 2, y = height(x, z) - 0.05
+            const near = areas.some(c => Math.hypot(x - c.x, z - c.z) < c.r + 14)
+            let sp = vnoise(x * 0.05 + 5, z * 0.05) > 0.62 ? 'birch' : 'oak'
+            if(near && P() < 0.35) sp = 'cherry'
+            const s = 0.65 + P() * 0.45, rot = P() * Math.PI * 2, y = height(x, z) - 0.05
             items.push({ i, sp, x, y, z, s, rot })
             const o = this.game.objects.add(null, { type: 'fixed', colliders: [ { shape: 'cylinder', parameters: [ 2.5 * s, 0.25 * s ], position: { x, y: y + 2.5 * s, z } } ] })
             list.push({ i, x, y, z, s, rot, r: 0.5 * s, collider: o.physical && o.physical.colliders[0] && o.physical.colliders[0].handle })
@@ -468,6 +531,16 @@ export class Stage
         const species = {}
         for(const [ name, key ] of [ [ 'birch', 'birchTree' ], [ 'oak', 'oakTree' ], [ 'cherry', 'cherryTree' ] ]) if(M[key]) species[name] = { gltf: M[key], colors: TREE_COLORS[name] }
         this.stand = new TreeStand(this.cameraDirection(), species, items)
+        // undergrowth: a bush at the foot of about half the trees, as his groves have
+        const under = []
+        for(const [ x, z ] of spots)
+        {
+            if(P() < 0.5) continue
+            const a = P() * Math.PI * 2, r = 2.2 + P() * 2, bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r
+            if(this.nearRoad(bx, bz, 4.6) || areas.some(c => Math.hypot(bx - c.x, bz - c.z) < c.r * 0.8) || height(bx, bz) < 0.8) continue
+            under.push([ bx, height(bx, bz), bz, 0.7 + P() * 0.7 ])
+        }
+        if(under.length) this.undergrowth = makeBushes(this.cameraDirection(), under, BUSH_COLORS)
         this.trees = { trunk: this.stand.trunk, crown: this.stand.crown, list }       // Juice wobbles the trees through these
     }
     // the fixed camera's direction from its angles alone: the offset also holds a radius that is NaN while the
@@ -504,7 +577,7 @@ export class Stage
             for(let r = 0; r < rows; r++) for(let i = 0; i < rows - r; i++)
                 spots.push({ x: cx + (i - (rows - r - 1) / 2) * (long + 0.06), z: cz, yaw, up: r * (probe.y + 0.02) })
         }
-        stack(12, - 12, 4); stack(- 14, 16, 3); stack(30, - 100, 5); stack(-60, -104, 4)
+        stack(20, 8, 4); stack(- 20, - 6, 3); stack(30, - 100, 5); stack(-60, -104, 4)
         this.bricks = new PropSet(bricks, spots, { mass: 0.4, threshold: 3, hit: this.brickHit() })
     }
 
@@ -528,18 +601,13 @@ export class Stage
     {
         const coin = this.models.coin; if(!coin) return
         const R = rng(21), spots = [ [ 0, 18 ], [ 20, 0 ], [ - 20, 0 ], [ 0, - 20 ] ]
-        while(spots.length < 24) { const a = R() * Math.PI * 2, r = 20 + R() * 110, x = Math.cos(a) * r, z = Math.sin(a) * r; if(height(x, z) > 0.8 && !this.nearRoad(x, z, 3)) spots.push([ x, z ]) }
+        const areas = AREAS()
+        while(spots.length < 24) { const a = R() * Math.PI * 2, r = 20 + R() * 110, x = Math.cos(a) * r, z = Math.sin(a) * r; if(height(x, z) > 0.8 && !this.nearRoad(x, z, 3) && !areas.some(c => Math.hypot(x - c.x, z - c.z) < c.r * 0.7)) spots.push([ x, z ]) }
         spots.forEach(([ x, z ]) =>
         {
             const obj = this.place('coin', x, z, { size: 1.3, by: 'height', collide: false, y: height(x, z) + 0.9 })
             if(obj) this.coins.push({ obj, x, z, y: obj.position.y, taken: false })
         })
-    }
-
-    setClouds()
-    {
-        const R = rng(31)
-        for(let i = 0; i < 14; i++) { const a = R() * 6.28, r = 40 + R() * 140; const c = this.place('cloud', Math.cos(a) * r, Math.sin(a) * r, { size: 14 + R() * 12, collide: false, y: 34 + R() * 16 }); if(c) { c.traverse(o => { o.castShadow = false }); this.animated.push({ obj: c, drift: 0.6 + R() }) } }   // no cloud shadows: they read as dark slabs
     }
 
     update()

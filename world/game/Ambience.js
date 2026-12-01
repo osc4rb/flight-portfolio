@@ -114,8 +114,7 @@ export class Ambience
     setLamps()
     {
         const st = this.game.stage, spots = []
-        for(const t of [ - 30, - 10, 10, 30 ]) spots.push([ t, - 45.5 ], [ t, 45.5 ], [ - 45.5, t ], [ 45.5, t ])
-        spots.push([ 4.5, 60 ], [ - 4.5, 74 ], [ 4.5, - 60 ], [ - 4.5, - 80 ], [ - 60, 28 ], [ 64, 33 ], [ - 58, - 50 ], [ 60, - 51 ])
+        // the paths carry his pole lights (Lanterns.js); these are only the lamps beside the five people
         STATION_LAMPS.forEach(s => spots.push(s))
         const pole = new THREE.CylinderGeometry(0.07, 0.1, 3.2, 6).translate(0, 1.6, 0)
         const cap = new THREE.CylinderGeometry(0.34, 0.24, 0.16, 6).translate(0, 3.62, 0)

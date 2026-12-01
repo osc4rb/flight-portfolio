@@ -6,6 +6,7 @@
    a pin lights its slab and the other way round; arrows move between the Go buttons.
    The words are in site.js → world.map; the places come from Places.js; the style is in world/map.css.
    `canvas`, `drawn`, `toMap` and `draw()` are read by Minimap.js. */
+import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { PALETTE, R_LAND, coastR } from './Stage.js'
 
@@ -257,7 +258,20 @@ export class IslandMap
         line([ [ rw.x0, rw.z ], [ rw.x1, rw.z ] ], 18, '#4c4f55')
         c.setLineDash([ 6 * s, 6 * s ]); line([ [ rw.x0 + 8, rw.z ], [ rw.x1 - 8, rw.z ] ], 0.8, '#f3eede'); c.setLineDash([])
 
-        for(const h of g.stage.houses) { const [ x, y ] = P(h.x, h.z), r = Math.max(2 * k, h.r * s * 0.9); c.fillStyle = 'rgba(70,52,40,.28)'; c.fillRect(x - r + k, y - r + 2 * k, 2 * r, 2 * r); c.fillStyle = '#efe6d6'; c.fillRect(x - r, y - r, 2 * r, 2 * r) }
+        // every building as its own footprint, turned as it stands: the fountain and the old hangar, then each door's
+        // building (Room.js), roof in the door's colour
+        const foot = (obj, fill) =>
+        {
+            const yaw = obj.rotation.y; obj.rotation.y = 0; obj.updateMatrixWorld(true)
+            const b = new THREE.Box3().setFromObject(obj); obj.rotation.y = yaw; obj.updateMatrixWorld(true)
+            const o = obj.position, cs = Math.cos(yaw), sn = Math.sin(yaw)
+            const pts = [ [ b.min.x, b.min.z ], [ b.max.x, b.min.z ], [ b.max.x, b.max.z ], [ b.min.x, b.max.z ] ].map(([ x, z ]) => { const dx = x - o.x, dz = z - o.z; return P(o.x + dx * cs + dz * sn, o.z - dx * sn + dz * cs) })
+            const poly = (dx, dy) => { c.beginPath(); pts.forEach(([ x, y ], i) => c[i ? 'lineTo' : 'moveTo'](x + dx, y + dy)); c.closePath() }
+            c.fillStyle = 'rgba(70,52,40,.28)'; poly(k, 2 * k); c.fill()
+            c.fillStyle = fill; poly(0, 0); c.fill()
+        }
+        for(const h of g.stage.houses) foot(h.obj, '#efe6d6')
+        for(const d of (g.room && g.room.doors) || []) if(d.obj && d.obj.parent) foot(d.obj, d.color || '#efe6d6')
 
         // the lap: a dotted line through the gates, back to the start
         const gates = (g.course && g.course.gates) || []

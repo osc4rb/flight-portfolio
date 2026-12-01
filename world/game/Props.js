@@ -250,3 +250,101 @@ export function makeFlowers(spots, tints = [ '#ffffff', '#ffffff', '#fff1b8', '#
     g.scene.add(mesh)
     return mesh
 }
+
+// ---------------------------------------------------------------- his palette (world/bruno/palette.png, one swatch per column)
+// our own Blender buildings carry plain material colours; each is moved to the nearest swatch (in Lab), so they share
+// his world's colours. Lit parts ('Glow…') and the door leaf ('Panel', tinted per door by Room.js) keep theirs.
+export const PALETTE_SWATCHES = [ '#7c7691', '#ebd1a3', '#574e37', '#3dbbe7', '#c8c2c1', '#4a413c', '#575a5e', '#eec3af', '#e4a90c', '#91ad78', '#e49a78', '#988165',
+    '#abae2b', '#a49876', '#b36d45', '#e56202', '#ec3f1c', '#fde6e1', '#f8a658', '#c30e3a', '#c366ef', '#ed719f', '#1e0603', '#fff2e8' ]
+function lab(hex)
+{
+    const c = new THREE.Color(hex), f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116      // THREE.Color holds linear values
+    const x = f((c.r * 0.4124 + c.g * 0.3576 + c.b * 0.1805) / 0.95047), y = f(c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722), z = f((c.r * 0.0193 + c.g * 0.1192 + c.b * 0.9505) / 1.08883)
+    return [ 116 * y - 16, 500 * (x - y), 200 * (y - z) ]
+}
+const SWATCH_LAB = PALETTE_SWATCHES.map(h => [ h, lab(h) ])
+export function nearestSwatch(color)
+{
+    const l = lab(color)
+    let best = null, d = Infinity
+    for(const [ h, s ] of SWATCH_LAB) { const k = (l[0] - s[0]) ** 2 * 0.6 + (l[1] - s[1]) ** 2 + (l[2] - s[2]) ** 2; if(k < d) { d = k; best = h } }
+    return best
+}
+export function toPalette(root)
+{
+    const done = new Set()
+    root.traverse(o =>
+    {
+        if(!o.isMesh || /^Glow/.test(o.name)) return
+        let keep = false
+        for(let p = o; p; p = p.parent) if(p.name === 'Panel') keep = true
+        if(keep) return
+        for(const m of Array.isArray(o.material) ? o.material : [ o.material ])
+        {
+            if(!m || !m.color || done.has(m.uuid)) continue
+            done.add(m.uuid)
+            m.color.set(nearestSwatch(m.color))
+        }
+    })
+}
+
+// ---------------------------------------------------------------- his label font (Amatic SC, the interactive points' and the signs' type)
+let fontLoad = null
+export function loadFont(timeout = 2500)
+{
+    if(fontLoad) return fontLoad
+    if(!document.querySelector('link[data-amatic]'))
+    {
+        const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.amatic = ''
+        l.href = 'https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=block'
+        document.head.appendChild(l)
+    }
+    fontLoad = Promise.race([ document.fonts.load('700 64px "Amatic SC"').catch(() => null), new Promise(r => setTimeout(r, timeout)) ])
+    return fontLoad
+}
+export const FONT = '"Amatic SC", system-ui, sans-serif'
+
+// ---------------------------------------------------------------- signposts
+// A post with plank arrows, one per place, each pointing toward its place, its one-word name in his label type.
+// boards: [ { text, yaw } ] with yaw the direction the arrow points (world: x = cos, z = -sin). Colours from his palette.
+const SIGN = { post: '#574e37', plank: '#ebd1a3', edge: '#988165', ink: '#4a413c', h: 0.46, top: 2.7, gap: 0.56 }
+export function makeSignpost(x, z, boards)
+{
+    const g = Game.getInstance(), y = g.stage.height(x, z)
+    const group = new THREE.Group(); group.position.set(x, y, z)
+    const wood = new THREE.MeshLambertMaterial({ color: SIGN.post }), edge = new THREE.MeshLambertMaterial({ color: SIGN.edge })
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, SIGN.top + 0.35, 0.18), wood)
+    post.position.y = (SIGN.top + 0.35) / 2; group.add(post)
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.1, 0.26), edge); cap.position.y = SIGN.top + 0.4; group.add(cap)
+    boards.forEach((b, i) =>
+    {
+        // the text first: its width sets the plank's length
+        const c = document.createElement('canvas'), ctx = c.getContext('2d'), H = 96, font = `700 78px ${FONT}`
+        ctx.font = font
+        const W = Math.ceil(ctx.measureText(b.text).width) + 56
+        c.width = W; c.height = H
+        ctx.fillStyle = SIGN.plank; ctx.fillRect(0, 0, W, H)
+        ctx.font = font; ctx.fillStyle = SIGN.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(b.text, W / 2, H / 2 + 4)
+        const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
+        const len = SIGN.h * W / H, tip = SIGN.h * 0.5
+        // the plank: a box with a pointed end, from the post outward along +x
+        const shape = new THREE.Shape()
+        shape.moveTo(0, - SIGN.h / 2); shape.lineTo(len, - SIGN.h / 2); shape.lineTo(len + tip, 0); shape.lineTo(len, SIGN.h / 2); shape.lineTo(0, SIGN.h / 2); shape.closePath()
+        const plank = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.07, bevelEnabled: false }).translate(0, 0, - 0.035), edge)
+        const arm = new THREE.Group(); arm.rotation.y = b.yaw; arm.position.y = SIGN.top - i * SIGN.gap
+        plank.position.x = 0.1; arm.add(plank)
+        const face = new THREE.MeshLambertMaterial({ map: tex })
+        for(const side of [ 1, - 1 ])
+        {
+            const p = new THREE.Mesh(new THREE.PlaneGeometry(len, SIGN.h * 0.9), face)
+            p.position.set(0.1 + len / 2, 0, side * 0.037); if(side < 0) p.rotation.y = Math.PI
+            arm.add(p)
+        }
+        group.add(arm)
+    })
+    group.traverse(o => { if(o.isMesh) { o.castShadow = true; o.receiveShadow = true } })
+    g.scene.add(group)
+    g.objects.add(null, { type: 'fixed', colliders: [ { shape: 'cuboid', parameters: [ 0.12, SIGN.top / 2 + 0.2, 0.12 ], position: { x, y: y + SIGN.top / 2 + 0.2, z } } ] })
+    if(g.look) g.look.convert(group)
+    return group
+}

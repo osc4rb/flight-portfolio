@@ -4,7 +4,7 @@
    group. Ours: his lantern model (lantern.glb), its glass glows at
    night (Look's nightUniform, bright enough for the bloom), and a lantern that was knocked over stands back at its
    spot 40 s after it last moved once you are 30 m away. They flank the doors, stand by the résumé people and ring the
-   plaza. His pole lights (poleLights.glb) stand round the plaza and along the ring road: fixed bodies, lit at night. */
+   plaza. His pole lights (poleLights.glb) stand round the plaza and along the paths out of it: fixed bodies, lit at night. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { PropSet, baseParts, glassMaterial } from './Props.js'
@@ -49,7 +49,7 @@ export class Lanterns
         }
         for(const s of (g.stations && g.stations.list) || [])
         {
-            // toward the town and to one side, the side away from the flag (x + 4, z + 1) and the lamp (x + 3.2, z + 3.2)
+            // toward the square and to one side, the side away from the lamp (x + 3.2, z + 3.2)
             const l = Math.hypot(s.x, s.z) || 1, fx = - s.x / l, fz = - s.z / l, sx = fz, sz = - fx
             const pick = [ 1, - 1 ].map(k => ({ x: s.x + fx * 2.6 + sx * 2.6 * k, z: s.z + fz * 2.6 + sz * 2.6 * k }))
                 .sort((a, b) => Math.min(Math.hypot(b.x - s.x - 4, b.z - s.z - 1), Math.hypot(b.x - s.x - 3.2, b.z - s.z - 3.2)) - Math.min(Math.hypot(a.x - s.x - 4, a.z - s.z - 1), Math.hypot(a.x - s.x - 3.2, a.z - s.z - 3.2)))[0]
@@ -65,9 +65,23 @@ export class Lanterns
     {
         const g = this.game, st = g.stage, gltf = st.models.poleLights; if(!gltf) return
         const out = []
-        const free = (x, z) => out.every(o => Math.hypot(o.x - x, o.z - z) > 6) && ![ [ - 20, 46.5 ], [ 14, 46.5 ], [ 46.5, - 16 ], [ - 46.5, 8 ], [ 24, - 46.5 ], [ - 8, - 46.5 ] ].some(([ cx, cz ]) => Math.hypot(cx - x, cz - z) < 4)
+        const free = (x, z) => out.every(o => Math.hypot(o.x - x, o.z - z) > 14) && !st.nearRoad(x, z, 2.2)
         for(let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + 0.2; out.push({ x: Math.cos(a) * 19.4, z: Math.sin(a) * 19.4, yaw: - a }) }
-        for(const t of [ - 30, - 10, 12, 30 ]) for(const [ x, z, yaw ] of [ [ t, 45.4, 0 ], [ t, - 45.4, Math.PI ], [ 45.4, t, - Math.PI / 2 ], [ - 45.4, t, Math.PI / 2 ] ]) if(free(x, z)) out.push({ x, z, yaw })
+        // along the paths out of the square (Stage.planRoads), every 22 m on alternate sides, inside the town's ground
+        for(const r of st.roads || [])
+        {
+            let run = 11, side = 1
+            for(let i = 1; i < r.points.length; i++)
+            {
+                const [ ax, az ] = r.points[i - 1], [ bx, bz ] = r.points[i], l = Math.hypot(bx - ax, bz - az) || 1
+                run += l
+                if(run < 22) continue
+                run = 0; side = - side
+                const nx = - (bz - az) / l, nz = (bx - ax) / l, o = r.width / 2 + 1.1, x = bx + nx * o * side, z = bz + nz * o * side
+                if(Math.hypot(x, z) < 26 || Math.abs(x) > 70 || Math.abs(z) > 70 || !free(x, z)) continue
+                out.push({ x, z, yaw: Math.atan2(nx * side, nz * side) })
+            }
+        }
         this.poles = new PropSet(gltf, out, { fixed: true, glass: glassMaterial(g), collider: h => [ 0.2, h[1], 0.2 ] })
     }
 
