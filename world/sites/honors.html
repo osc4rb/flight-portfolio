@@ -4,108 +4,300 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Honors</title>
-<!-- Sources: a school honours board (gold leaf on dark varnished wood, a moulded frame, a centred roll of years and
-     names, one board per era) and Otto Neurath and Gerd Arntz's Isotype charts (Vienna, 1930: one flat figure stands for
-     a fixed number, rows of repeated figures, a label column on the left, two colours). The odds are counted from the
-     items' own numbers. Words: site.js → home.sections (honors), world.sites.honors. -->
+<!-- Sources: the line-printer printout (continuous green-bar paper, 1/2-inch bands of three lines at six lines to the inch,
+     tractor-feed holes in the margins, a two-colour black and red ribbon) and its banner page,
+     printed solid; and husam.world/everywhere.html for a page drawn on one character grid
+     with a column header and a list you pick from. Each honour with known odds is printed as its field: one mark per
+     `unit` people, the ones who got it in red, a running total down the right like a listing. The counts are the items'
+     own numbers. The banner is set in Archivo Black and printed solid.
+     Words: site.js → home.sections (honors), world.sites.honors. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box}
-html{background:#efe9dc;-webkit-text-size-adjust:100%}
-body{margin:0;color:#1e1e1e;font:17px/1.5 "Jost",Futura,sans-serif;overflow-x:hidden;min-width:320px}
-/* ---------------------------------------------------------------- the boards */
-.wall{background:#d8d0bf;padding:56px 20px 64px;border-bottom:1px solid #bdb4a1}
-.boards{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px;align-items:start}
-.board{position:relative;padding:44px 36px 46px;text-align:center;border:16px solid #2a160b;border-radius:3px;
-  box-shadow:inset 0 0 0 2px #6e4524,inset 0 0 0 7px #3a1f0f,inset 0 0 60px rgba(0,0,0,.55),0 22px 40px rgba(0,0,0,.35),0 0 0 2px #1a0d05;
-  background:repeating-linear-gradient(91deg,rgba(255,220,180,.025) 0 2px,transparent 2px 11px),
-    repeating-linear-gradient(89deg,rgba(0,0,0,.08) 0 1px,transparent 1px 23px),
-    linear-gradient(180deg,#4a2a15,#3a2010 45%,#43260f)}
-.gold{background:linear-gradient(180deg,#f7e3a1 0%,#d7ab4c 48%,#a67a25 52%,#e9c877 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
-.board h1,.board h2{font:700 clamp(30px,4.2vw,46px)/1 "Cormorant SC",Georgia,serif;letter-spacing:.14em;margin:0 0 6px}
-.board h2{font-size:clamp(22px,3vw,32px)}
-.board .rule{height:2px;width:58%;margin:16px auto 26px;background:linear-gradient(90deg,transparent,#c99b3e,transparent)}
-.board ol{list-style:none;margin:0;padding:0}
-.board li{margin:0 0 18px}
-.board .y{display:block;font:700 17px/1.2 "Cormorant SC",Georgia,serif;letter-spacing:.2em}
-.board .n{display:block;font:600 clamp(19px,2.2vw,24px)/1.2 "Cormorant Garamond",Georgia,serif}
-/* ---------------------------------------------------------------- the Isotype report */
-.report{max-width:1100px;margin:0 auto;padding:56px 20px 120px}
-.say{font:500 clamp(20px,2.4vw,27px)/1.35 "Jost",sans-serif;max-width:860px;margin:0 0 48px}
-.say p{margin:0 0 10px}
-.row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;padding:22px 0;border-top:2px solid #1e1e1e}
-.row:last-child{border-bottom:2px solid #1e1e1e}
-.lab .w{font:700 13px/1.2 "Jost",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c8102e}
-.lab h3{font:700 19px/1.2 "Jost",sans-serif;margin:6px 0 0}
-.fig p{margin:0;max-width:70ch;font-size:16px;line-height:1.55;color:#333}
-.iso{display:flex;flex-wrap:wrap;gap:3px 2px;margin:0 0 12px;max-width:100%}
-.iso svg{width:12px;height:28px;fill:#2b2b2b}
-.iso svg.hit{fill:#c8102e}
-.iso svg.half{fill:none;stroke:#c8102e;stroke-width:1.3}
-.odds{font:700 clamp(30px,3.6vw,46px)/1 "Jost",sans-serif;letter-spacing:-.01em;margin:0 0 10px;color:#c8102e}
-.odds small{font-size:.42em;letter-spacing:.06em;color:#1e1e1e;margin-left:10px;text-transform:uppercase}
-.sub{font:700 13px/1 "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;margin:44px 0 12px}
-@media (max-width:720px){
-  .wall{padding:28px 12px 40px}
-  .board{padding:30px 16px 30px;border-width:11px}
-  .row{grid-template-columns:1fr;gap:10px}
-  .iso svg{width:9px;height:21px}
+:root{--paper:#f9f8f2;--bar:#e2efdc;--ink:#1f1e1b;--mid:#6e6b62;--dim:#a9a598;--red:#c3261b;--fs:15px;--lh:20px;
+  --font:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (max-width:899px){:root{--fs:14px;--lh:19px}}
+@media (max-width:479px){:root{--fs:12.5px;--lh:17px}}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:400 var(--fs)/var(--lh) var(--font);overflow-x:clip;position:relative;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  background:repeating-linear-gradient(to bottom,var(--bar) 0 calc(var(--lh) * 3),var(--paper) calc(var(--lh) * 3) calc(var(--lh) * 6))}
+p,ul,h1,h2{margin:0;padding:0}
+ul{list-style:none}
+h1,h2{font:inherit}
+a{color:var(--ink)}
+a:hover{background:var(--ink);color:var(--paper)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+::selection{background:var(--red);color:var(--paper)}
+.mid{color:var(--mid)}.red{color:var(--red)}
+
+/* the tractor-feed margins */
+.sheet{padding:0 2ch;max-width:150ch}
+.feed{display:none}
+@media (min-width:900px){
+  .feed{display:block;position:absolute;top:0;bottom:0;width:5ch;pointer-events:none;
+    background:radial-gradient(circle at 50% calc(var(--lh) * 1.5),#d9d5c8 0 calc(var(--lh) * .32),transparent calc(var(--lh) * .32 + .6px)) 0 0/100% calc(var(--lh) * 3) repeat-y var(--paper)}
+  .feed.l{left:0;border-right:1px dashed #cfcabb}
+  .feed.r{right:0;border-left:1px dashed #cfcabb}
+  .sheet{padding:0 8ch}
+}
+
+/* the header */
+.cols{display:grid;grid-template-columns:16ch minmax(0,1fr);column-gap:3ch;padding-top:var(--lh)}
+h1{font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.picks li{display:block}
+.picks button{display:grid;grid-template-columns:10ch minmax(0,1fr);column-gap:1ch;width:100%}
+.picks button .o{color:var(--red);font-weight:600}
+.picks button:hover,.picks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.picks button:hover .o,.picks button[aria-pressed=true] .o{color:var(--paper)}
+#pick{margin-top:var(--lh)}
+@media (max-width:899px){
+  .cols{grid-template-columns:1fr;row-gap:var(--lh)}
+  .picks button{grid-template-columns:9ch minmax(0,1fr)}
+}
+
+#stage{margin-top:calc(var(--lh) * 2)}
+#cv{display:block}
+#legend{margin-top:var(--lh);display:flex;flex-wrap:wrap;column-gap:4ch}
+#legend .k{font-weight:600}
+#legend .r{color:var(--red)}
+
+/* written out: the listing */
+.list{margin-top:calc(var(--lh) * 3);padding-bottom:calc(var(--lh) * 6)}
+.list h2{font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-top:calc(var(--lh) * 2)}
+.list h2:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:10ch minmax(0,1fr) 10ch;column-gap:2ch;margin-top:var(--lh)}
+.row .w{color:var(--mid)}
+.row .l{font-weight:600}
+.row .t{max-width:72ch}
+.row .o{color:var(--red);font-weight:600;text-align:right}
+.row .o button{color:inherit;font-weight:inherit}
+.row .o button:hover{background:var(--red);color:var(--paper)}
+@media (max-width:899px){
+  .row{grid-template-columns:8ch minmax(0,1fr)}
+  .row .o{grid-column:2;text-align:left}
 }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><symbol id="man" viewBox="0 0 12 28"><circle cx="6" cy="3.4" r="3"/><path d="M1.6 8h8.8l1.1 9.4H9.8l-.5 10.6H6.7L6 19.6 5.3 28H2.7l-.5-10.6H.5z"/></symbol></svg>
-<section class="wall"><div class="boards" id="boards"></div></section>
-<section class="report"><div class="say" id="say"></div><div id="rows"></div></section>
+<div class="feed l" aria-hidden="true"></div><div class="feed r" aria-hidden="true"></div>
+<main class="sheet">
+  <header class="cols">
+    <div><h1 id="t"></h1></div>
+    <div><ul class="picks" id="picks"></ul><p class="mid" id="pick"></p></div>
+  </header>
+  <div id="stage"><canvas id="cv" role="img"></canvas></div>
+  <p id="legend"></p>
+  <section class="list" id="list"></section>
+</main>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  var S = window.FLIGHT_SITE || {}, L = ((S.world || {}).sites || {}).honors || {}
-  var sec = ((S.home || {}).sections || []).filter(function(s){ return s.id === 'honors' })[0]; if(!sec) return
-  var $ = function(i){ return document.getElementById(i) }
-  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
-  document.title = sec.title
-  var groups = [ { title: sec.title, items: [] } ]
-  sec.items.forEach(function(it){ if(it.sub) groups.push({ title: it.sub, items: [] }); else groups[groups.length - 1].items.push(it) })
+'use strict'
+var S = window.FLIGHT_SITE || {}, Hn = ((S.world || {}).sites || {}).honors || {}, H = S.home || {}
+var sec = (H.sections || []).filter(function(s){ return s.id === 'honors' })[0] || { items: [] }
+var O = (Hn.odds || []).map(function(o){ return Object.assign({ item: sec.items.filter(function(i){ return i.lead === o.lead })[0] }, o) }).filter(function(o){ return o.item })
+var doc = document, root = doc.documentElement
+var $ = function(s){ return doc.querySelector(s) }
+function el(t, c, x){ var e = doc.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
+var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
+var FONT = '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace'
+var fmt = function(n){ return Math.round(n).toLocaleString('en-US') }
 
-  // one board per era, the newest first, the first headed with the section's title
-  groups.forEach(function(g, gi){
-    if(!g.items.length) return
-    var b = el('div', 'board'), h = el(gi ? 'h2' : 'h1', 'gold', g.title); b.appendChild(h); b.appendChild(el('div', 'rule'))
-    var ol = el('ol'); g.items.forEach(function(it){ var li = el('li'); li.appendChild(el('span', 'y gold', it.when)); li.appendChild(el('span', 'n gold', it.lead.replace(/\.$/, ''))); ol.appendChild(li) })
-    b.appendChild(ol); $('boards').appendChild(b)
-  })
-  ;(sec.say || []).forEach(function(l){ $('say').appendChild(el('p', '', l)) })
+doc.title = sec.title || doc.title
+$('#t').textContent = sec.title || ''
+$('#pick').textContent = Hn.pick || ''
 
-  // the report: every item; where its text gives the odds, a row of figures, one red for each that got it
-  var odds = {}; (L.odds || []).forEach(function(o){ odds[o.lead] = o })
-  function man(cls){ var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 12 28'); if(cls) s.setAttribute('class', cls); var u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#man'); s.appendChild(u); return s }
-  groups.forEach(function(g, gi){
-    if(!g.items.length) return
-    if(gi) $('rows').appendChild(el('div', 'sub', g.title))
-    var box = el('div'); $('rows').appendChild(box)
-    g.items.forEach(function(it){
-      var r = el('div', 'row'), lab = el('div', 'lab'); lab.appendChild(el('div', 'w', it.when)); lab.appendChild(el('h3', '', it.lead.replace(/\.$/, ''))); r.appendChild(lab)
-      var f = el('div', 'fig'), o = odds[it.lead]
-      if(o){
-        var iso = el('div', 'iso'), big = el('div', 'odds')
-        if(o.of){
-          var n = Math.round(o.of / o.in); for(var k = 0; k < n; k++) iso.appendChild(man(k ? '' : 'hit'))
-          big.textContent = (L.oneIn || '') + ' ' + n
-          var sm = el('small', '', o.in.toLocaleString('en-US') + ' / ' + o.of.toLocaleString('en-US')); big.appendChild(sm)
-        } else {
-          for(var j = 0; j < 100; j++) iso.appendChild(man(j < o.pct[0] ? 'hit' : j < o.pct[1] ? 'hit half' : ''))
-          big.textContent = (L.top || '') + ' ' + (o.pct[0] === o.pct[1] ? o.pct[0] : o.pct[0] + '–' + o.pct[1]) + '%'
-        }
-        f.appendChild(big); f.appendChild(iso)
-      }
-      f.appendChild(el('p', '', it.text)); r.appendChild(f); box.appendChild(r)
-    })
+/* the odds, from the items' own numbers */
+function odds(o){
+  if(o.of && o.in) return (Hn.oneIn || '') + ' ' + fmt(o.of / o.in)
+  var p = o.pct || []; return (Hn.top || '') + ' ' + (p[0] === p[1] ? p[0] : p[0] + '–' + p[1]) + '%'
+}
+function field(o){
+  var unitN = typeof o.unit === 'number' ? o.unit : 0
+  var N = o.of && unitN ? Math.round(o.of / unitN) : 1000
+  var p = o.pct || [], lit = o.in && unitN ? Math.round(o.in / unitN) : Math.round(N * (p[0] || 0) / 100)
+  var lit2 = p.length && p[1] > p[0] ? Math.round(N * p[1] / 100) : lit
+  return { N: N, lit: lit, lit2: lit2, unitN: unitN }
+}
+// where the red marks fall: a fixed shuffle, so an honour always prints the same way
+function picks(N, k, seed){
+  var s = seed >>> 0 || 1, a = new Uint32Array(N), out = new Uint8Array(N)
+  function rn(){ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296 }
+  for(var i = 0; i < N; i++) a[i] = i
+  for(i = 0; i < k && i < N; i++){ var j = i + ((rn() * (N - i)) | 0), t = a[i]; a[i] = a[j]; a[j] = t; out[a[i]] = 1 }
+  return out
+}
+
+/* ------------------------------------------------------------------ the printout grid */
+var M = null
+function measure(){
+  var cs = getComputedStyle(root), fs = parseFloat(cs.getPropertyValue('--fs')) || 15, lh = parseFloat(cs.getPropertyValue('--lh')) || 20
+  var g = doc.createElement('canvas').getContext('2d'); g.font = '400 ' + fs + 'px ' + FONT
+  var cw = g.measureText('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX').width / 50
+  g.font = '700 100px ' + FONT
+  var m = g.measureText('0')
+  return { fs: fs, lh: lh, cw: cw, adv: m.width / 100, cap: (m.actualBoundingBoxAscent || 70) / 100 }
+}
+var INK = 1, MID = 2, DIM = 3, RED = 4, PINK = 5
+var PAL = [ null, '#1f1e1b', '#6e6b62', '#a9a598', '#c3261b', '#e6a198' ]
+var cv = $('#cv'), ctx = cv.getContext('2d'), G = {}
+function gridSize(cols, rows){
+  var dpr = Math.min(2, window.devicePixelRatio || 1)
+  G.cols = cols; G.rows = rows; G.dpr = dpr
+  cv.width = Math.round(cols * M.cw * dpr); cv.height = Math.round(rows * M.lh * dpr)
+  cv.style.width = cols * M.cw + 'px'; cv.style.height = rows * M.lh + 'px'
+  G.ch = new Array(cols * rows).fill(' '); G.fc = new Uint8Array(cols * rows); G.bd = new Uint8Array(cols * rows); G.row = new Int16Array(cols * rows)
+}
+function put(x, y, c, f, b){ if(x < 0 || y < 0 || x >= G.cols || y >= G.rows) return; var i = y * G.cols + x; G.ch[i] = c; G.fc[i] = f; G.bd[i] = b ? 1 : 0 }
+function text(x, y, s, f, b){ for(var k = 0; k < s.length; k++) put(x + k, y, s.charAt(k), f, b) }
+var BK = { '▓': [0, 0, 1], '▀': [0, 0, .5], '▄': [0, .5, .5] }
+function render(upto){
+  var cw = M.cw, lh = M.lh, cols = G.cols
+  ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0)
+  ctx.clearRect(0, 0, cols * cw, G.rows * lh)
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  var fonts = [ '400 ' + M.fs + 'px ' + FONT, '600 ' + M.fs + 'px ' + FONT ]
+  var last = Math.min(G.rows, upto == null ? G.rows : upto)
+  for(var c = 1; c < PAL.length; c++) for(var b = 0; b < 2; b++){
+    ctx.fillStyle = PAL[c]; ctx.font = fonts[b]
+    for(var i = 0, n = last * cols; i < n; i++){
+      if(G.fc[i] !== c || G.bd[i] !== b || G.ch[i] === ' ') continue
+      var y = (i / cols) | 0, x = i - y * cols
+      var bk = BK[G.ch[i]]
+      if(bk) ctx.fillRect(Math.floor((x + bk[0]) * cw), Math.floor((y + bk[1]) * lh), Math.ceil(cw) + 1, Math.ceil(lh * bk[2]) + (bk[2] === 1 ? 1 : 0))
+      else if(G.ch[i] === '█') ctx.fillRect(Math.round(x * cw + cw * .08), Math.round(y * lh + lh * .14), Math.round(cw * .84), Math.round(lh * .72))
+      else ctx.fillText(G.ch[i], x * cw + cw / 2, y * lh + lh / 2 + .5)
+    }
+  }
+}
+
+/* the banner: the odds in a heavy display face, rasterized into the grid at half-row resolution and printed solid */
+var BFONT = '"Archivo Black", "Arial Black", sans-serif'
+function banner(str, cols){
+  var g0 = doc.createElement('canvas').getContext('2d'); g0.font = '400 100px ' + BFONT
+  var capR = (g0.measureText('0').actualBoundingBoxAscent || 72) / 100
+  function wOf(l){ return g0.measureText(l).width / 100 }                // em
+  var maxR = cols > 110 ? 12 : 9
+  function fit(ls){
+    var w = 0; ls.forEach(function(l){ w = Math.max(w, wOf(l)) })
+    var f = (cols - 1) * M.cw / w                                       // font px by width
+    return Math.min(f, maxR * M.lh / capR)
+  }
+  var lines = [ str ], f = fit(lines)
+  if(f * capR / M.lh < 6 && str.lastIndexOf(' ') > 0){ var k = str.lastIndexOf(' '), two = [ str.slice(0, k), str.slice(k + 1) ], f2 = fit(two); if(f2 > f * 1.2){ lines = two; f = f2 } }
+  var cap = Math.max(3, Math.round(f * capR / M.lh)), gap = 1, rows = lines.length * cap + (lines.length - 1) * gap
+  var SX = 4, SY = 4, c = doc.createElement('canvas'); c.width = cols * SX; c.height = rows * 2 * SY
+  var g = c.getContext('2d', { willReadFrequently: true })
+  var st = cap * M.lh / (f * capR)                                      // stretch to whole rows
+  g.setTransform(SX / M.cw, 0, 0, (2 * SY / M.lh) * st, 0, 0)
+  g.font = '400 ' + f + 'px ' + BFONT; g.fillStyle = '#000'; g.textBaseline = 'alphabetic'
+  lines.forEach(function(l, li){ g.fillText(l, 0, ((li + 1) * cap + li * gap) * M.lh / st) })
+  var d = g.getImageData(0, 0, c.width, c.height).data, out = []
+  function cov(x, hy){ var s = 0; for(var sy = 0; sy < SY; sy++){ var o = ((hy * SY + sy) * c.width + x * SX) * 4; for(var sx = 0; sx < SX; sx++) s += d[o + sx * 4 + 3] } return s / (SX * SY * 255) }
+  for(var y = 0; y < rows; y++) for(var x = 0; x < cols; x++){
+    var T = cov(x, 2 * y) > .5, B = cov(x, 2 * y + 1) > .5
+    if(T || B) out.push([ x, y, T && B ? '▓' : T ? '▀' : '▄' ])
+  }
+  return { rows: rows, cells: out }
+}
+
+var sel = 0, plan = null
+function compose(){
+  M = measure()
+  var o = O[sel], cols = Math.max(30, Math.floor($('#stage').clientWidth / M.cw))
+  var B = banner(odds(o), cols)
+  var F = field(o), totalW = fmt(o.of || 100).length + 2
+  var per = cols >= 100 + totalW ? 100 : cols >= 50 + totalW ? 50 : cols >= 40 ? 40 : 25
+  var counts = per + totalW <= cols
+  var fr = Math.ceil(F.N / per)
+  var y0 = B.rows + 2
+  gridSize(cols, y0 + fr)
+  B.cells.forEach(function(c){ put(c[0], c[1], c[2], INK) })
+  var lit = picks(F.N, F.lit2, 7 + sel * 131), solid = picks(F.N, F.lit, 7 + sel * 131)
+  for(var i = 0; i < F.N; i++){
+    var x = i % per, y = y0 + Math.floor(i / per)
+    if(solid[i]) put(x, y, '█', RED)
+    else if(lit[i]) put(x, y, '█', PINK)
+    else put(x, y, '·', DIM)
+  }
+  if(counts){
+    for(var r = 0; r < fr; r++){
+      var upto = Math.min(F.N, (r + 1) * per), v
+      if(F.unitN && o.of) v = fmt(Math.min(o.of, upto * F.unitN))
+      else v = (Math.round(upto / F.N * 1000) / 10) + '%'
+      text(per + totalW - v.length, y0 + r, v, MID)
+    }
+  }
+  cv.setAttribute('aria-label', odds(o) + ' · ' + o.lead)
+  plan = { bannerRows: B.rows, rows: G.rows }
+  legend(o, F)
+}
+function legend(o, F){
+  var lg = $('#legend'); lg.textContent = ''
+  var u = typeof o.unit === 'number' ? fmt(o.unit) : String(o.unit || '')
+  var a = el('span'); a.appendChild(el('span', 'k', '· ')); a.appendChild(doc.createTextNode(u + ' ' + (o.who || ''))); lg.appendChild(a)
+  var b = el('span'); b.appendChild(el('span', 'k r', '█ ')); b.appendChild(doc.createTextNode(u + ' ' + (o.got || ''))); lg.appendChild(b)
+  if(F.lit2 > F.lit && o.range){ var c = el('span'); var k = el('span', 'k', '█ '); k.style.color = PAL[PINK]; c.appendChild(k); c.appendChild(doc.createTextNode(o.range)); lg.appendChild(c) }
+}
+
+/* the printer: one line at a time */
+var printing = 0
+function print(){
+  cancelAnimationFrame(printing)
+  if(REDUCED){ render(); return }
+  var t0 = performance.now(), per = 14
+  function step(now){
+    var n = Math.floor((now - t0) / per) + 1
+    render(n)
+    if(n < G.rows) printing = requestAnimationFrame(step)
+  }
+  printing = requestAnimationFrame(step)
+}
+
+/* ------------------------------------------------------------------ the picks and the listing */
+var pl = $('#picks'), btns = []
+O.forEach(function(o, i){
+  var li = el('li'), b = el('button')
+  b.appendChild(el('span', 'o', odds(o))); b.appendChild(el('span', '', o.lead))
+  b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false')
+  b.addEventListener('click', function(){ choose(i) })
+  b.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowDown'){ e.preventDefault(); choose((i + 1) % O.length); btns[(i + 1) % O.length].focus() }
+    if(e.key === 'ArrowUp'){ e.preventDefault(); var j = (i + O.length - 1) % O.length; choose(j); btns[j].focus() }
   })
-  window.scrollTo(0, 0)
+  li.appendChild(b); pl.appendChild(li); btns.push(b)
+})
+var list = $('#list')
+list.appendChild(el('h2', '', sec.title || ''))
+;(sec.items || []).forEach(function(it){
+  if(it.sub){ list.appendChild(el('h2', '', it.sub)); return }
+  var r = el('div', 'row')
+  r.appendChild(el('span', 'w', it.when || ''))
+  var m = el('div'); m.appendChild(el('p', 'l', it.lead || '')); if(it.text) m.appendChild(el('p', 't', it.text)); r.appendChild(m)
+  var oi = -1; O.forEach(function(o, k){ if(o.lead === it.lead) oi = k })
+  var od = el('span', 'o')
+  if(oi >= 0){ var b = el('button', '', odds(O[oi])); b.addEventListener('click', function(){ choose(oi); window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' }) }); od.appendChild(b) }
+  r.appendChild(od)
+  list.appendChild(r)
+})
+
+function choose(i){
+  if(!O[i]) return
+  sel = i
+  btns.forEach(function(b, k){ b.setAttribute('aria-pressed', k === i ? 'true' : 'false') })
+  if(M){ compose(); print() }
+}
+
+var rt = 0
+window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ if(M){ compose(); render() } }, 120) })
+var started = false
+function start(){ if(started || !O.length) return; started = true; compose(); print() }
+var ready = doc.fonts && doc.fonts.load ? Promise.all([ doc.fonts.load('400 15px "IBM Plex Mono"'), doc.fonts.load('400 100px "Archivo Black"') ]) : Promise.resolve()
+ready.then(start, start); setTimeout(start, 2500)
 })()
 </script>
 <script src="orb.js" defer></script>

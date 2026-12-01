@@ -4,133 +4,268 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Outside the classroom</title>
-<!-- Sources: Reid Miles's type-only LP covers of the 1960s (Larry Young's Unity, Jackie McLean's It's Time!): the title
-     set huge in a condensed grotesque, two or three flat colours, the name small in a corner; and the back of the same
-     sleeves: the title again, the track listing by side, and the liner notes in narrow columns. Each item is a track;
-     its liner paragraph is its text. The years on the cover run from the first item's year to now.
-     Words: site.js → home.sections (life), world.sites.outside. -->
+<!-- Sources: the player-piano roll (QRS and Aeolian word rolls, 1900s-1920s): buff paper, rows of small rectangular
+     perforations read by a brass tracker bar, the title and lane words printed in red on the leader, a long note as a
+     chain of holes. Oscar studied classical piano for twelve years, so his life outside class is the roll: one lane per
+     activity, one perforation per month it ran (from each item's own `when`), 2014 to now. Play moves the roll over the
+     tracker bar and every lane sounds its own note (synthesized). Below, like the departures "written out" on
+     husam.world's airport page, every activity in plain text. Words: site.js → home.sections (life), world.sites.outside. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400;1,6..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box}
-:root{--blue:#173f8f;--orange:#f2641c;--cream:#f1e9d6;--ink:#141414;--sky:#9fd0e8}
-html{background:#121212;-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:17px/1.5 "Source Serif 4",Georgia,serif;overflow-x:hidden;min-width:320px}
-a{color:inherit}
-
-/* ---------------------------------------------------------------- the front: sleeve and record */
-.front{padding:48px 24px 56px;display:flex;justify-content:center;overflow-x:clip}
-.deck{position:relative;width:min(560px,78vw);aspect-ratio:1;margin-right:min(330px,18vw)}
-.disc{position:absolute;top:2.5%;left:39%;width:95%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle,#0a0a0a 0 1.1%,transparent 1.2%),
-    repeating-radial-gradient(circle,#1a1a1a 0 1px,#0d0d0d 1.6px 2.6px),#0d0d0d;
-  box-shadow:0 0 0 1px #2a2a2a,0 18px 40px rgba(0,0,0,.6);transition:left .7s cubic-bezier(.2,.8,.2,1)}
-.disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 40deg,rgba(255,255,255,.07) 60deg,transparent 80deg 220deg,rgba(255,255,255,.05) 240deg,transparent 260deg)}
-.label{position:absolute;inset:33%;border-radius:50%;background:var(--orange);display:grid;place-items:center;text-align:center;padding:8%;animation:spin 1.8s linear infinite;animation-play-state:paused}
-.label::before{content:"";position:absolute;left:50%;top:50%;width:5%;height:5%;margin:-2.5% 0 0 -2.5%;border-radius:50%;background:#121212}
-.label span{font:500 clamp(9px,1.1vw,13px)/1.15 "Oswald",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);transform:translateY(-34%);max-width:100%}
-.playing .label{animation-play-state:running}
-@keyframes spin{to{transform:rotate(360deg)}}
-.cover{position:absolute;inset:0;background:var(--blue);overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;padding:7% 7% 6%}
-.cover .who{font:500 clamp(12px,1.5vw,17px)/1 "Oswald",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--sky)}
-.cover .t{margin-top:auto;font:700 clamp(40px,10.2vw,118px)/.8 "Oswald",sans-serif;text-transform:uppercase;letter-spacing:-.025em}
-.cover .t div:nth-child(3n+1){color:var(--orange)}
-.cover .t div:nth-child(3n+2){color:var(--cream)}
-.cover .t div:nth-child(3n){color:var(--ink)}
-.cover .yrs{display:flex;justify-content:space-between;align-items:flex-end;margin-top:5%;font:300 clamp(22px,3.6vw,44px)/1 "Oswald",sans-serif;color:var(--cream);letter-spacing:.02em}
-.cover .yrs b{font-weight:700;color:var(--orange)}
-
-/* ---------------------------------------------------------------- the back: title, sides, liner notes */
-.back{background:var(--cream);max-width:1120px;margin:0 auto 120px;padding:44px 48px 52px;box-shadow:0 22px 50px rgba(0,0,0,.45)}
-.back h1{font:700 clamp(40px,6.4vw,84px)/.86 "Oswald",sans-serif;text-transform:uppercase;letter-spacing:-.02em;margin:0;color:var(--blue)}
-.back .by{font:500 clamp(15px,1.8vw,20px)/1 "Oswald",sans-serif;letter-spacing:.22em;text-transform:uppercase;margin:12px 0 0;color:var(--orange)}
-.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:44px;margin-top:34px;border-top:3px solid var(--ink);padding-top:22px}
-.side h2{font:700 15px/1 "Oswald",sans-serif;letter-spacing:.2em;text-transform:uppercase;margin:0 0 10px}
-.side ol{list-style:none;margin:0 0 26px;padding:0;counter-reset:t}
-.side li{counter-increment:t}
-.side button{all:unset;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:4px;width:100%;padding:6px 0;border-bottom:1px solid rgba(20,20,20,.18);font:500 15px/1.25 "Oswald",sans-serif;text-transform:uppercase;letter-spacing:.03em}
-.side button::before{content:counter(t) ".";color:var(--orange)}
-.side button small{display:block;grid-column:2;font:300 13px/1.3 "Oswald",sans-serif;letter-spacing:.06em;color:#4a4a4a;margin-top:2px}
-.side button:hover,.side button:focus-visible,.side li.on button{color:var(--blue)}
-.side li.on button::before{content:"\25B6";font-size:11px;line-height:19px}
-.notes{columns:2;column-gap:34px;font-size:16px;line-height:1.52;text-align:justify;hyphens:auto}
-.notes p{margin:0 0 14px;transition:background .3s}
-.notes p b{font:600 16px/1 "Source Serif 4",serif}
-.notes p i{font-style:normal;color:#4a4a4a}
-.notes p.on{background:rgba(242,100,28,.16);box-shadow:-6px 0 0 rgba(242,100,28,.16),6px 0 0 rgba(242,100,28,.16)}
-.notes p:first-child::first-letter{float:left;font:700 64px/.8 "Oswald",sans-serif;color:var(--blue);margin:6px 8px 0 0}
-.say{border-top:1px solid rgba(20,20,20,.3);margin-top:8px;padding-top:12px;font-style:italic;font-size:15px;color:#333}
-.say p{margin:0 0 6px}
-@media (max-width:860px){
-  .front{padding:28px 16px 36px;justify-content:flex-start}
-  .deck{width:min(560px,74vw);margin-right:0}
-  .back{padding:28px 20px 34px;margin-bottom:100px}
-  .grid{grid-template-columns:1fr;gap:10px}
-  .notes{columns:1;text-align:left}
+:root{
+  --ground:#211b17; --paper:#ecdfc2; --paper2:#e2d2b0; --ink:#efe3c8; --mute:#a99a82; --red:#b3362a; --brass:#b89357;
+  --mw:5px; --lh:40px; --lead:310px; --top:34px; --bot:22px; --hole:12px;
+  --pad:clamp(16px,5vw,64px);
 }
-@media (prefers-reduced-motion:reduce){.label{animation:none}.disc{transition:none}}
+@media (max-width:640px){ :root{ --mw:9px; --lh:30px; --lead:148px; --top:28px; --bot:16px; --hole:9px } }
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ground)}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:var(--ink)}
+
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(28px,7vh,72px) var(--pad) clamp(20px,4vh,36px)}
+h1{margin:0;font:400 clamp(44px,8.4vw,118px)/.92 "Bodoni Moda",Georgia,serif;font-optical-sizing:auto;letter-spacing:-.02em;color:var(--ink);max-width:11ch}
+h1 i{font-style:italic;color:var(--paper)}
+.play{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:14px;padding:0 26px 0 8px;height:64px;border-radius:40px;background:var(--red);color:var(--paper);font:600 15px/1 "Instrument Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:transform .2s,background .2s;flex:none}
+.play:hover{transform:translateY(-2px);background:#c44233}
+.play:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
+.play svg{width:48px;height:48px;display:block}
+
+/* the roll: a scroller holding the paper; the tracker bar stays put over it */
+.deck{position:relative;margin:0 0 0;border-top:1px solid #3a302a;border-bottom:1px solid #3a302a;background:#17120f}
+.scroller{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;touch-action:pan-x pan-y}
+.scroller::-webkit-scrollbar{display:none}
+.scroller.drag{cursor:grabbing}
+.paper{position:relative;height:calc(var(--top) + var(--bot) + var(--lh) * var(--n));background:linear-gradient(180deg,var(--paper2),var(--paper) 7%,var(--paper) 93%,var(--paper2));margin:18px 0}
+.lane{position:absolute;left:0;right:0;height:var(--lh);cursor:pointer}
+.lane:hover{background:rgba(179,54,42,.06)}
+.lane.on{background:rgba(179,54,42,.1)}
+.hole{position:absolute;top:calc(50% - var(--hole) / 2);height:var(--hole);width:max(3px,calc(var(--m,8px) * .64));background:var(--ground);border-radius:1.5px}
+.lname{position:sticky;left:0;width:calc(var(--lead) - 14px);padding-left:18px;height:var(--lh);display:flex;align-items:center;background:linear-gradient(90deg,var(--paper) 85%,rgba(236,223,194,0));font:600 11px/1 "Instrument Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.year{position:absolute;top:8px;font:italic 400 15px/1 "Bodoni Moda",serif;color:var(--red);transform:translateX(-1px)}
+.tick{position:absolute;top:calc(var(--top) - 6px);bottom:calc(var(--bot) - 6px);border-left:1px dotted rgba(179,54,42,.35)}
+.ttl{position:absolute;left:18px;top:6px;font:italic 700 15px/1 "Bodoni Moda",serif;color:var(--red);white-space:nowrap}
+.end{position:absolute;top:8px;font:italic 400 15px/1 "Bodoni Moda",serif;color:var(--red)}
+.tracker{position:absolute;top:0;bottom:0;left:var(--lead);width:12px;margin-left:-6px;z-index:2;transition:left .08s linear;background:linear-gradient(90deg,#8d6c3c,var(--brass) 35%,#d8b77a 55%,#8d6c3c);border-radius:3px;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.slot{position:absolute;left:3px;width:6px;height:6px;border-radius:1px;background:#2a211a;transition:background .5s}
+.slot.hit{background:var(--red);transition:none}
+
+/* the activity at the tracker bar */
+.now{display:grid;grid-template-columns:minmax(0,15ch) minmax(0,1fr);gap:8px 40px;padding:clamp(24px,4vh,40px) var(--pad) 0;min-height:13.5em;max-width:1180px}
+.now .when{font:500 13px/1.4 "Instrument Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding-top:.9em}
+.now h2{margin:0 0 10px;font:400 clamp(30px,3.6vw,46px)/1.05 "Bodoni Moda",serif;color:var(--ink)}
+.now p{margin:0;max-width:62ch;color:#d9ccb2}
+
+/* every activity, written out */
+.all{list-style:none;margin:clamp(40px,8vh,80px) 0 0;padding:0 var(--pad) 120px;max-width:1180px}
+.all li{display:grid;grid-template-columns:minmax(0,15ch) minmax(0,1fr);gap:4px 40px;padding:22px 0;border-top:1px solid #3a302a;cursor:pointer}
+.all li:hover b,.all li.on b{color:var(--paper);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
+.all .when{font:500 13px/1.7 "Instrument Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.all b{font:700 19px/1.3 "Bodoni Moda",serif;color:var(--ink)}
+.all p{margin:6px 0 0;max-width:62ch;color:#cbbda3;font-size:16px}
+@media (max-width:640px){
+  header{align-items:flex-start;flex-direction:column}
+  .play{height:52px}.play svg{width:38px;height:38px}
+  .now,.all li{grid-template-columns:1fr;gap:4px}
+  .now .when{padding-top:0}
+  .lname{padding-left:10px;font-size:9px;letter-spacing:.08em}
+  .ttl{left:10px;font-size:12px}
+  .year,.end{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.play{transition:none}}
 </style>
 </head>
 <body>
-<section class="front"><div class="deck" id="deck"><div class="disc" id="disc"><div class="label"><span id="now"></span></div></div><div class="cover"><div class="who" id="who"></div><div class="t" id="t"></div><div class="yrs" id="yrs"></div></div></div></section>
-<section class="back"><h1 id="h1"></h1><div class="by" id="by"></div>
-  <div class="grid"><div class="side" id="sides"></div><div><div class="notes" id="notes"></div><div class="say" id="say"></div></div></div>
+<header>
+  <h1 id="title"></h1>
+  <button class="play" id="play" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ecdfc2"/><path id="glyph" d="M19 15 L34 24 L19 33 Z" fill="#b3362a"/></svg><span id="playw"></span></button>
+</header>
+<section class="deck" aria-label="Roll">
+  <div class="scroller" id="sc"><div class="paper" id="paper"></div></div>
+  <div class="tracker" id="tracker"></div>
 </section>
+<section class="now" id="now" aria-live="polite"><div class="when" id="nwhen"></div><div><h2 id="nlead"></h2><p id="ntext"></p></div></section>
+<ol class="all" id="all"></ol>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  var S = window.FLIGHT_SITE || {}, L = ((S.world || {}).sites || {}).outside || {}
-  var sec = ((S.home || {}).sections || []).filter(function(s){ return s.id === 'life' })[0]; if(!sec) return
+  var S = window.FLIGHT_SITE || {}, W = ((S.world || {}).sites || {}).outside || {}
+  var sec = ((S.home || {}).sections || []).filter(function(s){ return s.id === 'life' })[0] || { items: [] }
+  var items = (sec.items || []).filter(function(i){ return i.lead })
   var $ = function(i){ return document.getElementById(i) }
   function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
-  document.title = sec.title
-  $('who').textContent = $('by').textContent = S.name || ''
-  $('h1').textContent = sec.title
-  sec.title.split(/\s+/).forEach(function(w){ $('t').appendChild(el('div', '', w)) })
-  var items = sec.items.filter(function(it){ return !it.sub })
-  // the years on the cover: the first item's year to the latest year named, or now
-  var ys = []; items.forEach(function(it){ (it.when.match(/\d{4}/g) || []).forEach(function(y){ ys.push(+ y) }) })
-  var now = items.some(function(it){ return /now/i.test(it.when) }), y0 = Math.min.apply(null, ys), y1 = now ? new Date().getFullYear() : Math.max.apply(null, ys)
-  $('yrs').appendChild(el('span', '', y0 + '–' + y1))
-  // the title as big as the sleeve allows: the longest word fills the width, the words fill the height above the years
-  function fit(){
-    var t = $('t'), c = t.parentNode, w = c.clientWidth * 0.86, size = 200
-    t.style.fontSize = size + 'px'
-    var widest = Math.max.apply(null, [].map.call(t.children, function(d){ d.style.display = 'inline-block'; var x = d.offsetWidth; d.style.display = ''; return x }))
-    size *= Math.min(w / widest, c.clientHeight * 0.68 / t.offsetHeight)
-    t.style.fontSize = Math.floor(size) + 'px'
-  }
-  fit(); addEventListener('resize', fit); if(document.fonts) document.fonts.ready.then(fit)
+  var name = function(it){ return it.lead.replace(/\.$/, '') }
+  document.title = sec.title || ''
+  $('title').textContent = sec.title || ''
+  $('playw').textContent = W.play || ''
 
-  // the sides, half the tracks each, and one liner paragraph per track
-  var half = Math.ceil(items.length / 2), rows = []
-  ;[ items.slice(0, half), items.slice(half) ].forEach(function(list, s){
-    if(!list.length) return
-    var box = el('div'); box.appendChild(el('h2', '', (L.sides || [])[s] || '')); var ol = el('ol'); box.appendChild(ol); $('sides').appendChild(box)
-    list.forEach(function(it){
-      var li = el('li'), b = el('button'); b.type = 'button'
-      b.appendChild(document.createTextNode(it.lead.replace(/\.$/, ''))); b.appendChild(el('small', '', it.when))
-      li.appendChild(b); ol.appendChild(li)
-      var p = el('p'); p.appendChild(el('b', '', it.lead + ' ')); p.appendChild(document.createTextNode(it.text + ' ')); p.appendChild(el('i', '', '(' + it.when + ')'))
-      $('notes').appendChild(p)
-      var r = { li: li, p: p, it: it }; rows.push(r)
-      b.addEventListener('click', function(){ play(r) })
+  // months from each `when`: "2025–now", "Jun–Jul 2026", "Jun 2026"
+  var MON = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 }
+  var d = new Date(), NOW = d.getFullYear() * 12 + d.getMonth()
+  function tok(s){
+    s = s.trim().toLowerCase(); if(s === 'now') return { now: true }
+    var m = s.match(/^([a-z]{3})?\s*(\d{4})?$/) || []
+    return { mo: m[1] != null ? MON[m[1]] : null, yr: m[2] ? + m[2] : null }
+  }
+  function span(w){
+    var p = String(w || '').split(/[–—-]/), a = tok(p[0]), b = p.length > 1 ? tok(p[1]) : a
+    if(a.yr == null && b.yr != null) a.yr = b.yr
+    var s = a.yr * 12 + (a.mo != null ? a.mo : 0)
+    var e = b.now ? NOW : b.yr * 12 + (b.mo != null ? b.mo : 11)
+    return [ s, Math.min(e, NOW) ]
+  }
+  items.forEach(function(it){ it.span = span(it.when) })
+  var Y0 = Math.min.apply(null, items.map(function(i){ return Math.floor(i.span[0] / 12) })), M0 = Y0 * 12
+  var months = NOW - M0 + 1
+
+  // the paper: at a wide screen the whole roll fits; on a phone it scrolls, and the lane names stay on the left
+  var paper = $('paper'), sc = $('sc'), tracker = $('tracker')
+  var px = function(v){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) }
+  var MW, LH, LEAD, TOP
+  paper.style.setProperty('--n', items.length)
+  var cur = NOW
+  function build(){
+    LH = px('--lh'); LEAD = px('--lead'); TOP = px('--top')
+    var fit = (sc.clientWidth - LEAD - 56) / months
+    MW = Math.max(px('--mw'), Math.min(16, fit))
+    document.documentElement.style.setProperty('--m', MW + 'px')
+    paper.textContent = ''
+    paper.style.width = Math.max(LEAD + months * MW + 56, sc.clientWidth) + 'px'
+    for(var y = Y0; y * 12 <= NOW; y++){
+      var x = LEAD + (y * 12 - M0) * MW
+      var yl = el('div', 'year', y); yl.style.left = x + 'px'; paper.appendChild(yl)
+      var tk = el('div', 'tick'); tk.style.left = (x - 1) + 'px'; paper.appendChild(tk)
+    }
+    tracker.textContent = ''
+    items.forEach(function(it, i){
+      var lane = el('div', 'lane'); lane.style.top = (TOP + i * LH) + 'px'; lane.dataset.i = i
+      for(var m = it.span[0]; m <= it.span[1]; m++){
+        var h = el('div', 'hole'); h.style.left = (LEAD + (m - M0) * MW + 1) + 'px'; lane.appendChild(h)
+      }
+      lane.appendChild(el('div', 'lname', name(it)))
+      paper.appendChild(lane)
+      var s = el('div', 'slot'); s.style.top = (TOP + i * LH + LH / 2 - 3) + 'px'; tracker.appendChild(s)
     })
-  })
-  ;(sec.say || []).forEach(function(l){ $('say').appendChild(el('p', '', l)) })
-
-  // a track plays: the record slides out further and turns, its label shows the track, its paragraph lights
-  var deck = $('deck'), cur = null
-  function play(r){
-    var same = cur === r; cur = same ? null : r
-    rows.forEach(function(x){ x.li.classList.toggle('on', x === cur); x.p.classList.toggle('on', x === cur) })
-    deck.classList.toggle('playing', !!cur)
-    $('disc').style.left = cur ? '74%' : ''
-    $('now').textContent = cur ? cur.it.lead.replace(/\.$/, '') : sec.title
+    var en = el('div', 'end', W.now || ''); en.style.left = (LEAD + months * MW + 8) + 'px'; paper.appendChild(en)
+    paper.appendChild(tracker)
+    lanes = paper.querySelectorAll('.lane'); slots = tracker.querySelectorAll('.slot')
+    place(cur); mark(sel)
   }
-  $('now').textContent = sec.title
-  window.scrollTo(0, 0)
+  var lanes = [], slots = []
+  function xOf(m){ return LEAD + (m - M0 + .5) * MW }
+  // the tracker bar at month m; the paper scrolls to keep it in view
+  function place(m){
+    cur = m; var x = xOf(m); tracker.style.left = x + 'px'
+    var w = sc.clientWidth
+    if(x < sc.scrollLeft + LEAD + 20 || x > sc.scrollLeft + w - 40) sc.scrollLeft = Math.max(0, x - (playing ? LEAD + 30 : w * .6))
+  }
+
+  // the activity read out under the roll
+  var sel = -1
+  function show(i){
+    if(i < 0 || !items[i]) return
+    sel = i; var it = items[i]
+    $('nwhen').textContent = it.when; $('nlead').textContent = name(it); $('ntext').textContent = it.text || ''
+    mark(i)
+  }
+  function mark(i){
+    for(var k = 0; k < lanes.length; k++) lanes[k].classList.toggle('on', k === i)
+    var li = $('all').children; for(var k = 0; k < li.length; k++) li[k].classList.toggle('on', k === i)
+  }
+  function at(m){ for(var i = 0; i < items.length; i++){ if(m >= items[i].span[0] && m <= items[i].span[1]) return i } return -1 }
+
+  // sound: a soft struck string per lane, after a click only
+  var NOTES = [ 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99 ]
+  var ac = null, bus = null
+  function audio(){
+    if(!ac){
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)()
+        var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200
+        var comp = ac.createDynamicsCompressor(), g = ac.createGain(); g.gain.value = .55
+        lp.connect(comp); comp.connect(g); g.connect(ac.destination); bus = lp
+      } catch(e){ ac = null }
+    }
+    if(ac && ac.state === 'suspended') ac.resume()
+  }
+  function strike(i){
+    if(slots[i]){ var s = slots[i]; s.classList.remove('hit'); void s.offsetWidth; s.classList.add('hit'); setTimeout(function(){ s.classList.remove('hit') }, 140) }
+    if(!ac || !bus) return
+    var f = NOTES[(items.length - 1 - i) % NOTES.length], t = ac.currentTime
+    ;[ [1, .22, 'triangle'], [2, .07, 'sine'], [3, .03, 'sine'] ].forEach(function(p){
+      var o = ac.createOscillator(), g = ac.createGain()
+      o.type = p[2]; o.frequency.value = f * p[0]
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p[1], t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + 1.6 / p[0])
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 1.7)
+    })
+  }
+
+  // play: the tracker bar reads the roll from the start; a lane sounds where its chain of holes begins, and again each January
+  var playing = false, raf = 0, t0 = 0, base = 0, pos = 0
+  var RATE = 9   // months a second
+  function glyph(on){
+    $('glyph').setAttribute('d', on ? 'M17 16 H31 V32 H17 Z' : 'M19 15 L34 24 L19 33 Z')
+    $('playw').textContent = on ? (W.stop || '') : (W.play || '')
+  }
+  function sound(m){
+    var first = -1
+    items.forEach(function(it, i){
+      var s = it.span
+      if(m >= s[0] && m <= s[1] && (m === s[0] || m % 12 === 0)){ strike(i); if(m === s[0] && first < 0) first = i }
+    })
+    if(first >= 0) show(first)
+  }
+  function tick(t){
+    if(!playing) return
+    var p0 = Math.floor(pos); pos = Math.max(pos, base + (performance.now() - t0) / 1000 * RATE)
+    if(pos >= NOW){ pos = NOW; playing = false }
+    var p1 = Math.floor(pos)
+    for(var m = p0 + 1; m <= p1; m++) sound(m)
+    place(p1)
+    if(playing) raf = requestAnimationFrame(tick); else stop()
+  }
+  function start(){
+    audio(); playing = true; glyph(true); t0 = performance.now()
+    if(cur >= NOW){ pos = M0; place(M0); sound(M0) } else pos = cur
+    base = pos
+    raf = requestAnimationFrame(tick)
+  }
+  function stop(){ playing = false; cancelAnimationFrame(raf); glyph(false) }
+  $('play').addEventListener('click', function(){ playing ? stop() : start() })
+  sc.addEventListener('wheel', function(e){ if(sc.scrollWidth > sc.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.shiftKey){ var b = sc.scrollLeft; sc.scrollLeft += e.deltaY; if(sc.scrollLeft !== b) e.preventDefault() } }, { passive: false })
+
+  // drag the paper with a mouse; a click without a drag sets the tracker bar there and reads that lane
+  var dx = null, moved = false
+  sc.addEventListener('pointerdown', function(e){ if(e.pointerType !== 'mouse') return; dx = { x: e.clientX, l: sc.scrollLeft }; moved = false })
+  window.addEventListener('pointermove', function(e){ if(!dx) return; var d = e.clientX - dx.x; if(Math.abs(d) > 4){ moved = true; sc.classList.add('drag') } if(moved) sc.scrollLeft = dx.l - d })
+  window.addEventListener('pointerup', function(){ dx = null; sc.classList.remove('drag') })
+  paper.addEventListener('click', function(e){
+    if(moved) return
+    var lane = e.target.closest('.lane'); if(!lane) return
+    var i = + lane.dataset.i, r = paper.getBoundingClientRect()
+    var m = Math.floor((e.clientX - r.left - LEAD) / MW) + M0
+    if(playing) stop()
+    if(m >= items[i].span[0] && m <= items[i].span[1]) place(m)
+    audio(); strike(i); show(i)
+  })
+
+  // written out
+  items.forEach(function(it, i){
+    var li = el('li'); li.appendChild(el('div', 'when', it.when))
+    var b = el('div'); b.appendChild(el('b', '', name(it))); b.appendChild(el('p', '', it.text || '')); li.appendChild(b)
+    li.addEventListener('click', function(){
+      if(playing) stop(); show(i); audio(); strike(i); place(items[i].span[0])
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    })
+    $('all').appendChild(li)
+  })
+
+  build(); show(Math.max(0, at(NOW)))
+  var rw = 0; window.addEventListener('resize', function(){ if(window.innerWidth === rw) return; rw = window.innerWidth; build() })
+  rw = window.innerWidth
 })()
 </script>
 <script src="orb.js" defer></script>

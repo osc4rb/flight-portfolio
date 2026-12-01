@@ -4,196 +4,315 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Research</title>
-<!-- Sources: an approach-control radar scope (the ARTS / STARS terminal display: range rings, primary targets, history
-     trails, leader lines and data blocks, the system status area) and FAA flight progress strips (FAA Order JO 7110.65,
-     2-3: buff strips printed in boxes, held in coloured holders in a strip bay). Each research item is one target and one
-     strip. The rings are years: a target sits where the work ended, "now" at the centre, and its trail runs back to the
-     year it started. Words: site.js → home.sections (research), world.doors, world.sites.research. -->
+<!-- Sources: neal.fun/deep-sea and husam.world/depths.html (one long scroll, a counter that keeps running at a fixed
+     line, the colour of the water changing with depth, each thing appearing at its own depth), turned upside down: the
+     page starts on the ground and climbs to the Moon. The tape on the right is an aircraft's altitude tape (a log scale
+     here), and the box on it is the altimeter readout. Each research item sits at the height of what it studies.
+     Words: site.js → home.sections (research), world.sites.research. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,300..800&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box}
-html{background:#000;-webkit-text-size-adjust:100%}
-body{margin:0;color:#e8f2ea;font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace;overflow-x:hidden;min-width:320px}
+:root{--ink:#10233f;--paper:#eef3fa;--ground:#4b5433;--ground-ink:#fbf8ee;--tape:72px;--font:Saira,"Arial Narrow",Arial,sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:#9fd2f0;overflow-x:hidden;overflow-anchor:none;-webkit-text-size-adjust:100%}
+body{font:400 16px/1.55 var(--font);color:var(--ink);overflow-x:hidden;min-height:100%}
 a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 
-/* ---------------------------------------------------------------- the scope */
-.scope{position:relative;background:#000;padding:24px 16px 32px;display:grid;grid-template-columns:1fr;justify-items:center}
-.ssa{position:absolute;left:24px;top:22px;z-index:2;font:15px/1.35 "Share Tech Mono",monospace;color:#3fdc6e;letter-spacing:.04em;max-width:min(330px,40vw);text-transform:uppercase}
-.ssa .clock{color:#e8f2ea;font-size:17px}
-.ssa .who{color:#9aa6ad;margin-top:6px}
-.ssa h1{font:400 clamp(44px,6.4vw,92px)/.9 "Share Tech Mono",monospace;color:#e8f2ea;margin:14px 0 14px;letter-spacing:-.01em}
-.ssa ol{list-style:none;margin:0;padding:0;color:#3fdc6e;text-transform:none;font-size:14px;letter-spacing:.01em}
-.ssa li{margin:0 0 8px;padding-left:2.2em;text-indent:-2.2em}
-.ssa li b{font-weight:400;color:#9aa6ad;margin-right:.6em}
-.disc{position:relative;width:min(92vh,96vw,980px);aspect-ratio:1}
-.disc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.sweep{position:absolute;inset:5.2%;border-radius:50%;pointer-events:none;
-  background:conic-gradient(from 0deg,rgba(63,220,110,0) 0deg,rgba(63,220,110,0) 318deg,rgba(63,220,110,.05) 340deg,rgba(63,220,110,.2) 359.6deg,rgba(63,220,110,0) 360deg);
-  transform:rotate(var(--a,0deg))}
-.ring{fill:none;stroke:#26323a;stroke-width:1}
-.ring.now{stroke:#3a4a52}
-.rlab{fill:#7d8b93;font:15px "Share Tech Mono",monospace;letter-spacing:.05em}
-.tick{stroke:#1a2329}
-.map{stroke:#33404a;fill:none;stroke-width:1.2;stroke-dasharray:2 5}
-.trail{fill:#3fdc6e}
-.tgt{cursor:pointer}
-.tgt .pos{fill:#e8f2ea}
-.tgt .lead{stroke:#3fdc6e;stroke-width:1}
-.tgt text{fill:#3fdc6e;font:21px "Share Tech Mono",monospace;letter-spacing:.06em}
-.tgt text.l2{fill:#8fe8a9;font-size:16px}
-.tgt .hit{fill:transparent}
-.tgt.on text,.tgt.on .lead{fill:#ffe066;stroke:#ffe066}
-.tgt.on text{stroke:none}
-.tgt.on .pos{fill:#ffe066}
+/* the sky: a fixed gradient from the altitude at the top of the screen to the altitude at its foot */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 
-/* ---------------------------------------------------------------- the strip bay */
-.bay{background:#2b302d;padding:40px 16px 96px;border-top:1px solid #444b47}
-.bay .in{max-width:1180px;margin:0 auto}
-.plate{display:inline-block;background:#161917;color:#cfd3c8;font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;padding:7px 10px 6px;margin:28px 0 10px;border:1px solid #444b47;border-radius:2px}
-.plate:first-child{margin-top:0}
-.rail{background:#1d211f;padding:6px;border-radius:3px;display:grid;gap:6px}
-.strip{display:grid;grid-template-columns:12px 132px 104px 1fr;background:#f1e8c6;color:#1d1b16;min-height:84px;border-radius:1px;scroll-margin-top:24px;
-  box-shadow:inset 0 -1px 0 rgba(0,0,0,.12);transition:transform .18s,box-shadow .18s}
-.strip .holder{background:#8a8f98}
-.strip.live .holder{background:#2f8f46}
-.strip.old .holder{background:#2d5aa0}
-.strip>div{padding:10px 12px;border-left:1px solid #b5a982}
-.strip>div.holder{padding:0;border:0}
-.strip .id{font:700 22px/1 "IBM Plex Mono",monospace;letter-spacing:.02em}
-.strip .when{font:500 12px/1.3 "IBM Plex Mono",monospace;text-transform:uppercase;margin-top:8px;letter-spacing:.06em}
-.strip .place{font:500 12px/1.3 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#5a5440}
-.strip h3{font:700 15px/1.35 "IBM Plex Mono",monospace;margin:0 0 6px}
-.strip h3 a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.strip p{margin:0;font-size:13.5px;line-height:1.55;max-width:78ch}
-.strip.on{transform:translateX(10px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.12),-10px 0 0 #ffe066}
-@media (max-width:1180px){
-  .ssa{position:static;max-width:760px;padding:0 8px 8px;justify-self:stretch;margin:0 auto}
+/* the climb: everything placed at its altitude */
+#climb{position:relative;z-index:1}
+.level{position:absolute;left:0;right:var(--tape);padding:0 24px}
+.level .line{position:absolute;left:0;right:0;bottom:0;border-top:1px dashed currentColor;opacity:.45}
+.level .block{position:absolute;left:24px;right:24px;bottom:18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.zone{font:700 clamp(42px,6.6vw,84px)/.95 var(--font);font-stretch:62%;text-transform:uppercase;letter-spacing:.01em}
+.zalt{font:400 clamp(20px,2.4vw,26px)/1.3 var(--font);font-stretch:75%;margin-top:6px;font-variant-numeric:tabular-nums}
+.items{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 48px;margin-bottom:44px}
+.item{max-width:560px;flex:1 1 300px;text-align:center}
+.when{font:500 15px/1.2 var(--font);font-stretch:75%;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+.lead{font:600 clamp(21px,2.2vw,25px)/1.2 var(--font);font-stretch:87%;margin:6px 0 8px}
+.text{font:400 16px/1.55 var(--font);font-stretch:100%}
+.item a{display:inline-block;margin-top:10px;font:500 15px/1.2 var(--font);font-stretch:75%;text-transform:uppercase;letter-spacing:.08em;text-underline-offset:4px}
+.light{color:var(--paper)}
+.fade{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.fade.in{opacity:1;transform:none}
+
+/* the altitude tape */
+.tick{position:absolute;right:0;width:var(--tape);height:0;pointer-events:none}
+.tick::before{content:"";position:absolute;left:0;top:0;width:8px;border-top:1px solid currentColor;opacity:.7}
+.tick.major::before{width:16px;opacity:1}
+.tick:not(.major) span{opacity:.6}
+.tick span{position:absolute;left:21px;top:-.62em;font:500 12px/1.2 var(--font);font-stretch:75%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tape-rule{position:absolute;right:var(--tape);top:0;bottom:0;border-right:1px solid currentColor;opacity:.25}
+
+/* the title screen and the ground */
+.title{position:absolute;left:0;right:var(--tape);bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px;text-align:center}
+.title h1{font:800 clamp(76px,15vw,196px)/.86 var(--font);font-stretch:62%;text-transform:uppercase;letter-spacing:-.005em}
+.hint{display:inline-flex;align-items:center;gap:10px;margin-bottom:26px;font:500 19px/1 var(--font);font-stretch:75%;text-transform:uppercase;letter-spacing:.1em;background:none;border:0;cursor:pointer;padding:6px 8px}
+.hint svg{width:14px;height:18px;animation:bob 1.6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
+.ground{position:relative;z-index:1;background:var(--ground);color:var(--ground-ink);padding:22px 24px 110px;padding-right:calc(var(--tape) + 24px);min-height:38vh;min-height:38svh}
+.ground::before{content:"";position:absolute;left:0;right:0;top:0;border-top:2px solid rgba(0,0,0,.18)}
+.ground .glabel{display:flex;justify-content:space-between;gap:16px;font:600 15px/1.2 var(--font);font-stretch:75%;text-transform:uppercase;letter-spacing:.08em;margin-bottom:18px}
+.ground .items{justify-content:space-between;gap:28px 40px;margin:0 auto;max-width:1180px}
+.ground .item{text-align:left;flex:1 1 280px}
+.ground .when{opacity:1}
+.ground .fade{opacity:1;transform:none}
+.ground .text{font-size:15px}
+
+/* fixed furniture: the name, Jump, the altimeter */
+.mark{position:fixed;left:20px;top:16px;z-index:5;font:700 22px/1 var(--font);font-stretch:62%;text-transform:uppercase;letter-spacing:.02em;opacity:0;transition:opacity .3s,color .4s;pointer-events:none}
+.mark.on{opacity:1}
+.jump{position:fixed;right:calc(var(--tape) + 12px);top:12px;z-index:6;transition:color .4s}
+.jump>button{background:none;border:0;cursor:pointer;padding:6px 10px;border-radius:8px;font:500 19px/1 var(--font);font-stretch:75%;text-transform:uppercase;letter-spacing:.08em}
+.jump>button:hover,.jump>button[aria-expanded="true"]{background:rgba(0,0,0,.08)}
+.light-ui .jump>button:hover,.light-ui .jump>button[aria-expanded="true"]{background:rgba(255,255,255,.14)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:250px;background:#0b1220;color:#eef3fa;border-radius:10px;padding:6px 0;list-style:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.menu[hidden]{display:none}
+.menu button{display:flex;justify-content:space-between;gap:20px;width:100%;padding:9px 16px;background:none;border:0;cursor:pointer;text-align:left;font:500 17px/1.2 var(--font);font-stretch:80%}
+.menu button span:last-child{opacity:.6;font-variant-numeric:tabular-nums}
+.menu button:hover,.menu button:focus-visible{background:rgba(255,255,255,.1);outline:none}
+.now{position:fixed;left:0;right:var(--tape);top:50%;z-index:2;border-top:1px dashed currentColor;opacity:0;transition:opacity .3s,color .4s;pointer-events:none}
+.now.on{opacity:.28}
+.alt{position:fixed;right:0;top:50%;z-index:6;transform:translateY(-50%);width:calc(var(--tape) + 40px);background:#05080f;color:#fff;padding:9px 10px 8px 10px;font:600 22px/1 var(--font);font-stretch:75%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+.alt::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-10px;border:10px solid transparent;border-left:0;border-right-color:#05080f}
+.alt small{display:block;font:500 11px/1 var(--font);font-stretch:75%;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-top:4px}
+
+@media (max-width:700px){
+  :root{--tape:54px}
+  .level{padding:0 16px}.level .block{left:16px;right:20px}
+  .title{padding:0 16px}
+  .ground{padding:18px 0 104px}
+  .ground .glabel{padding:0 16px}
+  /* the three ground items side by side in a row you swipe, so all of them sit on the first screen */
+  .ground .items{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;gap:22px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ground .items::-webkit-scrollbar{display:none}
+  .ground .item{flex:0 0 calc(100% - 92px);scroll-snap-align:start}
+  .tick span{left:auto;right:3px;top:3px;font-size:10px;letter-spacing:-.01em}
+  .tick:not(.major) span{display:none}
+  .alt{font-size:14px;padding:7px 5px 6px 6px;width:auto;min-width:var(--tape)}
+  .alt::before{left:-7px;margin-top:-7px;border-width:7px}
+  .jump{right:calc(var(--tape) + 4px)}
+  .mark{left:16px}
+  .text{font-size:15px}
 }
-@media (max-width:760px){
-  .scope{padding:16px 0 20px}
-  .ssa{padding:0 16px 8px}
-  .ssa h1{margin:8px 0 10px}
-  .disc{width:min(100vw,560px)}
-  .tgt text{font-size:24px}.tgt text.l2{font-size:19px}.rlab{font-size:18px}
-  .strip{grid-template-columns:10px 1fr}
-  .strip>.idbox{grid-column:2;display:flex;gap:14px;align-items:baseline;border-left:0;border-bottom:1px solid #b5a982}
-  .strip .when{margin:0}
-  .strip>.place{grid-column:2;border-left:0;border-bottom:1px solid #b5a982;padding-top:6px;padding-bottom:6px}
-  .strip>.txt{grid-column:2;border-left:0}
-  .strip>.holder{grid-row:1/span 3}
-}
-@media (prefers-reduced-motion:reduce){.sweep{display:none}.strip{transition:none}}
+@media (prefers-reduced-motion:reduce){.fade{opacity:1;transform:none;transition:none}.hint svg{animation:none}}
 </style>
 </head>
 <body>
-<section class="scope" aria-label="Scope">
-  <div class="ssa"><div class="clock" id="clock"></div><div class="who" id="who"></div><h1 id="h1"></h1><ol id="say"></ol></div>
-  <div class="disc" id="disc"><svg id="svg" viewBox="-500 -500 1000 1000" role="img"></svg><div class="sweep" id="sweep"></div></div>
-</section>
-<section class="bay"><div class="in" id="bay"></div></section>
+<div id="sky"></div>
+<canvas id="stars"></canvas>
+<div class="mark" id="mark"></div>
+<div class="jump" id="jump"><button type="button" aria-haspopup="true" aria-expanded="false" id="jumpBtn"></button><ul class="menu" id="menu" hidden></ul></div>
+<div class="now" id="now"></div>
+<div class="alt" id="alt" aria-live="off"><span id="altNum">0</span><small id="altUnit"></small></div>
+<main>
+  <section id="climb"></section>
+  <section class="ground" id="ground"></section>
+</main>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  var S = window.FLIGHT_SITE || {}, W = S.world || {}, L = (W.sites || {}).research || {}
-  var sec = ((S.home || {}).sections || []).filter(function(s){ return s.id === 'research' })[0]; if(!sec) return
+  var S = window.FLIGHT_SITE || {}, W = ((S.world || {}).sites || {}).research || {}
+  var sec = ((S.home || {}).sections || []).filter(function(s){ return s.id === 'research' })[0] || { items: [] }
   var $ = function(i){ return document.getElementById(i) }
-  var NS = 'http://www.w3.org/2000/svg'
   function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
-  function sv(t, a){ var e = document.createElementNS(NS, t); for(var k in a) e.setAttribute(k, a[k]); return e }
-  document.title = sec.title
-  $('h1').textContent = sec.title
-  $('who').textContent = S.name || ''
-  ;(sec.say || []).forEach(function(l, i){ var li = el('li'); li.appendChild(el('b', '', String(i + 1).padStart(2, '0'))); li.appendChild(document.createTextNode(l)); $('say').appendChild(li) })
-  function tick(){ var d = new Date(); $('clock').textContent = String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + ':' + String(d.getUTCSeconds()).padStart(2, '0') + ' ' + (L.clock || '') }
-  tick(); setInterval(tick, 1000)
+  function find(lead){ return (sec.items || []).filter(function(i){ return i.lead === lead })[0] }
+  var levels = (W.levels || []).slice().sort(function(a, b){ return a.at - b.at })
+  var FT = W.ft || 'ft', KM = W.km || 'km'
+  try { history.scrollRestoration = 'manual' } catch(e) {}
+  document.title = sec.title || document.title
 
-  // the items, in groups at each { sub }
-  var groups = [ { title: sec.title, items: [] } ]
-  sec.items.forEach(function(it){ if(it.sub) groups.push({ title: it.sub, items: [] }); else groups[groups.length - 1].items.push(it) })
-  var all = []; groups.forEach(function(g, gi){ g.items.forEach(function(it){ all.push({ it: it, gi: gi }) }) })
-  var doors = W.doors || [], placeOf = function(id){ var d = doors.filter(function(x){ return x.id === id })[0]; return d ? (d.label || d.name) : '' }
-
-  // time: a year as a fraction; "now" is today
-  var D = new Date(), NOW = D.getFullYear() + (D.getMonth() + D.getDate() / 31) / 12
-  var MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
-  function span(w){
-    var ys = (w || '').match(/\d{4}/g) || [], m = (w || '').match(/\b([A-Z][a-z]{2})\b/), mo = m ? MONTHS.indexOf(m[1]) : - 1
-    var a = ys.length ? + ys[0] + (mo >= 0 ? mo / 12 : 0) : NOW, b = /now/i.test(w) ? NOW : ys.length > 1 ? + ys[1] + 0.99 : mo >= 0 ? a + 1 / 12 : a + 0.99
-    return [ a, Math.min(b, NOW), /now/i.test(w) ]
+  // altitude text: feet up to 100,000 ft, kilometres above
+  function fmt(h){
+    if(h < 30480) return [ Math.round(h * 3.28084).toLocaleString('en-US'), FT ]
+    return [ Math.round(h / 1000).toLocaleString('en-US'), KM ]
   }
-  all.forEach(function(o){ o.t = span(o.it.when) })
-  var Y0 = Math.floor(Math.min.apply(null, all.map(function(o){ return o.t[0] }))) - 1
-  // a square-root scale, so the last year (where most of the work is) gets half the scope
-  var R = 440, r0 = 118, rad = function(y){ return r0 + Math.pow(Math.max(0, NOW - y) / (NOW - Y0), 0.7) * (R - r0) }
+  function L(h){ return Math.log10(1 + Math.max(0, h)) }
 
-  // rings at each 1 January, the centre ring is now, a compass tick every 10°, a dashed coast line for the map
-  var svg = $('svg')
-  for(var a = 0; a < 360; a += 10){ var t = a * Math.PI / 180, k = a % 30 ? 8 : 16; svg.appendChild(sv('line', { class: 'tick', x1: Math.sin(t) * (R + 8), y1: - Math.cos(t) * (R + 8), x2: Math.sin(t) * (R + 8 + k), y2: - Math.cos(t) * (R + 8 + k) })) }
-  svg.appendChild(sv('circle', { class: 'ring now', r: r0 }))
-  for(var y = Y0; y <= NOW; y++){
-    var rr = rad(y); svg.appendChild(sv('circle', { class: 'ring', r: rr }))
-    var lab = sv('text', { class: 'rlab', x: - Math.SQRT1_2 * rr - 6, y: Math.SQRT1_2 * rr + 16, 'text-anchor': 'end' }); lab.textContent = y; svg.appendChild(lab)
+  // the sky's colour by height on the page, in decades of altitude (negative = the haze above the ground)
+  var STOPS = [[-0.8,'#dcecee'],[-0.2,'#b4dcf2'],[0.6,'#8ccbf2'],[2,'#5cb0ec'],[3,'#3592e0'],[3.8,'#1d6fc9'],[4.4,'#11489a'],[4.8,'#0a2a63'],[5.1,'#05173a'],[5.6,'#020a1b'],[6.3,'#01040b'],[9.5,'#010206']]
+  function rgb(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)] }
+  STOPS.forEach(function(s){ s[2] = rgb(s[1]) })
+  function colour(l){
+    if(l <= STOPS[0][0]) return STOPS[0][1]
+    for(var i = 1; i < STOPS.length; i++) if(l <= STOPS[i][0]){
+      var a = STOPS[i - 1], b = STOPS[i], t = (l - a[0]) / (b[0] - a[0])
+      return 'rgb(' + [0,1,2].map(function(k){ return Math.round(a[2][k] + (b[2][k] - a[2][k]) * t) }).join(',') + ')'
+    }
+    return STOPS[STOPS.length - 1][1]
   }
-  svg.appendChild(sv('circle', { class: 'ring', r: R + 8 }))
+  var LIGHT = 2.9                                    // above this many decades the sky is dark enough for light ink
+  function inkFor(l){ return l > LIGHT ? 'light' : '' }
 
-  // targets: evenly round the scope by item, the trail back to the start year, a leader line and a two-line data block
-  var tg = []
-  all.forEach(function(o, i){
-    var b = (i / all.length) * Math.PI * 2 + 0.42, sx = Math.sin(b), cy = - Math.cos(b)
-    var r1 = rad(o.t[1]), r2 = rad(o.t[0])
-    for(var r = r1 + 9; r < r2; r += 9){ var f = 1 - (r - r1) / Math.max(1, r2 - r1); svg.appendChild(sv('circle', { class: 'trail', cx: sx * r, cy: cy * r, r: 1.6 + f * 1.4, opacity: (0.18 + 0.6 * f).toFixed(2) })) }
-    var x = sx * r1, y = cy * r1, g = sv('g', { class: 'tgt', tabindex: 0, role: 'button' })
-    var lx = Math.sin(b + 0.75), ly = - Math.cos(b + 0.75), right = lx >= 0, dx = lx * 46, dy = ly * 46      // the leader turned off the trail's line
-    g.appendChild(sv('line', { class: 'lead', x1: x + lx * 8, y1: y + ly * 8, x2: x + dx, y2: y + dy }))
-    g.appendChild(o.t[2] ? sv('rect', { class: 'pos', x: x - 5, y: y - 5, width: 10, height: 10 }) : sv('circle', { class: 'pos', cx: x, cy: y, r: 5 }))
-    var id = (L.ids || [])[i] || String(i + 1), anchor = right ? 'start' : 'end', tx = x + dx + (right ? 5 : - 5), ty = y + dy + (ly < - 0.5 ? - 16 : ly > 0.5 ? 14 : - 3)
-    var t1 = sv('text', { x: tx, y: ty, 'text-anchor': anchor }); t1.textContent = id
-    var t2 = sv('text', { class: 'l2', x: tx, y: ty + 19, 'text-anchor': anchor }); t2.textContent = (o.it.when || '').toUpperCase()
-    g.appendChild(t1); g.appendChild(t2)
-    g.appendChild(sv('rect', { class: 'hit', x: Math.min(x, tx) - 14, y: Math.min(y, ty - 16) - 8, width: Math.abs(tx - x) + 90, height: Math.abs(ty + 20 - y) + 20 }))
-    g.setAttribute('aria-label', id + ' ' + (o.it.lead || ''))
-    svg.appendChild(g); o.g = g; o.b = b; o.id = id; tg.push(o)
+  // the items, built once
+  var climb = $('climb'), ground = $('ground'), blocks = []
+  function itemEl(it){
+    var a = el('article', 'item fade')
+    a.appendChild(el('p', 'when', it.when))
+    a.appendChild(el('h2', 'lead', (it.lead || '').replace(/[.,]\s*$/, '')))
+    a.appendChild(el('p', 'text', it.text))
+    if(it.href){ var k = el('a', '', it.href.replace(/^https?:\/\/(doi\.org\/)?/, '').replace(/\/$/, '')); k.href = it.href; k.target = '_blank'; k.rel = 'noopener'; a.appendChild(k) }
+    return a
+  }
+  levels.forEach(function(lv){
+    var its = (lv.items || []).map(find).filter(Boolean)
+    if(lv.at <= 0){
+      var gl = el('div', 'glabel'); gl.appendChild(el('span', '', lv.name))
+      ground.appendChild(gl)
+      var g = el('div', 'items'); its.forEach(function(it){ g.appendChild(itemEl(it)) }); ground.appendChild(g)
+      return
+    }
+    var d = el('div', 'level ' + inkFor(L(lv.at)))
+    d.appendChild(el('div', 'line'))
+    var b = el('div', 'block')
+    if(its.length){ var g2 = el('div', 'items'); its.forEach(function(it){ g2.appendChild(itemEl(it)) }); b.appendChild(g2) }
+    var z = el('div', 'zone fade', lv.name); b.appendChild(z)
+    b.appendChild(el('div', 'zalt fade', fmt(lv.at).join(' ')))
+    d.appendChild(b); climb.appendChild(d)
+    blocks.push({ lv: lv, el: d, block: b })
   })
 
-  // the strip bay
-  var bay = $('bay')
-  groups.forEach(function(gr, gi){
-    if(!gr.items.length) return
-    bay.appendChild(el('div', 'plate', gr.title))
-    var rail = el('div', 'rail'); bay.appendChild(rail)
-    tg.filter(function(o){ return o.gi === gi }).forEach(function(o){
-      var it = o.it, s = el('article', 'strip' + (gi > 0 ? ' old' : o.t[2] ? ' live' : '')); s.id = 's-' + o.id
-      s.appendChild(el('div', 'holder'))
-      var idb = el('div', 'idbox'); idb.appendChild(el('div', 'id', o.id)); idb.appendChild(el('div', 'when', it.when)); s.appendChild(idb)
-      s.appendChild(el('div', 'place', placeOf(it.room)))
-      var tx = el('div', 'txt'), h = el('h3')
-      if(it.href){ var a = el('a', '', it.lead); a.href = it.href; a.target = '_blank'; a.rel = 'noopener'; h.appendChild(a) } else h.textContent = it.lead
-      tx.appendChild(h); tx.appendChild(el('p', '', it.text)); s.appendChild(tx)
-      rail.appendChild(s); o.s = s
-    })
-  })
+  // the title on the ground's sky, with the hint to climb
+  var title = el('div', 'title')
+  var hint = el('button', 'hint'); hint.type = 'button'
+  hint.innerHTML = '<svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 1v16M1 7l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+  hint.appendChild(document.createTextNode(W.hint || ''))
+  title.appendChild(hint); title.appendChild(el('h1', '', sec.title || ''))
+  climb.appendChild(title)
+  $('mark').textContent = sec.title || ''
 
-  // one picked at a time: the data block turns yellow and its strip slides out of the bay
-  function pick(o, go){
-    tg.forEach(function(x){ x.g.classList.toggle('on', x === o); x.s.classList.toggle('on', x === o) })
-    if(go && o) o.s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
+  // the tape: ticks at 1-2-5 steps, labelled at each power of ten, feet then kilometres
+  var ticks = []
+  function addTick(h, major){ var t = el('div', 'tick' + (major ? ' major' : '')); t.appendChild(el('span', '', fmt(h).join(' '))); climb.appendChild(t); ticks.push({ h: h, el: t }) }
+  ;[1,10,100,1000,10000].forEach(function(f){ [1,2,5].forEach(function(m){ var ft = f * m; if(ft < 10) return; addTick(ft / 3.28084, m === 1) }) })
+  addTick(50000, false)
+  ;[100,1000,10000,100000].forEach(function(k){ [1,2,5].forEach(function(m){ var km = k * m; if(km > 384400) return; addTick(km * 1000, m === 1) }) })
+  climb.appendChild(el('div', 'tape-rule'))
+
+  // layout: G = the ground's sky under the title (altitude 0), D = pixels per decade, top = room above the Moon
+  var G, D, H, Lmax = L(levels.length ? levels[levels.length - 1].at : 1)
+  function pos(h){ return G + D * L(h) }                    // pixels above the horizon
+  function layout(){
+    var vh = window.innerHeight, gh = ground.offsetHeight
+    // the first screen: the title's sky above the whole ground when the ground fits in half the screen
+    G = Math.max(Math.min(320, Math.round(vh * 0.36)), vh - gh); D = Math.max(560, Math.round(vh * 0.95))
+    var top = 0
+    blocks.forEach(function(b){ var p = pos(b.lv.at); b.el.style.bottom = p + 'px'; b.el.style.height = '0'; top = Math.max(top, p + b.block.offsetHeight + 18) })
+    ticks.forEach(function(t){ t.el.style.bottom = pos(t.h) + 'px' })
+    H = Math.max(top + Math.round(vh * 0.35), pos(levels.length ? levels[levels.length - 1].at : 1) + vh * 0.5)
+    climb.style.height = H + 'px'
+    title.style.height = G + 'px'
+    // the tape and its labels take the ink of the sky they sit in
+    ticks.forEach(function(t){ t.el.classList.toggle('light', L(t.h) > LIGHT) })
   }
-  tg.forEach(function(o){
-    o.g.addEventListener('click', function(){ pick(o, true) })
-    o.g.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(o, true) } })
-    o.s.addEventListener('mouseenter', function(){ pick(o) })
+  // the altitude at a point on the screen (y in viewport pixels)
+  function altAt(y){
+    var p = H - (window.scrollY + y)                        // pixels above the horizon
+    var top = levels.length ? levels[levels.length - 1].at : 0
+    return { p: p, h: p <= G ? 0 : Math.min(top, Math.pow(10, (p - G) / D) - 1), l: Math.min(L(top), (p - G) / D) }
+  }
+  function scrollToAlt(h, smooth){
+    var y = H - (h <= 0 ? G * 0.5 : pos(h)) - window.innerHeight * 0.5
+    window.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto' })
+  }
+  function start(){ window.scrollTo(0, H - G) }
+
+  // the stars, faded in above the stratosphere, and the Earth below you at its true apparent size: its angular
+  // radius is asin(R / (R + h)), drawn as a camera with a 60 degree view looking down at it would see it
+  var cv = $('stars'), cx = cv.getContext('2d'), seed = 7, starLayer = document.createElement('canvas')
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+  function stars(){
+    var w = innerWidth, h = innerHeight, r = Math.min(2, window.devicePixelRatio || 1)
+    cv.width = starLayer.width = w * r; cv.height = starLayer.height = h * r; cx.setTransform(r, 0, 0, r, 0, 0)
+    var sx = starLayer.getContext('2d'); sx.setTransform(r, 0, 0, r, 0, 0); seed = 7
+    var n = Math.round(w * h / 5200)
+    for(var i = 0; i < n; i++){ var a = rnd(); sx.fillStyle = 'rgba(255,255,255,' + (0.25 + a * 0.7) + ')'; var s = a > 0.94 ? 1.6 : 1; sx.fillRect(rnd() * w, rnd() * h, s, s) }
+  }
+  var R_EARTH = 6371000, EARTH = [[3,'#69724a'],[4.6,'#2f5a4f'],[5.6,'#1f4a73'],[9,'#2a64a8']]
+  EARTH.forEach(function(s){ s[2] = rgb(s[1]) })
+  function earthColour(l){
+    if(l <= EARTH[0][0]) return EARTH[0][1]
+    for(var i = 1; i < EARTH.length; i++) if(l <= EARTH[i][0]){ var a = EARTH[i - 1], b = EARTH[i], t = (l - a[0]) / (b[0] - a[0]); return 'rgb(' + [0,1,2].map(function(k){ return Math.round(a[2][k] + (b[2][k] - a[2][k]) * t) }).join(',') + ')' }
+    return EARTH[EARTH.length - 1][1]
+  }
+  function draw(a){
+    var w = innerWidth, h = innerHeight
+    cx.clearRect(0, 0, w, h)
+    var so = Math.max(0, Math.min(1, (a.l - 4.6) / 0.9))
+    if(so > 0){ cx.globalAlpha = so; cx.drawImage(starLayer, 0, 0, w, h); cx.globalAlpha = 1 }
+    var eo = Math.max(0, Math.min(1, (a.l - 2.7) / 0.6))
+    if(eo <= 0) return
+    var f = h / (2 * Math.tan(Math.PI / 6)), rad = Math.min(1e6, f * Math.tan(Math.asin(R_EARTH / (R_EARTH + a.h))))
+    var s = Math.max(0, Math.min(1, 1 - rad / (h * 0.25))), top = h * 0.9 - 2 * rad * s
+    cx.globalAlpha = eo
+    if(rad > 50000){
+      cx.fillStyle = 'rgba(140,200,255,.35)'; cx.fillRect(0, top - 3, w, h)
+      cx.fillStyle = earthColour(a.l); cx.fillRect(0, top, w, h)
+    } else {
+      var cxp = w / 2, cyp = top + rad
+      cx.beginPath(); cx.arc(cxp, cyp, rad + 3, 0, Math.PI * 2); cx.fillStyle = 'rgba(140,200,255,.35)'; cx.fill()
+      cx.beginPath(); cx.arc(cxp, cyp, rad, 0, Math.PI * 2); cx.fillStyle = earthColour(a.l); cx.fill()
+    }
+    cx.globalAlpha = 1
+  }
+
+  var cur = 0, sky = $('sky'), alt = $('altNum'), unit = $('altUnit'), now = $('now'), mark = $('mark'), jump = $('jump'), seen = false
+  function frame(){
+    var vh = window.innerHeight, a = altAt(vh / 2), t = altAt(0), b = altAt(vh)
+    cur = a.h
+    sky.style.background = 'linear-gradient(' + colour(t.l) + ',' + colour(Math.max(-0.8, b.l)) + ')'
+    var f = fmt(a.h); alt.textContent = f[0]; unit.textContent = f[1]
+    var light = a.l > LIGHT
+    document.body.classList.toggle('light-ui', light)
+    ;[now, mark, jump].forEach(function(e){ e.style.color = light ? '#eef3fa' : '#10233f' })
+    now.classList.toggle('on', a.h > 0)
+    mark.classList.toggle('on', t.p > G + vh * 0.35 || t.p < G - vh * 0.2)
+    draw(a)
+    if(a.h > 0 && !seen){ seen = true; hint.style.visibility = 'hidden' }
+  }
+  var ticking = false
+  window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; frame() }) } }, { passive: true })
+  var rw
+  window.addEventListener('resize', function(){
+    clearTimeout(rw); rw = setTimeout(function(){
+      var h = cur; layout(); stars(); if(h > 0) scrollToAlt(h); else start(); frame()
+    }, 120)
   })
 
-  // the sweep: one turn in 6 s; each target paints bright as it passes, then fades
-  var sw = $('sweep'), still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  if(!still) (function loop(t){
-    var a = (t / 6000 % 1) * 360; sw.style.setProperty('--a', a + 'deg')
-    tg.forEach(function(o){ var d = ((a - o.b * 180 / Math.PI) % 360 + 360) % 360; o.g.style.opacity = (0.45 + 0.55 * Math.max(0, 1 - d / 300)).toFixed(2) })
-    requestAnimationFrame(loop)
-  })(0)
-  window.scrollTo(0, 0)
+  // things fade up as they come into view
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target) } }) }, { rootMargin: '0px 0px -8% 0px' }) : null
+  document.querySelectorAll('.fade').forEach(function(e){ if(io) io.observe(e); else e.classList.add('in') })
+
+  // Jump: each level by name and altitude
+  var btn = $('jumpBtn'), menu = $('menu')
+  btn.textContent = W.jump || ''
+  levels.forEach(function(lv){
+    var li = el('li'), b = el('button'); b.type = 'button'
+    b.appendChild(el('span', '', lv.name)); b.appendChild(el('span', '', fmt(lv.at).join(' ')))
+    b.addEventListener('click', function(){ close(); if(lv.at <= 0) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); else scrollToAlt(lv.at, true) })
+    li.appendChild(b); menu.appendChild(li)
+  })
+  function close(){ menu.hidden = true; btn.setAttribute('aria-expanded', 'false') }
+  btn.addEventListener('click', function(e){ e.stopPropagation(); var o = menu.hidden; menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)) })
+  document.addEventListener('click', function(e){ if(!jump.contains(e.target)) close() })
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden){ e.stopPropagation(); close(); btn.focus() } }, true)
+  hint.addEventListener('click', function(){ var l = levels.filter(function(x){ return x.at > 0 })[0]; if(l) scrollToAlt(l.at, true) })
+
+  // until the visitor scrolls, any change in size (fonts arriving, the frame opening) puts them back on the ground
+  var moved = false
+  ;['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function(t){ window.addEventListener(t, function(){ moved = true }, { passive: true }) })
+  function settle(){ var h = cur; layout(); if(!moved || h <= 0) start(); else scrollToAlt(h); frame() }
+  layout(); stars(); start(); frame()
+  window.addEventListener('load', settle)
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(settle)
+  if('ResizeObserver' in window){ var rt; new ResizeObserver(function(){ clearTimeout(rt); rt = setTimeout(settle, 60) }).observe(ground) }
+  window.addEventListener('message', function(e){ if(e.data && e.data.type === 'portal-shown' && altAt(innerHeight / 2).h === 0){ layout(); start(); frame() } })
 })()
 </script>
 <script src="orb.js" defer></script>
