@@ -78,9 +78,14 @@ kept read-only in `../vendor/folio-2025/` for reference.
   - knock-over bricks, coins and clouds
   - respawns
 - `Walker.js`: the person: a Rapier kinematic character controller with walk, run and jump animations.
-  - Its face is the owner's GitHub avatar (`site.js` → `avatar`) on a framed, unlit plane on the robot's torso.
-  - It loads from `avatars.githubusercontent.com/<login>`, because `github.com/<login>.png` redirects without CORS
-    headers.
+  - Its face is a screen (`Face.js`): a canvas on a framed, unlit plane on the torso. It blinks and glances, and
+    `Walker.react(kind)` changes it for a moment (wince, dizzy, wet, happy, grin, shock) and may put a line from
+    `site.js` → `world.robot[kind]` in its own dark bubble (`Hud.me`). One line per 6 s at most (hits and crashes
+    1.5 s), each kind on its own cooldown, never the same line twice in a row.
+  - Reactions: explosions (`Explosions.explode`), jet crash and splash (`Jet.crash`), bail-out (`Modes.leave`),
+    glider landing (`Glider.land`), coins, hard landings, a fast truck run, going in at a door, a lap (`Course.lapDone`).
+  - The five people remember a crash or explosion within 80 m for a minute and mention it next time
+    (`home.sections[i].heard`), and greet you once when you arrive in the truck.
   - After 1.2 s standing still, the robot turns to face the camera.
 - `CarVisual.js`: our Blender pickup on his `PhysicsVehicle` chassis, after his `World/VisualVehicle.js`. It starts in the
   opening disc beside the jet (`Stage.js` → `START_TRUCK`, the first respawn).
@@ -158,7 +163,7 @@ kept read-only in `../vendor/folio-2025/` for reference.
   - Easter egg: a small gold ring spins over the tallest peak; flying through it throws confetti.
   - His Cookie and Toilet areas have no flight version that makes sense, so they are left out.
 - `Quests.js`: seven steps told as messages from Oscar in a Messenger-style thread at the top left.
-  - It shows his GitHub avatar, a typing indicator, then each message.
+  - It shows the robot's face, a typing indicator, then each message.
   - A tick marks a done step, and the next message follows.
   - The words are in `site.js` → `world`. Each step ends when its achievement unlocks, and steps already done are
     skipped.

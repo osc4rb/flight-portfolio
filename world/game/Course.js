@@ -381,6 +381,7 @@ export class Course
         if(!this.leaderboard.on) this.rows = this.top.map(time => ({ name: '', time }))
         this.drawBoard()
         const a = this.game.achievements; if(a) { a.unlock('lap'); if(t < 25) a.unlock('fast') }
+        this.game.walker && this.game.walker.react(t < 25 ? 'fastLap' : 'lap')
     }
 
     // ---------------------------------------------------------------- the result on the podium: your lap, a name, the board

@@ -134,6 +134,7 @@ export class Glider
     {
         const g = this.game, s = this.s, p = this.position.clone()
         this.active = false
+        g.walker && g.walker.react(wet ? 'wet' : 'glide')
         const finish = (x, z, yaw) =>
         {
             this.group.visible = false

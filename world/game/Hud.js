@@ -34,6 +34,7 @@ export class Hud
           <div class="h-achbox" id="h-achbox" hidden></div>
           <div class="h-unlock" id="h-unlock" role="status" aria-live="polite"></div>
           <div class="h-bubble" id="h-bubble" aria-live="polite"><span id="h-btext"></span></div>
+          <div class="h-bubble h-me" id="h-mbubble" aria-live="polite"><span id="h-mbtext"></span></div>
           <div class="h-prompt" id="h-prompt" hidden></div>
           <div class="h-flight" id="h-flight" hidden></div>
           <div class="h-race" id="h-race" hidden></div>
@@ -100,9 +101,31 @@ export class Hud
         }, 26)
     }
 
-    bubbleAt(x, y)
+    // the robot's own bubble (Walker.react): typed the same way, gone again after a moment
+    me(text, color, voice = 0.72)
     {
-        const b = this.$('h-bubble')
+        const b = this.$('h-mbubble'), t = this.$('h-mbtext')
+        clearInterval(this.meT); clearTimeout(this.meHide)
+        b.style.setProperty('--c', color || 'var(--ac)')
+        t.textContent = ''; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on')
+        let i = 0
+        this.meT = setInterval(() =>
+        {
+            i++; t.textContent = text.slice(0, i)
+            const ch = text[i - 1]
+            if(ch && /[a-z0-9]/i.test(ch) && i % 2) this.game.sound && this.game.sound.blip(voice, ch)
+            if(i >= text.length) clearInterval(this.meT)
+        }, 30)
+        this.meHide = setTimeout(() => b.classList.remove('on'), 1900 + text.length * 30)
+    }
+
+    meOn() { return this.$('h-mbubble').classList.contains('on') }
+    bubbleBusy() { return this.$('h-bubble').classList.contains('on') }
+    meAt(x, y) { this.bubbleAt(x, y, 'h-mbubble') }
+
+    bubbleAt(x, y, id = 'h-bubble')
+    {
+        const b = this.$(id)
         if(x === null || x < - 0.1 || x > 1.1) { b.style.visibility = 'hidden'; return }
         b.style.visibility = ''
         const W = innerWidth, half = b.offsetWidth / 2 + 10, px = Math.min(W - half, Math.max(half, x * W))   // keep it on screen

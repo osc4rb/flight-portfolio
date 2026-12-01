@@ -96,6 +96,29 @@ export class Stations
     // the person's lines come from site.js (home.sections[i].say); without them they just wave
     lines(st) { return st.section.say || [] }
 
+    // something loud happened (Walker.react, Explosions.explode): people within earshot remember it for a while and
+    // bring it up the next time you come by (home.sections[i].heard: crash, boom, truck)
+    note(kind, at)
+    {
+        const k = kind === 'crash' || kind === 'splash' ? 'crash' : kind === 'ouch' || kind === 'boom' ? 'boom' : null
+        if(!k || !at) return
+        const now = performance.now()
+        for(const st of this.list) if(Math.hypot(at.x - st.x, at.z - st.z) < 80 && !(st.heard && st.heard.k === 'crash' && k === 'boom' && now - st.heard.t < 60000)) st.heard = { k, t: now }
+    }
+
+    // what the person says on greeting: something they saw or heard (once), else the next of their lines
+    greeting(st)
+    {
+        const H = st.section.heard || {}, now = performance.now()
+        const pick = L => L && L.length ? L[Math.floor(Math.random() * L.length)] : null
+        let k = st.heard && now - st.heard.t < 60000 ? st.heard.k : null
+        if(!k && this.game.mode === 'drive' && !st.sawTruck) { k = 'truck'; st.sawTruck = true }
+        st.aside = false
+        if(k) { st.heard = null; const line = pick(H[k]); if(line) { st.aside = true; return line } }
+        const L = this.lines(st)
+        return L.length ? L[st.line % L.length] : null
+    }
+
     update()
     {
         const dt = this.game.ticker.delta
@@ -125,7 +148,8 @@ export class Stations
                 const sq = Math.max(- 0.3, Math.min(0.3, n.squash.update(dt) * 0.5))
                 n.model.position.y = n.baseY + y
                 n.model.scale.set(n.k * (1 - sq * 0.5), n.k * (1 + sq), n.k * (1 - sq * 0.5))
-                if(d < TALK && this.game.mode === 'foot' && d < td) { td = d; talker = st }
+                const slow = this.game.mode === 'foot' || (this.game.mode === 'drive' && this.game.physicalVehicle.speed < (st === this.talker ? 12 : 6))
+                if(d < TALK && slow && d < td) { td = d; talker = st }
             }
             if(p && this.game.mode !== 'fly' && Math.hypot(p.x - st.x, p.z - st.z) < (this.game.mode === 'drive' ? 8 : 5)) near = st
         }
@@ -134,9 +158,9 @@ export class Stations
         // speech bubble over the nearest person in range, typed out with their voice
         if(talker !== this.talker)
         {
-            if(this.talker) { this.talker.line = (this.talker.line + 1) % Math.max(1, this.lines(this.talker).length) }
+            if(this.talker && !this.talker.aside) { this.talker.line = (this.talker.line + 1) % Math.max(1, this.lines(this.talker).length) }
             this.talker = talker
-            if(talker) { this.hop(talker); const L = this.lines(talker); this.game.hud.say(L.length ? L[talker.line % L.length] : null, talker.color, talker.voice) }
+            if(talker) { this.hop(talker); this.game.hud.say(this.greeting(talker), talker.color, talker.voice) }
             else this.game.hud.say(null)
         }
         if(talker && talker.npc)
@@ -154,6 +178,7 @@ export class Stations
             c.taken = true; c.anim = 0; this.coins.got++
             this.game.juice.sparkle(c.obj.position.clone(), 16); this.game.sound.coin()
             this.game.hud.coins(this.coins.got, this.coins.total)
+            this.game.walker && this.game.walker.react('coin')
             if(this.coins.got >= this.coins.total) this.game.achievements && this.game.achievements.unlock('coins')
             if(this.coins.got === this.coins.total) { this.game.hud.toast('Island collector: every coin found!', true); this.game.sound.chime(); this.game.juice.confetti(c.obj.position.clone(), 60) }
         }

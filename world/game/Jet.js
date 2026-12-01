@@ -309,6 +309,7 @@ export class Jet
             j.ring(p, 24, reason === 'splash' ? '#e6f4fb' : '#9a948a', 9); j.dust(p, 14, { color: '#6d6a66', spread: 3, up: 4, size: 1.4, life: 1.4 }); j.sparkle(p, 24, '#ff9a3c')
         }
         this.game.view.roll.kick(3)
+        if(s.pilot && reason !== 'respawn' && reason !== 'ejected' && this.game.walker) this.game.walker.react(reason === 'splash' ? 'splash' : 'crash', this.position.clone())
         const wasPilot = s.pilot
         s.v = 0; s.thr = 0
         // the seat fires: you glide down from the wreck, and the jet is back at the airstrip

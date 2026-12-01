@@ -130,6 +130,7 @@ export class Modes
             const from = g.jet.position.clone(), yaw = g.jet.state.yaw
             g.jet.exit()
             g.glider.start(from, yaw, 'bail')
+            g.walker && g.walker.react('bail')
             return
         }
         else

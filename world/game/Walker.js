@@ -7,6 +7,24 @@ import { Game } from '../engine/Game.js'
 import { Inputs } from '../engine/Inputs/Inputs.js'
 import { Spring } from './Juice.js'
 import { R_LAND, HANGAR, coastR } from './Stage.js'
+import { Face, INK } from './Face.js'
+
+// what each event does to the face (Face.js) and how often its line may come (site.js world.robot[kind])
+const REACT = {
+    ouch:  { face: 'ouch',  hold: 2.4, urgent: true, cooldown: 4 },     // an explosion right by you
+    boom:  { face: 'shock', hold: 1.8, cooldown: 10 },                  // one a little further off
+    crash: { face: 'dizzy', hold: 3.2, urgent: true, cooldown: 3 },     // the jet hit something with you aboard
+    splash:{ face: 'wet',   hold: 3.2, urgent: true, cooldown: 3 },     // the jet went into the sea
+    bail:  { face: 'shock', hold: 2.2, urgent: true, cooldown: 4 },
+    glide: { face: 'happy', hold: 2.4, cooldown: 8 },                   // the glider down on land
+    wet:   { face: 'wet',   hold: 3,   cooldown: 8 },                   // the glider down in the sea
+    coin:  { face: 'happy', hold: 1.2, cooldown: 25, chance: 0.5 },
+    fall:  { face: 'ouch',  hold: 1.6, cooldown: 14 },                  // a hard landing on foot
+    fast:  { face: 'grin',  hold: 3,   cooldown: 30 },                  // the truck flat out
+    door:  { face: 'happy', hold: 2,   cooldown: 20 },                  // going in at a door
+    lap:   { face: 'grin',  hold: 3,   urgent: true, cooldown: 5 },
+    fastLap: { face: 'grin', hold: 3.5, urgent: true, cooldown: 5 },
+}
 
 export class Walker
 {
@@ -25,6 +43,7 @@ export class Walker
         this.stepPhase = 0
         this.airTime = 0
         this.target = null                        // click-to-go: { point, done }
+        this.kindAt = {}; this.lastLine = {}; this.fastT = 0     // react(): when each kind last spoke, its last line
 
         this.setBody()
         this.setModel()
@@ -46,28 +65,62 @@ export class Walker
         this.controller.setCharacterMass(1.5)
     }
 
-    // the owner's GitHub avatar (site.js -> avatar, the only picture of him allowed) as the robot's face: a framed
-    // plane on the front of the torso box, unlit so it reads from the 15-30 m camera, kept out of look.convert()
+    // the robot's screen face (Face.js): a framed plane on the front of the torso box, unlit so it reads from the
+    // 15-30 m camera, kept out of look.convert()
     setFace(model)
     {
-        const torso = model.getObjectByName('torso'), m = String(this.game.site.avatar || '').match(/github\.com\/([\w-]+)\.png/)
-        // github.com/<login>.png redirects without CORS headers; GitHub's avatar host serves the same image with them
-        const url = m ? `https://avatars.githubusercontent.com/${m[1]}?s=256` : this.game.site.avatar
-        if(!url || !torso) return
-        const c = document.createElement('canvas'); c.width = c.height = 256
-        const x = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace
-        const round = (r) => { x.beginPath(); x.roundRect(r, r, 256 - 2 * r, 256 - 2 * r, 40 - r); }
-        x.fillStyle = '#1d1c1b'; round(0); x.fill()
-        const img = new Image(); img.crossOrigin = 'anonymous'
-        img.onload = () => { x.save(); round(14); x.clip(); x.drawImage(img, 14, 14, 228, 228); x.restore(); tex.needsUpdate = true }
-        img.src = url
+        const torso = model.getObjectByName('torso'); if(!torso) return
+        this.screen = new Face(256)
         torso.geometry.computeBoundingBox()
         const b = torso.geometry.boundingBox, w = (b.max.x - b.min.x) * 0.74
-        const face = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: tex }))
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: this.screen.texture }))
         face.position.set((b.min.x + b.max.x) / 2, b.max.y - w / 2 - (b.max.y - b.min.y) * 0.08, b.max.z + 0.01)
         face.userData.keepMaterial = true
         torso.add(face)
         this.face = face
+    }
+
+    // something happened: the face changes for a moment and, unless it spoke a moment ago, the robot says a line from
+    // site.js world.robot[kind] in its own bubble (never the same line twice in a row). Lines are rate-limited: one
+    // every 6 s at most and each kind once per `cooldown`; the urgent ones (hits, crashes) only wait 1.5 s.
+    react(kind, at)
+    {
+        const R = REACT[kind]; if(!R) return
+        const g = this.game, now = performance.now() / 1000
+        this.screen && this.screen.set(R.face, R.hold || 2.2)
+        if(at && g.stations && g.stations.note) g.stations.note(kind, at)
+        const lines = (((g.site || {}).world || {}).robot || {})[kind]
+        if(!lines || !lines.length || (R.chance && Math.random() > R.chance)) return
+        const since = now - (this.saidAt || - 99)
+        if(since < (R.urgent ? 1.5 : 6) || now - (this.kindAt[kind] || - 99) < (R.cooldown || 12)) return
+        if(g.hud.bubbleBusy && g.hud.bubbleBusy() && !R.urgent) return          // a person is talking
+        let i = Math.floor(Math.random() * lines.length)
+        if(lines.length > 1 && (i === this.lastLine[kind] || lines[i] === this.lastText)) i = (i + 1 + Math.floor(Math.random() * (lines.length - 1))) % lines.length
+        this.lastLine[kind] = i; this.lastText = lines[i]; this.saidAt = now; this.kindAt[kind] = now
+        this.lookT = Math.max(this.lookT || 0, R.hold || 2.2)                                       // turn the face to the camera
+        g.hud.me(lines[i], INK, 0.72)
+        this.screen && this.screen.talk(lines[i].length * 0.026 + 0.1)
+    }
+
+    // events that no other module reports: a fast truck run, going in at a door; and the robot's bubble follows it
+    watch(dt)
+    {
+        const g = this.game, v = g.physicalVehicle
+        if(g.mode === 'drive' && v && v.speed > 15) { if((this.fastT += dt) > 1.2) { this.fastT = - 20; this.react('fast') } }
+        else if(this.fastT > 0) this.fastT = 0
+        else if(this.fastT < 0) this.fastT = Math.min(0, this.fastT + dt)
+        const busy = !!(g.portal && g.portal.busy)
+        if(busy && !this.portalBusy && g.mode === 'foot') this.react('door')
+        this.portalBusy = busy
+        if(this.screen) this.screen.update(g.ticker.delta)
+        // the robot's bubble, over whatever it is in
+        if(g.hud.meOn && g.hud.meOn())
+        {
+            const p = (g.modes ? g.modes.activePosition() : this.position).clone(); p.y += g.mode === 'foot' ? 1.25 : g.mode === 'fly' ? 3 : 2.4
+            const cam = g.view.camera; cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
+            p.project(cam)
+            g.hud.meAt(p.z < 1 ? (p.x + 1) / 2 : null, (1 - p.y) / 2)
+        }
     }
 
     setModel()
@@ -177,6 +230,7 @@ export class Walker
 
     update()
     {
+        this.watch(this.game.ticker.delta)
         if(!this.active) { this.velocity.set(0, 0, 0); if(this.mixer) this.mixer.update(this.game.ticker.delta); return }
         const dt = this.game.ticker.deltaScaled, a = this.game.inputs.actions, locked = this.game.modes && this.game.modes.locked
         let { dir, mag } = locked ? { dir: null, mag: 0 } : this.readMove()
@@ -192,7 +246,7 @@ export class Walker
         const target = dir ? (run ? 5.2 : 2.6) * mag : 0
         this.speed += (target - this.speed) * Math.min(1, dt * 8)
         if(dir) { const want = Math.atan2(- dir.y, dir.x); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 10) }
-        // standing still for a moment, the robot turns its face (the owner's avatar) to the camera
+        // standing still for a moment, the robot turns its face to the camera
         this.still = dir ? 0 : (this.still || 0) + dt
         if(this.still > 1.2 && this.active && !this.game.chaseOn)
         {
@@ -226,6 +280,7 @@ export class Walker
             const k = Math.min(1, Math.max(0, (- fall - 2) / 10))
             this.squash.kick(- 3 - k * 6); snd && snd.land(k)
             j && (j.ring(this.feet(), 8 + Math.round(k * 10), '#e9dfc6', 2.5 + k * 3), k > 0.5 && j.shake(k * 0.25))
+            if(k > 0.55) this.react('fall')
         }
         if(this.grounded) this.airTime = 0
         if(this.grounded && this.velocityY < 0) this.velocityY = - 0.5
@@ -248,6 +303,15 @@ export class Walker
         this.body3.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5)
         this.lean.target = Math.min(0.22, this.speed * 0.03) + (target - this.speed) * 0.02
         this.body3.rotation.x = this.lean.update(rdt)
+        // the face looks at you: standing still for a while, or when something just happened, the body (not the yaw,
+        // so the chase camera stays put) turns to the camera, and turns back as soon as you move
+        this.lookT = Math.max(0, (this.lookT || 0) - rdt)
+        const look = this.speed < 0.5 && !locked && this.grounded && (this.still > 3 || this.lookT > 0)
+        let off = 0
+        if(look) { const c = this.game.view.camera.position; off = Math.atan2(- (c.z - next.z), c.x - next.x) - this.yaw; off = Math.atan2(Math.sin(off), Math.cos(off)) }
+        let dl = off - (this.look || 0); dl = Math.atan2(Math.sin(dl), Math.cos(dl))
+        this.look = (this.look || 0) + dl * Math.min(1, rdt * (look ? 5 : 12))
+        this.body3.rotation.y = this.look
 
         // footsteps: a puff and a tap twice per stride
         if(this.grounded && this.speed > 0.6)

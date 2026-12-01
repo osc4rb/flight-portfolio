@@ -47,6 +47,12 @@ export class Explosions
     {
         const g = this.game
         const distance = g.view.focusPoint.position.distanceTo(coordinates)
+        // ours: the robot winces at one beside it and starts at one nearby (a jet crash reacts on its own, Jet.crash);
+        // the people hear it too (Stations.note)
+        const me = g.modes && g.walker && !(g.jet && g.jet.crashing) ? g.modes.activePosition().distanceTo(coordinates) : Infinity
+        if(me < radius * 1.4) g.walker.react('ouch', coordinates)
+        else if(me < radius * 4) g.walker.react('boom', coordinates)
+        else g.stations && g.stations.note && g.stations.note('boom', coordinates)
         g.view.roll.kick(remapClamp(distance, 2, 15, 1, 0))
         if(g.juice)
         {

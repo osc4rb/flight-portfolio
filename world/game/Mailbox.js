@@ -1,9 +1,10 @@
 /* Mailbox.js — the letter, after husam.world's mailbox (structure and timings measured from his page; our own art
    and words). Bump the mailbox with the truck, or walk up and press E: the flag goes up and a letter opens with an
-   airmail stripe, the avatar, the email with a Copy button and the links. X, a click outside or Esc closes it.
+   airmail stripe, the robot's face (Face.js), the email with a Copy button and the links. X, a click outside or Esc closes it.
    Words: site.js → world.mail; the email and links come from site.js → contact. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
+import { faceURL } from './Face.js'
 
 export const MAILBOX = { x: - 88, z: - 95, yaw: Math.PI / 4 }      // in sight of the start disc
 const NEAR = 2.8                                                    // m: on foot, E opens it
@@ -48,8 +49,7 @@ export class Mailbox
     setLetter()
     {
         const g = this.game, W = this.words, C = g.site.contact || {}
-        const m = String(g.site.avatar || '').match(/github\.com\/([\w-]+)\.png/)
-        const face = m ? `https://avatars.githubusercontent.com/${m[1]}?s=144` : ''
+        const face = faceURL('happy', 144)
         const links = (C.links || []).filter(l => l.href && !/^mailto:/.test(l.href))
             .map(l => `<a class="l-link" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')
         this.el = document.createElement('div'); this.el.className = 'h-letter'; this.el.hidden = true

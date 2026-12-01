@@ -1,9 +1,10 @@
 /* Quests.js — a short chain of things to do, told as messages from Oscar in a Messenger-style thread at the top
-   left: his avatar and name, a typing indicator, then the message; a tick when it is done, then the next one.
+   left: the robot's face (Face.js) and his name, a typing indicator, then the message; a tick when it is done, then the next one.
    The words are in site.js → world; each step ends when its `goal` achievement unlocks (Achievements.js), or, for a
    goal that is not an achievement (e.g. "door": a project's door opened, Room.js), when a module calls mark(goal);
    those are kept in localStorage `oscar-world-steps`. */
 import { Game } from '../engine/Game.js'
+import { faceURL } from './Face.js'
 
 const KEY = 'oscar-world-steps'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -19,8 +20,7 @@ export class Quests
         this.from = W.from || ''
         this.doneText = W.done || ''
         if(!this.list.length) return
-        const m = String(this.game.site.avatar || '').match(/github\.com\/([\w-]+)\.png/)
-        const face = m ? `https://avatars.githubusercontent.com/${m[1]}?s=64` : ''
+        const face = faceURL('happy', 64)
 
         this.el = document.createElement('div'); this.el.className = 'h-msgs'
         this.el.innerHTML = `<button type="button" class="h-msghead" aria-expanded="true">${face ? `<img src="${esc(face)}" alt="" width="22" height="22">` : ''}<b>${esc(this.from)}</b><i class="h-unread" hidden></i></button><ol class="h-thread" aria-live="polite"></ol>`

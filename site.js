@@ -151,7 +151,8 @@ window.FLIGHT_SITE = {
       { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: models I built in Blender, a timed flight course and a lap leaderboard.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
     ],
     sections: [
-      { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper went to AICAP 2027. It flags spoofed aircraft from signal strength alone.", "Next: finding position from Iridium satellite Doppler, for drones when GPS is jammed."],
+      { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper went to AICAP 2027. It flags spoofed aircraft from signal strength alone.", "Next: finding position from Iridium satellite Doppler, for drones when GPS is jammed.", "In the old logs he found a battery board that wasn't reading the battery.", "41% of the rows in those logs were duplicates. He counted.", "The only sophomore on that team, with five seniors and two juniors.", "NASA SUITS: an AR display for spacesuits. Selection is in December."],
+        heard: { crash: ["I saw that jet come down. Someone should check the flight log."], boom: ["Was that a crate? I'm logging it."], truck: ["You drove here? It's a small island."] },
         items: [
         { when: "2026–now", lead: "NASA University Leadership Initiative, Task 1B.", room: "garage", text: "ECE 499 under Dr. Stan Baek, on a $200K+ multi-university NASA project that models how much energy electric aircraft need, from flight data that doesn't exist yet. I wire the Raspberry Pi Zero into the aircraft, set up the MAVLink radio link to the ground, verify the recorded data and write the team's technical documentation. In the legacy logs I found a battery board that wasn't reading the battery, 100 ms timestamps with 41% duplicate rows, mislabeled IMU units and a frozen clock. Now bringing up the onboard logger on the team's delta wing. The only sophomore, alongside five seniors and two juniors." },
         { when: "2026", lead: "ADS-B position verification, solo paper.", room: "lab", text: "Submitted to AICAP 2027 (decision December). A receiver-side spoof detector that fuses learned signal-strength maps with sparse TDOA, so it still works when only one receiver hears the aircraft. Signal strength alone catches 90% of far spoofs at a 1% false-alarm rate on the public LocaRDS data." },
@@ -162,21 +163,24 @@ window.FLIGHT_SITE = {
         { sub: "Before the Academy" },
         { when: "2024", lead: "Journal of Student Research.", text: "Volume 13, issue 2. Published research on hydrocephalus and cranial nerve dysfunction and its socio-economic impact worldwide, mentored by Dr. Prahlad Parajuli of Wayne State University's neurosurgery department.", href: "https://doi.org/10.47611/jsrhs.v13i2.6746" },
       ] },
-      { id: "building", title: "Building", say: ["Falcon Bullets turns a cadet's year into rated bullets in minutes.", "The coaching matcher pairs cadets and opens the group chats on match day by itself."],
+      { id: "building", title: "Building", say: ["Falcon Bullets turns a cadet's year into rated bullets in minutes.", "The coaching matcher pairs cadets and opens the group chats on match day by itself.", "Evaluations in minutes instead of a weekend. That's the whole pitch.", "The CS-37 site: the staff-summary builder, the strat scorer and Falcon Bullets.", "He built this island too. Try the race: there's a lap leaderboard."],
+        heard: { crash: ["That jet crash? I'd file it as a bug report."], boom: ["Crates again. Someone should build a tool for that."], truck: ["Nice driving. Mind the fence."] },
         items: [
         { when: "2026–now", lead: "Falcon Bullets.", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", href: "https://osc4rb.github.io/squad-tools/bullets/" },
         { when: "2026", lead: "Honors coaching matcher.", text: "Pairs upper-class coaches with underclass cadets from a form, then opens the group chats on match day by itself.", href: "https://github.com/osc4rb/martinson-coaching-match" },
         { when: "2026–now", lead: "CS-37 squadron site.", text: "One site for my squadron: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
         { when: "2026–now", lead: "This site.", room: "studio", text: "The résumé you're reading, plus a 3D island of it you can walk, drive and fly around. Built with models I made in Blender, a timed flight course with a lap leaderboard, and the résumé on a computer inside the world.", href: "world/index.html" },
       ] },
-      { id: "leadership", room: "room", title: "Leadership", say: ["Class of 2029 representative on the Martinson honors council.", "He mentors a Class of 2030 cadet and co-writes the squadron newsletter."],
+      { id: "leadership", room: "room", title: "Leadership", say: ["Class of 2029 representative on the Martinson honors council.", "He mentors a Class of 2030 cadet and co-writes the squadron newsletter.", "He represents a class of about 80 on the honors council.", "Study nights and socials for the honors program: he plans those too.", "He co-writes the Skyraider Scoop for 100+ cadets in his squadron."],
+        heard: { crash: ["Everyone walk away from that jet? Good."], boom: ["That's going in the newsletter."], truck: ["Park it straight, please."] },
         items: [
         { when: "2026–now", lead: "Class of 2029 Representative, Martinson Cadet Leadership.", room: "room", text: "Represent my class of about 80 on the honors program's council, link it to the council's leadership, and plan the study nights and socials that bring it together." },
         { when: "2026–now", lead: "Cadet Supervisor, Cadet Squadron 37.", room: "room", text: "Mentor and supervise a Class of 2030 cadet through their freshman year and their adjustment to Academy life." },
         { when: "2026–now", lead: "Skyraider Scoop, Cadet Squadron 37.", room: "room", text: "Write and publish the bimonthly squadron newsletter for 100+ cadets with two others: current events and squadron news." },
         { when: "2026–now", lead: "Public Affairs Officer, USAFA Forensics.", room: "room", text: "Slotted to run the team's media, photography, achievements, alumni tracking and gear." },
       ] },
-      { id: "honors", room: "room", title: "Honors", say: ["Dean's List both semesters, and national champions with USAFA Forensics.", "Before the Academy: an NROTC national scholarship, AIME, and USABO national top 50."],
+      { id: "honors", room: "room", title: "Honors", say: ["Dean's List both semesters, and national champions with USAFA Forensics.", "Before the Academy: an NROTC national scholarship, AIME, and USABO national top 50.", "The Astronaut Scholarship Foundation: past the first stage.", "Second place, novice, at the Loyola Invitational, in his first year on the circuit.", "Coca-Cola Scholars semifinalist: one of 1,336 from more than 105,000."],
+        heard: { crash: ["No medal for that landing."], boom: ["Loud. Still not a podium finish."], truck: ["No trophies for parking, sorry."] },
         items: [
         { when: "2026", lead: "Astronaut Scholarship Foundation.", room: "mission", text: "Advanced past the first stage." },
         { when: "2025–26", lead: "Dean's List, USAFA.", room: "room", text: "Fall 2025 and spring 2026." },
@@ -189,7 +193,8 @@ window.FLIGHT_SITE = {
         { when: "2024", lead: "National Merit Commended Scholar.", room: "room", text: "Top 2–3% of about 1.5 million PSAT/NMSQT takers." },
         { when: "2024", lead: "USA Biology Olympiad, national top 50.", room: "room", text: "Of about 12,000 competitors, on the open and semifinal exams." },
       ] },
-      { id: "life", room: "room", title: "Outside the classroom", say: ["British Parliamentary debate on the national circuit, and tutoring for the Wing.", "Twelve years of classical piano. Guitar now too.", "This summer: special-operations field training, then the Space Force's Azimuth program."],
+      { id: "life", room: "room", title: "Outside the classroom", say: ["British Parliamentary debate on the national circuit, and tutoring for the Wing.", "Twelve years of classical piano. Guitar now too.", "This summer: special-operations field training, then the Space Force's Azimuth program.", "Wing Tutor: Computer Science 110, Chemistry 100, ECE and Law 220.", "Azimuth ended with finding satellites on the Academy's telescopes.", "Every week: an interfaith group on AI, money, emotions and power."],
+        heard: { crash: ["Walked away from a jet crash. Field training would call that a non-assisted recovery."], boom: ["Electronic warfare was louder. Barely."], truck: ["Field training taught him to walk. You drove."] },
         items: [
         { when: "2025–now", lead: "USAFA Forensics.", room: "room", text: "The Academy's nationally competitive speech and debate team. British Parliamentary debate at tournaments across the country." },
         { when: "2026–now", lead: "Wing Tutor.", room: "room", text: "On the Wing roster for Computer Science 110, Chemistry 100, ECE, Law 220 and behavioral sciences: sessions before graded reviews, and a point of contact for questions." },
@@ -482,6 +487,23 @@ window.FLIGHT_SITE = {
         "Western Regional Honors Conference, UNLV.",
         "Journal of Student Research.",
       ],
+    },
+    // what the robot says when something happens (world/game/Walker.js react): a few short lines each, picked at
+    // random, never the same twice in a row
+    robot: {
+      ouch: ["Ow!", "Ow. Hot.", "That stung.", "My paint!", "Ears. Ringing."],
+      boom: ["Whoa.", "What was that?", "Someone found the crates.", "Loud."],
+      crash: ["I meant to do that.", "The seat works, at least.", "Note: the ground is hard.", "Ow. Sorry, jet."],
+      splash: ["Wet. Very wet.", "Robots and salt water. Great.", "Not the landing I planned."],
+      bail: ["Eject!", "Bye, jet.", "See you down there."],
+      glide: ["Stuck the landing.", "Feet down. All good.", "Smooth."],
+      wet: ["Swimming back.", "Wrong kind of landing.", "Glub."],
+      coin: ["Coin!", "Shiny.", "Another one.", "Mine now."],
+      fall: ["Oof.", "My knees.", "That was high.", "Ow, my bolts."],
+      fast: ["Wheee!", "Hang on!", "Faster!", "Who needs brakes?"],
+      door: ["Let's look inside.", "Knock knock.", "Wipe your feet."],
+      lap: ["Lap done!", "Clean lap.", "Again?"],
+      fastLap: ["Under 25 seconds!", "That's a fast one.", "Podium time."],
     },
     from: "Oscar",
     quests: [
