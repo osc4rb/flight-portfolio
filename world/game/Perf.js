@@ -2,7 +2,7 @@
    for a second and a half; while the median frame is slower than about 50 fps it takes the next step down and checks
    again. It keeps checking every few seconds after that, so a heavier place (the truck at speed, low flight over the
    trees) can still step it down. Steps, cheapest to see first:
-   1. the sun's shadows are drawn every other frame (only moving shadows lag, by one frame)
+   1. the moving things' shadows are drawn every other frame (they lag by one frame)
    2. fewer pixels (pixel ratio 1.5 → 1.25)
    3. fewer pixels (→ 1; never below 1, which blurs the world and its labels)
    4. no edge blur, a smaller shadow map
@@ -30,7 +30,7 @@ export class Perf
 
     halfShadow()
     {
-        const shadow = this.game.stage.sun.shadow
+        const shadow = this.game.shadows ? this.game.shadows.mover.shadow : this.game.stage.sun.shadow     // the moving map (Shadows.js); the still one is drawn rarely anyway
         shadow.autoUpdate = false
         shadow.needsUpdate = true
         let odd = false
@@ -50,7 +50,7 @@ export class Perf
         const r = this.game.rendering
         r.postProcessing.outputNode = r.scenePassColor.add(r.bloomPass)
         r.postProcessing.needsUpdate = true
-        const sun = this.game.stage.sun
+        const sun = this.game.shadows ? this.game.shadows.mover : this.game.stage.sun
         sun.shadow.mapSize.set(1024, 1024)
     }
 

@@ -206,9 +206,10 @@ export class Hangar
     {
         f.fade = value
         f.opacity.value = value
+        if(f.node.visible !== value > 0.02) this.game.shadows && this.game.shadows.dirty()
         f.node.visible = value > 0.02
         const cast = value > 0.5
-        if(cast !== f.cast) { f.cast = cast; f.node.traverse(c => { if(c.isMesh && !c.userData.keepMaterial) c.castShadow = cast }) }
+        if(cast !== f.cast) { f.cast = cast; f.node.traverse(c => { if(c.isMesh && !c.userData.keepMaterial) c.castShadow = cast }); this.game.shadows && this.game.shadows.dirty() }
     }
 
     // the roll-up goes up while you drive the truck near it, from inside or out, and stays up while the truck is in

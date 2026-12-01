@@ -65,7 +65,7 @@ export class Treasure
             return [ wx, g.stage.height(wx, wz), wz, k ]
         })
         this.bushes = makeBushes(g.stage.cameraDirection(), spots, BUSH_COLORS)
-        this.bushes.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        this.bushes.instanceMatrix.setUsage(THREE.StaticDrawUsage)
         this.bush = spots.map(([ x, , z, k ], i) =>
         {
             const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3()

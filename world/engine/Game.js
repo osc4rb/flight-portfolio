@@ -39,7 +39,7 @@ import { Stations } from '../game/Stations.js'
 import { Modes } from '../game/Modes.js'
 import { Chase } from '../game/Chase.js'
 import { loadDetail } from '../game/Detail.js'
-import { mergeStatic } from '../game/Batch.js'
+import { mergeStatic, instance } from '../game/Batch.js'
 import { Hud } from '../game/Hud.js'
 import { Sound } from '../game/Sound.js'
 import { Juice } from '../game/Juice.js'
@@ -53,6 +53,7 @@ import { Cars } from '../game/Cars.js'
 import { IslandMap } from '../game/Map.js'
 import { Minimap } from '../game/Minimap.js'
 import { Perf } from '../game/Perf.js'
+import { Shadows } from '../game/Shadows.js'
 import { TabTitle } from '../game/TabTitle.js'
 import { Lanterns } from '../game/Lanterns.js'
 
@@ -190,7 +191,23 @@ export class Game
         const built = new Set([ ...this.room.doors.map(d => d.obj), ...this.stage.houses.map(h => h.obj) ].filter(Boolean))
         for(const obj of built) mergeStatic(obj, LIVE_PARTS)
         if(this.carVisual.model) mergeStatic(this.carVisual.model, /^wheel/i)   // the truck's body: its wheels turn on their own
+        if(this.carVisual.model) this.carVisual.model.traverse(o => { if(/^wheel/i.test(o.name) && !o.isMesh && o.children.length > 1) mergeStatic(o) })   // each wheel: one draw
         if(this.jet.model) mergeStatic(this.jet.model)                          // the airframe (the gear is a separate group)
+        if(this.desk.group) mergeStatic(this.desk.group, /^Screen/)              // the screen carries the page
+        if(this.mailbox.group) mergeStatic(this.mailbox.group, /^flag/)          // the flag swings up
+        if(this.treasure.group) mergeStatic(this.treasure.group, /^Lid/)         // the lid opens
+        if(this.sky.blimp) mergeStatic(this.sky.blimp)                          // the banner (its own material) waves on its own
+        for(const s of this.stage.signposts) mergeStatic(s)
+        // the explosive crates: one instanced draw per part instead of one per crate
+        const crateParts = []; for(const c of this.explosions.crates) c.visual && c.visual.traverse(o => { if(o.isMesh) crateParts.push(o) })
+        const instanced = instance(this.scene, crateParts)
+        if(instanced.length) this.ticker.events.on('tick', () => { for(const i of instanced) i.sync() }, 997)
+        // the shadow pass: still things are drawn into the sun's map only when it moves (Shadows.js)
+        this.shadows = new Shadows()
+        const st = this.stage
+        this.shadows.still([ this.hangar.obj ], /^(TruckDoor|OfficeDoor)/)          // its fading parts call Shadows.dirty (Hangar.setFade)
+        this.shadows.still([ ...built, this.course.group, this.desk.group, ...st.signposts, ...(st.stand ? st.stand.groups.flatMap(t => [ t.bodies, t.leaves ]) : []), st.bushes, st.undergrowth, st.flowers, this.ambience.lamps && this.ambience.lamps.poles ], LIVE_PARTS)
+        for(const f of this.course.flags || []) f.traverse(o => o.layers.set(0))     // the course's flags wave: they stay with the moving things
         this.modes.start()
         this.room.arrive()                         // back from a door's page: start at that door
         this.reveal.mask()                         // the few materials that are not MeshDefaultMaterial

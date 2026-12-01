@@ -34,7 +34,7 @@ class Pool
     {
         this.mesh = new THREE.InstancedMesh(geometry, material, MAX)
         this.mesh.frustumCulled = false
-        this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        this.mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage)
         this.mesh.setColorAt(0, new THREE.Color())
         this.items = []
         this.free = []
@@ -198,6 +198,9 @@ export class Juice
             if(w.cooldown > 0) w.cooldown -= dt
             if(w.sx.resting && w.sz.resting) continue
             const ax = w.sx.update(dt), az = w.sz.update(dt)
+            // a tree or a house moves: the still shadow map follows while the sway is big enough to see (a spring takes
+            // seconds to settle the last millimetres) and the thing stands inside that map
+            if(Math.abs(ax) + Math.abs(az) > 0.004 && this.game.shadows) this.game.shadows.dirty(2, w.x, w.z)
             if(w.kind === 'tree' && trees)
             {
                 e.set(ax, 0, az); q.setFromEuler(e); qy.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, w.rot); q.multiply(qy)
@@ -218,6 +221,7 @@ export class Juice
     setPointer()
     {
         this.ray = new THREE.Raycaster()
+        this.ray.layers.enableAll()                 // still things live on their own layer (Shadows.js)
         this.ndc = new THREE.Vector2()
         this.hover = null
         this.targets = []          // { obj, kind, glow: [materials], spring, run(), near() }

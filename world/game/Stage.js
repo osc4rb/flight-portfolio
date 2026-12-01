@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'   // our GLBs are meshopt-compressed (tools/compress_models.mjs)
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Game } from '../engine/Game.js'
 import { PropSet, TreeStand, baseParts, makeBushes, makeFlowers, makeSignpost, toPalette, loadFont } from './Props.js'
 import { buildGroundAsync, curve } from './Ground.js'
@@ -217,6 +218,7 @@ export class Stage
         this.models = {}
         this.animated = []
         this.coins = []
+        this.signposts = []                    // Game.js merges each into a few draws
         this.occluders = []                    // houses that fade when they hide the player from the camera
         this.houses = []                       // big placed models that squash when the truck hits them (Juice)
         this.height = height
@@ -406,8 +408,10 @@ export class Stage
         const strip = new THREE.Mesh(new THREE.BoxGeometry(220, 0.1, 18), new THREE.MeshLambertMaterial({ color: PALETTE.asphalt }))
         strip.position.set(0, y + 0.03, z); strip.receiveShadow = true; strip.userData.ground = true; strip.userData.asphalt = true; this.game.scene.add(strip)
         const mark = new THREE.MeshLambertMaterial({ color: PALETTE.marking })
-        for(let x = - 96; x <= 96; x += 12) { const d = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 0.6), mark); d.position.set(x, y + 0.05, z); this.game.scene.add(d) }
-        for(const s of [ - 1, 1 ]) for(let k = 0; k < 6; k++) { const d = new THREE.Mesh(new THREE.BoxGeometry(5, 0.12, 0.9), mark); d.position.set(s * 104, y + 0.05, z - 6.5 + k * 2.6); this.game.scene.add(d) }
+        const marks = []                                                  // the centre line and the threshold bars: one mesh, one draw
+        for(let x = - 96; x <= 96; x += 12) marks.push(new THREE.BoxGeometry(6, 0.12, 0.6).translate(x, y + 0.05, z))
+        for(const s of [ - 1, 1 ]) for(let k = 0; k < 6; k++) marks.push(new THREE.BoxGeometry(5, 0.12, 0.9).translate(s * 104, y + 0.05, z - 6.5 + k * 2.6))
+        this.game.scene.add(new THREE.Mesh(mergeGeometries(marks), mark))
         this.runway = { x0: - 110, x1: 110, z, y }
         // the start hangar's apron (in starthangar.glb) meets the strip's west end, so the jet rolls straight out; the
         // truck's driveway from the roll-up door is the first path in planRoads()
@@ -536,7 +540,7 @@ export class Stage
         const sign = (x, z, ids) =>
         {
             const boards = ids.filter(id => at[id] && name(id)).map(id => ({ text: name(id), yaw: Math.atan2(- (at[id][1] - z), at[id][0] - x) }))
-            if(boards.length) makeSignpost(x, z, boards)
+            if(boards.length) this.signposts.push(makeSignpost(x, z, boards))
         }
         const D = HIDDEN_SPOTS.doors, beside = (sp, out, side) => { const [ fx, fz ] = front(sp, out); return [ fx - Math.cos(sp[2]) * side, fz + Math.sin(sp[2]) * side ] }
         const id = i => (secs[i] || {}).id
@@ -664,15 +668,36 @@ export class Stage
             const obj = this.place('coin', x, z, { size: 1.3, by: 'height', collide: false, y: height(x, z) + 0.9 })
             if(obj) this.coins.push({ obj, x, z, y: obj.position.y, taken: false })
         })
+        // drawn as one instanced mesh: each coin's object stays as the handle that is moved, spun and hidden
+        let part = null
+        if(this.coins.length) this.coins[0].obj.traverse(o => { if(o.isMesh && !part) part = o })
+        if(!part) return
+        const first = this.coins[0].obj; first.updateMatrixWorld(true)
+        this.coinLocal = new THREE.Matrix4().copy(first.matrixWorld).invert().multiply(part.matrixWorld)
+        const mesh = this.coinMesh = new THREE.InstancedMesh(part.geometry, part.material, this.coins.length)
+        mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage)
+        mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.name = 'coins'
+        for(const c of this.coins) c.obj.removeFromParent()
+        this.game.scene.add(mesh)
+        this.syncCoins()
+    }
+
+    syncCoins()
+    {
+        const mesh = this.coinMesh; if(!mesh) return
+        const m = new THREE.Matrix4(), zero = new THREE.Matrix4().makeScale(0, 0, 0)
+        this.coins.forEach((c, i) => { if(!c.obj.visible) { mesh.setMatrixAt(i, zero); return } c.obj.updateMatrix(); mesh.setMatrixAt(i, m.multiplyMatrices(c.obj.matrix, this.coinLocal)) })
+        mesh.instanceMatrix.needsUpdate = true
     }
 
     update()
     {
         const t = this.game.ticker.elapsed, dt = this.game.ticker.delta, f = this.game.view.focusPoint.smoothedPosition
         const sf = (this.game.room && this.game.room.sunAt) || f          // in the room the shadows follow the room
-        this.sun.position.copy(sf).add(this.sunOffset); this.sun.target.position.copy(sf)
+        if(!this.game.shadows) { this.sun.position.copy(sf).add(this.sunOffset); this.sun.target.position.copy(sf) }   // Shadows.js aims the sun once it runs
         this.water.position.x = f.x; this.water.position.z = f.z
         for(const c of this.coins) if(!c.taken) { c.obj.rotation.y = t * 2.2; c.obj.position.y = c.y + Math.sin(t * 2 + c.x) * 0.15 }
+        this.syncCoins()
         for(const a of this.animated) { a.obj.position.x += a.drift * dt; if(a.obj.position.x > 220) a.obj.position.x = - 220 }
 
         // fade houses standing between the camera and the player (the chase camera sits behind you, so anything can come between)

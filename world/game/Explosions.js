@@ -184,7 +184,7 @@ export class Explosions
                 const px = x + off.x, pz = z + off.z
                 const y = g.stage.height(px, pz) + 0.5 + layer * 1.0 + 0.02
                 const crate = { id: id++, exploded: false, home: new THREE.Vector3(px, y, pz) }
-                const visual = new THREE.Group(); visual.add(make())
+                const visual = crate.visual = new THREE.Group(); visual.add(make())
                 crate.object = g.objects.add({ model: visual }, {
                     type: 'dynamic',
                     position: crate.home.clone(),

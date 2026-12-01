@@ -49,7 +49,10 @@ export class Tracks
         if(!r) return
         // ours: drawn again only when the square moved or a track changed (on foot and parked, nothing does)
         const changed = this.tracks.some(t => t.changed), last = this.last || (this.last = new THREE.Vector3(Infinity, 0, 0))
-        if(!changed && last.x === this.focusPoint.x && last.y === this.focusHeight && last.z === this.focusPoint.y) return
+        // (the smoothed focus creeps a little every frame: under half a texel it keeps the last drawing, which the
+        // uniform still matches)
+        const still = this.texel || (this.texel = this.size / this.resolution / 2)
+        if(!changed && Math.abs(last.x - this.focusPoint.x) < still && Math.abs(last.y - this.focusHeight) < still && Math.abs(last.z - this.focusPoint.y) < still) return
         last.set(this.focusPoint.x, this.focusHeight, this.focusPoint.y)
         for(const t of this.tracks) t.changed = false
         this.camera.position.set(this.focusPoint.x, this.focusHeight + 20, this.focusPoint.y)

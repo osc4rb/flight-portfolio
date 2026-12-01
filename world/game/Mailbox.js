@@ -36,7 +36,7 @@ export class Mailbox
         const roof = mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.7, 16, 1, false, 0, Math.PI), blue, 0, 1.44, 0)
         roof.rotation.set(Math.PI / 2, 0, Math.PI / 2)
         mesh(new THREE.BoxGeometry(0.4, 0.34, 0.02), m('#1d3f63'), 0, 1.3, 0.355)                      // the door
-        this.flag = new THREE.Group(); this.flag.position.set(0.25, 1.3, - 0.18); group.add(this.flag)
+        this.flag = new THREE.Group(); this.flag.name = 'flag'; this.flag.position.set(0.25, 1.3, - 0.18); group.add(this.flag)
         const f1 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.05), m('#c8443b')); f1.position.y = 0.2; f1.castShadow = true
         const f2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.16), m('#c8443b')); f2.position.set(0, 0.36, 0.08); f2.castShadow = true
         this.flag.add(f1, f2)

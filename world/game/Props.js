@@ -75,7 +75,7 @@ export class PropSet
             mesh.frustumCulled = false
             mesh.castShadow = mesh.receiveShadow = !p.glow
             if(p.glow) mesh.userData.keepMaterial = true
-            mesh.instanceMatrix.setUsage(fixed ? THREE.StaticDrawUsage : THREE.DynamicDrawUsage)
+            mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage)
             g.scene.add(mesh)
             if(g.look && !p.glow) g.look.convert(mesh)            // built after the world was converted
             return mesh
@@ -160,7 +160,7 @@ export class TreeStand
             })
             for(const mesh of [ bodies, leaves ])
             {
-                mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false
+                mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage); mesh.frustumCulled = false     // static: three's WebGPU backend resends a DynamicDrawUsage buffer on every draw; ours are flagged when they move
                 mesh.castShadow = true; mesh.receiveShadow = true
                 g.scene.add(mesh)
             }

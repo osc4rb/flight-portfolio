@@ -95,13 +95,13 @@ export class Lanterns
         this.frames = new THREE.InstancedMesh(frame.geometry, frame.material, n)
         this.frames.castShadow = true; this.frames.receiveShadow = true
         this.frames.frustumCulled = false
-        this.frames.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        this.frames.instanceMatrix.setUsage(THREE.StaticDrawUsage)
 
         // the glass: warm by day, a bright lamp at night
         this.glass = new THREE.InstancedMesh(light.geometry, glassMaterial(this.game), n)
         this.glass.userData.keepMaterial = true
         this.glass.frustumCulled = false
-        this.glass.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        this.glass.instanceMatrix.setUsage(THREE.StaticDrawUsage)
         this.frame = frame; this.light = light
 
         this.game.scene.add(this.frames, this.glass)

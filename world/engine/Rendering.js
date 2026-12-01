@@ -80,7 +80,7 @@ export class Rendering
         this.scenePassColor = scenePassColor // [world patch] Perf.js drops the blur on slow GPUs
 
         this.bloomPass = bloom(scenePassColor)
-        this.bloomPass._nMips = this.game.quality.level === 0 ? 5 : 2
+        this.bloomPass._nMips = 2           // [world patch] his low-quality count at every quality: each mip is two more full-screen passes (5 mips cost ~10 ms of CPU a frame here) and the halo looks the same
         this.bloomPass.threshold.value = 1
         this.bloomPass.strength.value = 0.25
         this.bloomPass.smoothWidth.value = 1

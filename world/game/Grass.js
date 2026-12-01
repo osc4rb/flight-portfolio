@@ -24,6 +24,7 @@ export class Grass
         this.focus = uniform(new THREE.Vector3())
         this.pusher = uniform(new THREE.Vector3(0, - 99, 0))
         this.pushRadius = uniform(1.4)
+        this.shown = uniform(1)                    // 0 while the blades are hidden (high flight)
 
         this.setMap()
         this.setMesh()
@@ -105,7 +106,7 @@ export class Grass
         const edge = smoothstep(Sf.mul(0.5), Sf.mul(0.5).sub(8), length(rel))
         const grow = map.g.mul(edge).mul(aRand.y)
         const run = this.game.tracks ? this.game.tracks.sample(vec2(wx, wz)) : float(0)       // tyre tracks (Tracks.js)
-        const height = grow.mul(0.56).mul(float(1).sub(run.mul(0.85))), width = grow.mul(0.06).add(0.01)
+        const height = grow.mul(0.56).mul(float(1).sub(run.mul(0.85))), width = grow.mul(0.09).add(0.01)      // about his 0.1 m
 
         // wind: two travelling waves
         const wind = sin(time.mul(1.6).add(wx.mul(0.13)).add(wz.mul(0.09))).mul(0.22).add(sin(time.mul(3.3).add(wx.mul(0.5)).add(wz.mul(0.37))).mul(0.07))
@@ -128,6 +129,8 @@ export class Grass
         // every blade is lit like the ground under it (normal straight up), whichever side the camera sees
         mat.normalNode = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz
 
+        // where the blades stand, 1 to 0 at the square's edge: Look darkens the ground under them only there
+        this.cover = (p) => smoothstep(Sf.mul(0.5), Sf.mul(0.5).sub(8), length(p.sub(this.focus.xz))).mul(this.shown)
         // Look rebuilds the material from these: tip (0 root, 1 tip), per-blade shade, flower tips
         this.positionNode = mat.positionNode; this.tip = tip; this.shade = aRand.z.mul(0.22).add(0.9); this.flower = flower
         this.mesh = new THREE.Mesh(geo, mat)
@@ -142,6 +145,7 @@ export class Grass
         const g = this.game, f = g.view.focusPoint.smoothedPosition
         this.focus.value.copy(f)
         this.mesh.visible = g.mode !== 'fly' || g.jet.position.y - g.stage.height(g.jet.position.x, g.jet.position.z) < 40
+        this.shown.value = this.mesh.visible ? 1 : 0
         const p = g.modes ? g.modes.activePosition() : g.walker.position
         if(g.mode === 'drive') { this.pusher.value.set(p.x, p.y - 0.8, p.z); this.pushRadius.value = 2.4 }
         else if(g.mode === 'foot') { this.pusher.value.set(p.x, p.y - 0.8, p.z); this.pushRadius.value = 1.3 }

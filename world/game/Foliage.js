@@ -138,7 +138,7 @@ export class GroundLeaves
         a[0] += 0.15; a[3] += 0.15; a[6] -= 0.15; a[9] -= 0.15
         geo.rotateX(- Math.PI * 0.5)
         const mesh = this.mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide }), N)
-        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage)
         mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; mesh.renderOrder = 2
 
         this.pos = new Float32Array(N * 3); this.vel = new Float32Array(N * 3); this.floor = new Float32Array(N)

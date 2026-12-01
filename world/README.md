@@ -30,7 +30,8 @@ Changed (each marked `[world patch]` in the code):
   The radius cap is his 30 m again (it was 42 m from 25 Nov to 28 Nov).
   The radius cap is 42 m, not his 30, because our jet and runway are about four times his car.
 - `Viewport.js`: the pixel-ratio cap is 1.5 (his 2) and is set once, so `game/Perf.js` can lower it.
-- `Rendering.js`: keeps `scenePassColor`, so Perf.js can drop the edge blur or the bloom on slow GPUs. The three
+- `Rendering.js`: keeps `scenePassColor`, so Perf.js can drop the edge blur or the bloom on slow GPUs. The bloom has 2
+  mips at every quality (his 5 on desktop): each mip is two more full-screen passes, ~10 ms of CPU a frame for 5 here. The three
   Inspector is imported only with `#inspector`. `drawing` is true while a frame renders: Game.js skips the water's
   screen copy outside a frame (the shader compile), which three reported as a bgra8/half-float format error.
 - `Physics/Physics.js`: fixed and sleeping bodies are skipped, and a body's damping is set only when it goes in or out
@@ -52,12 +53,28 @@ kept read-only in `../vendor/folio-2025/` for reference.
 
 ## Ours (`game/`)
 - `Perf.js`: times real frames from 0.5 s after the reveal (1.5 s windows) and keeps checking every 4 s; while the
-  median is over 20 ms it steps down: the sun's shadow map drawn every other frame, pixel ratio 1.5 → 1.25 → 1, no
-  edge blur and a 1024 shadow map, then no bloom.
+  median is over 20 ms it steps down: the moving things' shadow map drawn every other frame, pixel ratio 1.5 → 1.25 → 1,
+  no edge blur and a 1024 moving shadow map, then no bloom.
+- `Shadows.js`: the sun's drop shadows in two maps. Still casters (buildings minus their `LIVE_PARTS`, the hangar minus
+  its doors, the course minus its flags, the desk, signposts, trees, bushes, flowers, lamp posts) sit on layer 3 and are
+  drawn into the sun's own map (2560², ±50 m) only when the view has moved 10 m, the sun has turned 0.005 rad, or
+  `Shadows.dirty(frames, x, z)` is called inside its box (a Juice wobble while its sway is over 0.004 rad, the hangar's
+  fades), then every other frame; about once a second on foot. Everything else stays on
+  layer 0 and is drawn every frame into a second light's map (2048², ±40 m, intensity 0: only its shadow is read).
+  MeshDefaultMaterial multiplies both. Both boxes snap to their texels. The view camera shows layer 3 whenever it shows
+  layer 0, and Juice's raycaster tests every layer.
 - `Batch.js`: merges static meshes that share a material into one draw call (the course's rock and dark posts).
   `mergeStatic(root, live)` does it for a whole placed model: Game.js runs it on every building (Room doors and
   Stage houses), the truck's body and the jet's airframe before Modes.start, leaving the parts that move, glow or are
   looked up by name (`LIVE_PARTS` in Game.js; the truck's wheels). About 340 fewer objects and draw calls.
+  Parts whose material is a plain colour (Look tags it `userData.bake`) get that colour written into their vertices and
+  share one material per model (`Look.bakedMaterial`), so a building is one or two draws. Also merged this way: each truck
+  wheel, the desk (not its `Screen`), the mailbox (not its `flag`), the chest (not its `Lid`), the blimp and every
+  signpost. `instance(scene, meshes)` draws copies of one part that move on their own (the explosive crates) as one
+  InstancedMesh, copying each hidden copy's world matrix in before every frame (sent only when one moved).
+  Every instance matrix uses StaticDrawUsage and is flagged when it changes: three's WebGPU backend resends a
+  DynamicDrawUsage buffer on every draw (`Attributes.update`), which sent every tree's matrices (~0.5 MB) each frame. The coins are one InstancedMesh
+  (`Stage.syncCoins`) and the runway markings one mesh.
 - `Reveal.js`: the opening, ported from his `Reveal.js`, `World/Intro.js` and `World/Grid.js`. A blue ring closes as
   the loader fades and shrinks away. A 7 m disc (his is 3.5 m) holding the robot, the desk and the jet's cockpit then opens on a dark blue grid, with a "Click to start"
   label (words in `site.js` → `world.intro`). A click, a tap, Enter, Space, W or ↑ sweeps the glowing edge out to 45 m
@@ -134,7 +151,8 @@ kept read-only in `../vendor/folio-2025/` for reference.
   three's `mx_noise_float`. The jet and the robot set crates off by distance, and a jet crash is a fireball too. A
   crate comes back 30 s later once you are 25 m away.
 - `Tracks.js`: his `Tracks.js` and `Trails.js`. Every wheel leaves a track in a 40 m render target that follows you; the
-  grass shortens and the ground darkens there. Ours follows the player's height, since the island has hills.
+  grass shortens and the ground darkens there. Ours follows the player's height, since the island has hills. It is
+  drawn again only when a track changed or the focus moved half a texel (the smoothed focus creeps every frame).
 - `Jet.js`: the F-35/F-47 from `../planes.js` with arcade flight: takeoff, landing, crash, bail out, and a chase
   camera.
   - its FOV opens from 46° to 56° with speed and kicks to about 68° on the afterburner, then goes back to his 25°
@@ -279,7 +297,7 @@ kept read-only in `../vendor/folio-2025/` for reference.
   - wobblers: trees sway and drop leaves, houses squash when bumped by the truck or the walker
   - hover glow on people, the truck and the jet; a click walks you there and does the E action
 - `Look.js`: a port of his `Ligthing.js`, `Fog.js`, `Cycles/DayCycles.js` and the terrain colour node, with our
-  own four presets (day, dusk, night, dawn; an 8-minute day, `?time=0..1` pins it). It swaps every material in the
+  own presets (day, night, dawn; dusk is his DayCycles dusk; an 8-minute day, `?time=0..1` pins it). It swaps every material in the
   scene for MeshDefaultMaterial:
   - lit colour × light colour
   - core shadow plus drop shadows blended toward a tinted shadow colour
@@ -290,6 +308,8 @@ kept read-only in `../vendor/folio-2025/` for reference.
   `Stage.js` → `PALETTE`. Also in Look:
   - ground meshes (terrain, roads, plaza, runway) shade with an up normal, like his floor: drop shadows only, no
     core shadow
+  - as in his `Floor.js`, the terrain under the grass sits in the shadow colour (`shadowNode` = the grass amount, made
+    crisper with smoothstep 0.25–0.75 like his painted map's island edges); the blades carry the light
   - roads and the plaza are procedural stone slabs
   - every converted material has his white waterline where it crosses the sea (`hasWater`, not on the ground)
   - tree crowns thin out around the player on screen, as in his foliage
@@ -321,8 +341,9 @@ kept read-only in `../vendor/folio-2025/` for reference.
 - `Grass.js`: about 42k blades (14k on low quality) wrapped around the camera focus in a TSL vertex shader. They
   sway in the wind and bend away from the walker or the truck. Terrain height and a grass mask (roads, plaza,
   runway, sand, water and house floors are bare) are baked at load into a 384² half-float texture, in about 90 ms.
-  The idea follows folio-2025's grass; the code is ours. Like his, a blade takes the ground's colour, with its root
-  in the shadow colour.
+  The idea follows folio-2025's grass; the code is ours. A blade is the grass colour wherever it grows (on an island's
+  soft edge the ground is half sand, and blades that took it read as orange grass), and as in his, the blade's shade
+  runs from the shadow colour at the root to lit at the tip.
 - People (`Stations.js`) turn to face you inside 9 m, hop, and type their lines from `site.js` (`home.sections[i].say`)
   in a speech bubble. The first read throws confetti. Coins pop up, spin and shrink, with sparkles.
 
