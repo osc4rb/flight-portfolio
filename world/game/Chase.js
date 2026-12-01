@@ -170,7 +170,11 @@ export class Chase
         // the free length: straight in when something is in the way, slowly back out once it is clear
         const free = hitT < len ? Math.max(1.4, hitT - 0.35) : len
         const dt = Math.min(0.1, g.ticker.delta || 0.016)
-        this.cl = this.cl === undefined || free < this.cl ? free : this.cl + (free - this.cl) * Math.min(1, dt * 2.5)
+        // in: over a few frames (a door frame used to pull it in 7 m at once); out: slowly. Never longer than the ray's own length
+        if(this.cl === undefined) this.cl = free
+        else if(free < this.cl) this.cl += (free - this.cl) * Math.min(1, dt * 14)
+        else this.cl += (free - this.cl) * Math.min(1, dt * 2.5)
+        if(hitT < len && this.cl - free < 0.02) this.cl = free
         const t = Math.min(len, this.cl)
         cam.copy(from).addScaledVector(dir, t)
         // squeezed against a wall outside: rise and look down over what you control, but only as far as you can still be
