@@ -10,7 +10,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'   // our GLBs are meshopt-compressed (tools/compress_models.mjs)
 import { Game } from '../engine/Game.js'
 import { PropSet, TreeStand, baseParts, makeBushes, makeFlowers, makeSignpost, toPalette, loadFont } from './Props.js'
-import { buildGround, curve } from './Ground.js'
+import { buildGroundAsync, curve } from './Ground.js'
 
 const KIT = {
     platformer: 'https://cdn.jsdelivr.net/gh/KenneyNL/Starter-Kit-3D-Platformer@3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0/models/',
@@ -48,6 +48,20 @@ const MODELS = {
     'place-cs37': 'models/place-cs37.glb',
 }
 
+// every model's bytes, requested as soon as the game starts (Game.init), before the renderer and Rapier are up; the
+// loader parses them in loadModels once it exists. name -> Promise<[ ArrayBuffer, its folder's URL ]>
+export function prefetchModels()
+{
+    const out = {}
+    for(const [ name, path ] of Object.entries(MODELS))
+    {
+        const url = new URL(path, location.href).href
+        out[name] = fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status + ' ' + url))).then(b => [ b, url.slice(0, url.lastIndexOf('/') + 1) ])
+        out[name].catch(() => {})           // loadModels falls back to the loader
+    }
+    return out
+}
+
 // one GLTF loader for every model: ours are meshopt-compressed; the world art in world/bruno/ is Draco with KTX2 textures
 let sharedLoader = null
 export function gltfLoader(renderer)
@@ -56,7 +70,9 @@ export function gltfLoader(renderer)
     const draco = new DRACOLoader().setDecoderPath('engine/decoders/draco/')
     const ktx2 = new KTX2Loader().setTranscoderPath('engine/decoders/basis/')
     if(renderer) ktx2.detectSupport(renderer)
-    sharedLoader = new GLTFLoader().setDRACOLoader(draco).setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder)
+    draco.preload()                                    // fetch and compile both decoders' WASM now, not at the first model
+    if(renderer) ktx2.init().catch(() => {})
+    sharedLoader =new GLTFLoader().setDRACOLoader(draco).setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder)
     return sharedLoader
 }
 
@@ -75,11 +91,14 @@ export const START_TRUCK = { x: HANGAR.x - 2, z: HANGAR.z + 8 }   // the truck, 
 export const R_LAND = 150                 // the island's smallest radius (m): every hidden place and the town are inside it
 // the coast: headlands and bays instead of a circle. The shore's radius turns with the bearing, 150 to 178 m, then the
 // beach runs 28 m into the sea (terrain half-width 210)
+let coastX = NaN, coastZ = NaN, coastLast = 0      // the last answer: Ground.js asks for the same point twice in a row (height, then grass)
 export function coastR(x, z)
 {
+    if(x === coastX && z === coastZ) return coastLast
     const a = Math.atan2(z, x)
     const n = (Math.sin(2 * a + 0.7) * 0.45 + Math.sin(3 * a + 2.1) * 0.3 + Math.sin(5 * a + 4.0) * 0.2 + Math.sin(9 * a + 1.1) * 0.1) / 1.05
-    return R_LAND + 14 + 14 * Math.max(-1, Math.min(1, n))
+    coastX = x; coastZ = z; coastLast = R_LAND + 14 + 14 * Math.max(-1, Math.min(1, n))
+    return coastLast
 }
 const TE = 210, SEG = 140                 // terrain half-extent and grid
 
@@ -128,7 +147,12 @@ export function grassMask(x, z)
 {
     AREA_LIST = AREA_LIST || AREAS()
     let k = smooth(0.36, 0.52, vnoise(x * 0.035 + 11, z * 0.035 - 4) * 0.75 + vnoise(x * 0.12 + 2, z * 0.12 + 9) * 0.25)
-    for(const c of AREA_LIST) { const d = Math.hypot(x - c.x, z - c.z); if(d < c.r + 8) k *= smooth(c.r * 0.7, c.r + 8, d) }
+    for(const c of AREA_LIST)          // the box test first: Ground.js asks this a million times at load
+    {
+        const dx = x - c.x, dz = z - c.z, R = c.r + 8
+        if(dx >= R || dx <= - R || dz >= R || dz <= - R) continue
+        const d = Math.hypot(dx, dz); if(d < R) k *= smooth(c.r * 0.7, R, d)
+    }
     return k
 }
 
@@ -159,10 +183,30 @@ export function height(x, z)
     const west = smooth(- 96, - 104, x) * (1 - smooth(140, 150, - x)) * (1 - smooth(18, 26, Math.abs(z + 109)))
     flat = Math.max(flat, west)
     h = h * (1 - flat) + 0.6 * flat
-    const rc = coastR(x, z), coast = smooth(rc, rc + 28, r) * (1 - rwX * (1 - smooth(10, 16, Math.abs(dz)))) * (1 - west)   // beach down into the sea; not under the runway's ends
-    h = h * (1 - coast) - 4 * coast
-    for(const f of PADS) { const k = 1 - smooth(0.6, 1.25, f.round ? Math.hypot(x - f.x, z - f.z) / f.w : Math.max(Math.abs(x - f.x) / f.w, Math.abs(z - f.z) / f.d)); if(k > 0) h += (f.y - h) * k }
+    if(r > R_LAND)                     // coastR is never under R_LAND, so inside it the beach term is 0
+    {
+        const rc = coastR(x, z), coast = smooth(rc, rc + 28, r) * (1 - rwX * (1 - smooth(10, 16, Math.abs(dz)))) * (1 - west)   // beach down into the sea; not under the runway's ends
+        h = h * (1 - coast) - 4 * coast
+    }
+    for(const f of PADS) { const ex = Math.max(f.w, f.d) * 1.3; if(x - f.x >= ex || f.x - x >= ex || z - f.z >= ex || f.z - z >= ex) continue; const k = 1 - smooth(0.6, 1.25, f.round ? Math.hypot(x - f.x, z - f.z) / f.w : Math.max(Math.abs(x - f.x) / f.w, Math.abs(z - f.z) / f.d)); if(k > 0) h += (f.y - h) * k }
     return h
+}
+
+// height, coastR and grassMask with everything they read, as source text: Ground.js runs them in workers to make the
+// ground map off the main thread. If they come to read anything not listed here, the worker fails and Ground.js makes
+// the map on the main thread instead
+export function terrainSource()
+{
+    AREA_LIST = AREA_LIST || AREAS()
+    const json = JSON.stringify
+    return `const R_LAND = ${R_LAND}, FLAT = ${json(FLAT)}, PADS = ${json(PADS)}, smooth = ${smooth}
+        let AREA_LIST = ${json(AREA_LIST)}, coastX = NaN, coastZ = NaN, coastLast = 0
+        ${hash}
+        ${vnoise}
+        ${rise}
+        ${coastR}
+        ${height}
+        ${grassMask}`
 }
 
 export class Stage
@@ -191,19 +235,32 @@ export class Stage
 
     async build(progress)
     {
+        const mark = (name) => performance.mark('w:stage.' + name)
+        // the ring now draws every frame, and a slice per frame would stretch what is left of the ground over many of
+        // them: once the ring's first frame is up, the rest is made in one go
+        if(this.groundPace) requestAnimationFrame(() => { this.groundPace.budget = Infinity })
+        const font = loadFont()                                 // the signs' type, while the models load
+        const models = this.loadModels(progress)                 // the models download (and Draco/KTX2 decode in workers) while the ground is made
         this.setLights()
         this.setTerrain()
+        mark('terrain')
         this.setWater()
         this.setRoads()
         this.setRunway()
-        const font = loadFont()                                  // the signs' type, while the models load
-        await this.loadModels(progress)
+        await models
+        mark('models')
         await font
+        mark('font')
         this.setTown()
+        mark('town')
         this.setTrees()
+        mark('trees')
         this.setProps()
         this.setCoins()
         this.setSigns()
+        mark('rest')
+        await this.groundReady
+        mark('ground')
         this.game.ticker.events.on('tick', () => this.update(), 8)
     }
 
@@ -225,11 +282,20 @@ export class Stage
     }
 
     // ---------------------------------------------------------------- terrain: one mesh + one Rapier heightfield on the same grid
+    // the ground's data map, made in slices: Game.init starts it while the GPU and Rapier start up (the main thread is
+    // idle then), and build() waits for it before it returns (Grass and Look read it after)
+    startGround()
+    {
+        if(!this.roads) this.planRoads()
+        this.groundPace = { budget: 24 }
+        this.groundReady = buildGroundAsync({ roads: this.roads, discs: this.discs, height, coastR, TE, grassMask, terrain: terrainSource() }, this.groundPace).then(g => { this.ground = g })
+        return this.groundReady
+    }
+
     setTerrain()
     {
         // the data map (Ground.js): paths, grass and water depth, read by Look.js; the mesh carries no vertex colours
-        if(!this.roads) this.planRoads()
-        this.ground = buildGround({ roads: this.roads, discs: this.discs, height, coastR, TE, grassMask })
+        if(!this.groundReady) this.startGround()
         const geo = new THREE.PlaneGeometry(TE * 2, TE * 2, SEG, SEG); geo.rotateX(- Math.PI / 2)
         const pos = geo.attributes.position
         for(let i = 0; i < pos.count; i++) pos.setY(i, height(pos.getX(i), pos.getZ(i)))
@@ -350,9 +416,11 @@ export class Stage
     // ---------------------------------------------------------------- Kenney models
     async loadModels(progress)
     {
-        const loader = gltfLoader(this.game.rendering.renderer), names = Object.keys(MODELS)
+        const loader = gltfLoader(this.game.rendering.renderer), names = Object.keys(MODELS), fetched = this.game.modelFetch || {}
         let done = 0
-        await Promise.all(names.map(name => loader.loadAsync(MODELS[name]).then(g => { this.models[name] = g }).catch(e => { console.warn('model failed', name, e) }).finally(() => progress(++done / names.length))))
+        // the bytes were requested when the game started (prefetchModels); parse them here, or load them if that failed
+        const get = (name) => fetched[name] ? fetched[name].then(([ buffer, base ]) => loader.parseAsync(buffer, base)) : loader.loadAsync(MODELS[name])
+        await Promise.all(names.map(name => get(name).catch(() => loader.loadAsync(MODELS[name])).then(g => { this.models[name] = g }).catch(e => { console.warn('model failed', name, e) }).finally(() => progress(++done / names.length))))
         // our Blender buildings in his palette's colours (Props.toPalette); every copy shares these materials
         for(const name of [ 'cabin', 'fountain', 'starthangar', 'doorway', ...names.filter(n => /^place-/.test(n)) ]) if(this.models[name]) toPalette(this.models[name].scene)
     }

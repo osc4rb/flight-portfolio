@@ -16,7 +16,7 @@ import { Objects } from './Objects.js'
 import { Physics } from './Physics/Physics.js'
 import { PhysicsVehicle } from './Physics/PhysicsVehicle.js'
 import { Player } from './Player.js'
-import { Stage } from '../game/Stage.js'
+import { Stage, prefetchModels } from '../game/Stage.js'
 import { CarVisual } from '../game/CarVisual.js'
 import { Tracks } from '../game/Tracks.js'
 import { Explosions } from '../game/Explosions.js'
@@ -56,6 +56,7 @@ import { TabTitle } from '../game/TabTitle.js'
 import { Lanterns } from '../game/Lanterns.js'
 
 const noop = () => {}
+const mark = (name) => performance.mark('w:' + name)   // load timeline: performance.getEntriesByType('mark')
 const sound = { play: noop, playRandomNext: noop, stop: noop, volume: 0 }
 
 export class Game
@@ -101,19 +102,26 @@ export class Game
             hide: noop
         }
 
+        mark('init')
         progress(0.05, 'engine')
+        // the downloads start now, before the renderer and Rapier are up: every model's bytes (Stage.loadModels parses
+        // them) and the ground photographs (Look needs them only after the island is built; Detail reads their average
+        // in a worker, since a canvas read-back here would wait on the GPU starting up)
+        this.modelFetch = prefetchModels()
+        const detail = loadDetail().catch(() => null)
         this.ticker = new Ticker()
         this.time = new Time()
         this.viewport = new Viewport(this.domElement)
         this.inputs = new Inputs([], [ 'wandering' ])
         this.rendering = new Rendering()
-        await this.rendering.setRenderer()
-
-        progress(0.15, 'physics')
-        await RAPIER.init()
-        this.RAPIER = RAPIER
-
+        const gpu = this.rendering.setRenderer().then(() => mark('renderer')), physics = RAPIER.init()   // the GPU and Rapier's WASM side by side
         this.stage = new Stage()                   // respawns first: the view and player read them
+        this.stage.startGround()                   // the ground map, made in workers while the GPU starts (Stage.startGround)
+        await Promise.all([ gpu, physics ])
+        this.RAPIER = RAPIER
+        progress(0.15, 'physics')
+
+        mark('rapier')
         this.respawns = this.stage.respawns
         this.view = new View()
         if(!this.debug.active) this.scene.remove(this.view.cameraHelper)   // his debug-only helper: NaN while the viewport has no size
@@ -124,8 +132,10 @@ export class Game
         this.objects = new Objects()
         this.physics = new Physics()
 
-        this.detail = await loadDetail().catch(() => null)          // the ground photographs (Detail.js)
+        mark('engine')
         await this.stage.build((k) => progress(0.2 + k * 0.7, 'world'))
+        mark('stage')
+        this.detail = await detail                 // the ground photographs (Detail.js), requested at the start
         this.sound = new Sound()
         this.juice = new Juice()
         this.tracks = new Tracks()                 // tyre tracks (his Tracks.js): the grass and the ground read them
@@ -151,8 +161,10 @@ export class Game
         this.explosions = new Explosions()         // explosive crates and fireballs (his Explosions, Fireballs, ExplosiveCrates)
         this.treasure = new Treasure()             // the pirate chest in the bushes: rustle, open, the doubloon
         this.sky = new Sky()                       // the blimp with the links, and the secret ring
+        mark('systems1')
         this.look = new Look()                     // folio-2025's lighting, fog and materials, our colours
         this.look.convert()
+        mark('look')
         this.waterSurface = new WaterSurface()     // his WaterSurface: see-through shallows, ripples, the surface
         this.grass.mesh.material = this.look.grassMaterial(this.grass)
         this.stations = new Stations()
@@ -175,12 +187,14 @@ export class Game
         this.room.arrive()                         // back from a door's page: start at that door
         this.reveal.mask()                         // the few materials that are not MeshDefaultMaterial
         // compile every shader now, behind the loader, so nothing hitches the first time it comes into view
+        mark('systems2')
         progress(0.95, 'shaders')
         const t = performance.now()
         const every = this.view.camera.clone(); every.layers.enableAll()           // the camera only sees the ring while loading
         // the compile takes seconds on a slow GPU; the opening needs only the office, so wait two seconds at most and let the rest finish behind it
         try { await Promise.race([ this.rendering.renderer.compileAsync(this.scene, every), new Promise(r => setTimeout(r, 2000)) ]) } catch(e) { console.warn('compile', e) }
         this.compileMs = Math.round(performance.now() - t)
+        mark('compile')
         progress(1, 'ready')
         this.reveal.start(this.walker.position.clone().add({ x: - 2, y: 0, z: - 1.8 }))  // the disc: you, the desk and the jet's cockpit
     }
