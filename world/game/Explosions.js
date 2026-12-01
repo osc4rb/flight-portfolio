@@ -4,13 +4,14 @@
      bullet time when the truck takes a big hit, and (ours) trees bending away and screen shake by distance.
    - fireball(): his noisy sphere that grows, burns from yellow to red and eats itself away. His noise texture is
      replaced by three's 3D noise (mx_noise_float), so no image is needed.
-   - crates: our Blender crate (crate.glb) as light sleeping Rapier boxes. Anything that hits one, the truck, the
+   - crates: his explosive crate (explosiveCrates.glb) as light sleeping Rapier boxes. Anything that hits one, the truck, the
      jet or the robot, sets it off: a click, then 0.4 s later the boom. A crate comes back 30 s later, once you
      are away. Ours also lets the jet's crash and the robot set them off (the jet is not a Rapier body). */
 import * as THREE from 'three/webgpu'
 import gsap from 'gsap'
 import { Fn, mix, positionGeometry, positionWorld, vec3, vec4, color, uniform, step, mx_noise_float } from 'three/tsl'
 import { Game } from '../engine/Game.js'
+import { baseParts } from './Props.js'
 
 const remapClamp = (v, a, b, c, d) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return c + (d - c) * t }
 
@@ -150,9 +151,26 @@ export class Explosions
     // ---------------------------------------------------------------- his ExplosiveCrates, on our model
     setCrates()
     {
-        const g = this.game, src = g.stage.models.crate
-        const model = src ? src.scene : new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: '#c8412d' }))
-        model.traverse(c => { if(c.isMesh) { c.castShadow = true; c.receiveShadow = true } })
+        const g = this.game, src = g.stage.models.explosiveCrates
+        // his crate (explosiveCrates.glb, palette material): drawn at 1 m, centred on its body
+        let make = () => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: '#c8412d' }))
+        if(src)
+        {
+            const { parts, box } = baseParts(src), k = 1 / Math.max(...box.getSize(new THREE.Vector3()).toArray()), centre = box.getCenter(new THREE.Vector3())
+            const fit = new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(- centre.x, - centre.y, - centre.z))
+            make = () =>
+            {
+                const group = new THREE.Group()
+                for(const p of parts)
+                {
+                    const mesh = new THREE.Mesh(p.geometry, p.material)
+                    mesh.matrixAutoUpdate = false; mesh.matrix.copy(fit).multiply(p.matrix)
+                    mesh.castShadow = true; mesh.receiveShadow = true
+                    group.add(mesh)
+                }
+                return group
+            }
+        }
         let id = 0
         for(const [ x, z, layout ] of SPOTS)
         {
@@ -164,7 +182,7 @@ export class Explosions
                 const px = x + off.x, pz = z + off.z
                 const y = g.stage.height(px, pz) + 0.5 + layer * 1.0 + 0.02
                 const crate = { id: id++, exploded: false, home: new THREE.Vector3(px, y, pz) }
-                const visual = new THREE.Group(); visual.add(model.clone(true))
+                const visual = new THREE.Group(); visual.add(make())
                 crate.object = g.objects.add({ model: visual }, {
                     type: 'dynamic',
                     position: crate.home.clone(),

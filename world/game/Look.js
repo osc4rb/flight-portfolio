@@ -87,14 +87,38 @@ export class Look
         F.strength = rangeFogFactor(F.near, F.far)
     }
 
-    // ---------------------------------------------------------------- Terrain.js colour node (light bounce reads it)
+    // ---------------------------------------------------------------- Terrain.js + Floor.js: the data map's colour
+    // R slab path, G grass, B water depth (Ground.js). Colour: his sand, teal and deep-blue gradient by depth (stops 0.1, 0.3,
+    // 0.9) mixed with the grass colour, then his slab colours over the path. terrainNode (R: height, G: grass blades) stays
+    // the grass map's, which Water.js and the blades read.
     setTerrain()
     {
-        const T = this.terrain = {}, map = this.game.grass.map, TE = 210
+        const T = this.terrain = {}, map = this.game.grass.map, st = this.game.stage, TE = 210
         T.grassColorUniform = uniform(color(PALETTE.grass))
         T.sandColorUniform = uniform(color(PALETTE.sand))
+        const teal = uniform(color(PALETTE.teal)), deep = uniform(color(PALETTE.deep)), slabHigh = uniform(color(PALETTE.slabHigh)), slabLow = uniform(color(PALETTE.slabLow))
         T.terrainNode = Fn(([ position ]) => texture(map, position.div(TE * 2).add(0.5)))
-        T.colorNode = Fn(([ data ]) => mix(T.sandColorUniform, T.grassColorUniform, smoothstep(0, 0.3, data.g)))
+        T.dataNode = Fn(([ position ]) => texture(st.ground.texture, position.div(TE * 2).add(0.5)))
+        T.baseColor = (g, b) =>
+        {
+            const water = mix(T.sandColorUniform, teal, b.sub(0.1).div(0.2).clamp(0, 1))
+            return mix(mix(water, deep, b.sub(0.3).div(0.6).clamp(0, 1)), T.grassColorUniform, g)
+        }
+        // what the light bounces off (MeshDefaultMaterial): no slab texture, the slabs' middle colour
+        T.colorNode = Fn(([ data ]) =>
+        {
+            const d = T.dataNode(positionWorld.xz)
+            return mix(T.baseColor(d.g, d.b), mix(slabLow, slabHigh, 0.5), smoothstep(0.3, 0.6, d.r))
+        })
+        // the terrain mesh itself: tyre tracks bare the sand under the grass, the slab texture shows through the path
+        T.meshColor = () =>
+        {
+            const p = positionWorld.xz, d = T.dataNode(p)
+            const g = this.game.tracks ? d.g.mul(float(1).sub(this.game.tracks.sample(p))) : d.g
+            const noise = texture(st.ground.noise, p.mul(0.03)).r, slabs = texture(st.ground.slabs, p.mul(0.175)).r
+            const slab = smoothstep(0.3, 0.6, d.r.add(noise.sub(0.5).mul(0.7)))
+            return mix(T.baseColor(g, d.b), mix(slabLow, slabHigh, slabs), slab)
+        }
     }
 
     // ---------------------------------------------------------------- swap every material for MeshDefaultMaterial
@@ -124,7 +148,7 @@ export class Look
         if(m.vertexColors) base = base.mul(vertexColor().rgb)
         if(inst) base = base.mul(instancedBufferAttribute(mesh.instanceColor).rgb)
         if(mesh.userData.slabs) base = this.slabs(base)
-        if(mesh.userData.terrain && this.game.detail) base = this.ground(base)
+        if(mesh.userData.terrain) base = this.terrain.meshColor()
         if(mesh.userData.detail && this.game.detail)       // walls: the rock photograph's grain, flat on the wall, at half strength
         {
             const D = this.game.detail.rock, lum = t => t.rgb.dot(vec3(0.2126, 0.7152, 0.0722)), q = vec2(positionWorld.x.add(positionWorld.z), positionWorld.y)
@@ -135,7 +159,7 @@ export class Look
             const D = this.game.detail.asphalt, lum = t => t.rgb.dot(vec3(0.2126, 0.7152, 0.0722)), p = positionWorld.xz
             base = base.mul(mix(float(1), lum(texture(D.texture, p.mul(0.25))).add(lum(texture(D.texture, p.mul(0.06).add(0.37)))).mul(0.5).div(D.mean).clamp(0.4, 2.2), 0.9))
         }
-        if(mesh.userData.ground && this.game.tracks) base = base.mul(float(1).sub(this.game.tracks.sample(positionWorld.xz).mul(0.3)))     // tyre tracks
+        if(mesh.userData.ground && !mesh.userData.terrain && this.game.tracks) base = base.mul(float(1).sub(this.game.tracks.sample(positionWorld.xz).mul(0.3)))     // tyre tracks
         const out = new MeshDefaultMaterial({
             colorNode: base,
             // houses that hide you dissolve in a screen-door pattern (crisp, keeps colours); others blend as before
@@ -210,11 +234,6 @@ export class Look
     {
         const T = this.terrain, D = this.game.detail
         let ground = T.colorNode(T.terrainNode(positionWorld.xz))
-        if(D)    // the blades carry the same grass photograph as the ground under them
-        {
-            const lum = t => t.rgb.dot(vec3(0.2126, 0.7152, 0.0722)), p = positionWorld.xz
-            ground = ground.mul(mix(float(1), lum(texture(D.grass.texture, p.mul(0.16))).add(lum(texture(D.grass.texture, p.mul(0.037).add(0.37)))).mul(0.5).div(D.grass.mean).clamp(0.4, 2.2), 0.9))
-        }
         const colorNode = mix(ground.mul(grass.shade), color('#fff1b8'), grass.flower)
         const positionNode = grass.positionNode
         const out = new MeshDefaultMaterial({ colorNode, normalNode: vec3(0, 1, 0), side: THREE.DoubleSide, flipBackNormals: false, hasCoreShadows: true, hasLightBounce: false, shadowNode: grass.tip.oneMinus().pow(1.6).mul(0.85) })

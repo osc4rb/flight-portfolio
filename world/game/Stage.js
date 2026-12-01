@@ -3,9 +3,12 @@
    Models: Kenney starter kits (CC0), loaded from GitHub through jsDelivr at pinned commits. Everything else is code. */
 import * as THREE from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'   // our GLBs are meshopt-compressed (tools/compress_models.mjs)
 import { Game } from '../engine/Game.js'
-import { crownGeometry, bushGeometry } from './Foliage.js'
+import { PropSet, TreeStand, baseParts, makeBushes, makeFlowers } from './Props.js'
+import { buildGround, curve } from './Ground.js'
 
 const KIT = {
     racing: 'https://cdn.jsdelivr.net/gh/KenneyNL/Starter-Kit-Racing@2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/',
@@ -19,7 +22,6 @@ const MODELS = {
     truckGreen: KIT.racing + 'vehicle-truck-green.glb',
     character: KIT.platformer + 'character.glb',
     coin: KIT.platformer + 'coin.glb',
-    brick: KIT.platformer + 'brick.glb',
     flag: KIT.platformer + 'flag.glb',
     cloud: KIT.platformer + 'cloud.glb',
     houseA: KIT.kaykit + 'building_A_withoutBase.gltf',
@@ -30,15 +32,20 @@ const MODELS = {
     houseF: KIT.kaykit + 'building_F_withoutBase.gltf',
     houseG: KIT.kaykit + 'building_G_withoutBase.gltf',
     houseH: KIT.kaykit + 'building_H_withoutBase.gltf',
-    bench: KIT.kaykit + 'bench.gltf',
-    hydrant: KIT.kaykit + 'firehydrant.gltf',
-    bin: KIT.kaykit + 'trash_A.gltf',
-    dumpster: KIT.kaykit + 'dumpster.gltf',
-    watertower: KIT.kaykit + 'watertower.gltf',
     carA: KIT.kaykit + 'car_sedan.gltf',
     carB: KIT.kaykit + 'car_taxi.gltf',
     carC: KIT.kaykit + 'car_hatchback.gltf',
     carD: KIT.kaykit + 'car_stationwagon.gltf',
+    // folio-2025's models (Bruno Simon, MIT), Draco and KTX2: the trees and the things that stand in his world
+    birchTree: 'bruno/birchTrees/birchTreesVisual.glb',
+    oakTree: 'bruno/oakTrees/oakTreesVisual.glb',
+    cherryTree: 'bruno/cherryTrees/cherryTreesVisual.glb',
+    benches: 'bruno/benches/benches.glb',
+    fences: 'bruno/fences/fences.glb',
+    lanterns: 'bruno/lanterns/lanterns.glb',
+    poleLights: 'bruno/poleLights/poleLights.glb',
+    bricks: 'bruno/bricks/bricks.glb',
+    explosiveCrates: 'bruno/explosiveCrates/explosiveCrates.glb',
     // ours, built in Blender by tools/blender-scripts/bake_models.py (AO baked into vertex colours)
     fountain: 'models/fountain.glb',
     truck: 'models/truck.glb',
@@ -65,12 +72,27 @@ const MODELS = {
     'interior-matcher': 'models/interior-matcher.glb',
     'interior-cs37': 'models/interior-cs37.glb',
     'interior-hangar': 'models/interior-hangar.glb',
-    crate: 'models/crate.glb',
-    tents: KIT.racing + 'decoration-tents.glb',
 }
 
+// one GLTF loader for every model: ours are meshopt-compressed; the world art in world/bruno/ is Draco with KTX2 textures
+let sharedLoader = null
+export function gltfLoader(renderer)
+{
+    if(sharedLoader) return sharedLoader
+    const draco = new DRACOLoader().setDecoderPath('engine/decoders/draco/')
+    const ktx2 = new KTX2Loader().setTranscoderPath('engine/decoders/basis/')
+    if(renderer) ktx2.detectSupport(renderer)
+    sharedLoader = new GLTFLoader().setDRACOLoader(draco).setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder)
+    return sharedLoader
+}
+
+// leaf colours, shadow side then sun side (his Foliage colorA, colorB). His trees are autumn orange, yellow and pink; ours stand
+// on green grass, so birch and oak are summer greens and the cherry keeps his pink
+const TREE_COLORS = { birch: [ '#7fb336', '#e4ec62' ], oak: [ '#4a8f38', '#b4e060' ], cherry: [ '#ff6d6d', '#ff9990' ] }
+const BUSH_COLORS = [ '#4a8f36', '#b4d44a' ]
+
 // ground colours shared by the terrain, the grass blades and the light bounce (Look.js)
-export const PALETTE = { grass: '#74b84a', grass2: '#63a842', hill: '#97ab52', sand: '#e6c88a', wet: '#c9a466' }
+export const PALETTE = { grass: '#b8b62e', grass2: '#a9a828', hill: '#b8b62e', sand: '#ffa94e', wet: '#ffa94e', teal: '#5bc2b9', deep: '#13375f', slabHigh: '#ffcf8b', slabLow: '#a87762', asphalt: '#6a6b7c', marking: '#ffe9c4' }   // his terrain gradient and slab colours (Terrain.js, Floor.js)
 
 // the start hangar (Hangar.js, starthangar.glb) at the runway's west end: its floor centre; the jet waits at (-1, -3)
 // inside it facing the open front, so it rolls straight out onto the runway
@@ -210,21 +232,16 @@ export class Stage
     // ---------------------------------------------------------------- terrain: one mesh + one Rapier heightfield on the same grid
     setTerrain()
     {
+        // the data map (Ground.js): paths, grass and water depth, read by Look.js; the mesh carries no vertex colours
+        if(!this.roads) this.planRoads()
+        this.ground = buildGround({ roads: this.roads, discs: [ { x: 0, z: 0, r: 16 } ], height, coastR, TE })
         const geo = new THREE.PlaneGeometry(TE * 2, TE * 2, SEG, SEG); geo.rotateX(- Math.PI / 2)
-        const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), cc = new THREE.Color()
-        const teal = new THREE.Color('#4cc3b6'), deep = new THREE.Color('#1f5f9a'), sand = new THREE.Color(PALETTE.sand), grass = new THREE.Color(PALETTE.grass), grass2 = new THREE.Color(PALETTE.grass2), wet = new THREE.Color(PALETTE.wet), hill = new THREE.Color(PALETTE.hill)
-        for(let i = 0; i < pos.count; i++)
-        {
-            const x = pos.getX(i), z = pos.getZ(i), h = height(x, z)
-            if(h < - 0.4) cc.copy(wet).lerp(teal, smooth(0.1, 1.2, - 0.4 - h)).lerp(deep, smooth(1.2, 3.4, - 0.4 - h))     // seabed by depth
-            else if(h < 0.9 && Math.hypot(x, z) > coastR(x, z) - 6) cc.copy(sand)
-            else cc.copy(grass).lerp(grass2, vnoise(x * 0.05, z * 0.05)).lerp(hill, smooth(5, 12, h))
-            cc.multiplyScalar(0.94 + hash(Math.round(x * 3), Math.round(z * 3)) * 0.1)
-            pos.setY(i, h); col.set([ cc.r, cc.g, cc.b ], i * 3)
-        }
-        geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals()
-        const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }))
-        mesh.receiveShadow = true; mesh.userData.ground = true; mesh.userData.terrain = true          // shaded with an up normal, like folio-2025's floor; Look.js adds the photographs
+        const pos = geo.attributes.position
+        for(let i = 0; i < pos.count; i++) pos.setY(i, height(pos.getX(i), pos.getZ(i)))
+        geo.computeVertexNormals()
+        const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: '#ffffff' }))
+        mesh.receiveShadow = true; mesh.userData.ground = true; mesh.userData.terrain = true          // Look.js paints it from the data map
+
         this.game.scene.add(mesh)
 
         const N = SEG, hts = new Float32Array((N + 1) * (N + 1))
@@ -240,72 +257,99 @@ export class Stage
         this.game.scene.add(water)
     }
 
-    // ---------------------------------------------------------------- roads: flat ribbons hugging the ground
-    ribbon(points, width, color, lift = 0.06)
+    // ---------------------------------------------------------------- roads: slab paths, painted into the ground's data map (Ground.js)
+    // a road is { points, width }: Map.js draws it, nearRoad() and Grass.js keep clear of it, and the terrain shows it as slabs
+    ribbon(points, width)
     {
-        (this.roads = this.roads || []).push({ points, width })     // Map.js draws them
-        const P = [], I = []
-        for(let k = 0; k < points.length; k++)
-        {
-            const a = points[Math.max(0, k - 1)], b = points[Math.min(points.length - 1, k + 1)], p = points[k]
-            const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = - dz / l * width / 2, nz = dx / l * width / 2
-            P.push(p[0] + nx, height(p[0] + nx, p[1] + nz) + lift, p[1] + nz, p[0] - nx, height(p[0] - nx, p[1] - nz) + lift, p[1] - nz)
-            if(k) { const o = (k - 1) * 2; I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3) }      // wound to face up (it faced down and was culled)
-        }
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals()
-        const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: - 2 }))
-        m.receiveShadow = true; m.userData.ground = true; m.userData.slabs = lift < 0.08; this.game.scene.add(m); return m
+        const xs = points.map(p => p[0]), zs = points.map(p => p[1])
+        const road = { points, width, box: [ Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs) ] };
+        (this.roads = this.roads || []).push(road)
+        return road
     }
     path(ax, az, bx, bz, step = 2) { const n = Math.max(2, Math.ceil(Math.hypot(bx - ax, bz - az) / step)); return Array.from({ length: n + 1 }, (_, i) => [ ax + (bx - ax) * i / n, az + (bz - az) * i / n ]) }
+    // a line from a to b bent sideways by up to `amp` m in between (never at the ends), as a smooth curve
+    wander(a, b, amp, seed, n = 5)
+    {
+        const R = rng(seed), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = - dz / l, nz = dx / l
+        const pts = [ a ]
+        let side = R() < 0.5 ? - 1 : 1
+        for(let i = 1; i < n; i++) { const t = i / n, o = amp * Math.sin(Math.PI * t) * side * (0.5 + R() * 0.5); side = - side; pts.push([ a[0] + dx * t + nx * o, a[1] + dz * t + nz * o ]) }
+        pts.push(b)
+        return curve(pts, 2.5)
+    }
+    // the town's ring: a square of half-side h with rounded corners
+    roundedRing(h, r, step = 2.5)
+    {
+        const out = [], c = h - r, corners = [ [ c, c, 0 ], [ - c, c, 0.5 ], [ - c, - c, 1 ], [ c, - c, 1.5 ] ]    // each: the arc's centre and its start angle (× π)
+        corners.forEach(([ cx, cz, a0 ]) =>
+        {
+            const n = Math.max(3, Math.ceil(Math.PI / 2 * r / step))
+            for(let i = 0; i <= n; i++) { const a = (a0 + 0.5 * i / n) * Math.PI; out.push([ cx + Math.cos(a) * r, cz + Math.sin(a) * r ]) }
+        })
+        out.push(out[0].slice())
+        return out
+    }
+
+    // every place joins the town: the start hangar and its driveway, the mailbox, the plaza, the five people, the cabin,
+    // the doorways on the apron, the podium at the course's start. Coordinates come from HANGAR, STATION_SPOTS,
+    // HIDDEN_SPOTS and APRON above; the mailbox (Mailbox.js) and the podium (Course.js) are noted where used
+    planRoads()
+    {
+        this.roads = []
+        const add = (pts, w) => this.ribbon(pts, w)
+        // the ring and the plaza's four avenues, then the diagonal walks to the doors that face the fountain
+        add(this.roundedRing(40, 9), 7)
+        add(this.path(0, 16, 0, 40), 4); add(this.path(0, - 16, 0, - 40), 4); add(this.path(16, 0, 40, 0), 4); add(this.path(- 16, 0, - 40, 0), 4)
+        TOWN_CORNERS.forEach(([ cx, cz ]) => add(this.path(Math.sign(cx) * 11, Math.sign(cz) * 11, cx - Math.sign(cx) * 5, cz - Math.sign(cz) * 5), 3.5))
+        // out to the five people (STATION_SPOTS), each ending at its front door, which faces the town
+        const stationDoor = ([ x, z ]) => { const f = Math.atan2(- x, - z); return [ x + Math.sin(f) * 5, z + Math.cos(f) * 5 ] }
+        const S = STATION_SPOTS.map(stationDoor)
+        add(this.wander([ 0, 40 ], S[0], 4, 11), 5)                       // south of the plaza
+        add(this.wander([ - 40, 30 ], S[1], 4, 12), 5)
+        add(this.wander([ 40, 28 ], S[2], 4, 13), 5)
+        add(this.wander([ - 37.4, - 37.4 ], S[3], 3, 14), 5)
+        add(this.wander([ 37.4, - 37.4 ], S[4], 3, 15), 5)
+        // the cabin (HIDDEN_SPOTS.cabin) faces the plaza: its door to the ring's north-west corner
+        const [ cbx, cbz, cby ] = HIDDEN_SPOTS.cabin
+        add(this.wander([ cbx + Math.sin(cby) * 6, cbz + Math.cos(cby) * 6 ], [ - 38.5, 38.5 ], 2, 16, 3), 3.5)
+        // the airfield: the apron road in front of the flight doorways, the avenue down to it, a link from the west spoke
+        const apron = this.wander([ APRON.x0 + 6, APRON.z ], [ APRON.x1, APRON.z ], 2.5, 17, 8)
+        add(apron, 6)
+        add(this.wander([ 0, - 40 ], [ 0, APRON.z + 1 ], 3, 18), 4)
+        add(this.path(0, APRON.z, 0, - 98), 4)                            // on to the runway's edge
+        add(this.wander(S[3], [ APRON.x0 + 8, APRON.z ], 1.5, 19, 2), 3.5)
+        for(const k of [ 'garage', 'lab', 'mission' ]) { const [ x, z ] = HIDDEN_SPOTS.doors[k]; add(this.path(x, z + 2, x, APRON.z), 3.5) }
+        const hd = HIDDEN_SPOTS.hangarDoor || [ - 18, - 89.4, 0 ]; add(this.path(hd[0], hd[1] + 3, hd[0], APRON.z), 3.5)    // the hangar page's side door
+        // from the start hangar's roll-up door past the mailbox (-88, -95) to the apron's west end
+        const door = [ HANGAR.x - 2, HANGAR.z + 12.6 ]
+        add(curve([ door, [ door[0] - 0.5, door[1] + 4 ], [ door[0] + 5, door[1] + 7.5 ], [ door[0] + 16, door[1] + 7 ], [ - 100, - 91.5 ], [ - 88, - 92.5 ], [ - 76, - 91 ], [ - 66, - 87 ], [ APRON.x0 + 7, APRON.z - 1 ] ], 2.5), 4.5)
+        // the course's start: the podium (Course.js PODIUM) stands at (80, -99.5)
+        add(this.wander([ APRON.x1, APRON.z ], [ 80, - 96 ], 2, 20, 3), 3.5)
+    }
 
     setRoads()
     {
-        const asphalt = '#bba98a', line = '#f3eede'                // stone slabs (Look paints them)
-        const ring = []
-        const corners = [ [ - 40, - 40 ], [ 40, - 40 ], [ 40, 40 ], [ - 40, 40 ], [ - 40, - 40 ] ]
-        for(let k = 0; k < 4; k++) ring.push(...this.path(...corners[k], ...corners[k + 1]).slice(k ? 1 : 0))
-        this.ribbon(ring, 8, asphalt)
-        // spokes out to the stations and the airstrip
-        const spokes = [ [ 0, 40, 0, 84 ], [ - 40, 30, - 88, 34 ], [ 40, 28, 88, 30 ], [ - 40, - 40, - 72, - 52 ], [ 40, - 40, 76, - 54 ], [ 0, - 40, 0, - 100 ] ]
-        spokes.forEach(s => this.ribbon(this.path(...s), 6, asphalt))
-        this.ribbon(this.path(APRON.x0, APRON.z, APRON.x1, APRON.z), 6, asphalt)                   // the apron road past the flight places
-        // (no centre line: the roads are slab paths now)
-        for(let k = 0; k < 0; k++)
-        {
-            const [ ax, az ] = corners[k], [ bx, bz ] = corners[k + 1]
-            for(let t = 0.06; t < 0.94; t += 0.09)
-            {
-                const x0 = ax + (bx - ax) * t, z0 = az + (bz - az) * t, x1 = ax + (bx - ax) * (t + 0.04), z1 = az + (bz - az) * (t + 0.04)
-                this.ribbon([ [ x0, z0 ], [ x1, z1 ] ], 0.35, line, 0.09)
-            }
-        }
-        // plaza
-        const plaza = new THREE.Mesh(new THREE.CircleGeometry(16, 40), new THREE.MeshLambertMaterial({ color: '#cdbd9d' }))
-        plaza.rotation.x = - Math.PI / 2; plaza.position.set(0, height(0, 0) + 0.07, 0); plaza.receiveShadow = true; plaza.userData.ground = true; plaza.userData.slabs = true
-        this.game.scene.add(plaza)
+        // the paths are painted in setTerrain; the plaza disc is part of the same map. Nothing else to build.
+        if(!this.roads) this.planRoads()
     }
 
     setRunway()
     {
         const z = - 112, y = height(0, z)
-        const strip = new THREE.Mesh(new THREE.BoxGeometry(220, 0.1, 18), new THREE.MeshLambertMaterial({ color: '#4c4f55' }))
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(220, 0.1, 18), new THREE.MeshLambertMaterial({ color: PALETTE.asphalt }))
         strip.position.set(0, y + 0.03, z); strip.receiveShadow = true; strip.userData.ground = true; strip.userData.asphalt = true; this.game.scene.add(strip)
-        const mark = new THREE.MeshLambertMaterial({ color: '#f3eede' })
+        const mark = new THREE.MeshLambertMaterial({ color: PALETTE.marking })
         for(let x = - 96; x <= 96; x += 12) { const d = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 0.6), mark); d.position.set(x, y + 0.05, z); this.game.scene.add(d) }
         for(const s of [ - 1, 1 ]) for(let k = 0; k < 6; k++) { const d = new THREE.Mesh(new THREE.BoxGeometry(5, 0.12, 0.9), mark); d.position.set(s * 104, y + 0.05, z - 6.5 + k * 2.6); this.game.scene.add(d) }
         this.runway = { x0: - 110, x1: 110, z, y }
         // the start hangar's apron (in starthangar.glb) meets the strip's west end, so the jet rolls straight out; the
-        // truck's driveway runs from the hangar's roll-up door (Hangar.js) round onto the airfield
-        const a = [ HANGAR.x - 2, HANGAR.z + 12.6 ], c = [ HANGAR.x - 2, HANGAR.z + 18.5 ], b = [ HANGAR.x + 6, HANGAR.z + 18.5 ]
-        const turn = Array.from({ length: 9 }, (_, i) => { const t = i / 8, u = 1 - t; return [ u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1] ] })
-        this.ribbon([ ...turn, ...this.path(b[0], b[1], HANGAR.x + 27, HANGAR.z + 18).slice(1) ], 5, '#6a6c70', 0.09)
+        // truck's driveway from the roll-up door is the first path in planRoads()
     }
 
     // ---------------------------------------------------------------- Kenney models
     async loadModels(progress)
     {
-        const loader = new GLTFLoader(), names = Object.keys(MODELS)
-        loader.setMeshoptDecoder(MeshoptDecoder)
+        const loader = gltfLoader(this.game.rendering.renderer), names = Object.keys(MODELS)
         let done = 0
         await Promise.all(names.map(name => loader.loadAsync(MODELS[name]).then(g => { this.models[name] = g }).catch(e => { console.warn('model failed', name, e) }).finally(() => progress(++done / names.length))))
     }
@@ -360,23 +404,28 @@ export class Stage
         this.setStreet(spots)
         this.hangarIndex = this.houses.length                                                      // the old runway hangar, then the five people's houses
         this.place('garage', - 22, - 96.5, { size: 19.4, rotation: 0 })                           // our hangar with its annex, at 1:1, doors at the runway's edge
-        this.place('tents', 24, - 98, { size: 18, collide: false })
     }
 
-    // ---------------------------------------------------------------- street life (KayKit props) and leaf-card bushes
+    // ---------------------------------------------------------------- street life (folio-2025's benches and fences; the parked cars are KayKit's), bushes and flowers
     setStreet(houseSpots)
     {
         const R = rng(8)
-        // benches around the plaza, facing the fountain
-        for(let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.26; this.place('bench', Math.cos(a) * 13.5, Math.sin(a) * 13.5, { size: 2.4, rotation: - a - Math.PI / 2 }) }
-        // parked cars along the outside of the ring road
+        const M = this.models, toward = this.cameraDirection()
+        // benches around the plaza, facing the fountain (his Benches: light bodies you can knock over)
+        const seats = []
+        for(let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.26; seats.push({ x: Math.cos(a) * 13.5, z: Math.sin(a) * 13.5, yaw: Math.atan2(- Math.cos(a), - Math.sin(a)) }) }
+        if(M.benches) this.benches = new PropSet(M.benches, seats)
+        // parked cars along the outside of the ring road (drivable: Cars.js)
         const cars = [ 'carA', 'carB', 'carC', 'carD' ], parked = [ [ - 20, 46.5, 0 ], [ 14, 46.5, 0 ], [ 46.5, - 16, Math.PI / 2 ], [ - 46.5, 8, Math.PI / 2 ], [ 24, - 46.5, 0 ], [ - 8, - 46.5, Math.PI ] ]
         parked.forEach(([ x, z, r ], i) => this.place(cars[i % cars.length], x, z, { size: 4.2, rotation: r }))
-        // hydrants and bins by the road, a dumpster by the hangar, a water tower on the hill
-        for(const [ x, z ] of [ [ 34, 45.5 ], [ - 45.5, - 30 ], [ 45.5, 22 ], [ - 30, - 45.5 ] ]) this.place('hydrant', x, z, { size: 0.9, by: 'height' })
-        for(const [ x, z ] of [ [ 4, 45.5 ], [ - 45.5, - 4 ], [ 45.5, - 34 ], [ 10, - 45.5 ], [ 15.5, 6 ] ]) this.place('bin', x, z, { size: 1.1, by: 'height' })
-        this.place('dumpster', - 34, - 100, { size: 3 })
-        this.place('watertower', 70, 70, { size: 12, by: 'height' })
+        // a paddock fence beside the hangar, where the tents stood (his Fences)
+        if(M.fences)
+        {
+            const run = []
+            for(let k = 0; k < 8; k++) run.push({ x: 40 + k * 2.16, z: - 98, yaw: 0 })
+            for(let k = 0; k < 3; k++) run.push({ x: 56.2, z: - 95.9 + k * 2.16, yaw: Math.PI / 2 })
+            this.fences = new PropSet(M.fences, run)
+        }
         // bushes: two in front of most houses, a ring round the plaza
         const spots = []
         for(const [ x, z, r ] of houseSpots)
@@ -386,16 +435,14 @@ export class Stage
             for(const side of [ - 1, 1 ]) spots.push([ x + fx * 5.2 + sx * side * (3 + R()), z + fz * 5.2 + sz * side * (3 + R()), 0.8 + R() * 0.5 ])
         }
         for(let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; spots.push([ Math.cos(a) * 17.5, Math.sin(a) * 17.5, 0.9 + R() * 0.4 ]) }
-        const mat = new THREE.MeshLambertMaterial({ color: '#4f9a4a' }); mat.userData.foliage = true
-        const bushes = new THREE.InstancedMesh(bushGeometry(this.cameraDirection()), mat, spots.length)
-        const d = new THREE.Object3D(), c = new THREE.Color()
-        spots.forEach(([ x, z, s ], i) => { d.position.set(x, height(x, z) - 0.15, z); d.scale.setScalar(s); d.updateMatrix(); bushes.setMatrixAt(i, d.matrix); bushes.setColorAt(i, c.setRGB(1, 1, 1).offsetHSL((R() - 0.5) * 0.06, 0, (R() - 0.5) * 0.1)) })
-        bushes.castShadow = true; bushes.receiveShadow = true
-        this.game.scene.add(bushes)
-        this.bushes = bushes
+        this.bushes = makeBushes(toward, spots.map(([ x, z, k ]) => [ x, height(x, z), z, k ]), BUSH_COLORS)
+        // flowers (his Flowers): a cluster beside some bushes and a ring outside the plaza's
+        const beds = spots.filter((_, i) => i % 3 === 0).map(([ x, z ]) => [ x + 1.6, 0, z + 1.2 ])
+        for(let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * Math.PI * 2; beds.push([ Math.cos(a) * 20.5, 0, Math.sin(a) * 20.5 ]) }
+        this.flowers = makeFlowers(beds)
     }
 
-    // ---------------------------------------------------------------- code-built low-poly trees, instanced
+    // ---------------------------------------------------------------- folio-2025's trees (birch, oak, cherry), instanced
     setTrees()
     {
         const R = rng(9), spots = []
@@ -406,54 +453,59 @@ export class Stage
             if(this.nearRoad(x, z, 7) || height(x, z) < 1.2) continue
             spots.push([ x, z, 0.8 + R() * 0.7 ])
         }
-        const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.13, 0.24, 2.9, 7).translate(0, 1.45, 0), new THREE.MeshLambertMaterial({ color: '#7a4b37' }), spots.length)
-        // crowns are leaf-card clouds (Foliage.js); Look gives them folio-2025's foliage material
-        const crownMat = new THREE.MeshLambertMaterial({ color: '#4f9a4a' }); crownMat.userData.foliage = true
-        const crown = new THREE.InstancedMesh(crownGeometry(this.cameraDirection()), crownMat, spots.length)
-        const d = new THREE.Object3D(), c = new THREE.Color()
-        this.trees = { trunk, crown, list: [] }
-        spots.forEach(([ x, z, s ], i) =>
+        // three species at our spots: cherry near the plaza and the roads, patches of birch and oak elsewhere
+        const P = rng(19), M = this.models, items = [], list = []
+        spots.forEach(([ x, z ], i) =>
         {
-            R(); const rot = 0                                  // no yaw: the leaf cards face the camera angle
-            d.position.set(x, height(x, z) - 0.1, z); d.scale.setScalar(s); d.rotation.y = rot; d.updateMatrix()
-            trunk.setMatrixAt(i, d.matrix); crown.setMatrixAt(i, d.matrix)
-            crown.setColorAt(i, c.setRGB(1, 1, 1).offsetHSL((R() - 0.5) * 0.05, 0, (R() - 0.5) * 0.1))
-            const o = this.game.objects.add(null, { type: 'fixed', colliders: [ { shape: 'cylinder', parameters: [ 1.6 * s, 0.35 * s ], position: { x, y: height(x, z) + 1.6 * s, z } } ] })
-            this.trees.list.push({ i, x, y: height(x, z) - 0.1, z, s, rot, r: 0.6 * s, collider: o.physical && o.physical.colliders[0] && o.physical.colliders[0].handle })
+            const near = Math.hypot(x, z) < 62 || this.nearRoad(x, z, 16)
+            let sp = vnoise(x * 0.045 + 5, z * 0.045) > 0.52 ? 'birch' : 'oak'
+            if(near && P() < 0.6) sp = 'cherry'
+            const s = 0.55 + P() * 0.4, rot = P() * Math.PI * 2, y = height(x, z) - 0.05
+            items.push({ i, sp, x, y, z, s, rot })
+            const o = this.game.objects.add(null, { type: 'fixed', colliders: [ { shape: 'cylinder', parameters: [ 2.5 * s, 0.25 * s ], position: { x, y: y + 2.5 * s, z } } ] })
+            list.push({ i, x, y, z, s, rot, r: 0.5 * s, collider: o.physical && o.physical.colliders[0] && o.physical.colliders[0].handle })
         })
-        trunk.instanceMatrix.setUsage(THREE.DynamicDrawUsage); crown.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-        trunk.castShadow = crown.castShadow = true; crown.receiveShadow = true
-        this.game.scene.add(trunk, crown)
+        const species = {}
+        for(const [ name, key ] of [ [ 'birch', 'birchTree' ], [ 'oak', 'oakTree' ], [ 'cherry', 'cherryTree' ] ]) if(M[key]) species[name] = { gltf: M[key], colors: TREE_COLORS[name] }
+        this.stand = new TreeStand(this.cameraDirection(), species, items)
+        this.trees = { trunk: this.stand.trunk, crown: this.stand.crown, list }       // Juice wobbles the trees through these
     }
     // the fixed camera's direction from its angles alone: the offset also holds a radius that is NaN while the
     // viewport has no size (a hidden tab at load), which made every leaf card NaN
     cameraDirection() { const s = this.game.view.spherical; return new THREE.Vector3().setFromSphericalCoords(1, s.phi, s.theta) }
 
+    // is (x, z) within m of a road's edge-ish: the old test was a margin on the centre line, so the margin counts from 3.5 m
     nearRoad(x, z, m)
     {
-        const onRing = (Math.abs(Math.abs(x) - 40) < m && Math.abs(z) < 40 + m) || (Math.abs(Math.abs(z) - 40) < m && Math.abs(x) < 40 + m)
-        return onRing || (Math.abs(x) < m && z > 40 && z < 86) || (Math.abs(x) < m && z < - 40 && z > - 100)
+        for(const r of this.roads || [])
+        {
+            const lim = r.width / 2 + m - 3.5, b = r.box
+            if(x < b[0] - lim || x > b[2] + lim || z < b[1] - lim || z > b[3] + lim) continue
+            const P = r.points
+            for(let i = 0; i < P.length - 1; i++)
+            {
+                const ax = P[i][0], az = P[i][1], dx = P[i + 1][0] - ax, dz = P[i + 1][1] - az, l2 = dx * dx + dz * dz || 1
+                const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2))
+                if(Math.hypot(x - ax - dx * t, z - az - dz * t) < lim) return true
+            }
+        }
+        return Math.hypot(x, z) < 16 + m - 3.5
     }
 
     // ---------------------------------------------------------------- things to knock over
     setProps()
     {
-        const brick = this.models.brick; if(!brick) return
-        const proto = brick.scene, box = new THREE.Box3().setFromObject(proto), s = box.getSize(new THREE.Vector3()), k = 1.1 / Math.max(s.x, s.y, s.z)
+        const bricks = this.models.bricks; if(!bricks) return
+        // his Bricks: light bodies, stacked in walls that narrow upward; each lies with its long side along x
+        const probe = baseParts(bricks).box.getSize(new THREE.Vector3()), long = Math.max(probe.x, probe.z), yaw = probe.z > probe.x ? Math.PI / 2 : 0
+        const spots = []
         const stack = (cx, cz, rows) =>
         {
             for(let r = 0; r < rows; r++) for(let i = 0; i < rows - r; i++)
-            {
-                const x = cx + (i - (rows - r - 1) / 2) * 1.15, y = height(cx, cz) + 0.56 + r * 1.12
-                const model = proto.clone(true); model.scale.setScalar(k)
-                model.traverse(c => { if(c.isMesh) { c.castShadow = true; c.receiveShadow = true } })
-                const inner = new THREE.Group(); model.position.copy(box.getCenter(new THREE.Vector3()).multiplyScalar(- k)); inner.add(model)
-                this.game.objects.add({ model: inner }, { type: 'dynamic', position: { x, y, z: cz }, friction: 0.7, restitution: 0.1, sleeping: true,
-                    contactThreshold: 3, onCollision: this.brickHit(),
-                    colliders: [ { shape: 'cuboid', parameters: [ 0.55, 0.55, 0.55 ], mass: 0.4 } ] })
-            }
+                spots.push({ x: cx + (i - (rows - r - 1) / 2) * (long + 0.06), z: cz, yaw, up: r * (probe.y + 0.02) })
         }
         stack(12, - 12, 4); stack(- 14, 16, 3); stack(30, - 100, 5); stack(-60, -104, 4)
+        this.bricks = new PropSet(bricks, spots, { mass: 0.4, threshold: 3, hit: this.brickHit() })
     }
 
     // a brick clonks only on a real knock: a spike well above its last contact force (a resting stack reports its

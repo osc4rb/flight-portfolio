@@ -39,14 +39,8 @@ export class Grass
             const x = - TE + (i + 0.5) * 2 * TE / RES, z = - TE + (j + 0.5) * 2 * TE / RES, h = st.height(x, z), r = Math.hypot(x, z)
             let m = 1
             if(h < 0.2 || (h < 0.9 && r > coastR(x, z) - 6)) m = 0                                          // sand and water
-            if(st.nearRoad(x, z, 4.8)) m = 0                                                          // ring road and spokes
-            if(Math.hypot(x, z) < 17.5) m = 0                                                         // plaza
+            m *= 1 - Math.min(1, Math.max(0, (st.ground.path(x, z) - 0.04) / 0.36))                                      // slab paths and the plaza (Ground.js): short at the edge, none on the slabs
             if(Math.abs(z - rw.z) < 10.5 && x > rw.x0 - 2 && x < rw.x1 + 2) m = 0                    // runway
-            for(const s of [ [ - 40, 30, - 88, 34 ], [ 40, 28, 88, 30 ], [ - 40, - 40, - 72, - 52 ], [ 40, - 40, 76, - 54 ] ])
-            {
-                const [ ax, az, bx, bz ] = s, dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
-                if(Math.hypot(x - ax - dx * t, z - az - dz * t) < 3.8) m = 0                          // diagonal spokes
-            }
             if(x > HANGAR.x - 14 && x < HANGAR.x + 17 && z > HANGAR.z - 14 && z < HANGAR.z + 14) m = 0     // the start hangar's floor and apron: no grass through it
             for(const bx of boxes) if(x > bx.min.x && x < bx.max.x && z > bx.min.z && z < bx.max.z) { m = 0; break }
             // patches: taller tufts here and there
