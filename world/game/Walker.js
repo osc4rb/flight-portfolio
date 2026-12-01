@@ -22,6 +22,7 @@ const REACT = {
     fall:  { face: 'ouch',  hold: 1.6, cooldown: 14 },                  // a hard landing on foot
     fast:  { face: 'grin',  hold: 3,   cooldown: 30 },                  // the truck flat out
     door:  { face: 'happy', hold: 2,   cooldown: 20 },                  // going in at a door
+    treasure: { face: 'grin', hold: 3.5, urgent: true, cooldown: 5 },   // the pirate chest
     lap:   { face: 'grin',  hold: 3,   urgent: true, cooldown: 5 },
     fastLap: { face: 'grin', hold: 3.5, urgent: true, cooldown: 5 },
 }

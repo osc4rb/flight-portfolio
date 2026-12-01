@@ -20,6 +20,7 @@ import { Stage } from '../game/Stage.js'
 import { CarVisual } from '../game/CarVisual.js'
 import { Tracks } from '../game/Tracks.js'
 import { Explosions } from '../game/Explosions.js'
+import { Treasure } from '../game/Treasure.js'
 import { Water, WaterSurface } from '../game/Water.js'
 import { Walker } from '../game/Walker.js'
 import { Jet } from '../game/Jet.js'
@@ -148,6 +149,7 @@ export class Game
         this.mailbox = new Mailbox()               // the letter: bump the mailbox or press E (after husam.world's)
         this.letters = new Letters()               // the name in big blocks you can knock over
         this.explosions = new Explosions()         // explosive crates and fireballs (his Explosions, Fireballs, ExplosiveCrates)
+        this.treasure = new Treasure()             // the pirate chest in the bushes: rustle, open, the doubloon
         this.sky = new Sky()                       // the blimp with the links, and the secret ring
         this.look = new Look()                     // folio-2025's lighting, fog and materials, our colours
         this.look.convert()

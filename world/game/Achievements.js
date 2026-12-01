@@ -26,6 +26,7 @@ export const ACHIEVEMENTS = [
     [ 'blimp', 'Hello up there', 'Fly close to the blimp' ],
     [ 'secret', 'Crowned', 'Find the secret ring' ],
     [ 'flip', 'Stunt driver', 'Flip the truck' ],
+    [ 'treasure', 'Arr!', 'Find the pirate chest hidden in the bushes' ],
     [ 'honk', 'Beep beep', 'Honk the truck horn (H)' ],
 ]
 

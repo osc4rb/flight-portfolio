@@ -222,7 +222,7 @@ window.FLIGHT_SITE = {
     // people's section titles
     signs: { square: "Square", life: "Outside" },
     // the markers by what you can use, and pins on the map (world/game/InteractivePoints.js, Places.js); the five people use their titles from `home`
-    places: { computer: "CV", jet: "Jet", truck: "Truck", circuit: "Race", blimp: "Links", mailbox: "Mail", office: "Door" },
+    places: { computer: "CV", jet: "Jet", truck: "Truck", circuit: "Race", blimp: "Links", mailbox: "Mail", office: "Door", chest: "Chest" },
     mail: { prompt: "Write to me", title: "Write to me", copy: "Copy", copied: "Copied", close: "Close" },
     // the race (world/game/Course.js, Leaderboard.js). leaderboard: the Supabase project URL and its public anon key;
     // empty = times stay on each visitor's device
@@ -467,7 +467,7 @@ window.FLIGHT_SITE = {
       car: "Drive the car",
       truck: "Drive the truck", jet: "Fly the jet", computer: "Use the computer",
       getOut: "Get out", climbOut: "Climb out", bailOut: "Bail out",
-      talk: "Talk", read: "Read",
+      talk: "Talk", read: "Read", chest: "Open",
       drive: "W/S drive · A/D steer · Shift boost · Space jump · E gets out",
     },
     // the browser tab's scrolling title (world/game/TabTitle.js, after Bruno's Title.js); remove it to keep the page title
@@ -504,6 +504,7 @@ window.FLIGHT_SITE = {
       door: ["Let's look inside.", "Knock knock.", "Wipe your feet."],
       lap: ["Lap done!", "Clean lap.", "Again?"],
       fastLap: ["Under 25 seconds!", "That's a fast one.", "Podium time."],
+      treasure: ["Arr!", "Arr! Pirate gold!", "Yo ho ho!", "Shiver me bolts!", "X marks the spot."],
     },
     from: "Oscar",
     quests: [

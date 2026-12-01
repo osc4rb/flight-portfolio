@@ -86,6 +86,7 @@ export class InteractivePoints
         if(g.mailbox) add('mailbox', P.mailbox, (o) => o.copy(g.mailbox.position).setY(g.mailbox.position.y + 1.7))
         add('truck', P.truck, (o) => o.copy(g.physicalVehicle.position).setY(g.physicalVehicle.position.y + 2.1), { hideIn: 'drive' })
         add('jet', P.jet, (o) => o.copy(g.jet.door).setY(g.jet.door.y + 1.4), { hideIn: 'fly' })
+        if(g.treasure) add('chest', P.chest, (o) => o.copy(g.treasure.position).setY(g.treasure.position.y + 1.3), { gone: () => g.treasure.opened })
         add('computer', P.computer, (o) => o.copy(g.desk.front).setY(g.desk.front.y + 1.5))
         if(g.hangar && g.hangar.doorPoint) add('office', P.office, (o) => o.copy(g.hangar.doorPoint()).setY(g.hangar.doorPoint().y + 1.9))
         g.reveal.then(() => { this.revealed = true })
@@ -216,6 +217,7 @@ export class InteractivePoints
         if(st) return this.items.find(i => i.station === st) || null
         const p = g.walker.position
         if(g.hangar && g.hangar.nearDoor && g.hangar.nearDoor(p)) return this.items.find(i => i.kind === 'office') || null
+        if(a.chest) return this.items.find(i => i.kind === 'chest') || null
         if(a.door) return this.items.find(i => i.door === a.door) || null
         if(g.mailbox && g.mailbox.near(p)) return this.items.find(i => i.kind === 'mailbox') || null
         if(p.distanceTo(g.physicalVehicle.position) < 4) return this.items.find(i => i.kind === 'truck') || null
@@ -241,7 +243,7 @@ export class InteractivePoints
         for(const item of this.items)
         {
             item.at(V)
-            const near = !busy && sight && item.hideIn !== g.mode && Math.hypot(V.x - me.x, V.z - me.z) < sight
+            const near = !busy && sight && item.hideIn !== g.mode && !(item.gone && item.gone()) && Math.hypot(V.x - me.x, V.z - me.z) < sight
             if(!near) this.hide(item)
             else if(item === want) { if(this.active && this.active !== item) this.conceal(this.active); this.active = item; this.reveal(item) }
             else this.conceal(item)

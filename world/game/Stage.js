@@ -38,6 +38,8 @@ const MODELS = {
     starthangar: 'models/starthangar.glb',
     cabin: 'models/cabin.glb',
     doorway: 'models/doorway.glb',
+    chest: 'models/chest.glb',
+    token: 'models/token.glb',
     'place-lab': 'models/place-lab.glb',
     'place-garage': 'models/place-garage.glb',
     'place-mission': 'models/place-mission.glb',
