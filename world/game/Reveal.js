@@ -163,7 +163,7 @@ export class Reveal
     finish()
     {
         this.active = false
-        this.game.chaseOn = false                                  // his fixed corner camera is the default; game.chaseOn = true switches to Chase.js (low, behind you)
+        this.game.chaseOn = true                                   // the owner prefers the third-person camera behind you (Chase.js) once the opening is over
         this.game.ticker.events.off('tick', this.update)
         for(const callback of this.waiting.splice(0)) callback()
     }
