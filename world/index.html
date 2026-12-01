@@ -57,7 +57,7 @@
 <script src="../planes.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body>
 <div class="game">
@@ -89,10 +89,10 @@
     try {
       const { Game } = await import('./engine/Game.js');
       // the ring is the loader (Reveal.boot): this plain background only covers the moment before it first draws
-      const game = new Game({ onProgress: () => out() });
+      const game = new Game({ onProgress: () => { performance.getEntriesByName('disc').length || performance.mark('disc'); out() } });
       if (/[?&]debug=1/.test(location.search)) window.game = game;
       await game.ready;
-      out(); setTimeout(() => loader.classList.contains('err') || loader.remove(), 700);
+      performance.mark('ready'); out(); setTimeout(() => loader.classList.contains('err') || loader.remove(), 700);
     } catch (e) {
       console.error(e);
       fail('The 3D world could not start here (offline, or the network blocks the CDN).');

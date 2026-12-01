@@ -117,7 +117,8 @@ export class Look
             const g = this.game.tracks ? d.g.mul(float(1).sub(this.game.tracks.sample(p))) : d.g
             const noise = texture(st.ground.noise, p.mul(0.03)).r, slabs = texture(st.ground.slabs, p.mul(0.175)).r
             const slab = smoothstep(0.3, 0.6, d.r.add(noise.sub(0.5).mul(0.7)))
-            return mix(T.baseColor(g, d.b), mix(slabLow, slabHigh, slabs), slab)
+            const lit = slabs.sub(0.5).mul(2.0).add(0.5).clamp(0, 1)       // more spread between the light and dark slabs so the path reads on the sand
+            return mix(T.baseColor(g, d.b), mix(slabLow.mul(0.88), slabHigh, lit), slab)
         }
     }
 

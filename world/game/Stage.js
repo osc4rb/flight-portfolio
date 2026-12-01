@@ -13,13 +13,9 @@ import { PropSet, TreeStand, baseParts, makeBushes, makeFlowers, makeSignpost, t
 import { buildGround, curve } from './Ground.js'
 
 const KIT = {
-    racing: 'https://cdn.jsdelivr.net/gh/KenneyNL/Starter-Kit-Racing@2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/',
-    city: 'https://cdn.jsdelivr.net/gh/KenneyNL/Starter-Kit-City-Builder@4535092b740b378b700efd9df9e27a631815b84a/models/',
     platformer: 'https://cdn.jsdelivr.net/gh/KenneyNL/Starter-Kit-3D-Platformer@3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0/models/',
 }
 const MODELS = {
-    truckRed: KIT.racing + 'vehicle-truck-red.glb',
-    truckGreen: KIT.racing + 'vehicle-truck-green.glb',
     character: KIT.platformer + 'character.glb',
     coin: KIT.platformer + 'coin.glb',
     // folio-2025's models (Bruno Simon, MIT), Draco and KTX2: the trees and the things that stand in his world
@@ -38,7 +34,6 @@ const MODELS = {
     desk: 'models/desk.glb',
     arch: 'models/arch.glb',
     jet: 'models/jet.glb',
-    garage: 'models/garage.glb',
     room: 'models/room.glb',
     starthangar: 'models/starthangar.glb',
     cabin: 'models/cabin.glb',
@@ -366,7 +361,7 @@ export class Stage
         let done = 0
         await Promise.all(names.map(name => loader.loadAsync(MODELS[name]).then(g => { this.models[name] = g }).catch(e => { console.warn('model failed', name, e) }).finally(() => progress(++done / names.length))))
         // our Blender buildings in his palette's colours (Props.toPalette); every copy shares these materials
-        for(const name of [ 'cabin', 'garage', 'fountain', 'starthangar', 'doorway', ...names.filter(n => /^place-/.test(n)) ]) if(this.models[name]) toPalette(this.models[name].scene)
+        for(const name of [ 'cabin', 'fountain', 'starthangar', 'doorway', ...names.filter(n => /^place-/.test(n)) ]) if(this.models[name]) toPalette(this.models[name].scene)
     }
 
     // a placed copy of a model, scaled so its footprint (or height) matches `size`, sitting on the ground
