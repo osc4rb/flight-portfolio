@@ -1,0 +1,19 @@
+/* home/print.css: Save as PDF prints the CV alone, black on white, one column. Loaded with media="print". */
+@page { margin: 14mm; }
+html, body { background: #fff !important; color: #000 !important; font-size: 10.5pt; line-height: 1.4; }
+.scene, #top, #pane-fly, #pane-projects, #pane-contact, #foot, .tools, .visit, .toast { display: none !important; }
+#pane-cv { display: block !important; width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; animation: none !important; }
+#pane-cv::after { display: none !important; }
+#pane-cv, #pane-cv * { color: #000 !important; text-shadow: none !important; }
+#pane-cv h2 { font: 600 18pt/1.2 "Nunito", sans-serif !important; margin: 0 0 4mm !important; }
+#pane-cv .sheet-head { display: block !important; }
+#pane-cv .cv-sec { padding-top: 3mm !important; }
+#pane-cv .cv-sec h3 { font: 700 11pt/1.3 "Nunito", sans-serif !important; letter-spacing: 0 !important; }
+#pane-cv .sec-head { border-bottom: .5pt solid #bbb !important; padding-bottom: 1mm !important; break-after: avoid; }
+#pane-cv .row { grid-template-columns: 22mm minmax(0, 1fr) !important; gap: 4mm !important; padding: 1.5mm 0 !important; border: 0 !important; break-inside: avoid; }
+#pane-cv .when { font-size: 9pt !important; line-height: 1.5 !important; color: #444 !important; }
+#pane-cv .body p { font-size: 10.5pt !important; line-height: 1.4 !important; }
+#pane-cv .sub { font-size: 10pt !important; letter-spacing: 0 !important; text-transform: none !important; padding: 2mm 0 1mm !important; }
+a, a:visited { color: inherit !important; text-decoration: none !important; }
+[hidden], #pane-cv .empty { display: none !important; }
+*, *::before, *::after { animation: none !important; transition: none !important; }

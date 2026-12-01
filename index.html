@@ -3,38 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>/* the CV alone (the world's computer screen) and the old flight sim live on the previous page */
-if (/[?&](plain|fly)=1/.test(location.search)) location.replace('classic.html' + location.search + location.hash)</script>
+<script>(function(){var q=location.search,d=document.documentElement;
+/* the old flight sim lives on the previous page */
+if(/[?&]fly=1/.test(q)){location.replace('classic.html'+q+location.hash);return}
+var plain=/[?&]plain=1/.test(q);d.className='js'+(plain?' plain':'');
+/* the opening's renders, fetched first unless this is the desk's screen inside the world */
+if(!plain)document.write('<link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(orientation: landscape)" imagesrcset="assets/front-disc-1280.avif 1280w, assets/front-disc-1920.avif 1920w, assets/front-disc-2560.avif 2560w" imagesizes="(min-aspect-ratio: 4/3) 100vw, 133vh">'+
+'<link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(orientation: portrait)" imagesrcset="assets/front-disc-p-600.avif 600w, assets/front-disc-p-900.avif 900w, assets/front-disc-p-1200.avif 1200w" imagesizes="100vw">'+
+'<link rel="preload" as="image" type="image/avif" media="(orientation: landscape)" imagesrcset="assets/front-grid-1280.avif 1280w, assets/front-grid-1920.avif 1920w" imagesizes="(min-aspect-ratio: 4/3) 100vw, 133vh">'+
+'<link rel="preload" as="image" type="image/avif" media="(orientation: portrait)" imagesrcset="assets/front-grid-p-600.avif 600w, assets/front-grid-p-900.avif 900w" imagesizes="100vw">')})()</script>
 <title>Oscar Basaula</title>
+<meta name="description" content="Electrical & Computer Engineering cadet at the U.S. Air Force Academy, Class of 2029. Drone telemetry, RF security research and tools other cadets use every week.">
+<meta property="og:title" content="Oscar Basaula">
+<meta property="og:description" content="Electrical & Computer Engineering cadet at the U.S. Air Force Academy, Class of 2029. Drone telemetry, RF security research and tools other cadets use every week.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://osc4rb.github.io/flight-portfolio/">
+<meta property="og:image" content="https://osc4rb.github.io/flight-portfolio/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10131f">
 <link rel="icon" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"></noscript>
-<link rel="preload" as="image" type="image/webp" href="assets/world-hero.webp" imagesrcset="assets/world-hero-800.webp 800w, assets/world-hero-1200.webp 1200w, assets/world-hero-1600.webp 1600w, assets/world-hero.webp 2200w" imagesizes="100vw">
-<!-- bundle:css -->
-<script>(function(){var dev=/[?&]dev=1/.test(location.search),P=/*parts*/{"css":["home/css/tokens.css","home/css/base.css","home/css/header.css","home/css/progress.css","home/css/hero.css","home/css/drift.css","home/css/doors.css","home/css/porthole.css","home/css/entrance.css","home/css/places.css","home/css/projects.css","home/css/cv.css","home/css/cvtools.css","home/css/cvdot.css","home/css/letter.css","home/css/toast.css","home/css/footer.css","home/css/reveal.css","home/css/tilt.css","home/css/tabs.css","home/css/mobile.css"],"js":["home/words.js","home/js/core.js","home/js/toast.js","home/js/header.js","home/js/hero.js","home/js/doors.js","home/js/porthole.js","home/js/places.js","home/js/projects.js","home/js/cv.js","home/js/letter.js","home/js/footer.js","home/js/tabs.js","home/js/entrance.js","home/js/progress.js","home/js/drift.js","home/js/cvtools.js","home/js/cvdot.js","home/js/reveal.js","home/js/tilt.js","home/js/mobile.js","home/js/print.js","home/js/prefetch.js"]}/*end*/;if(dev)P.css.forEach(function(f){document.write('<link rel="stylesheet" href="'+f+'">')});else document.write('<link rel="stylesheet" href="home/home.css?v=128cd3c0">')})()</script>
-<noscript><link rel="stylesheet" href="home/home.css?v=128cd3c0"></noscript>
-<!-- /bundle -->
-<link rel="stylesheet" href="home/css/print.css?v=h1" media="print">
-<script>document.documentElement.classList.replace('no-js', 'js')</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Nunito:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Nunito:wght@400;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="home/front.css?v=4">
+<link rel="stylesheet" href="home/print.css?v=2" media="print">
 </head>
 <body>
+<!-- the world's opening, as it renders: the grid, and the start disc over it (assets/front-*.avif, .webp where AVIF is missing) -->
+<div class="scene" aria-hidden="false">
+  <div class="frame">
+    <picture>
+      <source type="image/avif" media="(orientation: portrait)" srcset="assets/front-grid-p-600.avif 600w, assets/front-grid-p-900.avif 900w" sizes="100vw">
+      <source type="image/avif" srcset="assets/front-grid-1280.avif 1280w, assets/front-grid-1920.avif 1920w" sizes="(min-aspect-ratio: 4/3) 100vw, 133vh">
+      <source media="(orientation: portrait)" srcset="assets/front-grid-p-600.webp">
+      <img class="grid" src="assets/front-grid-1280.webp" alt="" decoding="async" onload="this.classList.add('ok')">
+    </picture>
+    <picture>
+      <source type="image/avif" media="(orientation: portrait)" srcset="assets/front-disc-p-600.avif 600w, assets/front-disc-p-900.avif 900w, assets/front-disc-p-1200.avif 1200w" sizes="100vw">
+      <source type="image/avif" srcset="assets/front-disc-1280.avif 1280w, assets/front-disc-1920.avif 1920w, assets/front-disc-2560.avif 2560w" sizes="(min-aspect-ratio: 4/3) 100vw, 133vh">
+      <source media="(orientation: portrait)" srcset="assets/front-disc-p-900.webp">
+      <img class="disc" src="assets/front-disc-1920.webp" alt="" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
+</div>
+<script>if(document.documentElement.classList.contains('plain'))document.querySelector('.scene').remove()</script>
 <header id="top"></header>
 <main>
-  <section id="hero" data-tab="fly"></section>
-  <section id="places" class="wrap" data-tab="fly"></section>
-  <section id="cv" class="wrap" data-tab="cv"></section>
-  <section id="projects" class="wrap" data-tab="projects"></section>
-  <section id="contact" class="wrap" data-tab="contact"></section>
+  <section id="pane-fly" data-tab="fly">
+    <a class="enter" href="world/index.html?start=1"></a>
+    <div class="pin"><div class="label"></div></div>
+    <div class="who"></div>
+  </section>
+  <section id="pane-cv" class="sheet" data-tab="cv" hidden></section>
+  <section id="pane-projects" class="sheet" data-tab="projects" hidden></section>
+  <section id="pane-contact" class="sheet" data-tab="contact" hidden></section>
 </main>
 <footer id="foot"></footer>
-
-<!-- data, then the parts that render, then the effects that bind to what was rendered -->
-<script src="site.js?v=h4" defer></script>
-<!-- bundle:js -->
-<script>(function(){var dev=/[?&]dev=1/.test(location.search),P=/*parts*/{"css":["home/css/tokens.css","home/css/base.css","home/css/header.css","home/css/progress.css","home/css/hero.css","home/css/drift.css","home/css/doors.css","home/css/porthole.css","home/css/entrance.css","home/css/places.css","home/css/projects.css","home/css/cv.css","home/css/cvtools.css","home/css/cvdot.css","home/css/letter.css","home/css/toast.css","home/css/footer.css","home/css/reveal.css","home/css/tilt.css","home/css/tabs.css","home/css/mobile.css"],"js":["home/words.js","home/js/core.js","home/js/toast.js","home/js/header.js","home/js/hero.js","home/js/doors.js","home/js/porthole.js","home/js/places.js","home/js/projects.js","home/js/cv.js","home/js/letter.js","home/js/footer.js","home/js/tabs.js","home/js/entrance.js","home/js/progress.js","home/js/drift.js","home/js/cvtools.js","home/js/cvdot.js","home/js/reveal.js","home/js/tilt.js","home/js/mobile.js","home/js/print.js","home/js/prefetch.js"]}/*end*/;if(dev)P.js.forEach(function(f){document.write('<script src="'+f+'" defer><\/script>')});else document.write('<script src="home/home.js?v=32dbccb7" defer><\/script>')})()</script>
-<!-- /bundle -->
+<script src="site.js?v=f1" defer></script>
+<script src="home/front.js?v=4" defer></script>
 </body>
 </html>
