@@ -8,6 +8,8 @@ import * as THREE from 'three/webgpu'
 import { screenUV, mul, cos, sin, sign, atan, varying, float, uv, texture, Fn, vec2, vec3, vec4, positionGeometry, attribute, cross, dot, mat3, modelViewMatrix, uniform, mix, color } from 'three/tsl'
 import { Game } from '../engine/Game.js'
 
+const STEP = 4                  // m: the grid the tracks' square snaps to
+
 export class Tracks
 {
     constructor()
@@ -47,16 +49,18 @@ export class Tracks
     {
         const r = this.game.rendering && this.game.rendering.renderer
         if(!r) return
-        // ours: drawn again only when the square moved or a track changed (on foot and parked, nothing does)
-        const changed = this.tracks.some(t => t.changed), last = this.last || (this.last = new THREE.Vector3(Infinity, 0, 0))
-        // (the smoothed focus creeps a little every frame: under half a texel it keeps the last drawing, which the
-        // uniform still matches)
-        const still = this.texel || (this.texel = this.size / this.resolution / 2)
-        if(!changed && Math.abs(last.x - this.focusPoint.x) < still && Math.abs(last.y - this.focusHeight) < still && Math.abs(last.z - this.focusPoint.y) < still) return
-        last.set(this.focusPoint.x, this.focusHeight, this.focusPoint.y)
+        // ours: the square sits on a 4 m grid around the focus, so it moves only every few metres (40 m wide, it still
+        // reaches 18 m round you), and is drawn again when it moves, or when a track changed but at most 20 times a
+        // second (the trails themselves step at 30); on foot and parked nothing changes and nothing is drawn
+        const now = performance.now(), last = this.last || (this.last = new THREE.Vector3(Infinity, 0, 0))
+        const x = Math.round(this.focusPoint.x / STEP) * STEP, y = Math.round(this.focusHeight / STEP) * STEP, z = Math.round(this.focusPoint.y / STEP) * STEP
+        const moved = x !== last.x || y !== last.y || z !== last.z
+        if(!moved && !(this.tracks.some(t => t.changed) && now - (this.drawnAt || 0) >= 50)) return
+        this.drawnAt = now
+        last.set(x, y, z)
         for(const t of this.tracks) t.changed = false
-        this.camera.position.set(this.focusPoint.x, this.focusHeight + 20, this.focusPoint.y)
-        this.focusUniform.value.copy(this.focusPoint)
+        this.camera.position.set(x, y + 20, z)
+        this.focusUniform.value.set(x, z)
         const state = THREE.RendererUtils.resetRendererState(r)
         r.setPixelRatio(1)
         r.setRenderTarget(this.renderTarget)

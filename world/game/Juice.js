@@ -198,9 +198,11 @@ export class Juice
             if(w.cooldown > 0) w.cooldown -= dt
             if(w.sx.resting && w.sz.resting) continue
             const ax = w.sx.update(dt), az = w.sz.update(dt)
-            // a tree or a house moves: the still shadow map follows while the sway is big enough to see (a spring takes
-            // seconds to settle the last millimetres) and the thing stands inside that map
-            if(Math.abs(ax) + Math.abs(az) > 0.004 && this.game.shadows) this.game.shadows.dirty(2, w.x, w.z)
+            // a house that squashes: the still shadow map follows while the squash is big enough to see and the house
+            // stands inside that map. A tree's sway is not followed: the truck brushes trees all the time, and redrawing
+            // the whole still map for each cost the truck ~10 ms a frame; its shadow keeps the rest pose for the second
+            // or two it sways
+            if(w.kind !== 'tree' && Math.abs(ax) + Math.abs(az) > 0.004 && this.game.shadows) this.game.shadows.dirty(2, w.x, w.z)
             if(w.kind === 'tree' && trees)
             {
                 e.set(ax, 0, az); q.setFromEuler(e); qy.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, w.rot); q.multiply(qy)

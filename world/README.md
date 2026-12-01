@@ -58,8 +58,9 @@ kept read-only in `../vendor/folio-2025/` for reference.
 - `Shadows.js`: the sun's drop shadows in two maps. Still casters (buildings minus their `LIVE_PARTS`, the hangar minus
   its doors, the course minus its flags, the desk, signposts, trees, bushes, flowers, lamp posts) sit on layer 3 and are
   drawn into the sun's own map (2560², ±50 m) only when the view has moved 10 m, the sun has turned 0.005 rad, or
-  `Shadows.dirty(frames, x, z)` is called inside its box (a Juice wobble while its sway is over 0.004 rad, the hangar's
-  fades), then every other frame; about once a second on foot. Everything else stays on
+  `Shadows.dirty(frames, x, z)` is called inside its box (a house's Juice squash while it is over 0.004, the hangar's
+  fades), then every other frame; about once a second on foot or driving. A tree's sway is not followed (the truck brushes
+  trees all the time, and redrawing the still map for it cost the truck ~10 ms a frame): its shadow keeps the rest pose. Everything else stays on
   layer 0 and is drawn every frame into a second light's map (2048², ±40 m, intensity 0: only its shadow is read).
   MeshDefaultMaterial multiplies both. Both boxes snap to their texels. The view camera shows layer 3 whenever it shows
   layer 0, and Juice's raycaster tests every layer.
@@ -151,8 +152,9 @@ kept read-only in `../vendor/folio-2025/` for reference.
   three's `mx_noise_float`. The jet and the robot set crates off by distance, and a jet crash is a fireball too. A
   crate comes back 30 s later once you are 25 m away.
 - `Tracks.js`: his `Tracks.js` and `Trails.js`. Every wheel leaves a track in a 40 m render target that follows you; the
-  grass shortens and the ground darkens there. Ours follows the player's height, since the island has hills. It is
-  drawn again only when a track changed or the focus moved half a texel (the smoothed focus creeps every frame).
+  grass shortens and the ground darkens there. Ours follows the player's height, since the island has hills. Its
+  square snaps to a 4 m grid round the focus and is drawn again when it moves, or when a track changed but at most 20
+  times a second (the trails step at 30); driving, that halves its draws.
 - `Jet.js`: the F-35/F-47 from `../planes.js` with arcade flight: takeoff, landing, crash, bail out, and a chase
   camera.
   - its FOV opens from 46° to 56° with speed and kicks to about 68° on the afterburner, then goes back to his 25°
