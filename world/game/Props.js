@@ -11,7 +11,7 @@ import * as THREE from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { color, mix } from 'three/tsl'
 import { Game } from '../engine/Game.js'
-import { cloudGeometry, leafFacing } from './Foliage.js'
+import { cloudGeometry, leafFacing, leafSizes } from './Foliage.js'
 
 const mulberry = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 const UP = new THREE.Vector3(0, 1, 0)
@@ -150,13 +150,13 @@ export class TreeStand
             const mat = new THREE.MeshLambertMaterial({ color: '#4f9a4a' }); mat.userData.foliage = true
             const leaves = new THREE.InstancedMesh(cloudGeometry(), mat, n * K)
             leaves.userData.foliageColors = colors
-            const group = { bodies, leaves, clusters, K, quats: [] }
+            const group = { bodies, leaves, clusters, K, sizes: leafSizes(leaves) }
             const c = new THREE.Color()
             list.forEach((t, slot) =>
             {
                 this.at.set(t.i, { group, slot })
                 c.setRGB(1, 1, 1).offsetHSL((R() - 0.5) * 0.05, 0, (R() - 0.5) * 0.14)
-                for(let k = 0; k < K; k++) { group.quats.push(leafFacing(toward, R() * Math.PI * 2)); leaves.setColorAt(slot * K + k, c) }
+                for(let k = 0; k < K; k++) leaves.setColorAt(slot * K + k, c)
             })
             for(const mesh of [ bodies, leaves ])
             {
@@ -183,14 +183,15 @@ export class TreeStand
     setLeaves(i, m)
     {
         const a = this.at.get(i); if(!a) return
-        const { group, slot } = a, size = m.getMaxScaleOnAxis()
+        const { group, slot } = a, size = m.getMaxScaleOnAxis(), q = this._q || (this._q = new THREE.Quaternion())
         this._p = this._p || new THREE.Vector3(); this._m = this._m || new THREE.Matrix4(); this._s = this._s || new THREE.Vector3()
         for(let k = 0; k < group.K; k++)
         {
             const c = group.clusters[k]
             this._p.copy(c.pos).applyMatrix4(m)
-            this._m.compose(this._p, group.quats[slot * group.K + k], this._s.setScalar(size * c.scale))
+            this._m.compose(this._p, q, this._s.setScalar(size * c.scale))      // centre and size only: the shader turns it to the camera
             group.leaves.setMatrixAt(slot * group.K + k, this._m)
+            group.sizes.array[slot * group.K + k] = size * c.scale
         }
     }
 }
@@ -203,11 +204,12 @@ export function makeBushes(toward, spots, colors)
     const mat = new THREE.MeshLambertMaterial({ color: '#4f9a4a' }); mat.userData.foliage = true
     const mesh = new THREE.InstancedMesh(cloudGeometry(), mat, spots.length)
     mesh.userData.foliageColors = colors
+    const sizes = leafSizes(mesh)
     const m = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color()
     spots.forEach(([ x, y, z, size ], i) =>
     {
-        m.compose(p.set(x, y + 0.45 * size, z), leafFacing(toward, R() * Math.PI * 2), s.setScalar(size))
-        mesh.setMatrixAt(i, m); mesh.setColorAt(i, c.setRGB(1, 1, 1).offsetHSL((R() - 0.5) * 0.06, 0, (R() - 0.5) * 0.12))
+        m.compose(p.set(x, y + 0.45 * size, z), leafFacing(), s.setScalar(size)); R()
+        mesh.setMatrixAt(i, m); sizes.array[i] = size; mesh.setColorAt(i, c.setRGB(1, 1, 1).offsetHSL((R() - 0.5) * 0.06, 0, (R() - 0.5) * 0.12))
     })
     mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true
     g.scene.add(mesh)

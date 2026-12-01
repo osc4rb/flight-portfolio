@@ -1,11 +1,13 @@
 /* Foliage.js — leaf clumps, ported from folio-2025's World/Foliage.js (Bruno Simon, MIT). A clump is 80 small planes in a
    unit sphere with normals bent toward the sphere's surface, so it shades like one soft ball. His foliage image cuts each
-   card's outline, and the wind turns the cut-out so the edges shimmer. Clumps face the engine's fixed camera angle. Trees
+   card's outline, and the wind turns the cut-out so the edges shimmer. His clumps face his fixed camera angle once; ours turn
+   to the camera in the vertex shader (one shared camera basis a frame, no work per card), so the chase camera sees a full
+   crown from every side. A clump the camera is inside, and cards right in front of the lens, are cut. Trees
    and bushes are built from them in Props.js; the colours per species are set on the mesh (userData.foliageColors).
    GroundLeaves (below) is his World/Leaves.js: fallen leaves that the truck, the walker and explosions push about. */
 import * as THREE from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { Fn, float, mix, normalWorld, positionLocal, positionWorld, rotateUV, sin, texture, time, uniform, uv, vec2, color, instancedBufferAttribute } from 'three/tsl'
+import { Fn, float, mix, normalWorld, positionLocal, positionWorld, rotateUV, sin, cos, fract, texture, time, uniform, uv, vec2, vec4, color, instancedBufferAttribute, positionGeometry, normalGeometry, normalLocal, instanceIndex, cameraPosition, varyingProperty, smoothstep } from 'three/tsl'
 import { rng, HANGAR } from './Stage.js'
 
 // his foliage field: a 128 px signed-distance image in the red channel (world/bruno/foliage/foliageSDF.png), cut at a threshold
@@ -38,13 +40,31 @@ export function cloudGeometry()
     return cloud = mergeGeometries(planes)
 }
 
-// his Foliage.setFromReferences: a clump turns a random roll but always faces the camera's fixed angle
-export function leafFacing(towardCamera, angle)
+// the live camera's basis, shared by every clump: right, up and back (toward the camera), set once a frame
+const BASIS = { right: uniform(new THREE.Vector3(1, 0, 0)), up: uniform(new THREE.Vector3(0, 1, 0)), back: uniform(new THREE.Vector3(0, 0, 1)), on: false }
+function followCamera(game)
 {
-    const o = new THREE.Object3D()
-    o.up.set(Math.sin(angle), Math.cos(angle), 0); o.lookAt(towardCamera)
-    return o.quaternion.clone()
+    if(BASIS.on) return
+    BASIS.on = true
+    const e = game.view.camera.matrixWorld.elements
+    game.ticker.events.on('tick', () =>
+    {
+        const m = game.view.camera.matrixWorld.elements
+        BASIS.right.value.set(m[0], m[1], m[2]).normalize(); BASIS.up.value.set(m[4], m[5], m[6]).normalize(); BASIS.back.value.set(m[8], m[9], m[10]).normalize()
+    }, 9.5)
+    BASIS.right.value.set(e[0], e[1], e[2]); BASIS.up.value.set(e[4], e[5], e[6]); BASIS.back.value.set(e[8], e[9], e[10])
 }
+
+// each clump's size, as an instanced attribute (Props.js fills it as it places the clumps)
+export function leafSizes(mesh)
+{
+    if(!mesh.userData.leafSize) mesh.userData.leafSize = new THREE.InstancedBufferAttribute(new Float32Array(mesh.count).fill(1), 1)
+    return mesh.userData.leafSize
+}
+
+// A clump's instance matrix carries only its centre and size (no rotation): the shader turns it to the camera with a
+// roll of its own (from its index, as his random up). Kept for callers that still pass a facing: it is the identity.
+export function leafFacing() { return new THREE.Quaternion() }
 
 // the material, built once Look has set up the lighting (MeshDefaultMaterial reads game.lighting)
 export function foliageMaterial(look, mesh, MeshDefaultMaterial)
@@ -55,12 +75,32 @@ export function foliageMaterial(look, mesh, MeshDefaultMaterial)
     const wind = sin(time.mul(1.7).add(positionWorld.x.mul(0.35)).add(positionWorld.z.mul(0.27))).mul(0.5).add(sin(time.mul(3.1).add(positionLocal.y.mul(3))).mul(0.18))
     // see-through around the player, as in his Foliage (the leaf field shrinks toward the threshold near you)
     const near = look.holeDistance(0.4, 1.6)
-    const alpha = texture(leaf, rotateUV(uv(), wind, vec2(0.5))).r.mul(near.mul(threshold.oneMinus()).add(threshold)).sub(threshold)
+    // the clump faces the camera: three has already placed the card by the instance matrix (centre + size x card, no
+    // rotation), so the centre is that minus the card; the size is kept per instance in userData.leafSize
+    const clump = varyingProperty('vec4', 'vLeafClump')
+    const sizes = leafSizes(mesh)
+    const positionNode = Fn(() =>
+    {
+        const g = positionGeometry, n = normalGeometry
+        const size = instancedBufferAttribute(sizes)
+        const centre = positionLocal.sub(g.mul(size))
+        const roll = fract(sin(float(instanceIndex).mul(12.9898).add(1.7)).mul(43758.5453)).mul(6.2832), c = cos(roll), s = sin(roll)
+        const turn = v => BASIS.right.mul(v.x.mul(c).sub(v.y.mul(s))).add(BASIS.up.mul(v.x.mul(s).add(v.y.mul(c)))).add(BASIS.back.mul(v.z))
+        normalLocal.assign(turn(n))
+        clump.assign(vec4(centre, size))
+        return centre.add(turn(g).mul(size))
+    })()
+    // cut near the lens: a whole clump within a few metres of the camera (the camera among the crowns of a grove), and any
+    // card closer than 3 m, so leaves never fill the screen
+    const lens = smoothstep(clump.w.add(1), clump.w.add(3.5), clump.xyz.distance(cameraPosition)).mul(smoothstep(1.2, 3, positionWorld.distance(cameraPosition)))
+    const alpha = texture(leaf, rotateUV(uv(), wind, vec2(0.5))).r.mul(near.mul(lens).mul(threshold.oneMinus()).add(threshold)).sub(threshold)
     const fc = mesh.userData.foliageColors      // [ shadow side, sun side ] for this mesh (a species, the bushes)
     const shadowSide = uniform(color(fc ? fc[0] : '#3c7a35')), sunSide = uniform(color(fc ? fc[1] : '#a6d95a'))
     let colorNode = mix(shadowSide, sunSide, normalWorld.dot(look.lighting.directionUniform).smoothstep(0, 1))
     if(mesh.instanceColor) colorNode = colorNode.mul(instancedBufferAttribute(mesh.instanceColor))
     const m = new MeshDefaultMaterial({ colorNode, alphaNode: alpha, hasLightBounce: true })
+    m.positionNode = positionNode
+    followCamera(look.game)
     m.receivedShadowPositionNode = positionLocal.add(look.lighting.directionUniform.mul(1))      // no self-shadow acne inside the clump
     m.maskShadowNode = texture(leaf).r.greaterThan(0.5)
     m.isMeshDefault = true

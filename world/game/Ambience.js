@@ -7,7 +7,7 @@
    - flowers: small tufts of colour scattered through the grass, instanced
    - lamps: posts along the paths whose heads glow at night (bright enough for the bloom pass) */
 import * as THREE from 'three/webgpu'
-import { uniform, color, mix, uv, smoothstep, float } from 'three/tsl'
+import { uniform, color, mix, uv, smoothstep, float, positionWorld, cameraPosition } from 'three/tsl'
 import { Game } from '../engine/Game.js'
 import { rng, STATION_SPOTS } from './Stage.js'
 import { GroundLeaves } from './Foliage.js'
@@ -36,7 +36,9 @@ export class Ambience
         mat.colorNode = color('#ffffff')
         this.lineFade = uniform(1)
         // fade along the streak (uv.x) and across it (uv.y), so it is a soft sliver
+        // and gone within 3 m of the lens, so one never sweeps across a low camera
         mat.opacityNode = smoothstep(0, 0.35, uv().x).mul(smoothstep(1, 0.7, uv().x)).mul(smoothstep(0, 0.5, uv().y).mul(smoothstep(1, 0.5, uv().y))).mul(this.lineFade).mul(0.75)
+            .mul(smoothstep(3, 6, positionWorld.distance(cameraPosition)))
         for(let i = 0; i < LINES; i++)
         {
             const g = new THREE.BufferGeometry(), pos = new Float32Array((SEG + 1) * 2 * 3), uvs = new Float32Array((SEG + 1) * 2 * 2), idx = []
@@ -150,9 +152,11 @@ export class Ambience
     {
         const g = this.game, dt = g.ticker.delta
         if(this.leaves) this.leaves.update()
-        const on = g.mode !== 'fly'
+        // not in flight, and never indoors: the start hangar, a room, a door's page
+        const on = g.mode !== 'fly' && !(g.hangar && g.hangar.inside) && !(g.room && g.room.state && g.room.state !== 'off') && !(g.portal && g.portal.open)
         this.lineFade.value += ((on ? 1 : 0) - this.lineFade.value) * Math.min(1, dt * 3)
-        for(const L of this.lines) this.updateLine(L, dt)
+        if(this.lineFade.value < 0.01) for(const L of this.lines) { L.mesh.visible = false; L.life = 0 }
+        else for(const L of this.lines) this.updateLine(L, dt)
 
         // a leaf now and then from a tree near you
         this.leafT -= dt

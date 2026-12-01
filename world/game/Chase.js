@@ -18,6 +18,14 @@ export class Chase
         this.free = 0                    // seconds left that the player's own drag holds the camera
         this.on = false
         this.ray = null
+        this.aside = null                // a clear azimuth to swing to while the one behind you is walled in (a door at your back)
+        this.look = 0                    // frames until the next search for it
+    }
+
+    // start again behind whatever you control at the normal distance (back out of a room or a door's page)
+    reset()
+    {
+        this.theta = null; this.phi = PHI; this.free = 0; this.cl = undefined; this.aside = null; this.look = 0; this.idle = 0; this.snap = false
     }
 
     get active()
@@ -56,12 +64,12 @@ export class Chase
         const g = this.game, v = g.view, s = v.spherical, dt = g.ticker.delta
         const was = this.on
         this.on = this.active
-        if(!this.on) { this.theta = null; this.cl = undefined; if(was && this.fov0) this.fov(this.fov0, 1); return }
+        if(!this.on) { this.theta = null; this.cl = undefined; this.aside = null; if(was && this.fov0) this.fov(this.fov0, 1); return }
         // Bruno's 25° lens suits his far corner view; behind you a wide lens shows what is around you
         if(!this.fov0) this.fov0 = v.camera.fov
         this.fov(g.mode === 'drive' ? 56 : 54, Math.min(1, dt * 4))
         const h = this.heading()
-        if(this.theta === null) this.theta = h
+        if(this.theta === null) { this.theta = h; this.snap = true; this.look = 0; this.free = 0 }          // (back) on: the first frame may cut straight to a clear side
         this.free = Math.max(0, this.free - dt)
         // The camera finds its own comfortable place (owner, 28 Nov night): it eases round behind whatever you steer while
         // you move, quicker the more you head away from it, and settles behind you again after a moment standing still.
@@ -77,7 +85,9 @@ export class Chase
             this.idle = 0
         }
         else { this.idle = (this.idle || 0) + dt; if(this.idle > 2.5) rate = 0.6 }
-        if(this.free === 0 && rate) this.theta += wrap(h - this.theta) * Math.min(1, dt * rate)
+        // walled in behind you: ease round to the nearest clear side instead (collide() finds it), quicker than the follow
+        if(this.free === 0 && this.aside !== null) this.theta += wrap(this.aside - this.theta) * Math.min(1, dt * 5)
+        else if(this.free === 0 && rate) this.theta += wrap(h - this.theta) * Math.min(1, dt * rate)
         if(this.free === 0) this.phi += (PHI - this.phi) * Math.min(1, dt * 1.5)
         this.theta = wrap(this.theta)
         s.theta = this.theta; s.phi = this.phi
@@ -104,17 +114,65 @@ export class Chase
         this.ray.origin = { x: from.x, y: from.y, z: from.z }; this.ray.dir = { x: dir.x, y: dir.y, z: dir.z }
         // the walker and the truck you are in never block their own camera
         const me = g.walker.collider, body = g.mode === 'drive' ? g.physicalVehicle.chassis.physical.body : null
-        const hit = w.castRay(this.ray, len, true, undefined, undefined, undefined, undefined, c => c !== me && !(body && c.parent() === body))
+        const skip = c => c !== me && !(body && c.parent() === body)
+        const cast = (d, l) => { this.ray.dir = { x: d.x, y: d.y, z: d.z }; const h = w.castRay(this.ray, l, true, undefined, undefined, undefined, undefined, skip); return h ? h.timeOfImpact : l }
+        let hitT = cast(dir, len)
+        // a wall right behind you (a door you just came out of, a house you back into): look for the nearest azimuth that
+        // is clear for most of the distance and swing there, rather than squeezing in and rising over the roof. Searched
+        // every few frames and only while blocked, so it costs nothing in the open
+        const hg = g.hangar, inside = hg && hg.inside, close = () => hitT < Math.min(4, len * 0.6)
+        const sp = g.view.spherical, d = new THREE.Vector3()
+        if(inside) this.aside = null
+        else if(close() && this.free === 0 && this.look-- <= 0)
+        {
+            this.look = 6
+            let best = null
+            for(const a of [ 0.45, 0.9, 1.3, 1.7, 2.1, 2.6, Math.PI ])
+            {
+                for(const sg of [ 1, - 1 ])
+                {
+                    const th = this.theta + a * sg
+                    if(cast(d.setFromSphericalCoords(1, sp.phi, th), len) > len * 0.8) { best = th; break }
+                }
+                if(best !== null) break
+            }
+            this.aside = best
+        }
+        // swung aside: go back behind you once that is clear again (you walked away from the wall)
+        else if(!close() && this.aside !== null && this.look-- <= 0)
+        {
+            this.look = 6
+            if(cast(d.setFromSphericalCoords(1, sp.phi, this.heading()), len) > len * 0.8) this.aside = null
+        }
+        // the first frame after coming back (out of a room or a door): no swing, start on the clear side at the normal distance
+        if(this.snap)
+        {
+            this.snap = false
+            if(this.aside !== null && close())
+            {
+                this.theta = sp.theta = this.aside
+                dir.setFromSphericalCoords(1, sp.phi, this.aside); this.ray.origin = { x: from.x, y: from.y, z: from.z }
+                hitT = cast(dir, len)
+            }
+        }
         // the free length: straight in when something is in the way, slowly back out once it is clear
-        const free = hit && hit.timeOfImpact < len ? Math.max(1.4, hit.timeOfImpact - 0.35) : len
+        const free = hitT < len ? Math.max(1.4, hitT - 0.35) : len
         const dt = Math.min(0.1, g.ticker.delta || 0.016)
         this.cl = this.cl === undefined || free < this.cl ? free : this.cl + (free - this.cl) * Math.min(1, dt * 2.5)
         const t = Math.min(len, this.cl)
         cam.copy(from).addScaledVector(dir, t)
-        // squeezed against a wall outside: rise and look down over what you control. Inside the start hangar it never rises
-        // (the roof is a ceiling the player cannot see through): it just comes in closer
-        const hg = g.hangar, inside = hg && hg.inside
-        if(t < 8 && !inside) cam.y += Math.min(4.2, (8 - t) * 0.9)
+        // squeezed against a wall outside: rise and look down over what you control, but only as far as you can still be
+        // seen from there (never up over a roof or an eave). Inside the start hangar it never rises (the roof is a ceiling
+        // the player cannot see through): it just comes in closer
+        if(t < 8 && !inside)
+        {
+            const up = Math.min(4.2, (8 - t) * 0.9, t * 1.2), to = cam.clone().setY(cam.y + up).sub(from), l = to.length()
+            this.ray.origin = { x: from.x, y: from.y, z: from.z }
+            cam.y += up * Math.max(0, Math.min(1, (cast(to.divideScalar(l), l) - 0.4) / l))
+        }
         if(hg && hg.inside && hg.roofY) cam.y = Math.min(cam.y, hg.roofY - 0.6)
+        // never under the ground or the sea
+        const st = g.stage, water = g.water ? g.water.surfaceElevation : 0
+        if(st && st.height && !inside) cam.y = Math.max(cam.y, Math.max(st.height(cam.x, cam.z), water) + 0.6)
     }
 }

@@ -695,6 +695,7 @@ export class Room
         const g = this.game, v = g.view
         this.state = 'off'
         if(g.cameraOverride === this.cam) g.cameraOverride = null
+        g.chase && g.chase.reset()           // outside again: the chase starts behind you (or on the clear side of the door) at its own distance
         for(const c of [ v.camera, v.defaultCamera ]) { c.fov = this.fov || c.fov; c.updateProjectionMatrix() }
         this.sunAt = null; this.bg = null
         this.hud.classList.remove('in-room')

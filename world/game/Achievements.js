@@ -12,7 +12,7 @@ export const ACHIEVEMENTS = [
     [ 'arches', 'Threading', 'Fly through all three arches' ],
     [ 'near', 'Close call', 'Pass within a few metres of rock' ],
     [ 'land', 'Greaser', 'Land back on the runway' ],
-    [ 'splash', 'Splashdown', 'Put the jet in the sea' ],
+    [ 'splash', 'Splashdown', 'Land the jet gently on the sea' ],
     [ 'computer', 'Screen in a screen', 'Read the résumé at the desk' ],
     [ 'room', 'House call', 'Go into the cabin' ],
     [ 'mail', 'Mail call', 'Open the mailbox' ],
