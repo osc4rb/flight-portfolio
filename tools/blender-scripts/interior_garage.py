@@ -21,8 +21,8 @@ X0, X1, Y0, Y1, H = -2.5, 2.5, -2.25, 2.25, 2.8
 WT = 0.16
 
 R.reset()
-bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value = R.lin('#7f93b8')
-bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = 0.5
+bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value = R.lin('#1a2038')
+bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = float(os.environ.get('GARAGE_FILL', '0.015'))
 _turn = R.turn
 
 
@@ -102,17 +102,17 @@ def tilt_screen(o, a, rz=0.0):
 
 
 # ------------------------------------------------------------------------------------------------ materials
-concrete = M('#6d6a66', 0.85, kind='concrete', scale=1.0)
+concrete = M('#4c4a52', 0.85, kind='concrete', scale=1.0)
 stain = M('#35302b', 0.3)
-plaster = M('#8c8f95', 0.9, kind='plaster', scale=1.0)
-plaster_lo = M('#3f4650', 0.85, kind='plaster', scale=1.0)
+plaster = M('#4a5788', 0.9, kind='plaster', scale=1.0)
+plaster_lo = M('#27304f', 0.85, kind='plaster', scale=1.0)
 trim = M('#26282b', 0.6)
 steel = M('#9aa0a7', 0.35, 0.9, kind='metal')
 dark = M('#1b1c1f', 0.5)
 black = M('#101113', 0.45, kind='plastic')
 rubber = M('#17181a', 0.95)
-wood = M('#a9783f', 0.65, kind='wood', scale=1.5)
-wood_d = M('#7a5530', 0.7, kind='wood', scale=1.5)
+wood = M('#9a5d28', 0.65, kind='wood', scale=1.5)
+wood_d = M('#6b3d1c', 0.7, kind='wood', scale=1.5)
 red = M(RED, 0.4)
 red_d = M('#a8282c', 0.45, kind='plastic')
 yellow = M('#e7b416', 0.5)
@@ -123,8 +123,8 @@ green_pcb = M('#16774a', 0.4)
 gold = M('#d9b35a', 0.3, 0.9)
 carbon = M('#202226', 0.35, kind='plastic')
 orange = M('#f2711c', 0.5)
-cork = M('#b58652', 0.95, kind='plaster', scale=3.0)
-peg = peg_mat('#b8935a', '#2c2012')
+cork = M('#a56f3c', 0.95, kind='plaster', scale=3.0)
+peg = peg_mat('#a8763a', '#1c1208')
 
 # ------------------------------------------------------------------------------------------------ shell
 box('floor', (5.0, 4.5, 0.12), (0, 0, -0.06), concrete, bevel=0.012)
@@ -174,7 +174,7 @@ ru0, ru1, rzh = -0.62, 1.62, 2.18
 yc, wd = (ru0 + ru1) / 2, ru1 - ru0
 dx = X0 + 0.04
 sec = rzh / 5
-panel = M('#c3c6c9', 0.5, kind='metal')
+panel = M('#a3abc6', 0.5, kind='metal')
 for k in range(5):
     z0 = k * sec
     if k == 3:
@@ -190,7 +190,7 @@ for k in range(5):
     else:
         box('section', (0.05, wd, sec - 0.012), (dx, yc, z0 + sec / 2), panel, bevel=0.005)
         for j in range(4):
-            box('emboss', (0.012, wd / 4 - 0.1, sec - 0.12), (dx + 0.03, ru0 + wd / 8 + j * wd / 4 + 0.0, z0 + sec / 2), M('#b1b5b9', 0.55, kind='metal'), bevel=0.004)
+            box('emboss', (0.012, wd / 4 - 0.1, sec - 0.12), (dx + 0.03, ru0 + wd / 8 + j * wd / 4 + 0.0, z0 + sec / 2), M('#8a93b0', 0.55, kind='metal'), bevel=0.004)
 for y in (ru0 - 0.04, ru1 + 0.04):
     box('track', (0.07, 0.05, rzh + 0.1), (X0 + 0.05, y, (rzh + 0.1) / 2), steel, bevel=0.004)
 box('tracktop', (0.12, wd + 0.2, 0.1), (X0 + 0.08, yc, rzh + 0.2), trim, bevel=0.005)
@@ -419,12 +419,16 @@ R.group([bpy.context.active_object], 'Thing_board')
 # ------------------------------------------------------------------------------------------------ red tool cabinet at right end of bench
 with Grab() as g:
     TCX, TCY = 1.98, Y1 - 0.27
-    box('cabinet', (0.84, 0.5, 0.88), (TCX, TCY, 0.46), M('#c22f33', 0.35, kind='plastic'), bevel=0.012)
-    box('cabtop', (0.88, 0.54, 0.04), (TCX, TCY, 0.92), M('#3a3d42', 0.4, 0.6), bevel=0.006)
+    box('cabinet', (0.84, 0.5, 0.88), (TCX, TCY, 0.46), M('#a8242a', 0.35, kind='plastic'), bevel=0.02, segs=3)
+    box('cabtop', (0.88, 0.54, 0.04), (TCX, TCY, 0.92), M('#3a3d42', 0.4, 0.6), bevel=0.012, segs=3)
+    box('cabrim', (0.9, 0.56, 0.02), (TCX, TCY, 0.94), M('#6a707a', 0.35, 0.8, kind='metal'), bevel=0.006)
+    box('cablock', (0.03, 0.012, 0.05), (TCX + 0.3, TCY - 0.27, 0.8), steel, bevel=0.005)
+    cyl('cabkey', 0.008, 0.01, (TCX + 0.3, TCY - 0.278, 0.8), dark, rot=(PI / 2, 0, 0), verts=10)
     for k in range(5):
         h_ = 0.14
         z = 0.12 + k * 0.165
-        box('drawer', (0.76, 0.012, h_), (TCX, TCY - 0.253, z), M('#d23a3e', 0.35), bevel=0.004)
+        box('drawer', (0.76, 0.014, h_), (TCX, TCY - 0.253, z), M('#d23a3e', 0.35), bevel=0.012, segs=3)
+        box('dlabel', (0.12, 0.004, 0.03), (TCX - 0.28, TCY - 0.262, z + 0.03), M('#efeadb', 0.8, kind='paper'), bevel=0)
         box('dhandle', (0.36, 0.014, 0.02), (TCX, TCY - 0.268, z + 0.03), steel, bevel=0.006)
     for x in (TCX - 0.35, TCX + 0.35):
         cyl('wheel', 0.04, 0.03, (x, TCY - 0.18, 0.04), black, rot=(0, PI / 2, 0), verts=12)
@@ -440,7 +444,7 @@ TX, TY = 0.15, -0.25
 TZ = 0.8
 with Grab() as g:
     # table: steel frame on casters, rubber mat, foam cradle
-    box('tabletop', (1.4, 0.9, 0.04), (TX, TY, TZ - 0.02), M('#cfd2d6', 0.4, 0.7, kind='metal'), bevel=0.01)
+    box('tabletop', (1.4, 0.9, 0.04), (TX, TY, TZ - 0.02), M('#8d93a6', 0.4, 0.7, kind='metal'), bevel=0.01)
     box('tablemat', (1.3, 0.8, 0.008), (TX, TY, TZ + 0.004), M('#30333a', 0.9, kind='plastic'), bevel=0.003)
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -492,11 +496,17 @@ box('rugb', (2.38, 1.78, 0.016), (0.2, -0.3, 0.008), M('#8f2a2d', 0.95, kind='ca
 box('rugc', (2.2, 1.6, 0.018), (0.2, -0.3, 0.009), M('#2d2a2c', 0.95, kind='carpet', scale=1.0), rot=(0, 0, math.radians(-4)), bevel=0.006)
 torus('tyre', 0.22, 0.09, (-0.2, -1.8, 0.09), M('#141517', 0.9), seg=28)
 torus('tyre', 0.22, 0.09, (-0.2, -1.8, 0.27), M('#141517', 0.9), seg=28)
-box('gascan', (0.28, 0.12, 0.34), (1.55, -1.6, 0.17), M('#c0262b', 0.5, kind='plastic'), rot=(0, 0, math.radians(20)), bevel=0.02)
-cyl('gascap', 0.03, 0.05, (1.55, -1.6, 0.36), yellow, verts=10)
+gm_ = M('#c0262b', 0.5, kind='plastic')
+box('gascan', (0.28, 0.14, 0.34), (1.55, -1.6, 0.17), gm_, rot=(0, 0, math.radians(20)), bevel=0.04, segs=4)
+for zz in (0.1, 0.17, 0.24):
+    box('gasrib', (0.285, 0.145, 0.012), (1.55, -1.6, zz), M('#a01e22', 0.5, kind='plastic'), rot=(0, 0, math.radians(20)), bevel=0.004)
+rod('gashandle', (1.58, -1.61, 0.34), (1.63, -1.585, 0.37), 0.012, gm_, 8)
+torus('gashandle2', 0.04, 0.012, (1.6, -1.6, 0.36), gm_, rot=(PI / 2, 0, math.radians(20)), seg=14)
+cyl('gascap', 0.03, 0.05, (1.5, -1.58, 0.37), yellow, verts=14)
+rod('gasspout', (1.5, -1.58, 0.37), (1.43, -1.55, 0.44), 0.013, yellow, 8)
 # stool, pushed out from the bench
 sp = (1.2, 1.15)
-cyl('stoolseat', 0.18, 0.05, (sp[0], sp[1], 0.6), M('#2a2d33', 0.5, kind='fabric'), verts=24, bevel=0.012)
+cyl('stoolseat', 0.18, 0.06, (sp[0], sp[1], 0.6), M('#a8242a', 0.6, kind='fabric'), verts=32, bevel=0.025)
 for k in range(3):
     a = k * 2 * PI / 3 + 0.4
     rod('stoolleg', (sp[0], sp[1], 0.58), (sp[0] + 0.19 * math.cos(a), sp[1] + 0.19 * math.sin(a), 0.01), 0.013, steel, 8)
@@ -513,15 +523,35 @@ box('creeper', (0.45, 0.9, 0.05), (-1.1, -1.35, 0.075), M('#c93a3e', 0.5, kind='
 for dx_, dy_ in ((-0.16, -0.38), (0.16, -0.38), (-0.16, 0.38), (0.16, 0.38)):
     a = math.radians(35)
     cyl('cw', 0.035, 0.03, (-1.1 + dx_ * math.cos(a) - dy_ * math.sin(a), -1.35 + dx_ * math.sin(a) + dy_ * math.cos(a), 0.035), black, verts=12)
+_a = math.radians(35)
+_cs, _sn = math.cos(_a), math.sin(_a)
+cyl('creeperhead', 0.07, 0.3, (-1.1 + 0.0 * _cs - 0.34 * _sn, -1.35 + 0.0 * _sn + 0.34 * _cs, 0.13), M('#a82e32', 0.5, kind='fabric'), rot=(0, PI / 2, _a), verts=16, bevel=0.01)
+for sx_ in (-0.21, 0.21):
+    rod('creeperrail', (-1.1 + sx_ * _cs + 0.4 * _sn, -1.35 + sx_ * _sn - 0.4 * _cs, 0.1), (-1.1 + sx_ * _cs - 0.4 * _sn, -1.35 + sx_ * _sn + 0.4 * _cs, 0.1), 0.012, steel, 8)
 # drone carry case, open lid
-box('casebase', (0.7, 0.45, 0.2), (-1.45, 0.55, 0.1), M('#14161a', 0.5, kind='plastic'), rot=(0, 0, math.radians(8)), bevel=0.03)
+box('casebase', (0.7, 0.45, 0.2), (-1.45, 0.55, 0.1), M('#14161a', 0.5, kind='plastic'), rot=(0, 0, math.radians(8)), bevel=0.05, segs=4)
+box('casehandle', (0.2, 0.025, 0.03), (-1.45 + 0.0, 0.55 - 0.235, 0.14), steel, rot=(0, 0, math.radians(8)), bevel=0.008)
+for cxx, cyy in ((-1.78, 0.4), (-1.78, 0.72), (-1.12, 0.38), (-1.12, 0.7)):
+    ball('casecorner', 0.03, (cxx, cyy, 0.17), M('#3a3d44', 0.5, kind='plastic'))
 box('foam', (0.62, 0.38, 0.04), (-1.45, 0.55, 0.19), M('#292c33', 0.95, kind='fabric'), rot=(0, 0, math.radians(8)), bevel=0.006)
 box('caselatch', (0.05, 0.015, 0.05), (-1.28, 0.34, 0.14), yellow, rot=(0, 0, math.radians(8)), bevel=0.003)
 box('caselatch', (0.05, 0.015, 0.05), (-1.62, 0.37, 0.14), yellow, rot=(0, 0, math.radians(8)), bevel=0.003)
 # cardboard boxes and totes under the roll-up door
-box('carton2', (0.5, 0.4, 0.32), (-2.15, 0.15, 0.17), cardboard, rot=(0, 0, math.radians(-6)), bevel=0.008)
-box('carton3', (0.4, 0.34, 0.26), (-2.15, 0.15, 0.48), cardboard, rot=(0, 0, math.radians(10)), bevel=0.008)
-box('tote2', (0.5, 0.62, 0.3), (-2.1, 1.0, 0.16), M('#2f5fa5', 0.5, kind='plastic'), bevel=0.02)
+box('carton2', (0.5, 0.4, 0.32), (-2.15, 0.15, 0.17), cardboard, rot=(0, 0, math.radians(-6)), bevel=0.02, segs=3)
+box('c2tape', (0.06, 0.41, 0.004), (-2.15, 0.15, 0.331), M('#c9a877', 0.5), rot=(0, 0, math.radians(-6)), bevel=0)
+box('c2flap', (0.5, 0.012, 0.004), (-2.15, 0.15, 0.332), M('#7e6140', 0.9, kind='paper'), rot=(0, 0, math.radians(-6)), bevel=0)
+box('c2label', (0.001, 0.14, 0.09), (-1.895, 0.16, 0.2), M('#efeadb', 0.9, kind='paper'), rot=(0, 0, math.radians(-6)), bevel=0)
+box('c2band', (0.01, 0.4, 0.03), (-1.9, 0.15, 0.1), M('#7e6140', 0.9, kind='paper'), rot=(0, 0, math.radians(-6)), bevel=0)
+box('carton3', (0.4, 0.34, 0.26), (-2.15, 0.15, 0.48), cardboard, rot=(0, 0, math.radians(10)), bevel=0.02, segs=3)
+box('c3tape', (0.05, 0.35, 0.004), (-2.15, 0.15, 0.612), M('#c9a877', 0.5), rot=(0, 0, math.radians(10)), bevel=0)
+box('c3seam', (0.4, 0.012, 0.004), (-2.15, 0.15, 0.613), M('#7e6140', 0.9, kind='paper'), rot=(0, 0, math.radians(10)), bevel=0)
+tm_ = M('#2f5fa5', 0.5, kind='plastic')
+box('tote2', (0.5, 0.62, 0.26), (-2.1, 1.0, 0.14), tm_, bevel=0.035, segs=4)
+box('tote2lid', (0.54, 0.66, 0.04), (-2.1, 1.0, 0.298), M('#1f4580', 0.5, kind='plastic'), bevel=0.018, segs=3)
+box('tote2grip', (0.05, 0.2, 0.035), (-2.1 + 0.26, 1.0, 0.22), dark, bevel=0.012)
+for k in range(3):
+    box('tote2rib', (0.012, 0.012, 0.2), (-2.1 + 0.255, 0.8 + k * 0.2, 0.13), M('#24508f', 0.5, kind='plastic'), bevel=0.004)
+box('tote2latch', (0.03, 0.07, 0.05), (-2.1 + 0.27, 1.0 - 0.0, 0.27), yellow, bevel=0.008)
 # wall items: clock and a prop wreath on hook above the exit door side
 cyl('clock', 0.14, 0.03, (X0 + 0.02, -0.15 + 0.0, 2.35), white, rot=(0, PI / 2, 0), verts=28, bevel=0.004)
 box('clockh', (0.004, 0.012, 0.1), (X0 + 0.04, -0.15, 2.38), black, bevel=0)
@@ -533,6 +563,7 @@ box('hookrail', (0.03, 0.4, 0.04), (X0 + 0.03, -0.86, 1.75), wood_d, bevel=0.006
 box('jacket', (0.05, 0.3, 0.5), (X0 + 0.06, -0.86, 1.5), M('#e4c61a', 0.8, kind='fabric'), bevel=0.02)
 box('jacketstripe', (0.054, 0.305, 0.04), (X0 + 0.06, -0.86, 1.45), M('#cfd2d6', 0.4), bevel=0)
 
+box('pegled', (PX1 - PX0, 0.02, 0.014), ((PX0 + PX1) / 2, Y1 - 0.05, PZ1 + 0.06), M('#300a0b', 0.4, emit=9.0, emit_color=RED), bevel=0).visible_shadow = False
 # ------------------------------------------------------------------------------------------------ light
 # fluorescent tube over the drone table, hung on two cables
 tz = 2.45
@@ -540,15 +571,15 @@ box('tubehousing', (1.3, 0.14, 0.04), (TX, TY, tz + 0.03), M('#d6d8da', 0.5), be
 box('tubelamp', (1.2, 0.05, 0.03), (TX, TY, tz - 0.005), M('#f4f8ff', 0.3, emit=9.0, emit_color='#eaf2ff'), bevel=0.008).visible_shadow = False
 for x in (TX - 0.5, TX + 0.5):
     rod('cable', (x, TY, tz + 0.05), (x, TY, H + 0.03), 0.004, dark, 6)
-R.light('AREA', 'tube', (TX, TY, tz - 0.04), '#e3eeff', 45, aim=(0, 0, -1), shape='RECTANGLE', size=1.2, size_y=0.12)
-# cool daylight through the roll-up door windows
-R.light('AREA', 'window', (X0 + 0.12, yc, 1.7), '#9ec3f3', 90, aim=(1, 0.0, -0.18), shape='RECTANGLE', size=2.1, size_y=0.38)
+R.light('AREA', 'tube', (TX, TY, tz - 0.04), '#cfe0ff', 50, aim=(0, 0, -1), shape='RECTANGLE', size=1.2, size_y=0.12)
+# cool moonlight through the roll-up door windows
+R.light('AREA', 'window', (X0 + 0.12, yc, 1.7), '#6f93ff', 900, aim=(1, 0.0, -0.18), shape='RECTANGLE', size=2.1, size_y=0.38)
 # warm work lamp over the logger bench
-R.light('SPOT', 'worklamp', (lc[0] + 0.46, lc[1] - 0.045, BZ + 0.55), '#ffae55', 150, aim=(0.55, 0.0, -1.0), spot_size=math.radians(85), spot_blend=0.7, shadow_soft_size=0.05)
-# red accent: strip under the shelf and a glow from the exit lamp
-R.light('AREA', 'redstrip', (sx0 + 0.45, sy0 + 0.1, levels[3] - 0.04), RED, 12, aim=(0.2, -0.3, -1), shape='RECTANGLE', size=0.8, size_y=0.05)
-R.light('AREA', 'redexit', (X0 + 0.2, ex_y, 2.3), RED, 8, aim=(1, 0, -0.4), shape='RECTANGLE', size=0.3, size_y=0.12)
-# screen glow is from the screens themselves; a weak fill so the dark side is not black
-R.light('AREA', 'fill', (1.8, -1.6, 2.6), '#8f9fc0', 45, aim=(-0.4, 0.5, -1), shape='SQUARE', size=2.0)
+R.light('SPOT', 'worklamp', (lc[0] + 0.46, lc[1] - 0.045, BZ + 0.55), '#ff9a40', 1000, aim=(0.55, 0.0, -1.0), spot_size=math.radians(85), spot_blend=0.7, shadow_soft_size=0.05)
+# red accent: strip along the pegboard washes the back wall, strip under the shelf, exit lamp glow
+R.light('AREA', 'redpeg', ((PX0 + PX1) / 2, Y1 - 0.12, PZ1 + 0.1), RED, 320, aim=(0, 0.15, -1), shape='RECTANGLE', size=PX1 - PX0, size_y=0.05)
+R.light('AREA', 'redstrip', (sx0 + 0.45, sy0 + 0.1, levels[3] - 0.04), RED, 70, aim=(0.2, -0.3, -1), shape='RECTANGLE', size=0.8, size_y=0.05)
+R.light('AREA', 'redexit', (X0 + 0.2, ex_y, 2.3), RED, 50, aim=(1, 0, -0.4), shape='RECTANGLE', size=0.3, size_y=0.12)
+R.light('AREA', 'fill', (1.8, -1.6, 2.6), '#6f80b0', 4, aim=(-0.4, 0.5, -1), shape='SQUARE', size=2.0)
 
-R.bake_room('garage', focus=(0.15, 0.55, 1.0), exposure=float(os.environ.get('ROOM_EXPO', '0.6')))
+R.bake_room('garage', focus=(0.15, 0.55, 1.0), exposure=float(os.environ.get('ROOM_EXPO', '0.8')), sat=1.1, look='AgX - Punchy', edge_tint='#5a6aaa', edge=0.7)

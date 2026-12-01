@@ -15,15 +15,15 @@ M = R.mat
 LIME = '#b6f04a'
 
 # ---------------------------------------------------------------- materials
-wall_m = M('#5d697c', 0.92, kind='plaster', scale=1.0)
-wall_in = M('#4a5465', 0.92, kind='plaster')
+wall_m = M('#2d4466', 0.92, kind='plaster', scale=1.0)
+wall_in = M('#24385a', 0.92, kind='plaster')
 cap_m = M('#8a8f96', 0.8, kind='concrete')
-slab_m = M('#8b8578', 0.9, kind='concrete', scale=0.8)
-floor_m = M('#7d5a3c', 0.5, kind='wood', scale=1.0)
-rug_m = M('#2c4a47', 0.98, kind='carpet')
-rug2_m = M('#1e3433', 0.98, kind='carpet')
-desk_m = M('#8a6a45', 0.5, kind='wood', scale=1.4)
-dark_wood = M('#4a3524', 0.55, kind='wood', scale=1.3)
+slab_m = M('#6a6a78', 0.9, kind='concrete', scale=0.8)
+floor_m = M('#7a4624', 0.5, kind='wood', scale=1.0)
+rug_m = M('#1e6560', 0.98, kind='carpet')
+rug2_m = M('#143f42', 0.98, kind='carpet')
+desk_m = M('#9a6a3a', 0.5, kind='wood', scale=1.4)
+dark_wood = M('#3a2214', 0.55, kind='wood', scale=1.3)
 metal_dk = M('#2c3036', 0.4, 0.85, kind='metal')
 metal_lt = M('#a9afb6', 0.35, 0.9, kind='metal')
 alu = M('#c3c8ce', 0.3, 0.9, kind='metal')
@@ -157,8 +157,8 @@ B((T + 0.03, DY1 - DY0 + 0.14, 0.07), (X0 - T / 2, dc, DH + 0.035), white_pl, be
 B((0.14, DY1 - DY0 - 0.01, 0.02), (X0 - 0.05, dc, 0.01), dark_wood, bev=0.003)
 R.wall_plane('dark', DY1 - DY0, DH, (X0 - T + 0.03, dc, DH / 2), '+X', M('#05060a', 1.0))
 with cap() as door:
-    B((0.045, DY1 - DY0 - 0.012, DH - 0.012), (X0 + 0.0, dc, DH / 2 + 0.002), M('#3f6b63', 0.55, kind='wood'), bev=0.006)
-    B((0.012, DY1 - DY0 - 0.22, DH - 0.4), (X0 + 0.027, dc, DH / 2 + 0.02), M('#35584f', 0.6, kind='wood'), bev=0.004)
+    B((0.045, DY1 - DY0 - 0.012, DH - 0.012), (X0 + 0.0, dc, DH / 2 + 0.002), M('#1f7a6a', 0.55, kind='wood'), bev=0.006)
+    B((0.012, DY1 - DY0 - 0.22, DH - 0.4), (X0 + 0.027, dc, DH / 2 + 0.02), M('#18665a', 0.6, kind='wood'), bev=0.004)
     C(0.022, 0.07, (X0 + 0.06, DY1 - 0.07, 1.0), metal_lt, rot=XR, v=14)
     C(0.01, 0.12, (X0 + 0.09, DY1 - 0.07, 1.0), metal_lt, rot=YR, v=10)
     B((0.012, 0.012, 0.3), (X0 + 0.028, DY0 + 0.06, 1.55), lime_pl)
@@ -176,7 +176,7 @@ with cap():
 # ---------------------------------------------------------------- floor dressing: rugs
 rg = B((2.3, 1.55, 0.014), (-0.05, -0.55, 0.01), rug_m, rot=(0, 0, 0.14), bev=0.004)
 B((2.0, 1.25, 0.016), (-0.05, -0.55, 0.012), rug2_m, rot=(0, 0, 0.14), bev=0.004)
-B((0.9, 0.6, 0.012), (-1.55, -1.35, 0.008), M('#7a3b2c', 0.98, kind='carpet'), rot=(0, 0, -0.2), bev=0.004)
+B((0.9, 0.6, 0.012), (-1.55, -1.35, 0.008), M('#8a2a28', 0.98, kind='carpet'), rot=(0, 0, -0.2), bev=0.004)
 
 # ---------------------------------------------------------------- the desk (back wall) with the monitor
 DXA, DXB, DYA, DZ = -0.95, 1.05, 1.62, 0.75
@@ -195,6 +195,11 @@ with cap():
     B((0.2, 0.42, 0.44), (DXB - 0.2, 1.95, 0.22 + 0.01), black, bev=0.012)
     R.wall_plane('mesh', 0.17, 0.3, (DXB - 0.2, 1.74, 0.24), '-Y', M('#0c0d0e', 0.6, metal=0.7, kind='metal'))
     B((0.012, 0.01, 0.012), (DXB - 0.2 + 0.05, 1.738, 0.43), lime_m)
+    for k in range(2):
+        B((0.16, 0.01, 0.03), (DXB - 0.2, 1.738, 0.38 - 0.0 + 0.04 * k), grey_pl, bev=0.003)
+    C(0.014, 0.01, (DXB - 0.2 - 0.05, 1.738, 0.43), metal_lt, rot=YR, v=12)
+    for k in range(7):
+        B((0.15, 0.006, 0.006), (DXB - 0.2, 1.738, 0.08 + 0.014 * k), M('#050607', 0.6), bev=0.001)
 
 # monitor (Thing_monitor): panel, stand, keyboard, mouse, screen
 MX, MY = 0.18, 1.98
@@ -256,7 +261,7 @@ B((1.7, 0.22, 0.03), (0.0, Y1 - 0.11, SH_Z), dark_wood, bev=0.006)
 for x in (-0.75, 0.75):
     B((0.025, 0.2, 0.07), (x, Y1 - 0.1, SH_Z - 0.05), metal_dk)
 B((1.6, 0.012, 0.012), (0.0, Y1 - 0.2, SH_Z - 0.021), lime_m, bev=0.002)
-R.light('AREA', 'strip', (0.0, Y1 - 0.26, SH_Z - 0.04), LIME, 28, aim=(0, 0.3, -1.0), size=1.5, size_y=0.12, shape='RECTANGLE')
+R.light('AREA', 'strip', (0.0, Y1 - 0.26, SH_Z - 0.04), LIME, 80, aim=(0, 0.3, -1.0), size=1.5, size_y=0.12, shape='RECTANGLE')
 # on the shelf: boxed radios, a router, a small drone-style frame, books and bins
 for k, (w, d, h, m_, x) in enumerate(((0.22, 0.14, 0.12, beige, -0.7), (0.18, 0.12, 0.09, metal_dk, -0.5), (0.3, 0.17, 0.05, black, -0.25),
                                        (0.12, 0.12, 0.16, cardboard, 0.12), (0.2, 0.15, 0.1, cardboard2, 0.32), (0.16, 0.12, 0.2, blue_pl, 0.52), (0.14, 0.12, 0.12, grey_pl, 0.72))):
@@ -278,8 +283,11 @@ with cap() as ch:
         R.rod('leg', (CHX, CHY, 0.1), (CHX + 0.26 * math.cos(a), CHY + 0.26 * math.sin(a), 0.055), 0.017, black_soft, verts=8)
         C(0.025, 0.04, (CHX + 0.27 * math.cos(a), CHY + 0.27 * math.sin(a), 0.03), black, v=12)
     C(0.03, 0.34, (CHX, CHY, 0.27), metal_dk, v=14)
-    B((0.46, 0.46, 0.08), (CHX, CHY, 0.48), fabric_c, rot=(0, 0, CHR + 0.4), bev=0.03)
-    B((0.44, 0.07, 0.5), (CHX + 0.23 * math.sin(CHR + 0.4) * -1, CHY - 0.23 * math.cos(CHR + 0.4) * -1, 0.8), fabric_c, rot=(0.12, 0, CHR + 0.4 + 0), bev=0.03)
+    R.box('seat', (0.46, 0.46, 0.09), (CHX, CHY, 0.48), fabric_c, (0, 0, CHR + 0.4), bevel=0.04, segs=5)
+    R.box('seatp', (0.4, 0.4, 0.02), (CHX, CHY, 0.53), M('#1c2028', 0.98, kind='fabric'), (0, 0, CHR + 0.4), bevel=0.009, segs=3)
+    R.box('back', (0.44, 0.08, 0.5), (CHX + 0.23 * math.sin(CHR + 0.4) * -1, CHY - 0.23 * math.cos(CHR + 0.4) * -1, 0.8), fabric_c, (0.12, 0, CHR + 0.4 + 0), bevel=0.04, segs=5)
+    R.box('backm', (0.28, 0.02, 0.3), (CHX + 0.19 * math.sin(CHR + 0.4) * -1, CHY - 0.19 * math.cos(CHR + 0.4) * -1, 0.82), M('#1c2028', 0.98, kind='fabric'), (0.12, 0, CHR + 0.4), bevel=0.008, segs=3)
+    R.box('lumb', (0.3, 0.05, 0.1), (CHX + 0.2 * math.sin(CHR + 0.4) * -1, CHY - 0.2 * math.cos(CHR + 0.4) * -1, 0.64), black, (0.12, 0, CHR + 0.4), bevel=0.02, segs=4)
     for s in (-1, 1):
         R.rod('arm', (CHX + s * 0.22 * math.cos(CHR + 0.4), CHY + s * 0.22 * math.sin(CHR + 0.4), 0.5), (CHX + s * 0.22 * math.cos(CHR + 0.4), CHY + s * 0.22 * math.sin(CHR + 0.4), 0.68), 0.01, black, verts=8)
         B((0.05, 0.28, 0.03), (CHX + s * 0.22 * math.cos(CHR + 0.4) + 0.0, CHY + s * 0.22 * math.sin(CHR + 0.4), 0.69), black, rot=(0, 0, CHR + 0.4 + PI / 2), bev=0.01)
@@ -428,6 +436,8 @@ for k, (w, h, d, m_, x, z0) in enumerate(((0.3, 0.2, 0.26, cardboard, -2.15, 0.8
                                            (0.28, 0.16, 0.26, orange_pl, -1.4, 0.83), (0.3, 0.2, 0.28, grey_pl, -2.12, 0.41), (0.26, 0.24, 0.28, cardboard, -1.75, 0.41),
                                            (0.22, 0.12, 0.28, yellow_pl, -1.45, 0.41))):
     B((w, d, h), (x, Y1 - 0.18, z0 + h / 2 + 0.012), m_, rot=(0, 0, 0.04 * ((k % 3) - 1)), bev=0.01)
+    B((0.04, d + 0.004, h + 0.004), (x, Y1 - 0.18, z0 + h / 2 + 0.012), M('#d8cfa8', 0.5, kind='plastic'), rot=(0, 0, 0.04 * ((k % 3) - 1)), bev=0.002)
+    B((w * 0.45, 0.004, h * 0.4), (x - w * 0.18, Y1 - 0.18 - d / 2 - 0.002, z0 + h * 0.6), paper, bev=0.001)
 for k in range(5):
     B((0.025, 0.2, 0.2 + 0.03 * (k % 2)), (-2.3 + 0.03 * k, Y1 - 0.2, 0.05 + 0.12 + 0.015 * (k % 2)), (red_pl, blue_pl, paper, grey_pl, lime_pl)[k], bev=0.003)
 for k, (r_, d_) in enumerate(((0.05, 0.04), (0.06, 0.07), (0.045, 0.05))):
@@ -481,7 +491,7 @@ with cap():
     for i in range(4):
         B((0.04, 0.05, 0.006), (BXC + 0.0 + 0.045 * i - 0.04, BYC - 0.48, BZ0 + 0.035), (red_pl, blue_pl, yellow_pl, lime_pl)[i], rot=(0, 0, 0.1))
 # magnifier lamp warm light
-R.light('POINT', 'warm', (BXC - 0.16, BYC + 0.0, BZ0 + 0.55), '#ffb060', 90, shadow_soft_size=0.12)
+R.light('POINT', 'warm', (BXC - 0.16, BYC + 0.0, BZ0 + 0.55), '#ffa040', 110, shadow_soft_size=0.12)
 R.ball('lampbulb', 0.02, (BXC - 0.16, BYC - 0.07, BZ0 + 0.3), M('#ffd9a0', 0.4, emit=12.0, emit_color='#ffcf90'))
 # a second SDR hooked to a laptop-less dongle with antenna on the bench edge
 R.rod('whip', (BXC + 0.22, BYC - 0.3, BZ0 + 0.01), (BXC + 0.23, BYC - 0.25, BZ0 + 0.3), 0.003, metal_lt, verts=6)
@@ -514,6 +524,10 @@ with cap():
     B((0.5, 0.36, 0.22), (2.1, 1.0, 0.11), M('#2a2d33', 0.5, 0.4, kind='metal'), rot=(0, 0, 0.12), bev=0.015)
     B((0.18, 0.04, 0.03), (2.1, 0.83, 0.2), lime_pl, rot=(0, 0, 0.12))
     B((0.42, 0.3, 0.16), (2.12, 1.02, 0.3), cardboard, rot=(0, 0, 0.25), bev=0.01)
+    B((0.06, 0.304, 0.164), (2.12, 1.02, 0.3), M('#d8cfa8', 0.5, kind='plastic'), rot=(0, 0, 0.25), bev=0.002)
+    B((0.16, 0.004, 0.08), (2.08, 0.87, 0.31), paper, rot=(0, 0, 0.25), bev=0.001)
+    B((0.18, 0.3, 0.012), (2.07, 1.03, 0.381), cardboard2, rot=(0, 0, 0.25 + 0.04), bev=0.003)
+    B((0.5, 0.012, 0.03), (2.1, 0.83, 0.17), lime_pl, rot=(0, 0, 0.12))
 
 # ---------------------------------------------------------------- left wall extras: pegboard above the rack's neighbour, clock
 B((0.02, 0.5, 0.4), (X0 + 0.01, 1.55, 1.75), M('#7a6a4a', 0.8, kind='paper'), bev=0.003)
@@ -540,6 +554,13 @@ with cap():
     lid = B((0.62, 0.04, 0.4), (CX + 0.2 * math.sin(CR) * -1 * 0 - 0.0, CY + 0.25, 0.34), M('#26292e', 0.5, 0.5, kind='metal'), rot=(-0.12, 0, CR), bev=0.012)
     for dx in (-0.18, 0.18):
         B((0.04, 0.03, 0.03), (CX + dx * math.cos(CR), CY + dx * math.sin(CR) - 0.21, 0.1), metal_lt)
+        B((0.05, 0.012, 0.045), (CX + dx * math.cos(CR) - 0.0 * math.sin(CR), CY + dx * math.sin(CR) - 0.218, 0.1), alu, rot=(0, 0, CR), bev=0.004)
+    for sx in (-0.3, 0.3):
+        for sy in (-0.2, 0.2):
+            c, sn = math.cos(CR), math.sin(CR)
+            B((0.045, 0.045, 0.15), (CX + sx * c - sy * sn, CY + sx * sn + sy * c, 0.075), alu, rot=(0, 0, CR), bev=0.008)
+    B((0.14, 0.03, 0.02), (CX + 0.0, CY - 0.0 + 0.0, 0.0), metal_lt, bev=0.002) if False else None
+    R.tube('hnd', [(CX - 0.12 * math.cos(CR) + 0.04 * math.sin(CR), CY - 0.12 * math.sin(CR) - 0.24, 0.12), (CX - 0.0, CY - 0.28, 0.12), (CX + 0.12 * math.cos(CR), CY + 0.12 * math.sin(CR) - 0.26, 0.12)], 0.007, metal_dk)
     R.tube('ccx', [(CX - 0.17, CY - 0.02, 0.2), (CX - 0.3, CY - 0.2, 0.05), (CX - 0.55, CY - 0.1, 0.012), (CX - 0.7, CY + 0.2, 0.012)], 0.0045, coax_b)
 # a small quad drone on the rug (the satellite-navigation project's airframe: plain black)
 with cap():
@@ -566,14 +587,15 @@ with cap():
         R.ball('pp', 0.05, (1.28 + 0.03 * k, 1.5 + 0.02 * k, 0.32 + 0.01 * k), white_pl, scale=(1, 1, 0.8))
 # rack lime strip
 B((0.012, 0.012, 0.6), (RX + RD / 2 + 0.008, RY - RW / 2 - 0.002, 1.0), lime_m, bev=0.002)
-R.light('AREA', 'rackstrip', (RX + RD / 2 + 0.06, RY - RW / 2 - 0.05, 1.0), LIME, 12, aim=(0, 1, 0), size=0.04, size_y=0.6, shape='RECTANGLE')
+R.light('AREA', 'rackstrip', (RX + RD / 2 + 0.06, RY - RW / 2 - 0.05, 1.0), LIME, 30, aim=(0, 1, 0), size=0.04, size_y=0.6, shape='RECTANGLE')
 
 # ---------------------------------------------------------------- lights
-R.light('AREA', 'moon', (cx, Y1 + 0.5, cz), '#6f8fff', 260, aim=(0, -1, -0.15), size=1.0, size_y=1.1, shape='RECTANGLE')
-R.light('AREA', 'monblue', (MX, MY - 0.5, DZ + 0.35), '#7fa8ff', 20, aim=(0, 1, 0), size=0.55, size_y=0.4, shape='RECTANGLE')
-R.light('AREA', 'rackfill', (RX + 1.1, RY - 0.2, 1.3), '#cfe8ff', 160, aim=(-1, 0, 0), size=0.5, size_y=1.2, shape='RECTANGLE')
-R.light('POINT', 'lampwarm', (DXA + 0.68, 1.74, DZ + 0.34), '#ffb26a', 50, shadow_soft_size=0.06)
-R.light('POINT', 'amb', (0.3, -0.4, 2.55), '#5a6a9a', 90, shadow_soft_size=0.4)
-R.light('POINT', 'doorspill', (-2.0, -1.2, 2.3), '#88a0d0', 30, shadow_soft_size=0.3)
+R.light('AREA', 'moon', (cx, Y1 + 0.5, cz), '#5a80ff', 300, aim=(0, -1, -0.15), size=1.0, size_y=1.1, shape='RECTANGLE')
+R.light('AREA', 'monblue', (MX, MY - 0.5, DZ + 0.35), '#8a70ff', 70, aim=(0, 1, 0), size=0.55, size_y=0.4, shape='RECTANGLE')
+R.light('AREA', 'rackfill', (RX + 1.1, RY - 0.2, 1.3), '#4fd8ff', 40, aim=(-1, 0, 0), size=0.5, size_y=1.2, shape='RECTANGLE')
+R.light('POINT', 'lampwarm', (DXA + 0.68, 1.74, DZ + 0.34), '#ffa24a', 140, shadow_soft_size=0.06)
+R.light('POINT', 'amb', (0.3, -0.4, 2.55), '#3a4a8a', 30, shadow_soft_size=0.4)
+R.light('AREA', 'rackglow', (RX + 0.5, RY, 1.2), '#20d8c0', 35, aim=(1, 0, -0.1), size=0.3, size_y=1.2, shape='RECTANGLE')
+R.light('POINT', 'doorspill', (-2.0, -1.2, 2.3), '#6a80d0', 16, shadow_soft_size=0.3)
 
-R.bake_room('lab', focus=(-0.35, 0.9, 1.0), exposure=float(os.environ.get('LAB_EXPOSURE', '0.9')))
+R.bake_room('lab', focus=(-0.35, 0.9, 1.0), exposure=float(os.environ.get('LAB_EXPOSURE', '1.5')), sat=1.2, look='AgX - Punchy', edge_tint='#5a6aaa', edge=0.7)

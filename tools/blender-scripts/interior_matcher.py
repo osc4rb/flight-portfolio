@@ -78,10 +78,10 @@ class Mark:
 
 # ------------------------------------------------------------------------------------------------ materials
 R.reset()
-FLOOR = M('#9c6a42', 0.45, kind='wood', scale=1.2)
+FLOOR = M('#5e4430', 0.45, kind='wood', scale=1.2)
 SLAB = M('#d8cdb8', 0.8, kind='plaster')
-WALL = M('#4f7568', 0.9, kind='plaster', scale=1.5)
-WALL_IN = M('#456a5e', 0.9, kind='plaster', scale=1.5)
+WALL = M('#2d5b52', 0.9, kind='plaster', scale=1.5)
+WALL_IN = M('#264f4e', 0.9, kind='plaster', scale=1.5)
 WALLCUT = M('#d9d0bd', 0.9, kind='plaster')
 TRIM = M('#e6dcc6', 0.6)
 WOOD = M('#a06b3f', 0.5, kind='wood', scale=1.4)
@@ -98,14 +98,14 @@ LEAF2 = M('#4d9a55', 0.55, kind='plastic')
 POT = M('#b45f3d', 0.7, kind='concrete', scale=2)
 POT_W = M('#e4ddcf', 0.6, kind='concrete', scale=2)
 SOIL = M('#2b1c14', 0.95)
-CHAIR_A = M('#b9663b', 0.9, kind='fabric')
-CHAIR_B = M('#2f6e63', 0.9, kind='fabric')
+CHAIR_A = M('#9a5a32', 0.9, kind='fabric')
+CHAIR_B = M('#1f6a66', 0.9, kind='fabric')
 CUSH_MINT = M(MINT, 0.9, kind='fabric')
 CUSH_CREAM = M('#e3d5b5', 0.9, kind='fabric')
 THROW = M('#d4a24a', 0.95, kind='fabric')
-CURTAIN = M('#d6c19b', 0.95, kind='fabric')
-RUG_O = M('#2a4a44', 1.0, kind='carpet')
-RUG_I = M('#386d60', 1.0, kind='carpet')
+CURTAIN = M('#b8975f', 0.95, kind='fabric')
+RUG_O = M('#1a3a3a', 1.0, kind='carpet')
+RUG_I = M('#245448', 1.0, kind='carpet')
 RUG_S = M(MINT, 1.0, kind='carpet')
 PAPER = M('#efe9d8', 0.8, kind='paper')
 COFFEE = M('#2a1a10', 0.3)
@@ -146,7 +146,12 @@ def armchair(name, loc, yaw, fabric, cushion):
     lbox(name + '_back', (0.84, 0.2, 0.64), (0, 0.34, 0.69), fabric, loc, yaw, rx=-0.16, bevel=0.06, segs=3)
     lbox(name + '_bcush', (0.58, 0.15, 0.4), (0, 0.2, 0.7), cushion, loc, yaw, rx=-0.2, bevel=0.06, segs=3)
     for sx in (-1, 1):
-        lbox('%s_arm%d' % (name, sx), (0.15, 0.8, 0.3), (sx * 0.385, -0.02, 0.5), fabric, loc, yaw, bevel=0.06, segs=3)
+        lbox('%s_arm%d' % (name, sx), (0.15, 0.8, 0.3), (sx * 0.385, -0.02, 0.5), fabric, loc, yaw, bevel=0.06, segs=4)
+        R.cyl('%s_roll%d' % (name, sx), 0.07, 0.8, P((sx * 0.385, -0.02, 0.665), loc, yaw), fabric, rot=(PI / 2, 0, yaw), verts=16, bevel=0.01)
+        lbox('%s_pipe%d' % (name, sx), (0.012, 0.78, 0.012), (sx * 0.31, -0.02, 0.42), cushion, loc, yaw, bevel=0.003, segs=1)
+    lbox(name + '_scush', (0.6, 0.6, 0.1), (0, -0.07, 0.54), cushion, loc, yaw, bevel=0.045, segs=4)
+    lbox(name + '_seam', (0.6, 0.012, 0.012), (0, -0.37, 0.5), WOOD_D, loc, yaw, bevel=0.003, segs=1)
+    lbox(name + '_front', (0.7, 0.03, 0.2), (0, -0.4, 0.3), fabric, loc, yaw, bevel=0.012, segs=3)
 
 
 def book_row(prefix, x_center, y0, y1, z, depth=0.2, maxh=0.3, seed=1, fill=0.9):
@@ -242,7 +247,10 @@ armchair('chairB', (1.0, 0.8, 0), -0.75, CHAIR_B, CUSH_MINT)
 R.box('throw', (0.5, 0.5, 0.03), P((0.42, -0.05, 0.64), (-1.2, -0.85, 0), 2.45), THROW, rot=(0, 0.25, 2.45 + 0.2), bevel=0.012)
 R.box('pillowB', (0.34, 0.1, 0.3), P((-0.15, -0.05, 0.62), (1.0, 0.8, 0), -0.75), M('#e8b44e', 0.9, kind='fabric'), rot=(0.1, 0, -0.75 + 0.3), bevel=0.04, segs=3)
 # pouf
-R.cyl('pouf', 0.24, 0.34, (-0.45, -1.5, 0.19), M('#c9a15a', 0.95, kind='fabric'), verts=24, bevel=0.03)
+R.cyl('pouf', 0.24, 0.34, (-0.45, -1.5, 0.19), M('#b8873f', 0.95, kind='fabric'), verts=32, bevel=0.05, r2=0.21)
+R.cyl('pouf_band', 0.243, 0.012, (-0.45, -1.5, 0.2), WOOD_D, verts=32, bevel=0.002)
+R.ball('pouf_btn', 0.022, (-0.45, -1.5, 0.355), WOOD_D, scale=(1, 1, 0.5), segs=8, rings=5)
+R.tube('pouf_strap', [(-0.45, -1.5, 0.36), (-0.45, -1.5, 0.375), (-0.38, -1.5, 0.395), (-0.33, -1.5, 0.365)], 0.008, WOOD_D)
 
 # low table
 TB = (0.05, -0.05)
@@ -381,6 +389,8 @@ for i in range(3):
 
 # floor clutter: cushions, magazines, shoes of the rug
 R.box('fl_cush1', (0.4, 0.4, 0.12), (-0.9, 0.5, 0.07), CUSH_MINT, rot=(0, 0, 0.5), bevel=0.05, segs=3)
+for ang in (0, PI / 2):
+    R.box('fl_cush1_p%d' % int(ang), (0.4 if ang == 0 else 0.012, 0.012 if ang == 0 else 0.4, 0.012), (-0.9, 0.5, 0.13), WOOD_D, rot=(0, 0, 0.5), bevel=0.002, segs=1)
 R.box('fl_cush2', (0.38, 0.38, 0.11), (-0.85, 0.62, 0.185), M('#e8b44e', 0.9, kind='fabric'), rot=(0, 0, 0.2), bevel=0.05, segs=3)
 for i, c in enumerate(('#d9604a', '#e4dccb', '#2e5a7a')):
     R.box('mag%d' % i, (0.22, 0.3, 0.008), (0.75, -0.95 + i * 0.01, 0.026 + i * 0.009), M(c, 0.7, kind='paper'), rot=(0, 0, 0.4 + i * 0.35), bevel=0.001, segs=1)
@@ -397,6 +407,9 @@ R.ball('lamp_bulb', 0.035, (LAMPX, LAMPY, 1.53), M('#fff0d0', 0.3, emit=20))
 # floor plant, back-right corner, and a basket by the door
 plant('big_plant', (2.15, 1.85, 0.0), 22, 0.85, 1.1, LEAF, 17, pot=POT, pot_r=0.17, pot_h=0.3)
 R.cyl('basket', 0.24, 0.3, (-2.05, -1.85, 0.15), M('#b8935a', 0.95, kind='fabric', scale=2), verts=24, bevel=0.02, r2=0.28)
+R.cyl('basket_rim', 0.28, 0.02, (-2.05, -1.85, 0.3), M('#8d6b45', 0.95, kind='fabric'), verts=28, bevel=0.005)
+for sx in (-1, 1):
+    R.tube('basket_h%d' % sx, [(-2.05 + sx * 0.28, -1.85, 0.27), (-2.05 + sx * 0.33, -1.85, 0.3), (-2.05 + sx * 0.28, -1.85, 0.2)], 0.012, M('#8d6b45', 0.95))
 R.box('bk_blanket', (0.34, 0.3, 0.12), (-2.05, -1.85, 0.34), M('#2f6e63', 0.95, kind='fabric'), rot=(0.1, 0.1, 0.5), bevel=0.05, segs=3)
 
 # --- side table with the phone dock (Thing_phone)
@@ -428,16 +441,17 @@ R.box('__ceil', (5.4, 4.9, 0.05), (-0.1, 0.1, WH + 0.03), M('#33333a', 0.9), bev
 
 # ------------------------------------------------------------------------------------------------ light
 # window: cool moonlight from the opening
-R.light('AREA', 'win', (1.3, 2.43, 1.47), '#8fb0ff', 520, aim=(0, -1, -0.12), shape='RECTANGLE', size=1.05, size_y=1.2)
+R.light('AREA', 'win', (1.3, 2.43, 1.47), '#7f9fff', 650, aim=(0, -1, -0.12), shape='RECTANGLE', size=1.05, size_y=1.2)
 # floor lamp: warm, under the shade
-R.light('POINT', 'lamp', (LAMPX, LAMPY - 0.05, 1.42), '#ffb55c', 320, shadow_soft_size=0.08)
-R.light('AREA', 'lamp_up', (LAMPX, LAMPY - 0.1, 1.82), '#ffcf8a', 40, aim=(0, 0, 1), shape='DISK', size=0.3)
+R.light('POINT', 'lamp', (LAMPX, LAMPY - 0.05, 1.42), '#ffa850', 520, shadow_soft_size=0.08)
+R.light('AREA', 'lamp_up', (LAMPX, LAMPY - 0.1, 1.82), '#ffbb70', 25, aim=(0, 0, 1), shape='DISK', size=0.3)
 # string lights and mint strips
 R.light('POINT', 'str1', (-1.1, 2.1, 2.3), '#ffc37a', 25, shadow_soft_size=0.1)
 R.light('POINT', 'str2', (-0.3, 2.1, 2.3), '#ffc37a', 25, shadow_soft_size=0.1)
-R.light('AREA', 'mint1', (-0.65, 1.7, 0.12), MINT, 25, aim=(0, -0.3, -1), shape='RECTANGLE', size=1.4, size_y=0.2)
+R.light('AREA', 'mint1', (-0.65, 1.7, 0.12), MINT, 40, aim=(0, -0.3, -1), shape='RECTANGLE', size=1.4, size_y=0.2)
+R.light('AREA', 'mintwall', (-0.65, 1.95, 0.5), MINT, 45, aim=(0, 0.3, 1), shape='RECTANGLE', size=1.5, size_y=0.12)
 R.light('AREA', 'mint2', (-2.3, 1.12, 1.95), MINT, 12, aim=(0.2, 0, -1), shape='RECTANGLE', size=0.2, size_y=1.1)
 # a soft fill so the camera-side corner is not black
-R.light('POINT', 'fill', (1.4, -1.6, 1.8), '#ffd9b0', 45, shadow_soft_size=0.3)
+R.light('POINT', 'fill', (1.4, -1.6, 1.8), '#a8b8ff', 22, shadow_soft_size=0.3)
 
-R.bake_room('matcher', focus=(0.0, 0.3, 1.0), exposure=float(os.environ.get('ROOM_EXPO', '0.6')))
+R.bake_room('matcher', focus=(0.0, 0.3, 1.0), exposure=float(os.environ.get('ROOM_EXPO', '0.85')), sat=1.08, look='AgX - Base Contrast', edge_tint='#5a8a9a', edge=0.7)

@@ -20,6 +20,8 @@ sys.path.insert(0, HERE)
 import room_bake as R  # noqa: E402
 
 R.reset()
+_w = bpy.context.scene.world.node_tree.nodes['Background']
+_w.inputs[0].default_value = R.lin('#1c2240'); _w.inputs[1].default_value = 0.022
 rnd = random.Random(37)
 M = R.mat
 PI = math.pi
@@ -65,28 +67,28 @@ class cap:
 
 # ------------------------------------------------------------------------------------------------ materials
 coralc = '#ef8a6f'
-coral = M(coralc, 0.5, kind='plastic')
+coral = M('#e0714f', 0.5, kind='plastic')
 coral_d = M('#c4604a', 0.6)
 navy = M('#27365a', 0.8, kind='fabric')
 navy_p = M('#1e2c4c', 0.5)
-cream = M('#e9e2d2', 0.7)
+cream = M('#c9c0ac', 0.7)
 paper = M('#f0ebdf', 0.9, kind='paper')
 white = M('#ddd9d0', 0.5)
 walnut = M('#52331f', 0.4, kind='wood')
 walnut_d = M('#3a2415', 0.5)
-oak = M('#b07a48', 0.5, kind='wood')
+oak = M('#8a5430', 0.5, kind='wood')
 black = M('#17181b', 0.5)
 black_m = M('#202226', 0.35, 0.6)
 steel = M('#9aa0aa', 0.3, 0.9, kind='metal')
 steel_d = M('#5c626c', 0.4, 0.8, kind='metal')
-slate_f = M('#3e4c68', 0.9, kind='fabric')
+slate_f = M('#2a3c6a', 0.9, kind='fabric')
 gold = M('#c9a24a', 0.35, 0.8)
 green_l = M('#3f7a45', 0.7)
 green_l2 = M('#2e6238', 0.7)
 cork = M('#b98a58', 0.95, kind='concrete', scale=3)
-wallb = M('#e3775c', 0.9, kind='plaster')
-walll = M('#44526f', 0.9, kind='plaster')
-trim = M('#e2dccf', 0.6)
+wallb = M('#b24a38', 0.9, kind='plaster')
+walll = M('#1d2a52', 0.9, kind='plaster')
+trim = M('#a49d8f', 0.6)
 glass = M('#9db4c8', 0.1)
 
 # ------------------------------------------------------------------------------------------------ the shell
@@ -97,7 +99,7 @@ WX0, WX1, WZ0, WZ1 = 0.6, 1.6, 0.95, 2.25                           # window hol
 
 def slab():
     bx('floorboards', (4.65, 5.15, 0.03), (-0.075, 0.075, -0.015), oak, rot=(0, 0, PI / 2), b=0.006)
-    bx('underlay', (5.15, 4.65, 0.09), (-0.075, 0.075, -0.075), M('#cfc9bd', 0.9, kind='plaster', emit=0.45, emit_color='#cfc9bd'), b=0.006)
+    bx('underlay', (5.15, 4.65, 0.09), (-0.075, 0.075, -0.075), M('#8c8678', 0.9, kind='plaster', emit=0.2, emit_color='#8c8678'), b=0.006)
     for k in range(31):                                               # plank joints
         y = Y0 + 0.01 + k * 0.1485
         R.plane('plank', 5.0, 0.004, (0.0, y, 0.0008), (0, 0, 0), M('#5a3a22', 0.9))
@@ -277,7 +279,7 @@ def lamp(x, y, z):
     cy('lampbase', 0.06, 0.13, (x, y, z + 0.065), M('#e9e2d2', 0.3), verts=14, r2=0.045)
     cy('lampneck', 0.012, 0.1, (x, y, z + 0.17), steel, verts=8)
     cy('lampshade', 0.1, 0.17, (x, y, z + 0.28), M('#ffcf94', 0.8, emit=5.0, emit_color='#ffb868'), verts=18, r2=0.065)
-    R.light('POINT', '__lampL', (x, y, z + 0.27), '#ffb36b', 30, shadow_soft_size=0.06)
+    R.light('POINT', '__lampL', (x, y, z + 0.27), '#ffb36b', 80, shadow_soft_size=0.06)
 
 
 def plant_small(x, y, z):
@@ -293,8 +295,8 @@ def lockers():
     ys = [1.2, 1.62, 2.04]
     parts = []
     for y in ys:
-        bx('locker', (0.45, 0.41, 1.85), (X0 + 0.225, y, 0.975), M('#d9d4c8', 0.6), b=0.008)
-        bx('lockerdoor', (0.014, 0.38, 1.78), (X0 + 0.457, y, 0.975), M('#ef8a6f', 0.45, kind='plastic'), b=0.005)
+        bx('locker', (0.45, 0.41, 1.85), (X0 + 0.225, y, 0.975), M('#aaa598', 0.6), b=0.008)
+        bx('lockerdoor', (0.014, 0.38, 1.78), (X0 + 0.457, y, 0.975), M('#d9674a', 0.45, kind='plastic'), b=0.005)
         for k in range(5):
             bx('vent', (0.016, 0.22, 0.014), (X0 + 0.462, y, 1.66 + k * 0.03), M('#a24c38', 0.7), b=0)
             bx('vent', (0.016, 0.22, 0.014), (X0 + 0.462, y, 0.35 + k * 0.03), M('#a24c38', 0.7), b=0)
@@ -555,7 +557,7 @@ def desklamp():
     cy('lampjoint', 0.014, 0.025, (x - 0.12, y - 0.05, z + 0.34), steel, rot=(0, PI / 2, 0), verts=8)
     cy('lamphead', 0.075, 0.12, (x - 0.38, y - 0.22, z + 0.4), M('#27365a', 0.4), rot=(0.9, 0.5, 0), verts=14, r2=0.03)
     bl('lampbulb', 0.03, (x - 0.4, y - 0.25, z + 0.34), M('#ffd9a8', 0.5, emit=60.0, emit_color='#ffc07a'), segs=8, rings=5)
-    R.light('SPOT', '__desklamp', (x - 0.4, y - 0.25, z + 0.36), '#ffb36b', 220, aim=(-0.1, -0.55, -0.85), spot_size=1.25, spot_blend=0.5, shadow_soft_size=0.05)
+    R.light('SPOT', '__desklamp', (x - 0.4, y - 0.25, z + 0.36), '#ffb36b', 520, aim=(-0.1, -0.55, -0.85), spot_size=1.25, spot_blend=0.5, shadow_soft_size=0.05)
 
 
 # ------------------------------------------------------------------------------------------------ binder (Thing_binder)
@@ -612,6 +614,12 @@ def armchair(cx, cyy, yaw, col):
             bx('acarm', (0.66, 0.13, 0.3), (cx + 0.02, cyy + s * 0.34, 0.5), col, b=0.05, segs=2)
             for sx in (-0.3, 0.3):
                 rd('acleg', (cx + sx, cyy + s * 0.34, 0.14), (cx + sx * 1.1, cyy + s * 0.38, 0.0), 0.018, walnut_d, 6)
+        for s2 in (-1, 1):
+            bx('acpipe', (0.62, 0.012, 0.012), (cx + 0.06, cyy + s2 * 0.3, 0.5), M('#a8442f', 0.9, kind='fabric'), b=0.004)
+        bx('acseam', (0.012, 0.6, 0.012), (cx + 0.2, cyy, 0.51), M('#a8442f', 0.9, kind='fabric'), b=0.004)
+        for s2 in (-1, 1):
+            for sx in (-0.3, 0.3):
+                cy('acfoot', 0.025, 0.04, (cx + sx * 1.1, cyy + s2 * 0.38, 0.02), walnut_d, verts=8, r2=0.018)
         bx('acpillow', (0.1, 0.34, 0.3), (cx - 0.08, cyy - 0.14, 0.62), M('#e9e2d2', 0.9, kind='fabric'), rot=(0.1, -0.35, 0.2), b=0.04, segs=2)
     R.turn(c.objs, yaw, (cx, cyy, 0))
 
@@ -620,7 +628,7 @@ def floor_lamp(x, y):
     cy('flbase', 0.12, 0.025, (x, y, 0.0125), black_m, verts=18)
     rd('flpole', (x, y, 0.02), (x, y, 1.5), 0.013, black_m, 6)
     cy('flshade', 0.2, 0.28, (x, y, 1.62), M('#ffcf94', 0.8, emit=3.5, emit_color='#ffb868'), verts=20, r2=0.13)
-    R.light('POINT', '__floorlamp', (x, y, 1.6), '#ffb36b', 90, shadow_soft_size=0.1)
+    R.light('POINT', '__floorlamp', (x, y, 1.6), '#ffb36b', 320, shadow_soft_size=0.1)
 
 
 def nook():
@@ -662,9 +670,14 @@ def extras():
     bl('cap', 0.09, (X0 + 0.07, DY1 + 0.28, 1.74), M('#27365a', 0.9, kind='fabric'), (0.9, 1.0, 0.55), segs=10, rings=6)
     cy('pouf', 0.2, 0.36, (-1.75, -1.65, 0.18), M('#d4705a', 0.9, kind='fabric'), verts=20, b=0.01)
     cy('poufcap', 0.19, 0.03, (-1.75, -1.65, 0.37), M('#e08a72', 0.9, kind='fabric'), verts=20, b=0.01)
+    for zz in (0.06, 0.3):
+        cy('poufpipe', 0.205, 0.012, (-1.75, -1.65, zz), M('#a8442f', 0.9, kind='fabric'), verts=20)
+    cy('poufbutton', 0.02, 0.012, (-1.75, -1.65, 0.395), M('#a8442f', 0.9, kind='fabric'), verts=8)
     cy('wastebin', 0.12, 0.3, (-2.28, -0.95, 0.15), black_m, verts=14, r2=0.1)
     # duffel, boots and boxes near the door; a flip-chart easel at the front
     bx('duffel', (0.62, 0.3, 0.3), (-2.0, -2.0, 0.15), M('#3c4a2e', 0.9, kind='fabric'), rot=(0, 0, 0.25), b=0.06, segs=2)
+    bx('duffelzip', (0.5, 0.012, 0.012), (-2.0, -2.0, 0.305), steel, rot=(0, 0, 0.25), b=0.003)
+    R.tube('duffelhandle', [(-2.1, -1.98, 0.3), (-2.05, -1.97, 0.38), (-1.95, -1.97, 0.38), (-1.9, -1.98, 0.3)], 0.012, black)
     bx('duffelstrap', (0.05, 0.32, 0.31), (-2.0, -2.0, 0.15), black, rot=(0, 0, 0.25), b=0.01)
     for k in range(2):
         bx('boot', (0.12, 0.28, 0.1), (-1.7 + 0.15 * k, -1.95 + 0.04 * k, 0.05), black, rot=(0, 0, 0.5 + 0.2 * k), b=0.03, segs=2)
@@ -683,13 +696,13 @@ def lights():
     bx('__wallE', (0.05, 4.8, 3.0), (2.65, 0.0, 1.4), M('#8a8d96', 0.9), b=0)
     bx('__wallS', (5.3, 0.05, 3.0), (-0.1, -2.4, 1.4), M('#8a8d96', 0.9), b=0)
     for x, y in ((-0.9, -0.1), (0.75, -0.1)):
-        R.light('AREA', '__ov', (x, y, 2.7), '#cfe0ff', 50, aim=(0, 0, -1), shape='RECTANGLE', size=1.2, size_y=0.45)
-    R.light('AREA', '__ovback', (-0.4, 1.4, 2.7), '#dbe6ff', 14, aim=(0, 0, -1), shape='RECTANGLE', size=1.0, size_y=0.4)
-    R.light('AREA', '__moon', (1.1, 2.55, 1.6), '#6f8cff', 230, aim=(0, -1, -0.2), shape='RECTANGLE', size=1.0, size_y=1.3)
-    R.light('AREA', '__tv', (X0 + 0.2, SCY, SCZ), '#a8c4ff', 120, aim=(1, 0, -0.1), shape='RECTANGLE', size=0.9, size_y=0.95)
-    R.light('AREA', '__ledfloor', (X0 + 0.25, 0.1, 0.12), coralc, 60, aim=(0, 0, -1), shape='RECTANGLE', size=0.3, size_y=1.5)
-    R.light('AREA', '__ledwall', (X0 + 0.04, SCY, SCZ), '#ff9a7c', 30, aim=(1, 0, 0), shape='RECTANGLE', size=1.3, size_y=1.3)
-    R.light('AREA', '__coffee', (1.9, 1.85, 1.5), '#ffd9a8', 14, aim=(0, 0, -1), shape='RECTANGLE', size=1.0, size_y=0.3)
+        R.light('AREA', '__ov', (x, y, 2.7), '#cfe0ff', 14, aim=(0, 0, -1), shape='RECTANGLE', size=1.2, size_y=0.45)
+    R.light('AREA', '__ovback', (-0.4, 1.4, 2.7), '#dbe6ff', 5, aim=(0, 0, -1), shape='RECTANGLE', size=1.0, size_y=0.4)
+    R.light('AREA', '__moon', (1.1, 2.55, 1.6), '#6f8cff', 380, aim=(0, -1, -0.2), shape='RECTANGLE', size=1.0, size_y=1.3)
+    R.light('AREA', '__tv', (X0 + 0.2, SCY, SCZ), '#a8c4ff', 150, aim=(1, 0, -0.1), shape='RECTANGLE', size=0.9, size_y=0.95)
+    R.light('AREA', '__ledfloor', (X0 + 0.25, 0.1, 0.12), '#ff7a58', 110, aim=(0, 0, -1), shape='RECTANGLE', size=0.3, size_y=1.5)
+    R.light('AREA', '__ledwall', (X0 + 0.04, SCY, SCZ), '#ff7a58', 380, aim=(1, 0, 0), shape='RECTANGLE', size=1.3, size_y=1.3)
+    R.light('AREA', '__coffee', (1.9, 1.85, 1.5), '#ffd9a8', 25, aim=(0, 0, -1), shape='RECTANGLE', size=1.0, size_y=0.3)
 
 
 # ------------------------------------------------------------------------------------------------ build
@@ -722,5 +735,5 @@ def consolidate():
 
 
 consolidate()
-expo = float(os.environ.get('CS37_EXPOSURE', '0.9'))
-R.bake_room('cs37', focus=(0.0, 0.0, 1.0), exposure=expo)
+expo = float(os.environ.get('CS37_EXPOSURE', '1.0'))
+R.bake_room('cs37', focus=(0.0, 0.0, 1.0), exposure=expo, sat=1.12, look='AgX - Punchy', edge_tint='#4a5a9a', edge=0.7)

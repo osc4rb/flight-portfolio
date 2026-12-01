@@ -35,10 +35,10 @@ def tilt(o, axis, ang):
 
 
 # ------------------------------------------------------------------------------------------------ shell
-floor_m = M('#6b4a34', 0.5, kind='wood', scale=1.0)
+floor_m = M('#4a2c20', 0.5, kind='wood', scale=1.0)
 slab_m = M('#2a2326', 0.8, kind='concrete')
-wall_m = M('#3a3340', 0.9, kind='plaster', scale=1.0)
-wall_b = M('#33303a', 0.9, kind='plaster')
+wall_m = M('#2a1f3a', 0.9, kind='plaster', scale=1.0)
+wall_b = M('#251c36', 0.9, kind='plaster')
 trim_m = M('#e9e4de', 0.6, kind='plastic')
 dark = M('#17151a', 0.45, kind='plastic')
 
@@ -102,7 +102,7 @@ box('curtain2', (0.2, 0.06, 1.7), (wx0 + 0.12, Y1 - 0.06, 1.56), cur, bevel=0.02
 R.rod('rail', (wx0 - 0.3, Y1 - 0.06, 2.45), (wx1 + 0.1, Y1 - 0.06, 2.45), 0.012, M('#1c1c20', 0.4, 0.9))
 
 # ------------------------------------------------------------------------------------------------ desk
-wood = M('#b98a5a', 0.45, kind='wood', scale=1.2)
+wood = M('#9a6a40', 0.45, kind='wood', scale=1.2)
 oak = M('#8d6440', 0.5, kind='wood', scale=1.5)
 white = M('#e2dedd', 0.5, kind='plastic')
 black = M('#141317', 0.35, kind='plastic')
@@ -116,6 +116,9 @@ box('drawers', (0.45, 0.62, DZ - 0.04), (DX0 + 0.26, (DY0 + DY1) / 2 + 0.01, (DZ
 for k in range(3):
     box('dr%d' % k, (0.01, 0.4, 0.17), (DX0 + 0.26, DY0 - 0.0 + 0.0, 0.14 + k * 0.2), M('#cfc9c4', 0.5), bevel=0.004, segs=1).location.y = DY0 + 0.075
     R.rod('dh%d' % k, (DX0 + 0.16, DY0 + 0.05, 0.2 + k * 0.2), (DX0 + 0.36, DY0 + 0.05, 0.2 + k * 0.2), 0.008, metal)
+for k in range(3):
+    R.cyl('dknob%d' % k, 0.012, 0.01, (DX0 + 0.26, DY0 - 0.01, 0.21 + k * 0.2), metal, rot=(math.pi / 2, 0, 0), verts=10)
+box('dr_plinth', (0.43, 0.02, 0.03), (DX0 + 0.26, DY0 + 0.0, 0.02), M('#1c1a20', 0.5), bevel=0.004, segs=1)
 # magenta LED strip under the desk front and a back strip
 led = M('#ffffff', 0.4, emit=22.0, emit_color=ACC)
 box('led_desk', (DX1 - DX0 - 0.1, 0.012, 0.012), (dcx, DY0 + 0.03, DZ - 0.05), led, bevel=0.002, segs=1)
@@ -153,7 +156,7 @@ R.rod('lamp_a', (0.7, 1.9, DZ + 0.015), (0.62, 1.85, DZ + 0.34), 0.008, lampm)
 R.rod('lamp_b', (0.62, 1.85, DZ + 0.34), (0.45, 1.8, DZ + 0.42), 0.008, lampm)
 R.cyl('lamp_shade', 0.07, 0.1, (0.43, 1.79, DZ + 0.4), M('#d9d2c4', 0.6), rot=(0.9, 0.3, 0), r2=0.035)
 R.ball('lamp_bulb', 0.025, (0.43, 1.79, DZ + 0.37), M('#ffd9a0', 0.3, emit=40.0, emit_color='#ffcf90'))
-R.light('POINT', 'desklamp', (0.43, 1.77, DZ + 0.36), '#ffb870', 22.0, shadow_soft_size=0.05)
+R.light('POINT', 'desklamp', (0.43, 1.77, DZ + 0.36), '#ffb870', 60.0, shadow_soft_size=0.05)
 # mug, headphones, book stack, cables, pens
 R.cyl('mug', 0.04, 0.095, (-0.95, 1.62, DZ + 0.048), M('#ff4fd8', 0.35), verts=20)
 R.tube('mug_h', [(-0.91, 1.62, DZ + 0.07), (-0.875, 1.62, DZ + 0.06), (-0.91, 1.62, DZ + 0.03)], 0.006, M('#ff4fd8', 0.35))
@@ -225,7 +228,7 @@ R.ball('fig_head', 0.035, (X0 + 0.1, 0.2, bz0 - 0.03), fig_m, segs=12, rings=8)
 R.cyl('roll', 0.025, 0.3, (X0 + 0.1, 0.7, bz0 - 0.14), M('#e9e1cf', 0.7, kind='paper'), rot=(math.pi / 2, 0, 0.1), verts=14)
 
 # sofa (low, along the left wall, facing +X), dark teal
-sf = M('#3c4655', 0.9, kind='fabric', scale=1.2)
+sf = M('#2c3a5a', 0.9, kind='fabric', scale=1.2)
 sfy0, sfy1 = -0.7, 1.05
 scy = (sfy0 + sfy1) / 2
 box('sofa_base', (0.9, sfy1 - sfy0, 0.22), (X0 + 0.5, scy, 0.2), sf, bevel=0.03, segs=3)
@@ -242,11 +245,17 @@ box('throw', (0.5, 0.5, 0.025), (X0 + 0.55, 0.45, 0.405), M('#e8c9a0', 0.95, kin
 for k in range(4):
     R.rod('sofa_l%d' % k, (X0 + 0.1 + 0.7 * (k % 2), sfy0 + 0.08 + (sfy1 - sfy0 - 0.16) * (k // 2), 0.09), (X0 + 0.1 + 0.7 * (k % 2), sfy0 + 0.08 + (sfy1 - sfy0 - 0.16) * (k // 2), 0.0), 0.02, black)
 
+for k in range(2):
+    yy = sfy0 + (sfy1 - sfy0) * (0.25 + 0.5 * k)
+    R.rod('sofa_seam%d' % k, (X0 + 0.89, yy - 0.2, 0.455), (X0 + 0.89, yy + 0.2, 0.455), 0.006, M('#1c2640', 0.9, kind='fabric'))
+R.rod('sofa_seam_m', (X0 + 0.89, scy, 0.3), (X0 + 0.89, scy, 0.45), 0.005, M('#1c2640', 0.9, kind='fabric'))
+for sy in (sfy0 + 0.07, sfy1 - 0.07):
+    R.rod('sofa_pipe', (X0 + 0.1, sy, 0.57), (X0 + 0.9, sy, 0.57), 0.008, M('#1c2640', 0.9, kind='fabric'))
 # floor lamp next to the sofa (warm)
 R.cyl('fl_base', 0.12, 0.02, (-1.45, -0.95, 0.01), lampm)
 R.rod('fl_pole', (-1.45, -0.95, 0.02), (-1.45, -0.95, 1.55), 0.012, lampm)
 R.cyl('fl_shade', 0.17, 0.26, (-1.45, -0.95, 1.55), M('#e6dcc8', 0.7, emit=1.2, emit_color='#ffcf90'), r2=0.11, verts=24)
-R.light('POINT', 'floorlamp', (-1.45, -0.95, 1.45), '#ffb06a', 30.0, shadow_soft_size=0.12)
+R.light('POINT', 'floorlamp', (-1.45, -0.95, 1.45), '#ffb06a', 45.0, shadow_soft_size=0.12)
 
 # ------------------------------------------------------------------------------------------------ corner shelf (back-left)
 sh = M('#7d5a3d', 0.5, kind='wood', scale=1.3)
@@ -331,7 +340,7 @@ for i in range(7):
     R.ball('dleaf%d' % i, 0.03, (0.62 + math.cos(a) * 0.03, 2.1 + math.sin(a) * 0.03, DZ + 0.12 + 0.02 * (i % 3)), lf2, scale=(0.6, 0.6, 2.4), rot=(0.4 * math.cos(a), 0.4 * math.sin(a), 0), segs=8, rings=5)
 
 # ------------------------------------------------------------------------------------------------ rug, table, beanbag, clutter
-rug = M('#5a2a52', 1.0, kind='carpet', scale=1.0)
+rug = M('#4a1c50', 1.0, kind='carpet', scale=1.0)
 rg = box('rug', (2.5, 1.9, 0.015), (0.3, -0.05, 0.008), rug, rot=(0, 0, 0.12), bevel=0.006, segs=1)
 box('rug_in', (2.0, 1.4, 0.004), (0.3, -0.05, 0.017), M('#2a1a30', 1.0, kind='carpet'), rot=(0, 0, 0.12), bevel=0.002, segs=1)
 box('rug_in2', (1.4, 0.8, 0.004), (0.3, -0.05, 0.02), M('#ff4fd8', 1.0, kind='carpet'), rot=(0, 0, 0.12), bevel=0.002, segs=1)
@@ -348,13 +357,22 @@ box('sketch', (0.34, 0.44, 0.012), (-0.5, 0.24, 0.41), M('#e9e1cf', 0.7, kind='p
 box('ctrl', (0.15, 0.06, 0.03), (-0.62, -0.1, 0.418), M('#23232a', 0.4, kind='plastic'), rot=(0, 0, 0.4), bevel=0.012)
 box('shoe_a', (0.3, 0.12, 0.1), (-0.9, -1.0, 0.05), M('#e9e4de', 0.7, kind='fabric'), rot=(0, 0, 0.3), bevel=0.04)
 # beanbag
-bb = M('#4a5d8a', 0.95, kind='fabric', scale=1.5)
+bb = M('#34457a', 0.95, kind='fabric', scale=1.5)
 R.ball('bean', 0.42, (1.0, 0.3, 0.26), bb, scale=(1.0, 1.0, 0.62), rot=(0, 0, 0.5), segs=24, rings=12)
 R.ball('bean2', 0.3, (0.88, 0.45, 0.46), bb, scale=(1.0, 0.9, 0.7), rot=(0.3, 0.2, 0.5), segs=20, rings=10)
 # laptop closed on the beanbag side, a speaker, and a stack of a few boxes on the floor
 box('floorbox1', (0.4, 0.3, 0.26), (2.2, 0.0, 0.13), M('#c9b79a', 0.8, kind='paper'), rot=(0, 0, 0.4), bevel=0.01)
 box('floorbox2', (0.34, 0.26, 0.2), (2.2, 0.02, 0.36), M('#8d6440', 0.8, kind='paper'), rot=(0, 0, 0.1), bevel=0.01)
 box('floorbox3', (0.22, 0.22, 0.16), (2.15, -0.1, 0.08), M('#37c0e0', 0.8, kind='paper'), rot=(0, 0, 0.6), bevel=0.01)
+for fb, tp in (('floorbox1', 0.26), ('floorbox2', 0.2)):
+    pass
+box('tape1', (0.05, 0.31, 0.003), (2.2, 0.0, 0.262), M('#d8c9a8', 0.5, kind='plastic'), rot=(0, 0, 0.4), bevel=0.001, segs=1)
+box('label1', (0.12, 0.003, 0.08), (2.0, -0.17, 0.14), M('#f1ede4', 0.7, kind='paper'), rot=(0, 0, 0.4), bevel=0.001, segs=1)
+box('tape2', (0.05, 0.27, 0.003), (2.2, 0.02, 0.462), M('#d8c9a8', 0.5, kind='plastic'), rot=(0, 0, 0.1), bevel=0.001, segs=1)
+R.tube('bean_seam', [(0.62, 0.3, 0.3), (0.85, 0.12, 0.5), (1.1, 0.12, 0.5), (1.35, 0.3, 0.3)], 0.006, M('#1e2850', 0.95, kind='fabric'))
+R.rod('bean_handle', (0.75, 0.62, 0.52), (0.95, 0.66, 0.54), 0.012, M('#1e2850', 0.95, kind='fabric'))
+for lx in (-0.1, 0.1):
+    R.cyl('fl_foot%d' % (lx > 0), 0.02, 0.03, (-1.45 + lx, -0.95, 0.015), lampm, verts=10)
 # a wall print behind the desk, over the speakers
 fr = M('#1a1a1f', 0.4, kind='plastic')
 for key, fx, fz, w, h in (('site-projects', 1.55, 2.2, 0.0, 0.0),):
@@ -367,11 +385,11 @@ R.tube('neon', [(-0.9, Y1 - 0.02, 2.2), (-0.65, Y1 - 0.02, 2.4), (-0.4, Y1 - 0.0
        M('#ffb0ee', 0.3, emit=70.0, emit_color=ACC), res=8)
 
 # ------------------------------------------------------------------------------------------------ light
-R.light('AREA', 'win', (cx, Y1 + 0.6, cz), '#6f93ff', 600.0, aim=(0.05, -1, -0.15), size=wx1 - wx0, size_y=wz1 - wz0, shape='RECTANGLE')
-R.light('AREA', 'magenta_wall', (-1.0, 2.05, 2.55), ACC, 100.0, aim=(0, -0.2, -1), size=1.6, size_y=0.12, shape='RECTANGLE')
-R.light('AREA', 'magenta_board', (X0 + 0.15, 0.3, 1.1), ACC, 22.0, aim=(1, 0, 0.05), size=1.5, size_y=0.05, shape='RECTANGLE')
-R.light('POINT', 'fill', (1.6, -1.4, 2.5), '#8a7fc0', 28.0, shadow_soft_size=0.4)
+R.light('AREA', 'win', (cx, Y1 + 0.6, cz), '#5f86ff', 900.0, aim=(0.05, -1, -0.15), size=wx1 - wx0, size_y=wz1 - wz0, shape='RECTANGLE')
+R.light('AREA', 'magenta_wall', (-1.0, 2.05, 2.55), ACC, 260.0, aim=(0, -0.2, -1), size=1.8, size_y=0.12, shape='RECTANGLE')
+R.light('AREA', 'magenta_board', (X0 + 0.15, 0.3, 1.1), ACC, 55.0, aim=(1, 0, 0.05), size=1.7, size_y=0.05, shape='RECTANGLE')
+R.light('POINT', 'fill', (1.6, -1.4, 2.5), '#6a62b0', 10.0, shadow_soft_size=0.4)
 
-R.light('AREA', 'ceilfill', (0, 0.2, 2.7), '#a89cd0', 80.0, aim=(0, 0, -1), size=3.5, size_y=3.0, shape='RECTANGLE')
-R.light('AREA', 'doorwash', (-2.2, -1.4, 2.5), '#ffd2b0', 40.0, aim=(-0.3, 0, -1), size=0.6, size_y=0.6, shape='RECTANGLE')
-R.bake_room('studio', focus=(-0.5, 1.0, 1.0), exposure=1.4)
+R.light('AREA', 'ceilfill', (0, 0.2, 2.7), '#7a70b8', 5.0, aim=(0, 0, -1), size=3.5, size_y=3.0, shape='RECTANGLE')
+R.light('AREA', 'doorwash', (-2.2, -1.4, 2.5), '#ffd2b0', 12.0, aim=(-0.3, 0, -1), size=0.6, size_y=0.6, shape='RECTANGLE')
+R.bake_room('studio', focus=(-0.5, 1.0, 1.0), exposure=float(os.environ.get('STUDIO_EXPO', '1.0')), sat=1.2, look='AgX - Punchy', edge_tint='#6a4a9a', edge=0.7)

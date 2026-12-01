@@ -22,7 +22,7 @@ import room_bake as R                                                          #
 
 R.reset()
 X0, X1, Y0, Y1, H = -2.5, 2.5, -2.25, 2.25, 2.85
-YEL = '#f2c230'
+YEL = '#f5b21a'
 pi = math.pi
 
 
@@ -114,17 +114,17 @@ def wire(name, pts, r, m, res=3):
 
 
 # ------------------------------------------------------------------------------------------------ materials
-epoxy = M('#4f5b63', 'concrete', 0.3, scale=0.9)
-slabm = M('#9a9a96', 'concrete', 0.9)
-wallm = M('#76838c', 'plastic', 0.5)
-wallm2 = M('#66737c', 'plastic', 0.5)
-steel = M('#a7b0b8', 'metal', 0.35)
-steel2 = M('#59626b', 'metal', 0.4)
+epoxy = M('#2b333f', 'concrete', 0.3, scale=0.9)
+slabm = M('#555a66', 'concrete', 0.9)
+wallm = M('#2f4a7c', 'plastic', 0.5)
+wallm2 = M('#293f69', 'plastic', 0.5)
+steel = M('#8190aa', 'metal', 0.35)
+steel2 = M('#3a4558', 'metal', 0.4)
 dark = M('#23272d', 'plastic', 0.5)
 black = M('#121417', 'plastic', 0.5)
 yel = M(YEL, 'plastic', 0.45)
 yel2 = M('#d9a91c', 'plastic', 0.5)
-white = M('#e4e3dc', 'plastic', 0.4)
+white = M('#d6d5cc', 'plastic', 0.4)
 red = M('#b3302a', 'plastic', 0.4)
 blue = M('#2f66b8', 'plastic', 0.5)
 green = M('#2f8a52', 'plastic', 0.5)
@@ -374,7 +374,7 @@ with Thing('Thing_helmet') as hm:
     wire('comms', [(HX - 0.17, HY, 1.2), (HX - 0.3, HY + 0.1, 0.9), (HX - 0.28, HY + 0.15, 0.3), (HX - 0.4, HY + 0.1, 0.012)], 0.007, black)
 xform(hm.objs, Matrix.Translation((HX, HY, 0)) @ Matrix.Scale(1.25, 4) @ Matrix.Translation((-HX, -HY, 0)))
 R.turn(hm.objs, pi / 4, (HX, HY, 0))
-R.light('POINT', '__visor', (HX + 0.38, HY - 0.38, 1.4), '#38d8ff', 14, shadow_soft_size=0.06)
+R.light('POINT', '__visor', (HX + 0.38, HY - 0.38, 1.4), '#38d8ff', 45, shadow_soft_size=0.06)
 
 # ------------------------------------------------------------------------------------------------ the delta-wing logger on its stand
 DX, DY = 1.72, -0.88
@@ -439,7 +439,7 @@ with Thing('Thing_board') as bd:
     for (dy, z, c) in ((0.0, 1.42, '#f0d040'), (-0.72, 1.9, '#f08a30'), (0.73, 0.98, '#f0d040')):
         bx('note', (0.01, 0.07, 0.07), (X0 + 0.08, BY + dy, z), M(c, 'paper', 0.8), rot=(0.1, 0, 0), bev=0.001)
     bx('stub', (0.008, 0.13, 0.16), (X0 + 0.078, BY + 0.0, 1.9), M('#e4e3dc', 'paper', 0.8), rot=(0.03, 0, 0), bev=0.001)
-R.light('AREA', '__boardlight', (X0 + 0.25, BY, 2.18), '#ffd9a0', 38, aim=(-0.4, 0, -1), shape='RECTANGLE', size=0.15, size_y=1.4, spread=pi * 0.8)
+R.light('AREA', '__boardlight', (X0 + 0.25, BY, 2.18), '#ffc070', 50, aim=(-0.4, 0, -1), shape='RECTANGLE', size=0.15, size_y=1.4, spread=pi * 0.8)
 bx('boardlamp', (0.08, BW - 0.2, 0.05), (X0 + 0.1, BY, 2.17), steel2, bev=0.01)
 bx('boardlampglow', (0.02, BW - 0.3, 0.012), (X0 + 0.12, BY, 2.145), led('#ffe0b0', 3.0), bev=0.002)
 
@@ -447,12 +447,17 @@ bx('boardlampglow', (0.02, BW - 0.3, 0.012), (X0 + 0.12, BY, 2.145), led('#ffe0b
 # ------------------------------------------------------------------------------------------------ dressing
 def case(name, x, y, z, w, d, h, col, rot=0.0, latch=True):
     c = M(col, 'plastic', 0.5)
-    bx(name, (w, d, h), (x, y, z + h / 2), c, rot=(0, 0, rot), bev=0.012)
+    bx(name, (w, d, h), (x, y, z + h / 2), c, rot=(0, 0, rot), bev=0.022, segs=4)
     bx(name + 'seam', (w + 0.004, d + 0.004, 0.008), (x, y, z + h * 0.62), black, rot=(0, 0, rot), bev=0.001)
+    c_, s_ = math.cos(rot), math.sin(rot)
+    bx(name + 'hdl', (w * 0.34, 0.03, 0.02), (x, y, z + h + 0.008), black, rot=(0, 0, rot), bev=0.008, segs=3)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            ox, oy = sx * (w / 2 - 0.02), sy * (d / 2 - 0.02)
+            bx(name + 'cap', (0.05, 0.05, 0.05), (x + ox * c_ - oy * s_, y + ox * s_ + oy * c_, z + 0.025), steel2, rot=(0, 0, rot), bev=0.01, segs=2)
     if latch:
         for s in (-1, 1):
             ox, oy = s * w * 0.28, -d / 2 - 0.005
-            c_, s_ = math.cos(rot), math.sin(rot)
             bx(name + 'latch', (0.05, 0.012, 0.035), (x + ox * c_ - oy * s_, y + ox * s_ + oy * c_, z + h * 0.62), steel, rot=(0, 0, rot), bev=0.003)
 
 
@@ -469,9 +474,12 @@ case('c1', SX, 1.4, 0.135, 0.34, 0.4, 0.3, '#c8791c', 0.0)
 case('c2', SX, 1.85, 0.135, 0.34, 0.38, 0.22, '#2b3037', 0.0)
 case('c3', SX, 1.4, 0.635, 0.34, 0.4, 0.18, '#59623a', 0.05)
 bx('box', (0.3, 0.3, 0.32), (SX, 1.88, 0.8), M('#b08a58', 'paper', 0.8), rot=(0, 0, 0.1), bev=0.006)
-bx('bin', (0.3, 0.26, 0.22), (SX, 1.4, 1.245), yel, bev=0.012)
-bx('bin', (0.3, 0.26, 0.22), (SX, 1.72, 1.245), blue, bev=0.012)
-bx('bin', (0.3, 0.26, 0.22), (SX, 2.04, 1.245), red, bev=0.012)
+bx('bin', (0.3, 0.26, 0.22), (SX, 1.4, 1.245), yel, bev=0.03, segs=4)
+bx('bin', (0.3, 0.26, 0.22), (SX, 1.72, 1.245), blue, bev=0.03, segs=4)
+bx('bin', (0.3, 0.26, 0.22), (SX, 2.04, 1.245), red, bev=0.03, segs=4)
+for yy in (1.4, 1.72, 2.04):
+    bx('binslot', (0.012, 0.12, 0.03), (SX + 0.15, yy, 1.3), black, bev=0.004)
+    bx('binlabel', (0.008, 0.08, 0.05), (SX + 0.153, yy, 1.2), white, bev=0.001)
 case('c4', SX, 1.55, 1.635, 0.36, 0.5, 0.26, '#2b3037', 0.0)
 cy('cablecoil', 0.14, 0.12, (SX, 2.0, 1.7), M('#e0b020', 'plastic', 0.5), verts=20)
 cy('cablecoil', 0.14, 0.12, (SX, 2.0, 1.82), M('#14161a', 'plastic', 0.5), verts=20)
@@ -486,7 +494,7 @@ bx('chestTop', (0.72, 0.46, 0.25), (CX, CY, 0.835), M('#c53a32', 'plastic', 0.45
 bx('chestLid', (0.74, 0.48, 0.03), (CX, CY, 0.975), M('#8d2620', 'plastic', 0.45), bev=0.008)
 for k in range(5):
     z = 0.14 + k * 0.115
-    bx('drawer', (0.6, 0.012, 0.012), (CX, CY - 0.235, z + 0.057), M('#3a1410', 'plastic', 0.6), bev=0.001)
+    bx('drawer', (0.62, 0.02, 0.095), (CX, CY - 0.235, z + 0.045), M('#a82a24', 'plastic', 0.45), bev=0.006, segs=3)
     bx('handle', (0.34, 0.03, 0.016), (CX, CY - 0.25, z + 0.03), steel, bev=0.006)
 for dx in (-0.31, 0.31):
     for dy in (-0.17, 0.17):
@@ -538,7 +546,7 @@ def reel(x, y, r=0.27):
 reel(2.0, 0.65)
 reel(-0.35, -1.75, r=0.22)
 SSX, SSY = -1.05, 0.85                                                           # stool pushed out from the rack mat
-cy('seat', 0.15, 0.05, (SSX, SSY, 0.5), M('#2b3037', 'fabric', 0.8), verts=22)
+cy('seat', 0.15, 0.06, (SSX, SSY, 0.5), M('#3a4560', 'fabric', 0.8), verts=26, bev=0.02)
 cy('stem', 0.025, 0.3, (SSX, SSY, 0.3), steel, verts=10)
 for k in range(5):
     a = k * 1.2566 + 0.2
@@ -560,7 +568,10 @@ for dx in (-0.3, 0.3):
 for z in (0.2, 0.86):
     bx('trshelf', (0.68, 0.46, 0.03), (TCX, TCY, z), M('#2b3037', 'plastic', 0.5), bev=0.006)
     bx('trlip', (0.68, 0.02, 0.05), (TCX, TCY - 0.23, z + 0.03), yel, bev=0.003)
-bx('trbag', (0.4, 0.22, 0.18), (TCX - 0.1, TCY, 0.32), blue, rot=(0, 0, 0.1), bev=0.03)
+R.ball('trbag', 0.2, (TCX - 0.1, TCY, 0.31), blue, scale=(1.0, 0.55, 0.45), segs=24, rings=14)
+for dx in (-0.09, 0.09):
+    bx('trstrap', (0.025, 0.22, 0.2), (TCX - 0.1 + dx, TCY, 0.32), black, bev=0.008, segs=3)
+bx('trzip', (0.3, 0.012, 0.012), (TCX - 0.1, TCY, 0.4), steel, bev=0.003)
 bx('trlap', (0.3, 0.21, 0.02), (TCX - 0.08, TCY, 0.885), M('#2a2d33', 'plastic', 0.4), rot=(0, 0, -0.15), bev=0.005)
 bx('trcharger', (0.16, 0.1, 0.06), (TCX + 0.2, TCY + 0.1, 0.91), yel, bev=0.01)
 cy('trmug', 0.035, 0.08, (TCX + 0.22, TCY - 0.1, 0.92), white, verts=14)
@@ -582,7 +593,7 @@ with Thing(None) as wl:
     R.rod('wlarm', (0.2, 0.03, 0), (0.2, 0.03, -0.06), 0.012, black, 8)
 xform(wl.objs, aim_matrix(hp, aim))
 cy('wlyoke', 0.02, 0.1, (WX, WY, 1.67), steel2, verts=10)
-R.light('SPOT', '__worklamp', (hp[0] + aim.x * 0.1, hp[1] + aim.y * 0.1, hp[2] + aim.z * 0.1), '#ffa84e', 800, aim=aim,
+R.light('SPOT', '__worklamp', (hp[0] + aim.x * 0.1, hp[1] + aim.y * 0.1, hp[2] + aim.z * 0.1), '#ff9428', 1500, aim=aim,
         spot_size=math.radians(85), spot_blend=0.7, shadow_soft_size=0.12)
 wire('wlcord', [(WX, WY, 1.6), (WX + 0.1, WY + 0.2, 0.5), (WX + 0.2, WY + 0.5, 0.012), (WX + 0.15, WY + 0.9, 0.012)], 0.007, black)
 # on the floor: the RC transmitter in its tray, cable protector, rag, cans, a parts crate
@@ -599,11 +610,11 @@ cy('oilcan', 0.05, 0.16, (-0.9, 1.45, 0.08), yel2, verts=14)
 
 # ------------------------------------------------------------------------------------------------ lights
 bx('__ceil', (5.8, 5.2, 0.05), (-0.1, 0.1, 2.93), M('#101010'), bev=0)
-R.light('AREA', '__strip', (0.2, 0.1, 2.78), '#ffd6a0', 90, aim=(0, 0, -1), shape='RECTANGLE', size=2.6, size_y=0.35)
-R.light('AREA', '__strip2', (-0.6, 1.3, 2.78), '#ffd6a0', 70, aim=(0, 0, -1), shape='RECTANGLE', size=1.6, size_y=0.3)
-R.light('AREA', '__daylight', (1.45, Y1 + 0.2, 1.2), '#8ab8ff', 700, aim=(0, -1, -0.1), shape='RECTANGLE', size=0.9, size_y=2.2)
-R.light('AREA', '__fill', (3.6, -3.4, 2.0), '#7f9fd6', 160, aim=(-1, 1, -0.45), shape='RECTANGLE', size=3.0, size_y=2.0)
-R.light('POINT', '__rack', (-0.2, 1.3, 1.0), '#45ff9a', 6, shadow_soft_size=0.1)
-R.light('POINT', '__recv', (TX + 0.03, TY + 0.03, 0.3), '#7aff9a', 3, shadow_soft_size=0.08)
+R.light('AREA', '__strip', (0.2, 0.1, 2.78), '#ffc070', 40, aim=(0, 0, -1), shape='RECTANGLE', size=2.6, size_y=0.35)
+R.light('AREA', '__daylight', (1.45, Y1 + 0.2, 1.2), '#6a98ff', 380, aim=(0, -1, -0.1), shape='RECTANGLE', size=0.9, size_y=2.2)
+R.light('AREA', '__fill', (3.6, -3.4, 2.0), '#5a6cc0', 70, aim=(-1, 1, -0.45), shape='RECTANGLE', size=3.0, size_y=2.0)
+R.light('AREA', '__washback', (-1.0, Y1 - 0.25, 2.55), '#ff8a30', 110, aim=(0, 1, -0.45), shape='RECTANGLE', size=2.4, size_y=0.12)
+R.light('POINT', '__rack', (-0.2, 1.3, 1.0), '#45ff9a', 14, shadow_soft_size=0.1)
+R.light('POINT', '__recv', (TX + 0.03, TY + 0.03, 0.3), '#7aff9a', 5, shadow_soft_size=0.08)
 
-R.bake_room('hangar', focus=(0.05, 0.3, 0.95), exposure=float(os.environ.get('HANGAR_EXPO', '0.8')))
+R.bake_room('hangar', focus=(0.05, 0.3, 0.95), exposure=float(os.environ.get('HANGAR_EXPO', '0.85')), sat=1.12, look='AgX - Punchy', edge_tint='#6a78b8', edge=0.7)

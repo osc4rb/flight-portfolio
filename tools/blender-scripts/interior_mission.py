@@ -19,12 +19,12 @@ ACC = '#3f6fe0'
 XL, XR, YF, YB = -2.5, 2.5, -2.25, 2.25
 
 # ---------------------------------------------------------------- materials
-plaster = mat('#3b4560', 0.85, kind='plaster', scale=1.0)
-plaster_hi = mat('#2f3850', 0.85, kind='plaster', scale=1.3)
-floor_m = mat('#6a5240', 0.55, kind='wood', scale=1.1)
+plaster = mat('#33427c', 0.85, kind='plaster', scale=1.0)
+plaster_hi = mat('#222d5c', 0.85, kind='plaster', scale=1.3)
+floor_m = mat('#5a3a28', 0.55, kind='wood', scale=1.1)
 slab_m = mat('#1c2027', 0.9, kind='concrete')
 base_m = mat('#171b22', 0.6, kind='plastic')
-desk_top = mat('#8e949e', 0.45, kind='plastic')
+desk_top = mat('#5d6577', 0.45, kind='plastic')
 desk_body = mat('#2b313b', 0.55, kind='plastic')
 metal = mat('#9aa3ae', 0.35, 0.9, kind='metal')
 dmetal = mat('#3b424c', 0.4, 0.8, kind='metal')
@@ -33,12 +33,12 @@ blk_gl = mat('#0b0d12', 0.15)
 white = mat('#d8dce2', 0.5, kind='plastic')
 fabric_d = mat('#222833', 0.95, kind='fabric', scale=1.0)
 fabric_b = mat('#1f3a78', 0.95, kind='fabric')
-rug_m = mat('#2a3a5c', 1.0, kind='carpet')
+rug_m = mat('#1e2f6a', 1.0, kind='carpet')
 wood_m = mat('#6b4a30', 0.55, kind='wood', scale=1.2)
-cork_m = mat('#a07a4c', 0.95, kind='paper', scale=2.0)
+cork_m = mat('#92603e', 0.95, kind='paper', scale=2.0)
 frame_m = mat('#c5cad2', 0.4, 0.8, kind='metal')
 paper_m = mat('#e6e4dc', 0.9, kind='paper')
-led_blue = mat(ACC, 0.4, emit=14.0)
+led_blue = mat(ACC, 0.4, emit=22.0)
 led_green = mat('#43e08c', 0.4, emit=6.0)
 led_amber = mat('#ffb04a', 0.4, emit=6.0)
 warm_bulb = mat('#ffd9a0', 0.5, emit=25.0)
@@ -56,8 +56,8 @@ cable_b = mat('#2c4fb0', 0.6)
 door_m = mat('#34415a', 0.5, kind='plastic')
 
 
-def B(name, size, loc, m, rot=(0, 0, 0), bevel=0.008):
-    return box(name, size, loc, m, rot, bevel)
+def B(name, size, loc, m, rot=(0, 0, 0), bevel=0.008, segs=2):
+    return box(name, size, loc, m, rot, bevel, segs)
 
 
 # ---------------------------------------------------------------- shell
@@ -117,8 +117,8 @@ def monitor(name, x, y, z, rz, key, w=0.62, h=0.36, glow=2.0, stand=0.2):
 
 def chair(cx, cy, rz, z=0.0, m=fabric_d):
     """An office chair seen from above facing +Y, then turned by rz about its centre."""
-    p = [B('seat', (0.5, 0.48, 0.09), (cx, cy, z + 0.48), m, bevel=0.03),
-         B('back', (0.46, 0.08, 0.55), (cx, cy - 0.27, z + 0.82), m, rot=(-0.12, 0, 0), bevel=0.035),
+    p = [B('seat', (0.5, 0.48, 0.09), (cx, cy, z + 0.48), m, bevel=0.04, segs=4),
+         B('back', (0.46, 0.08, 0.55), (cx, cy - 0.27, z + 0.82), m, rot=(-0.12, 0, 0), bevel=0.045, segs=4),
          B('lumbar', (0.3, 0.05, 0.14), (cx, cy - 0.31, z + 0.6), black, rot=(-0.12, 0, 0), bevel=0.02),
          cyl('lift', 0.025, 0.36, (cx, cy, z + 0.28), metal),
          cyl('hub', 0.05, 0.05, (cx, cy, z + 0.1), black),
@@ -197,7 +197,7 @@ con.append(rod('lamp_a', (-1.3, 2.05, DZ + 0.02), (-1.22, 1.98, DZ + 0.36), 0.01
 con.append(rod('lamp_b', (-1.22, 1.98, DZ + 0.36), (-1.05, 1.88, DZ + 0.46), 0.01, black))
 con.append(cyl('lamp_head', 0.065, 0.1, (-1.0, 1.85, DZ + 0.43), black, rot=(0.6, 0.0, 0.5), r2=0.03))
 con.append(ball('lamp_bulb', 0.025, (-0.99, 1.84, DZ + 0.4), warm_bulb))
-light('SPOT', 'lamp_spot', (-1.0, 1.8, DZ + 0.36), '#ffb870', 250, aim=(0.15, -0.25, -1.0), spot_size=math.radians(85), spot_blend=0.6, shadow_soft_size=0.04)
+light('SPOT', 'lamp_spot', (-1.0, 1.8, DZ + 0.36), '#ff9a48', 420, aim=(0.15, -0.25, -1.0), spot_size=math.radians(85), spot_blend=0.6, shadow_soft_size=0.04)
 # mugs, notebook, papers, headphones
 mug(0.98, 1.62, DZ, mug_b)
 mug(-1.38, 1.62, DZ, mug_a, r=0.042)
@@ -225,7 +225,7 @@ sc = wall_plane('Screen_island', 1.78, 1.02, (-2.424, 0.7, 1.55), '+X', mat('#1b
 sc['screen'] = 'island'
 wd.append(B('wd_shelf', (0.08, 1.2, 0.025), (-2.44, 0.7, 0.98), dmetal, bevel=0.005))
 group(wd, 'Thing_wall')
-light('AREA', 'wall_glow', (-2.0, 0.7, 1.55), '#5b86ff', 180, aim=(1, 0, -0.1), shape='RECTANGLE', size=1.78, size_y=1.02)
+light('AREA', 'wall_glow', (-2.0, 0.7, 1.55), '#6a5cff', 360, aim=(1, 0, -0.1), shape='RECTANGLE', size=1.78, size_y=1.02)
 
 # ---------------------------------------------------------------- the pinboard (back wall, right)
 bd = []
@@ -254,9 +254,17 @@ B('cred_top', (1.14, 0.46, 0.03), (1.8, 2.0, 0.745), desk_top, bevel=0.01)
 for i in range(2):
     B('cred_door', (0.52, 0.02, 0.56), (1.53 + 0.54 * i, 1.78, 0.37), mat('#343c49', 0.5, kind='plastic'), bevel=0.008)
     B('cred_h', (0.02, 0.02, 0.14), (1.78 + 0.31 * i, 1.765, 0.37), metal, bevel=0.004)
+    B('cred_panel', (0.44, 0.008, 0.48), (1.53 + 0.54 * i, 1.768, 0.37), mat('#2a3140', 0.5, kind='plastic'), bevel=0.006)
+for fx in (1.35, 2.25):
+    B('cred_foot', (0.06, 0.06, 0.03), (fx, 1.85, 0.015), black, bevel=0.005)
+    B('cred_foot', (0.06, 0.06, 0.03), (fx, 2.18, 0.015), black, bevel=0.005)
 # printer, plant, mugs, a stack of folders
 B('printer', (0.4, 0.3, 0.18), (1.5, 2.02, 0.84), white, bevel=0.02)
 B('printer_tray', (0.3, 0.2, 0.01), (1.5, 1.87, 0.79), dmetal, rot=(0.1, 0, 0), bevel=0.003)
+B('printer_lid', (0.38, 0.28, 0.02), (1.5, 2.02, 0.94), mat('#c4c8d0', 0.4, kind='plastic'), bevel=0.01)
+B('printer_slot', (0.3, 0.01, 0.02), (1.5, 1.87, 0.86), black, bevel=0.003)
+for vx in range(5):
+    B('printer_vent', (0.012, 0.012, 0.07), (1.35 + 0.02 * vx, 1.865, 0.82), black, bevel=0.002)
 B('printer_led', (0.03, 0.005, 0.01), (1.62, 1.87, 0.9), led_green, bevel=0.002)
 cyl('pot', 0.08, 0.14, (2.12, 2.0, 0.83), pot_m, r2=0.06)
 for i in range(7):
@@ -272,7 +280,7 @@ plane('win_glass', 1.9, 0.45, (-0.1, 2.185, 2.2), (math.pi / 2, 0, math.pi), sky
 B('win_mullion', (0.03, 0.04, 0.5), (-0.1, 2.19, 2.2), black, bevel=0.004)
 B('win_mullion2', (0.03, 0.04, 0.5), (-0.6, 2.19, 2.2), black, bevel=0.004)
 B('win_mullion3', (0.03, 0.04, 0.5), (0.4, 2.19, 2.2), black, bevel=0.004)
-light('AREA', 'win_light', (-0.1, 2.0, 2.2), '#6d95ff', 140, aim=(0, -1, -0.45), shape='RECTANGLE', size=1.9, size_y=0.45)
+light('AREA', 'win_light', (-0.1, 2.0, 2.2), '#6d95ff', 90, aim=(0, -1, -0.45), shape='RECTANGLE', size=1.9, size_y=0.45)
 
 # ---------------------------------------------------------------- helmet mock-up on a wall shelf (above the left corner)
 B('shelf', (0.9, 0.3, 0.035), (-1.95, 2.08, 1.55), wood_m, bevel=0.008)
@@ -306,10 +314,13 @@ B('lamp_f_base', (0.26, 0.26, 0.025), (2.25, 1.1, 0.0125), black, bevel=0.006)
 cyl('lamp_f_pole', 0.012, 1.55, (2.25, 1.1, 0.8), black)
 cyl('lamp_f_shade', 0.14, 0.2, (2.25, 1.1, 1.62), mat('#f2dcc0', 0.9, emit=2.5), r2=0.1)
 ball('lamp_f_bulb', 0.04, (2.25, 1.1, 1.62), warm_bulb)
-light('POINT', 'floor_lamp', (2.2, 1.0, 1.3), '#ffb066', 300, shadow_soft_size=0.06)
+light('POINT', 'floor_lamp', (2.2, 1.0, 1.3), '#ff9a50', 300, shadow_soft_size=0.06)
 # flight cases at the left wall, one open
 B('case1', (0.5, 0.36, 0.3), (-2.15, 0.15, 0.15), mat('#252c38', 0.5, kind='plastic'), rot=(0, 0, 0.1), bevel=0.012)
 B('case1_lid', (0.5, 0.36, 0.02), (-2.15, 0.15, 0.31), dmetal, rot=(0, 0, 0.1), bevel=0.006)
+for cxo in (-0.2, 0.2):
+    B('case_corner', (0.04, 0.38, 0.32), (-2.15 + cxo, 0.15, 0.16), metal, rot=(0, 0, 0.1), bevel=0.004)
+B('case_handle', (0.14, 0.02, 0.025), (-2.15, -0.04, 0.2), black, rot=(0, 0, 0.1), bevel=0.006)
 B('case2', (0.46, 0.34, 0.26), (-2.12, 0.55, 0.13), mat('#2a3a5c', 0.5, kind='plastic'), rot=(0, 0, -0.06), bevel=0.012)
 B('case2_lid', (0.46, 0.34, 0.02), (-2.12, 0.55, 0.27), dmetal, rot=(0, 0, -0.06), bevel=0.006)
 B('case3', (0.42, 0.3, 0.2), (-2.1, 0.5, 0.38), mat('#e4e6ea', 0.5, kind='plastic'), rot=(0, 0, 0.3), bevel=0.012)
@@ -317,9 +328,13 @@ for ox in (-0.14, 0.0, 0.14):
     B('latch', (0.03, 0.01, 0.03), (-2.12 + ox, 0.37, 0.14), metal, bevel=0.003)
 # a helmet bag / duffel and a water bottle
 ball('duffel', 0.17, (-1.3, 0.35, 0.17), mat('#1c2c52', 0.9, kind='fabric'), scale=(1.4, 0.9, 0.9), rot=(0, 0, 0.5))
+tube('duffel_strap', [(-1.42, 0.28, 0.2), (-1.3, 0.3, 0.34), (-1.18, 0.4, 0.2)], 0.012, black, res=5)
+B('duffel_zip', (0.3, 0.012, 0.012), (-1.3, 0.35, 0.3), metal, rot=(0, 0, 0.5), bevel=0.003)
 cyl('bottle', 0.035, 0.22, (-1.0, 0.1, 0.11), mat('#2f8ad6', 0.2))
 # bin
 cyl('bin', 0.15, 0.32, (0.95, 1.2, 0.16), black, r2=0.17)
+cyl('bin_rim', 0.175, 0.025, (0.95, 1.2, 0.325), mat('#2a2f3a', 0.5, kind='plastic'))
+cyl('bin_band', 0.162, 0.02, (0.95, 1.2, 0.2), dmetal)
 # waste on the floor: crumpled paper
 for i in range(3):
     ball('crumple', 0.045, (0.85 + 0.12 * i, 1.0 - 0.05 * i, 0.04), paper_m, scale=(1, 0.9, 0.8), rot=(i, 0.4 * i, 0.2))
@@ -334,7 +349,9 @@ for k in range(3):
 mug(-0.85, -0.65, 0.42, mug_b)
 B('ct_book', (0.2, 0.27, 0.03), (-1.05, -0.78, 0.435), mat('#2f5fc4', 0.7, kind='paper'), rot=(0, 0, 0.5), bevel=0.004)
 B('ct_book2', (0.18, 0.24, 0.025), (-1.04, -0.77, 0.462), mat('#d9d4c4', 0.7, kind='paper'), rot=(0, 0, 0.3), bevel=0.004)
-ball('stool', 0.2, (-0.3, -1.2, 0.16), mat('#c24a3a', 0.9, kind='fabric'), scale=(1, 1, 0.8))
+ball('stool', 0.2, (-0.3, -1.2, 0.16), mat('#a8362a', 0.9, kind='fabric'), scale=(1, 1, 0.8))
+cyl('stool_cap', 0.05, 0.02, (-0.3, -1.2, 0.315), mat('#6e1f18', 0.9, kind='fabric'))
+cyl('stool_seam', 0.205, 0.01, (-0.3, -1.2, 0.16), mat('#6e1f18', 0.9, kind='fabric'))
 cyl('plant_pot2', 0.1, 0.22, (2.15, -0.7, 0.11), pot_m, r2=0.08)
 for i in range(9):
     a = i * 0.7
@@ -349,9 +366,10 @@ lap_lid = B('lap_lid', (0.32, 0.012, 0.21), (1.5, -1.3, 0.62), black, rot=(-0.1,
 mug(1.7, -1.55, 0.495, mug_c)
 
 # ---------------------------------------------------------------- lights
-light('AREA', 'fill', (0.0, 0.2, 2.75), '#8fa6d8', 90, aim=(0.1, 0.0, -1.0), shape='RECTANGLE', size=3.5, size_y=3.0)
-light('POINT', 'strip_glow', (0.0, 1.6, 0.6), ACC, 25, shadow_soft_size=0.3)
+light('AREA', 'fill', (0.0, 0.2, 2.75), '#7088d8', 90, aim=(0.1, 0.0, -1.0), shape='RECTANGLE', size=3.5, size_y=3.0)
+light('POINT', 'strip_glow', (0.0, 1.6, 0.6), ACC, 90, shadow_soft_size=0.3)
 light('POINT', 'door_glow', (-2.3, -1.2, 2.3), '#43e08c', 6, shadow_soft_size=0.1)
-light('SPOT', 'key', (3.0, -2.6, 2.6), '#7f95c8', 150, aim=(-0.65, 0.55, -0.55), spot_size=math.radians(70), spot_blend=0.8, shadow_soft_size=0.4)
+light('SPOT', 'key', (3.0, -2.6, 2.6), '#7f95c8', 60, aim=(-0.65, 0.55, -0.55), spot_size=math.radians(70), spot_blend=0.8, shadow_soft_size=0.4)
 
-R.bake_room('mission', focus=(0.0, 0.8, 1.0), exposure=float(os.environ.get('ROOM_EXPO', '0.9')))
+R.bake_room('mission', focus=(0.0, 0.8, 1.0), exposure=float(os.environ.get('ROOM_EXPO', '1.35')),
+              look='AgX - Punchy', sat=1.1, edge_tint='#4a5aa0', edge=0.7)

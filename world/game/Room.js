@@ -322,11 +322,36 @@ export class Room
             const node = obj.getObjectByName('Thing_' + key); if(!node) continue
             const box = new THREE.Box3().setFromObject(node).expandByScalar(0.06)
             const pinned = screens.filter(c => box.containsPoint(new THREE.Box3().setFromObject(c).getCenter(new THREE.Vector3())))
-            this.thing(S, { id: key, def: T[key] || {}, text: (T[key] || {}).label || '', tint: color }, [ node, ...pinned ], eye)
+            const t = this.thing(S, { id: key, def: T[key] || {}, text: (T[key] || {}).label || '', tint: color }, [ node, ...pinned ], eye)
+            if(t) t.mark = this.anchor([ node, ...pinned ])
         }
         const exit = obj.getObjectByName('Exit')
         if(exit) this.thing(S, { id: 'exit', exit: true, text: I.exit || L.exit || '', tint: color }, [ exit ], eye)
         return S
+    }
+
+    // where a project room's marker floats: over the middle of the thing's surface (area-weighted, so a cable or a
+    // tripod leg running off to one side does not pull it away from the thing), just above its top
+    anchor(meshes)
+    {
+        const pts = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3()
+        for(const m of meshes) m.traverse(o =>
+        {
+            if(!o.isMesh) return
+            const P = o.geometry.attributes.position, I = o.geometry.index; if(!P) return
+            o.updateMatrixWorld(true)
+            const n = I ? I.count : P.count, at = k => I ? I.getX(k) : k
+            for(let k = 0; k + 2 < n; k += 3)
+            {
+                a.fromBufferAttribute(P, at(k)).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, at(k + 1)).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(P, at(k + 2)).applyMatrix4(o.matrixWorld)
+                const w = e1.subVectors(b, a).cross(e2.subVectors(c, a)).length()
+                if(w > 0) pts.push([ (a.x + b.x + c.x) / 3, Math.max(a.y, b.y, c.y), (a.z + b.z + c.z) / 3, w ])
+            }
+        })
+        if(pts.length < 4) return null
+        const total = pts.reduce((s, p) => s + p[3], 0)
+        const q = (i, f) => { const s = pts.slice().sort((p, r) => p[i] - r[i]); let acc = 0; for(const p of s) { acc += p[3]; if(acc >= f * total) return p[i] } return s[s.length - 1][i] }
+        return new THREE.Vector3(q(0, 0.5), q(1, 0.97), q(2, 0.5))
     }
 
     // how the camera dives at a thing: straight at the face of something flat on a wall, from above the camera's side
@@ -1057,7 +1082,8 @@ export class Room
             for(const t of this.things)
             {
                 if(!t.el) continue
-                v.set((t.box.min.x + t.box.max.x) / 2, t.box.max.y + (t.lift || 0.12), (t.box.min.z + t.box.max.z) / 2).project(cam)
+                if(t.mark) v.copy(t.mark).setY(t.mark.y + (t.lift || 0.12)).project(cam)
+                else v.set((t.box.min.x + t.box.max.x) / 2, t.box.max.y + (t.lift || 0.12), (t.box.min.z + t.box.max.z) / 2).project(cam)
                 const x = clamp((v.x + 1) / 2 * W, 24, W - 24), y = clamp((1 - v.y) / 2 * H, 24, H - 24)
                 t.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
             }

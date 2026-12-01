@@ -66,6 +66,7 @@ def mat(hexstr, rough=0.7, metal=0.0, kind=None, scale=1.0, emit=0.0, emit_color
     if key in _mats:
         return _mats[key]
     m = bpy.data.materials.new('m%d_%s' % (len(_mats), hexstr.lstrip('#')))
+    m['base'] = hexstr                       # the cut edges take this colour (_cut_edges)
     m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; L = nt.links
     b = N['Principled BSDF']
@@ -298,9 +299,77 @@ def _join(objs, name):
     return o
 
 
+def _lin_of(m):
+    """A material's base colour, linear RGB."""
+    if m is None:
+        return (0.3, 0.3, 0.3)
+    if m.get('base'):
+        return lin(m['base'])[:3]
+    try:
+        return tuple(m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3])
+    except Exception:
+        return (0.3, 0.3, 0.3)
+
+
+def _cut_edges(bake, tint, strength, exposure):
+    """The faces the cutaway slices through (wall tops, the walls' open ends, the floor slab's front sides) see no
+    light in the bake and came out black. Like the clean coloured edges of My Room in 3D, each gets a flat glow of its
+    own material's colour under a soft ambient tint. Levels: top 1, wall ends 0.75, slab sides 0.45. Emission is
+    scaled by 2^-exposure, so the edge reads the same whatever the room's exposure."""
+    boxes = {}
+    for o in bake:
+        ws = [o.matrix_world @ v.co for v in o.data.vertices]
+        if ws:
+            boxes[o] = (min(p.x for p in ws), max(p.x for p in ws), min(p.y for p in ws), max(p.y for p in ws),
+                        min(p.z for p in ws), max(p.z for p in ws))
+    floors = [(o, b) for o, b in boxes.items() if b[5] <= 0.04 and b[4] < -0.005]
+    if not floors:
+        print('ROOM cut edges: no floor slab found, left as baked'); return
+    fb = max(floors, key=lambda t: (t[1][1] - t[1][0]) * (t[1][3] - t[1][2]))[1]
+    xmax, ymin = fb[1], fb[2]
+    tall = [b[5] for b in boxes.values() if b[5] - b[4] > 1.8 and b[4] < 0.2]
+    ztop = max(tall) if tall else None
+    tl = lin(tint)[:3]
+    mats, count = {}, 0
+
+    def edge_mat(src, level):
+        key = (src.name if src else '', level)
+        if key not in mats:
+            c = _lin_of(src)
+            col = tuple(0.55 * a + 0.45 * b for a, b in zip(c, tl))
+            m = bpy.data.materials.new('edge_%d' % len(mats)); m.use_nodes = True
+            p = m.node_tree.nodes['Principled BSDF']
+            p.inputs['Base Color'].default_value = (0, 0, 0, 1); p.inputs['Roughness'].default_value = 1.0
+            p.inputs['Emission Color'].default_value = col + (1,)
+            p.inputs['Emission Strength'].default_value = strength * level * 2 ** (-exposure)
+            mats[key] = m
+        return mats[key]
+
+    for o, b in boxes.items():
+        mw = o.matrix_world; nm = mw.to_3x3().inverted().transposed()
+        slots = {}
+        for p in o.data.polygons:
+            n = (nm @ p.normal).normalized(); c = mw @ p.center
+            level = None
+            if ztop is not None and n.z > 0.5 and c.z >= ztop - 0.03:
+                level = 1.0
+            elif (n.x > 0.5 and c.x >= xmax - 0.03) or (n.y < -0.5 and c.y <= ymin + 0.03):
+                level = 0.75 if c.z > 0.02 else 0.45
+            if level is None:
+                continue
+            src = o.data.materials[p.material_index] if len(o.data.materials) else None
+            em = edge_mat(src, level)
+            if em.name not in slots:
+                o.data.materials.append(em); slots[em.name] = len(o.data.materials) - 1
+            p.material_index = slots[em.name]; count += 1
+    print('ROOM cut edges: %d faces (room x <= %.2f, y >= %.2f, wall top %s)' % (count, xmax, ymin, '%.2f' % ztop if ztop else '-'))
+
+
 def bake_room(rid, focus, exposure=0.0, look='AgX - Base Contrast', samples=None, size=None, preview=None,
-              margin=0.006, bounces=6):
-    """Bake the scene's light into one atlas and write world/rooms/<rid>/room.glb + baked.webp (+ preview.png)."""
+              margin=0.006, bounces=6, edge_tint='#7a74c4', edge=0.6, sat=1.0):
+    """Bake the scene's light into one atlas and write world/rooms/<rid>/room.glb + baked.webp (+ preview.png).
+    edge_tint / edge: the cut edges' ambient colour and strength (_cut_edges; edge=0 leaves them as baked).
+    sat: saturation of the scene-linear light before AgX (1 = as rendered)."""
     s = bpy.context.scene
     samples = samples or SAMPLES; size = size or SIZE
     out = os.path.join(OUT, rid); os.makedirs(out, exist_ok=True)
@@ -313,6 +382,8 @@ def bake_room(rid, focus, exposure=0.0, look='AgX - Base Contrast', samples=None
     meshes = [o for o in s.objects if o.type == 'MESH' and not o.name.startswith('__')]
     screens = [o for o in meshes if o.get('screen')]
     bake = [o for o in meshes if not o.get('screen')]
+    if edge > 0:
+        _cut_edges(bake, edge_tint, edge, exposure)
     for o in bake:
         while o.data.uv_layers:
             o.data.uv_layers.remove(o.data.uv_layers[0])
@@ -359,7 +430,7 @@ def bake_room(rid, focus, exposure=0.0, look='AgX - Base Contrast', samples=None
     print('ROOM %s baked in %.0f s' % (rid, time.time() - t))
     # denoise and grade through the compositor (AgX, exposure), written as the atlas
     path = os.path.join(out, 'baked.webp')
-    _develop(img, path, exposure, look, size)
+    _develop(img, path, exposure, look, size, sat)
     # the GLB: one plain material for the baked nodes (the browser puts the atlas on), the screens keep theirs
     base = bpy.data.materials.new('baked')
     for o in bake:
@@ -403,8 +474,8 @@ def bake_room(rid, focus, exposure=0.0, look='AgX - Base Contrast', samples=None
     print('ROOM %s done in %.0f s' % (rid, time.time() - T0))
 
 
-def _develop(img, path, exposure, look, size):
-    """The raw bake (linear, noisy) -> OIDN denoise -> AgX -> webp, through the compositor."""
+def _develop(img, path, exposure, look, size, sat=1.0):
+    """The raw bake (linear, noisy) -> OIDN denoise -> (saturation) -> AgX -> webp, through the compositor."""
     s = bpy.context.scene
     s.render.engine = 'BLENDER_WORKBENCH'
     s.render.resolution_x = s.render.resolution_y = size; s.render.resolution_percentage = 100
@@ -426,7 +497,16 @@ def _develop(img, path, exposure, look, size):
     except Exception:
         pass
     c = nt.nodes.new('CompositorNodeComposite')
-    nt.links.new(i.outputs['Image'], d.inputs['Image']); nt.links.new(d.outputs['Image'], c.inputs['Image'])
+    nt.links.new(i.outputs['Image'], d.inputs['Image'])
+    last = d.outputs['Image']
+    if abs(sat - 1.0) > 1e-3:
+        h = nt.nodes.new('CompositorNodeHueSat')
+        try:
+            h.inputs['Saturation'].default_value = sat
+        except Exception:
+            h.color_saturation = sat
+        nt.links.new(last, h.inputs['Image']); last = h.outputs['Image']
+    nt.links.new(last, c.inputs['Image'])
     st = s.render.image_settings; st.file_format = 'WEBP'; st.quality = 88; st.color_mode = 'RGB'
     s.render.filepath = path
     t = time.time()
@@ -436,7 +516,7 @@ def _develop(img, path, exposure, look, size):
     s.use_nodes = False
     s.render.engine = 'CYCLES'
     bpy.data.objects.remove(cam, do_unlink=True)
-    print('ROOM developed (denoise, AgX %s, exposure %+.2f) in %.0f s' % (look, exposure, time.time() - t))
+    print('ROOM developed (denoise, sat %.2f, AgX %s, exposure %+.2f) in %.0f s' % (sat, look, exposure, time.time() - t))
 
 
 def _preview(rid, focus, atlas, out):
@@ -486,6 +566,11 @@ def _preview(rid, focus, atlas, out):
     img = bpy.data.images.load(s.render.filepath)
     px = np.array(img.pixels[:], np.float32).reshape(-1, 4)[:, :3]
     lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-    room = lum[lum > 0.06]
-    print('ROOM %s preview %s  room-median %.0f  p95 %.0f  clipped %.2f%%' % (
-        rid, s.render.filepath, np.median(room) * 255 if len(room) else 0, np.percentile(lum, 95) * 255, (px.max(1) > 0.98).mean() * 100))
+    inroom = lum > 0.09
+    room = lum[inroom]
+    mx, mn = px.max(1), px.min(1)
+    pools = ((mx - mn) / np.maximum(mx, 1e-4) > 0.6) & (mx > 0.5)
+    # My Room in 3D (night, the same measure on its own screenshot): median 61, p90 126, pools 0.12
+    print('ROOM %s preview %s  room-median %.0f  p90 %.0f  pools %.3f  clipped %.2f%%' % (
+        rid, s.render.filepath, np.median(room) * 255 if len(room) else 0, np.percentile(room, 90) * 255 if len(room) else 0,
+        pools[inroom].mean() if inroom.any() else 0, (mx > 0.98).mean() * 100))
