@@ -147,7 +147,7 @@ window.FLIGHT_SITE = {
       { tag: "Shipped", title: "Falcon Bullets", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", chips: [ "JavaScript", "Supabase" ], href: "https://osc4rb.github.io/squad-tools/bullets/" },
       { tag: "Shipped", title: "Honors coaching matcher", text: "Pairs upper-class coaches with underclass cadets from a form, then opens the group chats on match day by itself.", chips: [ "TypeScript", "Power Automate" ], href: "https://github.com/osc4rb/martinson-coaching-match" },
       { tag: "In use", title: "CS-37 squadron site", text: "One site for my squadron: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
-      { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: Bruno Simon's open-source engine, models I built in Blender, a timed flight course and a lap leaderboard.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
+      { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: models I built in Blender, a timed flight course and a lap leaderboard.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
     ],
     sections: [
       { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper went to AICAP 2027. It flags spoofed aircraft from signal strength alone.", "Next: finding position from Iridium satellite Doppler, for drones when GPS is jammed."],
@@ -161,12 +161,12 @@ window.FLIGHT_SITE = {
         { sub: "Before the Academy" },
         { when: "2024", lead: "Journal of Student Research.", text: "Volume 13, issue 2. Published research on hydrocephalus and cranial nerve dysfunction and its socio-economic impact worldwide, mentored by Dr. Prahlad Parajuli of Wayne State University's neurosurgery department.", href: "https://doi.org/10.47611/jsrhs.v13i2.6746" },
       ] },
-      { id: "building", title: "Building", say: ["Falcon Bullets turns a cadet's year into rated bullets in minutes.", "The coaching matcher pairs cadets and opens the group chats on match day by itself.", "This island runs on Bruno Simon's open-source engine. Oscar built the rest."],
+      { id: "building", title: "Building", say: ["Falcon Bullets turns a cadet's year into rated bullets in minutes.", "The coaching matcher pairs cadets and opens the group chats on match day by itself."],
         items: [
         { when: "2026–now", lead: "Falcon Bullets.", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", href: "https://osc4rb.github.io/squad-tools/bullets/" },
         { when: "2026", lead: "Honors coaching matcher.", text: "Pairs upper-class coaches with underclass cadets from a form, then opens the group chats on match day by itself.", href: "https://github.com/osc4rb/martinson-coaching-match" },
         { when: "2026–now", lead: "CS-37 squadron site.", text: "One site for my squadron: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
-        { when: "2026–now", lead: "This site.", room: "studio", text: "The résumé you're reading, plus a 3D island of it you can walk, drive and fly around. Built on Bruno Simon's open-source engine, with models I made in Blender, a timed flight course with a lap leaderboard, and the résumé on a computer inside the world.", href: "world/index.html" },
+        { when: "2026–now", lead: "This site.", room: "studio", text: "The résumé you're reading, plus a 3D island of it you can walk, drive and fly around. Built with models I made in Blender, a timed flight course with a lap leaderboard, and the résumé on a computer inside the world.", href: "world/index.html" },
       ] },
       { id: "leadership", room: "room", title: "Leadership", say: ["Class of 2029 representative on the Martinson honors council.", "He mentors a Class of 2030 cadet and co-writes the squadron newsletter."],
         items: [
@@ -339,12 +339,11 @@ window.FLIGHT_SITE = {
       mission: { dsky: { prog: "Prog", verb: "Verb", noun: "Noun", comp: "Comp acty", keys: [ "Verb", "Noun", "Clr", "Pro", "Key rel", "Entr", "Rset" ] } },
       // the studio as a film release: real renders of the island, what it has, and who made what
       studio: { stills: [ "img/still-town.webp", "img/still-plaza.webp", "img/still-airfield.webp", "../../assets/world-hero-1200.webp" ],
-        featuresLabel: "Features", creditsLabel: "Credits",
+        featuresLabel: "Features",
         features: [ "Walk, drive the truck and fly the jet anywhere on the island.", "A timed flight course through sea arches and gates, with a lap leaderboard.",
           "The résumé on a computer inside the world.", "Rooms behind doors: my room, and a room for each project.", "Bail out of the jet and land by hang glider.",
           "Day and night, wind, water and falling leaves." ],
-        credits: [ [ "Engine", "folio-2025 by Bruno Simon (MIT)" ], [ "Rendering", "three.js" ], [ "Physics", "Rapier" ],
-          [ "Art", "Kenney (CC0); City Builder Bits by Kay Lousberg (CC0)" ], [ "Models", "Built in Blender by Oscar Basaula" ] ] },
+        },
       // the matcher as a dance card: its steps (from its own description) are the dances; the partner lines stay blank
       matcher: { programme: "Programme", partners: [ "Coach", "Coachee" ], day: "Match day",
         dances: [ "The form responses are read", "Every answer is weighed", "Each coachee is paired with a coach, within each coach's cap", "The group chats open", "The sheet is stamped" ] },
