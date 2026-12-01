@@ -164,7 +164,7 @@ export class Places
         let x = v.x, y = v.y
         if(behind) { x = - x; y = - y }
         const edge = behind || Math.abs(x) > 0.92 || Math.abs(y) > 0.86
-        if(edge) { const k = 0.88 / Math.max(Math.abs(x), Math.abs(y), 1e-3); x *= k; y *= k }
+        if(edge) { const k = 0.88 / Math.max(Math.abs(x), Math.abs(y), 1e-3); x *= k; y = Math.max(y * k, - 0.66) }   // clear of the E prompt at the bottom
         this.arrow.classList.toggle('edge', edge)
         this.arrow.style.left = ((x + 1) / 2 * 100).toFixed(2) + '%'
         this.arrow.style.top = ((1 - y) / 2 * 100).toFixed(2) + '%'

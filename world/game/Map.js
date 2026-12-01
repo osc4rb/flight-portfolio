@@ -109,13 +109,19 @@ export class IslandMap
         this.pins.innerHTML = ''; this.list.innerHTML = ''
         const doors = (g.room && g.room.doors) || []
         const doorOf = p => doors.find(d => p.id === 'room' ? d.room : p.id === 'door-' + d.id)
-        const rows = []
+        const rows = [], placed = []
         for(const p of g.places.list)
         {
             const door = doorOf(p), at = p.at(), known = !p.find || p.found, key = p.id + (p.station ? '-' + p.name : '')
             let m
             if(known) m = this.toMap(at.x, at.z)
             else { const j = g.minimap ? g.minimap.jitter(p) : { x: 0, z: 0 }; m = this.toMap(at.x + j.x, at.z + j.z) }   // the same offset as on the minimap
+            if(known)                                                 // pins that would stack step down a row
+            {
+                let guard = 0
+                while(guard++ < 6 && placed.some(q => Math.abs(q.u - m.u) < 0.16 && Math.abs(q.v - m.v) < 0.04)) m = { u: m.u, v: m.v + 0.042 }
+                placed.push(m)
+            }
             const left = (m.u * 100).toFixed(2) + '%', top = (m.v * 100).toFixed(2) + '%'
             if(known)
             {

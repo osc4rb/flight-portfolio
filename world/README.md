@@ -39,7 +39,7 @@ Changed (each marked `[world patch]` in the code):
 - `Materials/MeshGridMaterial.js`: his grid material, copied unchanged (the dark grid around the opening disc).
 
 Not used from his repo: his world (`World/`, all `Areas`), his server and multiplayer, BlackFriday, and anything in
-`static/` (models, textures, sounds, fonts). Those are not cleared for reuse. The full download of his sources is
+`static/` that is not listed under Art below. The full download of his sources is
 kept read-only in `../vendor/folio-2025/` for reference.
 
 ## Ours (`game/`)
@@ -315,6 +315,14 @@ kept read-only in `../vendor/folio-2025/` for reference.
   in a speech bubble. The first read throws confetti. Coins pop up, spin and shrink, with sparkles.
 
 ## Art
+- `bruno/`: folio-2025 art we run (palette, terrain, floor, foliage, trees, bushes, flowers, fences, benches, lanterns,
+  interactive-point icons and more), from his repo under its MIT licence (`engine/LICENSE-folio-2025.md`).
+- `rooms/`: baked room scenes with their textures and sounds. `rooms/cv/` (the hangar computer's desk room) is from
+  henryjeff/portfolio-website, MIT, licence in `rooms/cv/LICENSE-henry-portfolio.md`. `rooms/myroom/` is the My Room
+  in 3D scene that Oscar's room uses. Its repo declares `"license": "UNLICENSED"` and ships no licence file. It is used
+  by the owner's decision (2026-11-30). The other
+  folders (`lab`, `garage`, `mission`, `studio`, `bullets`, `matcher`, `cs37`, `hangar`) are Oscar's own project rooms.
+
 Kenney starter kits on GitHub, CC0. They are loaded at runtime from jsDelivr at pinned commits:
 - Starter-Kit-Racing `2f2e5f2` (trucks, tents)
 - Starter-Kit-City-Builder `4535092` (garage, fountain)

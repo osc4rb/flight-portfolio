@@ -148,7 +148,7 @@ window.FLIGHT_SITE = {
       { tag: "Shipped", title: "Falcon Bullets", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", chips: [ "JavaScript", "Supabase" ], href: "https://osc4rb.github.io/squad-tools/bullets/" },
       { tag: "Shipped", title: "Honors coaching matcher", text: "Pairs upper-class coaches with underclass cadets from a form, then opens the group chats on match day by itself.", chips: [ "TypeScript", "Power Automate" ], href: "https://github.com/osc4rb/martinson-coaching-match" },
       { tag: "In use", title: "CS-37 squadron site", text: "One site for my squadron: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
-      { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: models I built in Blender, a timed flight course and a lap leaderboard.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
+      { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: a timed flight course, a lap leaderboard, and a jet, truck, hangar and project rooms I modelled in Blender.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
     ],
     sections: [
       { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper went to AICAP 2027. It flags spoofed aircraft from signal strength alone.", "Next: finding position from Iridium satellite Doppler, for drones when GPS is jammed.", "In the old logs he found a battery board that wasn't reading the battery.", "41% of the rows in those logs were duplicates. He counted.", "The only sophomore on that team, with five seniors and two juniors.", "NASA SUITS: an AR display for spacesuits. Selection is in December."],
@@ -169,7 +169,7 @@ window.FLIGHT_SITE = {
         { when: "2026–now", lead: "Falcon Bullets.", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", href: "https://osc4rb.github.io/squad-tools/bullets/" },
         { when: "2026", lead: "Honors coaching matcher.", text: "Pairs upper-class coaches with underclass cadets from a form, then opens the group chats on match day by itself.", href: "https://github.com/osc4rb/martinson-coaching-match" },
         { when: "2026–now", lead: "CS-37 squadron site.", text: "One site for my squadron: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
-        { when: "2026–now", lead: "This site.", room: "studio", text: "The résumé you're reading, plus a 3D island of it you can walk, drive and fly around. Built with models I made in Blender, a timed flight course with a lap leaderboard, and the résumé on a computer inside the world.", href: "world/index.html" },
+        { when: "2026–now", lead: "This site.", room: "studio", text: "The résumé you're reading, plus a 3D island of it you can walk, drive and fly around. I modelled the jet, truck, hangar and project rooms in Blender; the world also has a timed flight course with a lap leaderboard, and the résumé on a computer inside it.", href: "world/index.html" },
       ] },
       { id: "leadership", room: "room", title: "Leadership", say: ["Class of 2029 representative on the Martinson honors council.", "He mentors a Class of 2030 cadet and co-writes the squadron newsletter.", "He represents a class of about 80 on the honors council.", "Study nights and socials for the honors program: he plans those too.", "He co-writes the Skyraider Scoop for 100+ cadets in his squadron."],
         heard: { crash: ["Everyone walk away from that jet? Good."], boom: ["That's going in the newsletter."], truck: ["Park it straight, please."] },
@@ -217,7 +217,7 @@ window.FLIGHT_SITE = {
     // the buttons at the top right (world/game/Hud.js): back to the home page, and the map
     nav: { back: "← Back", backTitle: "Back to the home page", map: "Map", mapTitle: "Map of the island (M)" },
     // the map (world/game/Map.js): click a place to go there
-    map: { title: "The island", hint: "Click a place to go there.", flying: "Land first, then pick a place to go.", close: "Close", you: "You", go: "Go" },
+    map: { title: "The island", hint: "", flying: "Land first, then pick a place to go.", close: "Close", you: "You", go: "Go" },
     // the signposts where the paths meet (world/game/Stage.js setSigns): names that differ from the door labels and the
     // people's section titles
     signs: { square: "Square", life: "Outside" },
@@ -379,17 +379,17 @@ window.FLIGHT_SITE = {
       //   2441  the 2.4 GHz ISM band (2400–2483.5 MHz): Wi-Fi channels 1–13 (centres 2412 + 5n MHz, 20 MHz wide) and the
       //         64 subcarriers of a 20 MHz 802.11n channel (pilots at ±7 and ±21), the grid a CSI reading reports
       // project = home.projects title, record = its home.sections lead, bench = matrix title
-      lab: { bands: "Bands", now: "Now showing", pick: "Pick a band.", mhz: "MHz",
+      lab: { bands: "Bands", now: "Now showing", pick: "",mhz: "MHz",
         presets: [
           { key: "1090", name: "ADS-B", project: "ADS-B position verification", record: "ADS-B position verification, solo paper.",
-            frame: "8D4840D6202CC371C32CE0576098", hint: "Example frame, decoded. Hover the bits.",
+            frame: "8D4840D6202CC371C32CE0576098", hint: "",
             read: [ [ "Frame", "120 µs" ], [ "Data", "112 bits" ], [ "Pulse", "0.5 µs" ] ],
             fields: { pre: [ "Pre", "Preamble" ], DF: [ "DF", "Downlink format" ], CA: [ "CA", "Capability" ], ICAO: [ "ICAO", "Aircraft address" ],
               ME: [ "ME", "Message" ], PI: [ "PI", "Parity" ] },
             me: { tc: "Type", call: "Callsign" }, bits: "bits",
             links: [ { label: "LocaRDS dataset", href: "https://doi.org/10.5281/zenodo.4298998" } ] },
           { key: "1621", name: "Iridium", project: "Satellite navigation without GPS", record: "Satellite navigation without GPS.",
-            f: 1621.25, alt: 780, hint: "One overhead pass, computed. Hover the curve.",
+            f: 1621.25, alt: 780, hint: "",
             read: [ [ "Band", "1616–1626.5 MHz" ], [ "Orbit", "780 km" ], [ "Shift", "±36 kHz" ] ],
             axis: { khz: "kHz", rise: "Rise", over: "Overhead", set: "Set", min: "min" } },
           { key: "2441", name: "Wi-Fi CSI", bench: "Wi-Fi CSI Sensing on ESP32", hint: "Channels 1–13, then channel 6's subcarriers.",
@@ -440,7 +440,7 @@ window.FLIGHT_SITE = {
       // honours as a line-printer printout: the odds printed in characters, one mark per `unit` people (or per `unit` of
       // the field when only a share is known), the ones who got it in red; the banner is the odds, each big figure made
       // of its own character. of = how many entered, in = how many got it, pct = the top share; all from the items' text
-      honors: { oneIn: "1 in", top: "Top", pick: "Pick one.", odds: [
+      honors: { oneIn: "1 in", top: "Top", pick: "", odds: [
         { lead: "USA Biology Olympiad, national top 50.", of: 12000, in: 50, unit: 10, who: "competitors", got: "national top 50" },
         { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336, unit: 100, who: "applicants", got: "semifinalists" },
         { lead: "National Merit Commended Scholar.", of: 1500000, pct: [ 2, 3 ], unit: 1000, who: "PSAT/NMSQT takers", got: "Commended, top 2%", range: "to 3%" },
@@ -468,7 +468,7 @@ window.FLIGHT_SITE = {
       truck: "Drive the truck", jet: "Fly the jet", computer: "Use the computer",
       getOut: "Get out", climbOut: "Climb out", bailOut: "Bail out",
       talk: "Talk", read: "Read", chest: "Open",
-      drive: "W/S drive · A/D steer · Shift boost · Space jump · E gets out",
+      drive: "",
     },
     // the browser tab's scrolling title (world/game/TabTitle.js, after Bruno's Title.js); remove it to keep the page title
     title: { name: "Oscar", foot: "🚶", drive: "🛻", fly: "✈️", glide: "🪂", tree: "🌳" },
@@ -508,7 +508,7 @@ window.FLIGHT_SITE = {
     },
     from: "Oscar",
     quests: [
-      { goal: "takeoff",  at: "jet",      text: "Hey, welcome to my island! Open the door, take the stairs down to the jet, press E, then hold W to roll out and take off." },
+      { goal: "takeoff",  at: "jet",      text: "Hey! The jet is right beside you: press E to get in, then hold W to roll out and take off." },
       { goal: "lap",      at: "circuit",  text: "Nice. See the yellow ring over the runway? Fly through it to start a lap, then follow the gates round the mountains." },
       { goal: "land",                    text: "Good flying! Now bring it down on the runway: throttle back with B and keep the wings level." },
       { goal: "computer", at: "computer", text: "The computer where you started has my résumé on its screen. Walk up to it and press E." },

@@ -16,7 +16,8 @@ import { FONT, loadFont } from './Props.js'
 const HIDDEN = 3, OPEN = 4, CONCEALED = 5                     // his states
 const SIGHT = { foot: 48, drive: 80 }                         // m: a concealed diamond shows this close (none in the air)
 const SCALE = 1.1                                             // his group scale is 0.85; our things stand a little bigger
-const V = new THREE.Vector3(), C = new THREE.Vector3()
+const V = new THREE.Vector3(), C = new THREE.Vector3(), UP = new THREE.Vector3(), Q = new THREE.Quaternion()
+const REF = 30                                                // m: the play camera's distance; closer than this the marker keeps its screen size
 
 export class InteractivePoints
 {
@@ -248,6 +249,10 @@ export class InteractivePoints
             else if(item === want) { if(this.active && this.active !== item) this.conceal(this.active); this.active = item; this.reveal(item) }
             else this.conceal(item)
             if(!item.group.visible) continue
+            // steady screen size: nearer than the play camera it scales down, and it rides above the robot instead of over it
+            const k = Math.min(1, Math.max(0.3, V.distanceTo(C) / REF))
+            item.group.scale.setScalar(SCALE * 0.85 * k)
+            if(item.kind !== 'person') { g.view.camera.getWorldQuaternion(Q); V.addScaledVector(UP.set(0, 1, 0).applyQuaternion(Q), 1.1 * k) }
             item.group.position.copy(V)
             item.group.rotation.y = Math.atan2(C.x - V.x, C.z - V.z)
         }

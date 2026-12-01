@@ -44,6 +44,12 @@ export class Hud
           <div class="h-links" id="h-links" hidden></div>
           <div class="h-wipe" id="h-wipe"></div>`
         this.$ = id => document.getElementById(id)
+        // a monitor, a room screen or a panel is the page: the top bar steps aside
+        this.game.ticker.events.on('tick', () =>
+        {
+            const g = this.game, on = (g.desk && g.desk.state !== 'idle') || !this.$('h-panel').hidden
+            if(on !== this.covered) { this.covered = on; this.el.classList.toggle('covered', on); if(on) { this.help(false); this.$('h-achbox').hidden = true; this.$('h-ach').setAttribute('aria-expanded', 'false') } }
+        }, 11)
         this.$('h-help').addEventListener('click', () => this.help(this.$('h-helpbox').hidden))
         this.$('h-ach').addEventListener('click', () => { const b = this.$('h-achbox'); b.hidden = !b.hidden; this.$('h-ach').setAttribute('aria-expanded', !b.hidden); if(!b.hidden) this.help(false) })
         this.$('h-map').addEventListener('click', () => this.game.map && (this.game.map.open ? this.game.map.close() : this.game.map.show()))
@@ -210,11 +216,10 @@ export class Hud
     race(r)
     {
         const el = this.$('h-race'); if(!el) return
-        el.hidden = !r || this.game.mode !== 'fly'
+        el.hidden = !r || r.time === undefined || this.game.mode !== 'fly'
         if(el.hidden) return
         const best = r.best ? ` · best <b>${r.best.toFixed(1)}</b> s` : ''
-        el.innerHTML = r.time === undefined ? `Yellow ring starts the lap · ${r.n} gates${best}`
-            : `Gate <b>${r.gate === 0 ? r.n : r.gate}</b>/${r.n} · <b>${r.time.toFixed(1)}</b> s${best}`
+        el.innerHTML = `Gate <b>${r.gate === 0 ? r.n : r.gate}</b>/${r.n} · <b>${r.time.toFixed(1)}</b> s${best}`
     }
 
     // diagonal wipe in, run the callback while the screen is covered, wipe out

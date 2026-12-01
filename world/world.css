@@ -259,3 +259,6 @@ button{font:inherit;cursor:pointer}
 .r-tag[hidden]{display:none}
 .r-tag i{width:10px;height:10px;border-radius:50%;flex:none}
 #hud:not(.in-room) .r-tag{display:none}
+
+/* a monitor, a room screen or a panel is open: the top bar steps aside */
+#hud.covered .h-top,#hud.covered .h-achbox,#hud.covered .h-race{display:none}

@@ -55,6 +55,7 @@ button { cursor: pointer; }
   opacity: 0; transition: opacity .3s;
 }
 html:not([data-tab="fly"]) .scene::after { opacity: 1; }
+html[data-tab="cv"] .scene { visibility: hidden; }
 
 /* the frame is the render's own box, so positions in it are fractions of the render. Landscape: as wide as the
    screen, or tall enough to fill it at 1.6:1 down to 4:3; past that the render sits at the top and its foot fades
