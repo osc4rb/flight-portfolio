@@ -606,6 +606,25 @@ export class Portal
 
     backLabel(text) { this.backEl.firstChild.textContent = text || this.words.back || '' }
 
+    // a white flash with no door (the hangar's computer into its room and back): white in, mid() at full white (it
+    // may take a while: the white holds), white out. Resolves once the white has gone.
+    async flash(mid)
+    {
+        if(this.busy) return false
+        const reduce = this.reduced(), white = k => this.light(k, Math.hypot(innerWidth, innerHeight) * 1.4, innerWidth / 2, innerHeight / 2, k)
+        this.busy = true
+        this.classes(true)
+        this.play('flash')
+        await this.run(reduce ? 0.15 : 0.35, k => white(k * k))
+        white(1)
+        try { await mid() } catch(e) { console.error('portal flash', e) }
+        await this.run(reduce ? 0.3 : 0.7, k => white(1 - outQuad(k)))
+        this.light(0, 0, 0, 0, 0)
+        this.classes(false, false)
+        this.busy = false
+        return true
+    }
+
     // ---------------------------------------------------------------- out
     async exit(o = {})
     {

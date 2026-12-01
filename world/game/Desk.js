@@ -1,7 +1,9 @@
-/* Desk.js — the computer inside the computer. A desk by the airstrip with a monitor; E (or a click) glides the
-   camera into the screen, and the screen becomes the real résumé page (../index.html?plain=1) in an iframe laid on
-   the 3D screen with three's CSS3DRenderer. Technique after Henry Heffernan's portfolio-website (MIT): a CSS3D
-   iframe matched to a screen plane and a camera move into it. The desk and monitor are our own boxes. */
+/* Desk.js — the computer inside the computer. The desk on the start hangar's platform: E (or a click) goes through a
+   white flash into the computer room (Room.computer: Henry Heffernan's desk), and the camera glides into its monitor,
+   where the real résumé page (../index.html?plain=1) is laid in an iframe with three's CSS3DRenderer. After Henry
+   Heffernan's portfolio-website (MIT): the CSS3D iframe on the monitor, his screen glass (the smudges and the inner
+   shadow, here as CSS over the page) and his keyboard and mouse sounds while you use it. The same goes for the PC in
+   Oscar's room. Without the room (it failed to load) the camera glides into this desk's own screen. */
 import * as THREE from 'three/webgpu'
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js'
 import { Game } from '../engine/Game.js'
@@ -10,6 +12,7 @@ import { HANGAR } from './Stage.js'
 // on the start hangar's platform, three steps up, at the back of it facing +z: its steps (Hangar.js) come up in front
 const SPOT = { x: HANGAR.x + 7.15, y: HANGAR.y + 0.6, z: HANGAR.z + 7, yaw: 0, scale: 1.7 }
 const SCREEN = { w: 1.6, h: 0.9 }                          // metres, before the desk scale
+const SOUNDS = { down: 'rooms/cv/mousedown.mp3', up: 'rooms/cv/mouseup.mp3', keys: [ 1, 2, 3, 4, 5, 6 ].map(i => `rooms/cv/key${i}.mp3`) }   // Henry's
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(- 2 * t + 2, 3) / 2
 
 export class Desk
@@ -113,32 +116,68 @@ export class Desk
         addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName))) && this.state === 'on') this.leave() })
     }
 
-    // the live page, made on first use so the world loads without it
-    frame()
+    // the live page, made on first use so the world loads without it; w/h: the screen's shape
+    frame(w = SCREEN.w, h = SCREEN.h)
     {
-        if(this.obj) return
-        const px = this.px = Math.round(Math.min(1600, Math.max(960, innerWidth)))
-        const wrap = document.createElement('div'); wrap.className = 'desk-screen'
-        wrap.style.width = px + 'px'; wrap.style.height = Math.round(px * SCREEN.h / SCREEN.w) + 'px'
-        const f = document.createElement('iframe'); f.src = '../index.html?plain=1'; f.title = (this.game.site.name || '') + ' résumé'
-        // Esc inside the page (same origin) stands up too
-        f.addEventListener('load', () => { try { f.contentWindow.addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName)))) this.leave() }) } catch(e) {} })
-        wrap.appendChild(f)
-        this.wrap = wrap
-        this.obj = new CSS3DObject(wrap)
-        this.cssScene.add(this.obj)
+        if(!this.obj)
+        {
+            const wrap = document.createElement('div'); wrap.className = 'desk-screen'; wrap.style.position = 'relative'
+            const f = document.createElement('iframe'); f.src = '../index.html?plain=1'; f.title = (this.game.site.name || '') + ' résumé'
+            // Esc inside the page (same origin) stands up too; keys and clicks sound like his keyboard and mouse
+            f.addEventListener('load', () =>
+            {
+                try
+                {
+                    const win = f.contentWindow
+                    win.addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName)))) this.leave(); else if(!e.repeat) this.click('key') })
+                    win.addEventListener('mousedown', () => this.click('down'))
+                    win.addEventListener('mouseup', () => this.click('up'))
+                }
+                catch(e) {}
+            })
+            wrap.appendChild(f)
+            for(const k of [ 'smudge', 'shade' ]) { const d = document.createElement('div'); d.className = 'desk-glass ' + k; wrap.appendChild(d) }
+            this.wrap = wrap
+            this.obj = new CSS3DObject(wrap)
+            this.cssScene.add(this.obj)
+        }
+        const px = this.px = Math.round(Math.min(1600, Math.max(960, innerWidth)) * Math.min(1, (w / h) / (16 / 9) * 1.1))
+        this.wrap.style.width = px + 'px'; this.wrap.style.height = Math.round(px * h / w) + 'px'
+    }
+
+    // Henry's keyboard and mouse, through the world's sound (so N mutes them too)
+    async click(kind)
+    {
+        const s = this.game.sound; if(!s || !s.ok || !s.out) return
+        const url = kind === 'key' ? SOUNDS.keys[Math.floor(Math.random() * SOUNDS.keys.length)] : SOUNDS[kind]
+        this.buffers = this.buffers || {}
+        try
+        {
+            if(!this.buffers[url]) this.buffers[url] = fetch(url).then(r => r.arrayBuffer()).then(b => s.ctx.decodeAudioData(b))
+            const buf = await this.buffers[url], src = s.ctx.createBufferSource(), gain = s.ctx.createGain()
+            src.buffer = buf; src.detune.value = (Math.random() - 0.5) * 300; gain.gain.value = 0.55
+            src.connect(gain).connect(s.out); src.start()
+        }
+        catch(e) {}
     }
 
     // ---------------------------------------------------------------- sit down, stand up
-    // opts (the room's computer): { screen, scale, back(), backLabel }; without them, this desk by the airstrip
+    // opts (a room's computer): { screen (a face, +z out of it), w, h (its metres), back(), backLabel }; without them,
+    // the computer room (Room.computer), or this desk's own screen if that room cannot come
     use(opts = {})
     {
         if(this.state !== 'idle') return
         if(innerWidth < 700) { location.href = '../index.html'; return }         // a phone screen is too small for a screen in a screen
         const g = this.game
-        this.frame()
+        if(!opts.screen && !opts.here && g.room && g.room.computer)
+        {
+            g.room.computer().then(ok => { if(!ok && this.state === 'idle') this.use({ here: true }) })
+            return
+        }
+        const w = opts.w || SCREEN.w * (opts.scale || SPOT.scale), h = opts.h || SCREEN.h * (opts.scale || SPOT.scale)
+        this.frame(w, h)
         this.opts = opts
-        this.active = { screen: opts.screen || this.screen, scale: opts.scale || SPOT.scale }
+        this.active = { screen: opts.screen || this.screen, w, h }
         this.state = 'in'; this.t = 0
         g.modes.lock(true); g.modes.desk = this
         g.walker.setActive(false)
@@ -165,7 +204,7 @@ export class Desk
     // the camera pose where the screen just fills the view
     target(cam)
     {
-        const S = this.active.scale, w = SCREEN.w * S, h = SCREEN.h * S, fov = 25, tan = Math.tan(fov * Math.PI / 360)
+        const w = this.active.w, h = this.active.h, fov = 25, tan = Math.tan(fov * Math.PI / 360)
         const d = Math.max(h / (2 * tan), w / cam.aspect / (2 * tan)) * 1.03
         const scr = this.active.screen
         const c = scr.getWorldPosition(new THREE.Vector3()), n = new THREE.Vector3(0, 0, 1).applyQuaternion(scr.getWorldQuaternion(new THREE.Quaternion()))
@@ -209,10 +248,10 @@ export class Desk
             }
         }
         // lay the page on the screen
-        const S = this.active.scale, scr = this.active.screen
+        const scr = this.active.screen
         scr.getWorldPosition(this.obj.position)
         scr.getWorldQuaternion(this.obj.quaternion)
-        this.obj.scale.setScalar(SCREEN.w * S / this.px)
+        this.obj.scale.setScalar(this.active.w / this.px)
         this.css.render(this.cssScene, g.view.camera)
     }
 }

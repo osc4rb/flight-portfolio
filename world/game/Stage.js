@@ -34,7 +34,6 @@ const MODELS = {
     desk: 'models/desk.glb',
     arch: 'models/arch.glb',
     jet: 'models/jet.glb',
-    room: 'models/room.glb',
     starthangar: 'models/starthangar.glb',
     cabin: 'models/cabin.glb',
     doorway: 'models/doorway.glb',
@@ -47,14 +46,6 @@ const MODELS = {
     'place-bullets': 'models/place-bullets.glb',
     'place-matcher': 'models/place-matcher.glb',
     'place-cs37': 'models/place-cs37.glb',
-    'interior-lab': 'models/interior-lab.glb',
-    'interior-garage': 'models/interior-garage.glb',
-    'interior-mission': 'models/interior-mission.glb',
-    'interior-studio': 'models/interior-studio.glb',
-    'interior-bullets': 'models/interior-bullets.glb',
-    'interior-matcher': 'models/interior-matcher.glb',
-    'interior-cs37': 'models/interior-cs37.glb',
-    'interior-hangar': 'models/interior-hangar.glb',
 }
 
 // one GLTF loader for every model: ours are meshopt-compressed; the world art in world/bruno/ is Draco with KTX2 textures
