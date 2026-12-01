@@ -20,7 +20,8 @@ export class Modes
         this.game.inputs.events.on('respawn', (action) =>
         {
             if(!action.active || this.locked) return
-            if(this.game.mode === 'foot') this.game.hud.wipe(() => this.game.walker.moveTo(this.home()))
+            // back to the start facing its door, the camera cut there behind you (not gliding across the island)
+            if(this.game.mode === 'foot') this.game.hud.wipe(() => this.game.walker.teleport(this.home(), this.game.hangar.startYaw()))
             if(this.game.mode === 'fly') this.game.jet.crash('respawn')
             if(this.game.mode === 'glide') { const p = this.game.glider.position; this.game.glider.land(this.game.stage.height(p.x, p.z) < - 0.3) }
         })
@@ -118,11 +119,16 @@ export class Modes
     leave(mode, instant = false, bail = false)
     {
         const g = this.game
-        let spot
+        let spot, yaw
         if(mode === 'drive')
         {
-            const v = g.physicalVehicle
-            spot = v.position.clone().add(new THREE.Vector3(0, 0, 2.6).applyQuaternion(v.quaternion)); spot.y = v.position.y + 1
+            // out beside the truck, facing where it faces (the camera sits behind it, so W walks on the way you drove);
+            // the driver's side unless a wall or a prop is there, then the other side, behind, in front
+            const v = g.physicalVehicle, flat = (x, z) => { const d = new THREE.Vector3(x, 0, z).applyQuaternion(v.quaternion).setY(0); return d.lengthSq() > 1e-6 ? d.normalize() : null }
+            const fwd = flat(1, 0) || new THREE.Vector3(1, 0, 0), side = flat(0, 1) || new THREE.Vector3(- fwd.z, 0, fwd.x)
+            const at = (d, k) => v.position.clone().addScaledVector(d, k).setY(v.position.y + 1)
+            spot = g.walker.clearSpot([ at(side, 2.6), at(side, - 2.6), at(fwd, - 3.8), at(fwd, 3.8), at(side, 3.6), at(side, - 3.6) ], v.position)
+            yaw = Math.atan2(- fwd.z, fwd.x)
         }
         else if(bail && g.glider)
         {
@@ -142,7 +148,7 @@ export class Modes
         if(instant) spot = g.jet.door.add(new THREE.Vector3(0, 1.2, 0))
         g.mode = 'foot'
         g.walker.setActive(true)
-        g.walker.moveTo(spot)
+        g.walker.moveTo(spot, yaw ?? g.walker.yaw)
         this.refreshPrompt()
     }
 

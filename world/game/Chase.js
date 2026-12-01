@@ -81,7 +81,9 @@ export class Chase
         {
             const vx = wk.velocity.x, vz = wk.velocity.z, l = Math.hypot(vx, vz) || 1
             const ahead = (vx * - Math.sin(this.theta) + vz * - Math.cos(this.theta)) / l          // 1: straight away from the camera, -1: toward it
-            rate = 0.5 + 1.8 * Math.max(0, ahead)
+            // walking back toward the camera it backs off with you rather than swinging half way round the robot
+            // (which turned the whole view while you held S); sideways and away it eases round as before
+            rate = ahead < - 0.4 ? 0 : 0.5 + 1.8 * Math.max(0, ahead)
             this.idle = 0
         }
         else { this.idle = (this.idle || 0) + dt; if(this.idle > 2.5) rate = 0.6 }
@@ -114,7 +116,17 @@ export class Chase
         this.ray.origin = { x: from.x, y: from.y, z: from.z }; this.ray.dir = { x: dir.x, y: dir.y, z: dir.z }
         // the walker and the truck you are in never block their own camera
         const me = g.walker.collider, body = g.mode === 'drive' ? g.physicalVehicle.chassis.physical.body : null
-        const skip = c => c !== me && !(body && c.parent() === body)
+        // Nor do the thin and the small things: a tree trunk or a lamp post crossing the line pulled the camera from
+        // 10 m to 2 m in one frame and let it ease back over seconds, a lurch every time you passed a tree. Walls,
+        // houses, rocks, the terrain and the truck still count.
+        const thin = c =>
+        {
+            const s = c.shape, r = s.radius
+            if(r !== undefined && r < 0.6 && !s.halfExtents) return true                               // trunks, posts, poles (cylinders, capsules, balls)
+            const b = c.parent(), h = s.halfExtents
+            return !!(h && b && b.isDynamic() && Math.max(h.x, h.y, h.z) < 1.1)                         // cones, crates, bricks, fence panels you can knock over
+        }
+        const skip = c => c !== me && !(body && c.parent() === body) && !thin(c)
         const cast = (d, l) => { this.ray.dir = { x: d.x, y: d.y, z: d.z }; const h = w.castRay(this.ray, l, true, undefined, undefined, undefined, undefined, skip); return h ? h.timeOfImpact : l }
         let hitT = cast(dir, len)
         // a wall right behind you (a door you just came out of, a house you back into): look for the nearest azimuth that
