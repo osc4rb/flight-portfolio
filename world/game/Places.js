@@ -109,7 +109,7 @@ export class Places
         const at = p.at()
         g.hud.toast(p.name, true)
         g.juice && g.juice.ring(at.clone().setY(g.stage.height(at.x, at.z) + 0.2), 22, p.color, 6)
-        if(g.sound) { g.sound.tone({ type: 'triangle', f0: 660, f1: 990, d: 0.22, peak: 0.16 }); g.sound.tone({ type: 'triangle', f0: 990, d: 0.35, peak: 0.12, delay: 0.12 }) }
+        g.sound && g.sound.found()
         g.minimap && g.minimap.found(p)
         if(this.list.every(q => !q.find || q.found)) g.achievements && g.achievements.unlock && g.achievements.unlock('explorer')
     }

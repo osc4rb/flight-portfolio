@@ -3,7 +3,6 @@ import { pass, mrt, output, emissive, renderOutput, vec4 } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { Game } from './Game.js'
 import { cheapDOF } from './Passes/cheapDOF.js'
-import { Inspector } from 'three/addons/inspector/Inspector.js'
 
 export class Rendering
 {
@@ -59,8 +58,9 @@ export class Rendering
             return a.renderOrder - b.renderOrder
         })
 
-        if(location.hash.match(/inspector/i))
+        if(location.hash.match(/inspector/i))   // [world patch] loaded only when asked for (about 200 KB)
         {
+            const { Inspector } = await import('three/addons/inspector/Inspector.js')
             this.renderer.inspector = new Inspector()
         }
 
@@ -172,7 +172,8 @@ export class Rendering
     async render()
     {
         // this.renderer.render(this.game.scene, this.game.view.camera)
-        this.postProcessing.render()
+        this.drawing = true                  // [world patch] Game.js: the water's screen copy happens only inside a frame
+        try { this.postProcessing.render() } finally { this.drawing = false }
 
         if(this.stats)
             this.stats.update()

@@ -147,11 +147,7 @@ export class Explosions
         }
         g.view && g.view.roll && g.view.roll.kick(2.5)
         g.time && g.time.bulletTime && g.time.bulletTime.activate(0.9)
-        if(g.sound && g.sound.ok)
-        {
-            g.sound.tone({ type: 'sine', f0: 62, f1: 20, d: 1.9, peak: 0.55, delay: 0.1 })
-            g.sound.burst({ type: 'lowpass', f0: 1100, f1: 60, a: 0.01, d: 1.7, peak: 0.4, delay: 0.08 })
-        }
+        g.sound && g.sound.blast()
     }
 
     // ---------------------------------------------------------------- his ExplosiveCrates, on our model
@@ -210,7 +206,7 @@ export class Explosions
         if(crate.exploded) return
         crate.exploded = true
         const g = this.game, body = crate.object.physical.body
-        g.sound && g.sound.tone({ type: 'square', f0: 2400, f1: 1800, d: 0.05, peak: 0.12 })
+        g.sound && g.sound.crate()
         gsap.delayedCall(0.4, () =>
         {
             const p = new THREE.Vector3().copy(body.translation())

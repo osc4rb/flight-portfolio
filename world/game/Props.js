@@ -150,7 +150,7 @@ export class TreeStand
             const mat = new THREE.MeshLambertMaterial({ color: '#4f9a4a' }); mat.userData.foliage = true
             const leaves = new THREE.InstancedMesh(cloudGeometry(), mat, n * K)
             leaves.userData.foliageColors = colors
-            const group = { bodies, leaves, clusters, K, sizes: leafSizes(leaves) }
+            const group = { bodies, leaves, clusters, K, sizes: leafSizes(leaves), dirty: { bodies: [ Infinity, - 1 ], leaves: [ Infinity, - 1 ] } }
             const c = new THREE.Color()
             list.forEach((t, slot) =>
             {
@@ -166,18 +166,32 @@ export class TreeStand
             }
             this.groups.push(group)
         }
-        const flag = pick => ({ set needsUpdate(v) { if(v) for(const grp of this.groups) grp[pick].instanceMatrix.needsUpdate = true }, groups: this.groups })
+        // only the species whose trees moved are sent again, and only the instances that moved (a wobble used to resend
+        // every species' matrices, ~430 KB a frame)
+        const flag = pick => ({ set needsUpdate(v)
+        {
+            if(!v) return
+            for(const grp of this.groups)
+            {
+                const d = grp.dirty[pick]; if(d[0] > d[1]) continue
+                const a = grp[pick].instanceMatrix
+                a.clearUpdateRanges(); a.addUpdateRange(d[0] * 16, (d[1] - d[0] + 1) * 16); a.needsUpdate = true
+                d[0] = Infinity; d[1] = - 1
+            }
+        }, groups: this.groups })
         this.trunk = { setMatrixAt: (i, m) => this.setBody(i, m), instanceMatrix: flag('bodies') }
         this.crown = { setMatrixAt: (i, m) => this.setLeaves(i, m), instanceMatrix: flag('leaves') }
 
         const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3()
         for(const t of items) { m.compose(p.set(t.x, t.y, t.z), q.setFromAxisAngle(UP, t.rot), s.setScalar(t.s)); this.setBody(t.i, m); this.setLeaves(t.i, m) }
-        for(const grp of this.groups) { grp.bodies.instanceMatrix.needsUpdate = true; grp.leaves.instanceMatrix.needsUpdate = true }
+        for(const grp of this.groups) { grp.bodies.instanceMatrix.needsUpdate = true; grp.leaves.instanceMatrix.needsUpdate = true; grp.dirty.bodies = [ Infinity, - 1 ]; grp.dirty.leaves = [ Infinity, - 1 ] }
     }
 
     setBody(i, m)
     {
-        const a = this.at.get(i); if(a) a.group.bodies.setMatrixAt(a.slot, m)
+        const a = this.at.get(i); if(!a) return
+        a.group.bodies.setMatrixAt(a.slot, m)
+        const d = a.group.dirty.bodies; d[0] = Math.min(d[0], a.slot); d[1] = Math.max(d[1], a.slot)
     }
 
     setLeaves(i, m)
@@ -193,6 +207,7 @@ export class TreeStand
             group.leaves.setMatrixAt(slot * group.K + k, this._m)
             group.sizes.array[slot * group.K + k] = size * c.scale
         }
+        const d = group.dirty.leaves; d[0] = Math.min(d[0], slot * group.K); d[1] = Math.max(d[1], slot * group.K + group.K - 1)
     }
 }
 

@@ -78,8 +78,7 @@ export class Mailbox
         if(this.isOpen || now - this.last < 2500) return
         this.last = now
         this.wobble = 1
-        g.sound && g.sound.tone({ type: 'triangle', f0: 880, d: 0.12, peak: 0.12 })
-        g.sound && g.sound.tone({ type: 'triangle', f0: 1320, d: 0.25, peak: 0.1, delay: 0.1 })
+        g.sound && g.sound.mail()
         g.achievements && g.achievements.unlock && g.achievements.unlock('mail')
         this.back = document.activeElement
         setTimeout(() =>                                   // his 260 ms: the flag goes up first

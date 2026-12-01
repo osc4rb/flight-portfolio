@@ -248,7 +248,7 @@ export class Jet
         {
             this.gearDown = want
             const snd = this.game.sound
-            if(snd && snd.ok && s.pilot) want ? snd.tone({ type: 'square', f0: 150, f1: 210, a: 0.01, d: 0.22, peak: 0.04 }) : snd.tone({ type: 'square', f0: 210, f1: 140, a: 0.01, d: 0.16, peak: 0.035 })
+            if(snd && snd.ok && s.pilot) snd.gear(want)
         }
         this.setGear(this.gearK + ((want ? 1 : 0) - this.gearK) * Math.min(1, dt * (want ? 5 : 9)))
     }

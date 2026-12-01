@@ -39,6 +39,7 @@ import { Stations } from '../game/Stations.js'
 import { Modes } from '../game/Modes.js'
 import { Chase } from '../game/Chase.js'
 import { loadDetail } from '../game/Detail.js'
+import { mergeStatic } from '../game/Batch.js'
 import { Hud } from '../game/Hud.js'
 import { Sound } from '../game/Sound.js'
 import { Juice } from '../game/Juice.js'
@@ -56,6 +57,8 @@ import { TabTitle } from '../game/TabTitle.js'
 import { Lanterns } from '../game/Lanterns.js'
 
 const noop = () => {}
+// parts of a building that move, glow, change colour or are looked up by name later (Room.js, Portal.js, Hangar.js)
+const LIVE_PARTS = /^(Panel|Door|Doorway|knob|dark|Inside|Dish|Prop|Sock|GlowBeacon|Screen|Exit|Thing_|Focus|Baked|Lamps|Roof|WallNear|TruckDoor|OfficeDoor|OfficeFront|Mezzanine)/
 const mark = (name) => performance.mark('w:' + name)   // load timeline: performance.getEntriesByType('mark')
 const sound = { play: noop, playRandomNext: noop, stop: noop, volume: 0 }
 
@@ -183,6 +186,11 @@ export class Game
         this.tabTitle = new TabTitle()             // the scrolling tab title (his Title.js)
         this.physicalVehicle.steeringAmplitude = 0.62   // his 0.5: the truck turns a little sharper
 
+        // the buildings: one draw per material instead of one per part (before Modes.start gives each door its own materials)
+        const built = new Set([ ...this.room.doors.map(d => d.obj), ...this.stage.houses.map(h => h.obj) ].filter(Boolean))
+        for(const obj of built) mergeStatic(obj, LIVE_PARTS)
+        if(this.carVisual.model) mergeStatic(this.carVisual.model, /^wheel/i)   // the truck's body: its wheels turn on their own
+        if(this.jet.model) mergeStatic(this.jet.model)                          // the airframe (the gear is a separate group)
         this.modes.start()
         this.room.arrive()                         // back from a door's page: start at that door
         this.reveal.mask()                         // the few materials that are not MeshDefaultMaterial
@@ -192,7 +200,11 @@ export class Game
         const t = performance.now()
         const every = this.view.camera.clone(); every.layers.enableAll()           // the camera only sees the ring while loading
         // the compile takes seconds on a slow GPU; the opening needs only the office, so wait two seconds at most and let the rest finish behind it
-        try { await Promise.race([ this.rendering.renderer.compileAsync(this.scene, every), new Promise(r => setTimeout(r, 2000)) ]) } catch(e) { console.warn('compile', e) }
+        // the water reads a copy of the screen. The compile has no screen to copy (it would copy the bgra8 canvas into the
+        // half-float copy, which three reports as an error), so a copy asked for outside a frame (Rendering.drawing) is skipped
+        const r = this.rendering.renderer, copy = r.copyFramebufferToTexture, rendering = this.rendering
+        r.copyFramebufferToTexture = function(texture, rect) { if(!rendering.drawing) return; return copy.call(this, texture, rect) }
+        try { await Promise.race([ r.compileAsync(this.scene, every), new Promise(r => setTimeout(r, 2000)) ]) } catch(e) { console.warn('compile', e) }
         this.compileMs = Math.round(performance.now() - t)
         mark('compile')
         progress(1, 'ready')

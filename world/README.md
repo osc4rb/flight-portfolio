@@ -16,7 +16,7 @@ they import at jsDelivr:
 - gsap, camera-controls, seedrandom, normalize-wheel
 - Rapier 0.19.3 compat
 
-Copied as-is: Events, Ticker, Time, Objects, View, Player, Physics/Physics,
+Copied as-is: Events, Time, View, Player,
 Physics/PhysicsVehicle, Inputs/* (keyboard, gamepad, pointer, wheel, touch nipple, interactive buttons),
 utilities, threejs-override.
 
@@ -30,9 +30,17 @@ Changed (each marked `[world patch]` in the code):
   The radius cap is his 30 m again (it was 42 m from 25 Nov to 28 Nov).
   The radius cap is 42 m, not his 30, because our jet and runway are about four times his car.
 - `Viewport.js`: the pixel-ratio cap is 1.5 (his 2) and is set once, so `game/Perf.js` can lower it.
-- `Rendering.js`: keeps `scenePassColor`, so Perf.js can drop the edge blur or the bloom on slow GPUs.
+- `Rendering.js`: keeps `scenePassColor`, so Perf.js can drop the edge blur or the bloom on slow GPUs. The three
+  Inspector is imported only with `#inspector`. `drawing` is true while a frame renders: Game.js skips the water's
+  screen copy outside a frame (the shader compile), which three reported as a bgra8/half-float format error.
+- `Physics/Physics.js`: fixed and sleeping bodies are skipped, and a body's damping is set only when it goes in or out
+  of the water (it was three WASM calls for each of ~900 bodies a frame). Below 30 fps the step is split so no step is
+  longer than his longest (2/30 s scaled).
+- `Objects.js`: a sleeping body is skipped (no position read).
 - `Passes/cheapDOF.js`: 10 blur taps per pixel, not his 25.
-- `Ticker.js`: delta is never negative, and a zero-length frame is skipped. Either one panics Rapier.
+- `Ticker.js`: delta is never negative, and a zero-length frame is skipped. Either one panics Rapier. `maxDelta` is
+  1/10 s (his 1/30), so the game keeps real time down to 10 fps instead of running in slow motion under 30 fps;
+  Physics.js substeps and Juice's springs step in 1/30 s pieces.
 - `Materials/MeshDefaultMaterial.js`: his shading model, copied. Patches: the water band is off by default,
   `flipBackNormals` lets grass keep an up normal on both sides, and emissive is added for the hover glow. The reveal
   is on, as in his (it was off until 2026-11-25).
@@ -43,9 +51,13 @@ Not used from his repo: his world (`World/`, all `Areas`), his server and multip
 kept read-only in `../vendor/folio-2025/` for reference.
 
 ## Ours (`game/`)
-- `Perf.js`: times real frames after the reveal; while the median is over 20 ms it steps down: pixel ratio 1.5 → 1,
-  then no edge blur and a 1024 shadow map, then no bloom.
+- `Perf.js`: times real frames from 0.5 s after the reveal (1.5 s windows) and keeps checking every 4 s; while the
+  median is over 20 ms it steps down: the sun's shadow map drawn every other frame, pixel ratio 1.5 → 1.25 → 1, no
+  edge blur and a 1024 shadow map, then no bloom.
 - `Batch.js`: merges static meshes that share a material into one draw call (the course's rock and dark posts).
+  `mergeStatic(root, live)` does it for a whole placed model: Game.js runs it on every building (Room doors and
+  Stage houses), the truck's body and the jet's airframe before Modes.start, leaving the parts that move, glow or are
+  looked up by name (`LIVE_PARTS` in Game.js; the truck's wheels). About 340 fewer objects and draw calls.
 - `Reveal.js`: the opening, ported from his `Reveal.js`, `World/Intro.js` and `World/Grid.js`. A blue ring closes as
   the loader fades and shrinks away. A 7 m disc (his is 3.5 m) holding the robot, the desk and the jet's cockpit then opens on a dark blue grid, with a "Click to start"
   label (words in `site.js` → `world.intro`). A click, a tap, Enter, Space, W or ↑ sweeps the glowing edge out to 45 m

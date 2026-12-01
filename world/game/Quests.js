@@ -66,7 +66,7 @@ export class Quests
             while(this.thread.children.length > 3) this.thread.firstElementChild.remove()
             this.current = li
             const g = this.game
-            g.sound && g.sound.pop(true)
+            g.sound && g.sound.message()
             if(this.el.classList.contains('closed')) this.el.querySelector('.h-unread').hidden = false
         }, Math.min(1600, 500 + text.length * 12))
     }

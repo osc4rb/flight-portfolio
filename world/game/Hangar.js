@@ -187,7 +187,7 @@ export class Hangar
         this.doorWant = 1
         this.enable(this.doorBody, false)
         const g = this.game
-        g.sound && g.sound.ok && g.sound.tone({ type: 'square', f0: 180, f1: 120, d: 0.12, peak: 0.05 })
+        g.sound && g.sound.door('latch')
         g.juice && g.juice.shake(0.05)
         g.modes && g.modes.refreshPrompt()
     }
@@ -234,7 +234,7 @@ export class Hangar
         if(want !== this.rollWant)
         {
             this.rollWant = want
-            if(g.sound && g.sound.ok) { g.sound.burst({ type: 'bandpass', f0: 520, f1: 300, q: 1.6, a: 0.05, d: ROLL, peak: 0.05, rate: 0.6 }); g.sound.tone({ type: 'square', f0: 70, f1: 60, d: 0.08, peak: 0.03, delay: ROLL }) }
+            g.sound && g.sound.rollDoor(ROLL)
         }
         if(this.roll !== want)
         {

@@ -188,7 +188,7 @@ export class InteractivePoints
             this.to(this.key, 's', 0.25, 1.5, 'elastic.out(1.3,0.8)', 0.6)
         }
         this.depth(item, false)
-        this.game.sound && this.game.sound.tick && this.game.sound.tick()
+        this.game.sound && this.game.sound.paper(true)
     }
 
     conceal(item)
@@ -197,6 +197,7 @@ export class InteractivePoints
         const was = item.state
         item.state = CONCEALED
         const u = item.u, ease = was === HIDDEN ? 'power2.out' : 'back.in(4.5)'
+        if(was === OPEN) this.game.sound && this.game.sound.paper(false)
         item.group.visible = item.diamond.visible = true
         this.to(u.threshold, 'value', 0.25, 0.6, ease, 0.2)
         this.to(u.lineThickness, 'value', 0.15, 0.6, ease, 0.2)

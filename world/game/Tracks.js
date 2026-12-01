@@ -47,6 +47,11 @@ export class Tracks
     {
         const r = this.game.rendering && this.game.rendering.renderer
         if(!r) return
+        // ours: drawn again only when the square moved or a track changed (on foot and parked, nothing does)
+        const changed = this.tracks.some(t => t.changed), last = this.last || (this.last = new THREE.Vector3(Infinity, 0, 0))
+        if(!changed && last.x === this.focusPoint.x && last.y === this.focusHeight && last.z === this.focusPoint.y) return
+        last.set(this.focusPoint.x, this.focusHeight, this.focusPoint.y)
+        for(const t of this.tracks) t.changed = false
         this.camera.position.set(this.focusPoint.x, this.focusHeight + 20, this.focusPoint.y)
         this.focusUniform.value.copy(this.focusPoint)
         const state = THREE.RendererUtils.resetRendererState(r)
@@ -119,9 +124,14 @@ export class Track
             }
             this.lastTime = this.game.ticker.elapsed
             this.lastPosition.copy(position)
+            this.shifted = true
         }
-        data[0] = position.x; data[1] = position.y; data[2] = position.z; data[3] = touching ? 1 : 0
+        const a = touching ? 1 : 0
+        if(data[0] === position.x && data[1] === position.y && data[2] === position.z && data[3] === a && !this.shifted) return      // ours: unchanged, nothing to send
+        this.shifted = false
+        data[0] = position.x; data[1] = position.y; data[2] = position.z; data[3] = a
         this.dataTexture.needsUpdate = true
+        this.changed = true
     }
 }
 
@@ -206,9 +216,13 @@ export class Trails
                 }
                 item.lastPosition.copy(item.position)
             }
-            for(let i = 0; i < this.subdivisions; i++) data[i * 4 + 3] = Math.max(data[i * 4 + 3] - this.game.ticker.deltaScaled * this.decay, 0)
+            let lit = item.alpha
+            for(let i = 0; i < this.subdivisions; i++) { const a = Math.max(data[i * 4 + 3] - this.game.ticker.deltaScaled * this.decay, 0); data[i * 4 + 3] = a; if(a > lit) lit = a }
             data[0] = item.position.x; data[1] = item.position.y; data[2] = item.position.z; data[3] = item.alpha
-            item.dataTexture.needsUpdate = true
+            // ours: a trail that has faded out entirely is not drawn or sent until it lights again
+            const on = lit > 0
+            if(on || item.mesh.visible) item.dataTexture.needsUpdate = true
+            item.mesh.visible = on
         }
     }
 }

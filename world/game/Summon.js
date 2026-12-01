@@ -119,8 +119,7 @@ export class Summon
         g.physicalVehicle.moveTo(spot, yaw)             // faces where the player faces
         g.juice.dust(spot.clone().setY(spot.y - 0.6), 14, { size: 0.7, spread: 1.6 })
         g.juice.ring && g.juice.ring(spot.clone().setY(spot.y - 0.8), 12)
-        g.sound && g.sound.pop && g.sound.pop(true)
-        g.sound && g.sound.boost && g.sound.gate && g.sound.gate('summon', 500) && g.sound.ok && g.sound.tone({ type: 'sine', f0: 300, f1: 700, d: 0.2, peak: 0.1 })
+        g.sound && g.sound.gate('summon', 500) && g.sound.summon()
         const w = this.words().far; if(w) g.hud.toast(w)
         g.modes && g.modes.refreshPrompt()
     }

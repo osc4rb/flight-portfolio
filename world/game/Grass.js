@@ -32,22 +32,40 @@ export class Grass
 
     setMap()
     {
-        const data = new Uint16Array(RES * RES * 4), h16 = THREE.DataUtils.toHalfFloat, st = this.stage, rw = st.runway
-        const boxes = st.houses.map(h => new THREE.Box3().setFromObject(h.obj).expandByScalar(0.4))      // no grass through floors
-        for(let j = 0; j < RES; j++) for(let i = 0; i < RES; i++)
+        const h16 = THREE.DataUtils.toHalfFloat, st = this.stage, rw = st.runway, cell = 2 * TE / RES
+        // the ground's height and mask are worked out once (147k samples); a re-bake (Game.js, after the station houses
+        // stand) only clears the cells under the buildings
+        if(!this.base)
         {
-            const x = - TE + (i + 0.5) * 2 * TE / RES, z = - TE + (j + 0.5) * 2 * TE / RES, h = st.height(x, z), r = Math.hypot(x, z)
-            let m = 1
-            if(h < 0.2 || (h < 0.9 && r > coastR(x, z) - 6)) m = 0                                          // sand and water
-            m *= 1 - Math.min(1, Math.max(0, (st.ground.path(x, z) - 0.04) / 0.36))                                      // slab paths and the plaza (Ground.js): short at the edge, none on the slabs
-            if(st.grassMask) m *= Math.min(1, Math.max(0, (st.grassMask(x, z) - 0.3) / 0.4))                                                  // his sand between the grass islands (Stage.grassMask)
-            if(Math.abs(z - rw.z) < 10.5 && x > rw.x0 - 2 && x < rw.x1 + 2) m = 0                    // runway
-            if(x > HANGAR.x - 14 && x < HANGAR.x + 17 && z > HANGAR.z - 14 && z < HANGAR.z + 14) m = 0     // the start hangar's floor and apron: no grass through it
-            for(const bx of boxes) if(x > bx.min.x && x < bx.max.x && z > bx.min.z && z < bx.max.z) { m = 0; break }
-            // patches: taller tufts here and there
-            m *= 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) * Math.cos(z * 0.17 + x * 0.05))
-            const k = (i + j * RES) * 4
-            data[k] = h16(h); data[k + 1] = h16(m); data[k + 2] = 0; data[k + 3] = h16(1)
+            const H = new Float32Array(RES * RES), M = new Float32Array(RES * RES)
+            for(let j = 0; j < RES; j++) for(let i = 0; i < RES; i++)
+            {
+                const x = - TE + (i + 0.5) * cell, z = - TE + (j + 0.5) * cell, h = st.height(x, z), r = Math.hypot(x, z)
+                let m = 1
+                if(h < 0.2 || (h < 0.9 && r > coastR(x, z) - 6)) m = 0                                          // sand and water
+                m *= 1 - Math.min(1, Math.max(0, (st.ground.path(x, z) - 0.04) / 0.36))                                      // slab paths and the plaza (Ground.js): short at the edge, none on the slabs
+                if(st.grassMask) m *= Math.min(1, Math.max(0, (st.grassMask(x, z) - 0.3) / 0.4))                                                  // his sand between the grass islands (Stage.grassMask)
+                if(Math.abs(z - rw.z) < 10.5 && x > rw.x0 - 2 && x < rw.x1 + 2) m = 0                    // runway
+                if(x > HANGAR.x - 14 && x < HANGAR.x + 17 && z > HANGAR.z - 14 && z < HANGAR.z + 14) m = 0     // the start hangar's floor and apron: no grass through it
+                // patches: taller tufts here and there
+                m *= 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) * Math.cos(z * 0.17 + x * 0.05))
+                H[i + j * RES] = h; M[i + j * RES] = m
+            }
+            this.base = { H, M }
+        }
+        const { H, M } = this.base, data = new Uint16Array(RES * RES * 4), one = h16(1)
+        for(let k = 0; k < RES * RES; k++) { data[k * 4] = h16(H[k]); data[k * 4 + 1] = h16(M[k]); data[k * 4 + 3] = one }
+        // no grass through floors: the cells whose centre is inside a building's box
+        for(const hs of st.houses)
+        {
+            const bx = new THREE.Box3().setFromObject(hs.obj).expandByScalar(0.4)
+            const i0 = Math.max(0, Math.ceil((bx.min.x + TE) / cell - 0.5)), i1 = Math.min(RES - 1, Math.floor((bx.max.x + TE) / cell - 0.5))
+            const j0 = Math.max(0, Math.ceil((bx.min.z + TE) / cell - 0.5)), j1 = Math.min(RES - 1, Math.floor((bx.max.z + TE) / cell - 0.5))
+            for(let j = j0; j <= j1; j++) for(let i = i0; i <= i1; i++)
+            {
+                const x = - TE + (i + 0.5) * cell, z = - TE + (j + 0.5) * cell
+                if(x > bx.min.x && x < bx.max.x && z > bx.min.z && z < bx.max.z) data[(i + j * RES) * 4 + 1] = 0
+            }
         }
         if(this.map) { this.map.image.data.set(data); this.map.needsUpdate = true; return }     // re-bake in place (shaders keep the texture)
         this.map = new THREE.DataTexture(data, RES, RES, THREE.RGBAFormat, THREE.HalfFloatType)

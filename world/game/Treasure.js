@@ -93,9 +93,7 @@ export class Treasure
     creak()
     {
         const s = this.game.sound; if(!s) return
-        s.tone({ type: 'sawtooth', f0: 95, f1: 230, a: 0.02, d: 0.55, peak: 0.045 })
-        s.tone({ type: 'square', f0: 160, f1: 310, a: 0.05, d: 0.45, peak: 0.02, delay: 0.08 })
-        s.tone({ type: 'sine', f0: 120, f1: 50, d: 0.18, peak: 0.12, delay: 0.55 })
+        s.creak()
     }
 
     // the doubloon leaves the chest: up and spinning with sparkles, then it hangs a moment and flies to the robot
@@ -157,7 +155,7 @@ export class Treasure
                 {
                     b.amp = Math.min(1, 0.45 + speed * 0.06); b.t = 0.6
                     if(g.juice) g.juice.leaves(new THREE.Vector3(b.x, b.p.y + 0.8, b.z), 3 + Math.round(b.amp * 4))
-                    g.sound && g.sound.gate && g.sound.gate('bush', 350) && g.sound.burst && g.sound.burst({ type: 'bandpass', f0: 2400, f1: 900, q: 0.9, d: 0.12, peak: 0.05 })
+                    g.sound && g.sound.bush()
                     this.shaken = true
                 }
             if(b.t <= 0 && b.amp === 0) continue
@@ -201,7 +199,7 @@ export class Treasure
         {
             if(o) g.scene.remove(o)
             g.juice && g.juice.sparkle(to, 30)
-            g.sound && g.sound.pop && g.sound.pop(true)
+            g.sound && g.sound.coin()
             this.token = null
             return
         }

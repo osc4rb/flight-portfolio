@@ -454,7 +454,11 @@ export class Room
         {
             if(!c.isMesh || !/^Glow/.test(c.name)) return
             const col = c.material.color ? c.material.color.clone().multiplyScalar(/Glass/.test(c.name) ? 0.9 : 1.5) : new THREE.Color(2, 2, 2)
-            c.material = new THREE.MeshBasicMaterial({ color: col, toneMapped: false }); c.userData.keepMaterial = true; c.castShadow = false
+            // one material per colour (the beacon blinks, so it keeps its own): the building's lit parts merge into one draw
+            const key = c.name === 'GlowBeacon' ? null : col.toArray().map(v => v.toFixed(4)).join()
+            const glow = this.glowMats || (this.glowMats = new Map())
+            if(key && !glow.has(key)) glow.set(key, new THREE.MeshBasicMaterial({ color: col, toneMapped: false }))
+            c.material = key ? glow.get(key) : new THREE.MeshBasicMaterial({ color: col, toneMapped: false }); c.userData.keepMaterial = true; c.castShadow = false
         })
         this.collide(obj, P.body, P.centre)
         for(const [ size, centre ] of P.parts || []) this.collide(obj, size, centre)
@@ -797,7 +801,7 @@ export class Room
     {
         const R = this.radio; if(!R || R.on === on) return
         R.on = on; R.step = 0; R.next = 0
-        this.game.sound && this.game.sound.tick()
+        this.game.sound && (this.game.sound.tick(), this.game.sound.radio(on))
     }
 
     // a thing's site: a project room's thing from its `page`, Oscar's room's from site.js → world.room.pages
@@ -995,13 +999,7 @@ export class Room
         const s = this.game.sound, now = this.game.ticker.elapsed
         if(R.on && now >= R.next)
         {
-            const [ f, beats ] = TUNE[R.step % TUNE.length]
-            if(s)
-            {
-                s.tone({ type: 'triangle', f0: f, a: 0.01, d: BEAT * beats * 0.9, peak: 0.06 })
-                s.tone({ type: 'sine', f0: f / 2, a: 0.02, d: BEAT * beats * 0.8, peak: 0.04 })
-                if(R.step % 4 === 0) s.tone({ type: 'sine', f0: f * 2, a: 0.005, d: 0.25, peak: 0.015, delay: BEAT * 0.5 })
-            }
+            const [ , beats ] = TUNE[R.step % TUNE.length]          // the lights keep the beat; the music is Sound.radio
             R.next = now + BEAT * beats; R.step++
         }
     }

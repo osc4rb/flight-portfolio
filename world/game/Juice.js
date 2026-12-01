@@ -13,9 +13,13 @@ export class Spring
     kick(v) { this.v += v; return this }
     update(dt)
     {
-        dt = Math.min(dt, 1 / 30)
-        const a = - this.k * (this.x - this.target) - this.c * this.v
-        this.v += a * dt; this.x += this.v * dt
+        // in steps of 1/30 s at most, so a slow frame stays stable without slowing the spring down
+        const n = dt > 1 / 30 ? Math.ceil(dt * 30) : 1, h = dt / n
+        for(let i = 0; i < n; i++)
+        {
+            const a = - this.k * (this.x - this.target) - this.c * this.v
+            this.v += a * h; this.x += this.v * h
+        }
         if(Math.abs(this.v) < 1e-4 && Math.abs(this.x - this.target) < 1e-4) { this.x = this.target; this.v = 0 }
         return this.x
     }

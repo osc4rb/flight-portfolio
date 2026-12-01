@@ -373,18 +373,11 @@ export class Portal
         }
     }
 
-    // ---------------------------------------------------------------- sound: a latch, a soft rising tone, a shimmer
+    // ---------------------------------------------------------------- sound: the latch, a soft rise, the white light
     play(what)
     {
         const s = this.game.sound; if(!s || !s.ok) return
-        if(what === 'latch') { s.tone({ type: 'square', f0: 190, f1: 120, a: 0.002, d: 0.05, peak: 0.035 }); s.burst({ type: 'bandpass', f0: 2200, q: 3, d: 0.04, peak: 0.04 }) }
-        if(what === 'rise')
-        {
-            s.burst({ type: 'bandpass', f0: 220, f1: 2600, q: 0.8, a: 0.55, d: 0.55, peak: 0.08 })
-            s.tone({ type: 'sine', f0: 196, f1: 784, a: 0.55, d: 0.6, peak: 0.07 })
-            ;[ 784, 1175, 1568 ].forEach((f, i) => s.tone({ type: 'triangle', f0: f, a: 0.03, d: 1.2, peak: 0.028, delay: 0.55 + i * 0.06 }))
-        }
-        if(what === 'flash') { s.burst({ type: 'bandpass', f0: 2600, f1: 300, q: 0.8, a: 0.08, d: 0.4, peak: 0.07 }); s.tone({ type: 'sine', f0: 784, f1: 392, a: 0.02, d: 0.45, peak: 0.04 }) }
+        s.door(what)
     }
 
     // ---------------------------------------------------------------- timing, on the world's own ticker
