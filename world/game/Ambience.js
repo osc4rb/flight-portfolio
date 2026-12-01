@@ -39,15 +39,17 @@ export class Ambience
         // and gone within 3 m of the lens, so one never sweeps across a low camera
         mat.opacityNode = smoothstep(0, 0.35, uv().x).mul(smoothstep(1, 0.7, uv().x)).mul(smoothstep(0, 0.5, uv().y).mul(smoothstep(1, 0.5, uv().y))).mul(this.lineFade).mul(0.75)
             .mul(smoothstep(3, 6, positionWorld.distance(cameraPosition)))
-        for(let i = 0; i < LINES; i++)
+        // every streak is a ribbon in one shared geometry, so they cost one draw; a hidden one is collapsed to a point
+        const V = (SEG + 1) * 2, g = new THREE.BufferGeometry(), pos = new Float32Array(LINES * V * 3), uvs = new Float32Array(LINES * V * 2), idx = []
+        for(let i = 0; i < LINES; i++) for(let k = 0; k <= SEG; k++)
         {
-            const g = new THREE.BufferGeometry(), pos = new Float32Array((SEG + 1) * 2 * 3), uvs = new Float32Array((SEG + 1) * 2 * 2), idx = []
-            for(let k = 0; k <= SEG; k++) { uvs.set([ k / SEG, 0, k / SEG, 1 ], k * 4); if(k < SEG) { const o = k * 2; idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2) } }
-            g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2)); g.setIndex(idx)
-            const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.userData.keepMaterial = true; mesh.renderOrder = 5
-            this.game.scene.add(mesh)
-            this.lines.push({ mesh, t: - Math.random() * 6, life: 0, origin: new THREE.Vector3(), seed: Math.random() * 100 })
+            uvs.set([ k / SEG, 0, k / SEG, 1 ], (i * V + k * 2) * 2)
+            if(k < SEG) { const o = i * V + k * 2; idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2) }
         }
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2)); g.setIndex(idx)
+        const mesh = this.linesMesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.userData.keepMaterial = true; mesh.renderOrder = 5
+        this.game.scene.add(mesh)
+        for(let i = 0; i < LINES; i++) this.lines.push({ base: i * V, on: false, t: - Math.random() * 6, life: 0, origin: new THREE.Vector3(), seed: Math.random() * 100 })
     }
 
     respawnLine(L)
@@ -59,14 +61,23 @@ export class Ambience
         L.len = 5 + Math.random() * 4; L.curl = Math.random() < 0.35
     }
 
+    // a hidden streak: all its points at one spot (no triangles to draw)
+    hideLine(L)
+    {
+        if(!L.on) return
+        L.on = false
+        const a = this.linesMesh.geometry.attributes.position.array, o = L.base * 3
+        a.fill(0, o, o + (SEG + 1) * 2 * 3); this.linesDirty = true
+    }
+
     updateLine(L, dt)
     {
         L.t += dt
-        if(L.t < 0) { L.mesh.visible = false; return }
-        if(L.life === 0 || L.t > L.life) { this.respawnLine(L); if(L.t < 0) { L.mesh.visible = false; return } }
-        if(!Number.isFinite(L.origin.x + L.origin.y + L.origin.z)) { L.life = 0; L.mesh.visible = false; return }     // focus not ready yet
-        L.mesh.visible = true
-        const pos = L.mesh.geometry.attributes.position, speed = 9, side = new THREE.Vector3(- this.wind.z, 0, this.wind.x)
+        if(L.t < 0) { this.hideLine(L); return }
+        if(L.life === 0 || L.t > L.life) { this.respawnLine(L); if(L.t < 0) { this.hideLine(L); return } }
+        if(!Number.isFinite(L.origin.x + L.origin.y + L.origin.z)) { L.life = 0; this.hideLine(L); return }     // focus not ready yet
+        L.on = true; this.linesDirty = true
+        const pos = this.linesMesh.geometry.attributes.position, b = L.base, speed = 9, side = new THREE.Vector3(- this.wind.z, 0, this.wind.x)
         const head = L.t * speed, w = 0.06, cam = this.game.view.camera.position, p = new THREE.Vector3(), prev = new THREE.Vector3(), up = new THREE.Vector3()
         for(let k = 0; k <= SEG; k++)
         {
@@ -77,10 +88,9 @@ export class Ambience
             // the ribbon's width points across both the streak and the view, so it never goes edge-on
             const dir = k ? p.clone().sub(prev) : this.wind.clone()
             up.copy(dir).cross(prev.copy(cam).sub(p)); if(up.lengthSq() < 1e-8) up.set(0, 1, 0); up.normalize().multiplyScalar(w)
-            pos.setXYZ(k * 2, p.x + up.x, p.y + up.y, p.z + up.z); pos.setXYZ(k * 2 + 1, p.x - up.x, p.y - up.y, p.z - up.z)
+            pos.setXYZ(b + k * 2, p.x + up.x, p.y + up.y, p.z + up.z); pos.setXYZ(b + k * 2 + 1, p.x - up.x, p.y - up.y, p.z - up.z)
             prev.copy(p)
         }
-        pos.needsUpdate = true
     }
 
     // ---------------------------------------------------------------- flowers
@@ -155,8 +165,11 @@ export class Ambience
         // not in flight, and never indoors: the start hangar, a room, a door's page
         const on = g.mode !== 'fly' && !(g.hangar && g.hangar.inside) && !(g.room && g.room.state && g.room.state !== 'off') && !(g.portal && g.portal.open)
         this.lineFade.value += ((on ? 1 : 0) - this.lineFade.value) * Math.min(1, dt * 3)
-        if(this.lineFade.value < 0.01) for(const L of this.lines) { L.mesh.visible = false; L.life = 0 }
+        if(this.lineFade.value < 0.01) for(const L of this.lines) { this.hideLine(L); L.life = 0 }
         else for(const L of this.lines) this.updateLine(L, dt)
+        const anyOn = this.lines.some(L => L.on)
+        this.linesMesh.visible = anyOn
+        if(this.linesDirty) { this.linesMesh.geometry.attributes.position.needsUpdate = true; this.linesDirty = false }
 
         // a leaf now and then from a tree near you
         this.leafT -= dt

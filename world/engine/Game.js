@@ -193,6 +193,7 @@ export class Game
         if(this.carVisual.model) mergeStatic(this.carVisual.model, /^wheel/i)   // the truck's body: its wheels turn on their own
         if(this.carVisual.model) this.carVisual.model.traverse(o => { if(/^wheel/i.test(o.name) && !o.isMesh && o.children.length > 1) mergeStatic(o) })   // each wheel: one draw
         if(this.jet.model) mergeStatic(this.jet.model)                          // the airframe (the gear is a separate group)
+        if(this.jet.gear) mergeStatic(this.jet.gear)                            // the three legs and wheels: one draw (the group folds as one)
         if(this.desk.group) mergeStatic(this.desk.group, /^Screen/)              // the screen carries the page
         if(this.mailbox.group) mergeStatic(this.mailbox.group, /^flag/)          // the flag swings up
         if(this.treasure.group) mergeStatic(this.treasure.group, /^Lid/)         // the lid opens

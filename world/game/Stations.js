@@ -6,6 +6,9 @@ import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { STATION_SPOTS } from './Stage.js'
 import { Spring } from './Juice.js'
+import { mergeStatic } from './Batch.js'
+
+const FAR = 40                   // m from the camera: past it a person is drawn as one still mesh in its idle pose
 
 const COLORS = [ '#f2c94c', '#5fb3cf', '#9fe0b7', '#ef8a6f', '#b9a6ff' ]
 const VOICES = [ 1.25, 0.85, 1.45, 1.05, 1.6 ]           // talk-blip pitch per person
@@ -71,13 +74,19 @@ export class Stations
         const src = this.stage.models.character; if(!src) return null
         const model = src.scene.clone(true), box = new THREE.Box3().setFromObject(model), k = 1.45 / box.getSize(new THREE.Vector3()).y
         model.scale.setScalar(k); model.position.set(x, this.stage.height(x, z) - box.min.y * k, z); model.rotation.y = face
-        model.traverse(c => { if(c.isMesh) { c.castShadow = true; c.material = c.material.clone(); if(c.material.color) c.material.color.lerp(new THREE.Color(color), 0.35) } })
+        // one tinted copy of each source material, shared by the parts that used it
+        const tinted = new Map()
+        model.traverse(c => { if(c.isMesh) { c.castShadow = true; if(!tinted.has(c.material)) { const m = c.material.clone(); if(m.color) m.color.lerp(new THREE.Color(color), 0.35); tinted.set(c.material, m) } c.material = tinted.get(c.material) } })
         this.game.scene.add(model)
         this.game.look && this.game.look.convert(model)
         const mixer = new THREE.AnimationMixer(model), idle = (src.animations || []).find(a => /idle/i.test(a.name))
         if(idle) mixer.clipAction(idle).play()
+        // the far copy: the idle pose merged into one draw (six parts are six draws, in the view and the shadow)
+        mixer.update(0)
+        const far = model.clone(true); mergeStatic(far); far.visible = false
+        this.game.scene.add(far)
         this.game.objects.add(null, { type: 'fixed', colliders: [ { shape: 'cylinder', parameters: [ 0.75, 0.4 ], position: { x, y: model.position.y + 0.75, z } } ] })
-        return { model, mixer, k, baseY: model.position.y, yaw: face, squash: new Spring(240, 11), hop: 0, nextHop: 2 + Math.random() * 3 }
+        return { model, far, mixer, k, baseY: model.position.y, yaw: face, squash: new Spring(240, 11), hop: 0, nextHop: 2 + Math.random() * 3 }
     }
 
     open(st)
@@ -129,7 +138,11 @@ export class Stations
             const n = st.npc
             if(n)
             {
-                n.mixer.update(dt)
+                // far from the camera: the one-draw copy stands in, and the animation waits
+                const cam = this.game.view.camera.position, isFar = Math.hypot(cam.x - st.x, cam.z - st.z) > FAR
+                if(isFar !== n.far.visible) { n.far.visible = isFar; n.model.visible = !isFar }
+                if(isFar) { n.far.position.copy(n.model.position); n.far.quaternion.copy(n.model.quaternion); n.far.scale.copy(n.model.scale) }
+                else n.mixer.update(dt)
                 const d = p ? Math.hypot(p.x - st.x, p.z - st.z) : Infinity
                 // turn to face you when you come close, back to the town when you leave
                 const want = d < TALK + 3 && this.game.mode !== 'fly' ? Math.atan2(p.x - st.x, p.z - st.z) : st.face

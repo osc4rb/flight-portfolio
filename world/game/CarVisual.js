@@ -242,6 +242,7 @@ export class CarVisual
         L.left.userData.level.value = this.blink.on && side === 'left' ? 5 : 0.7
         L.right.userData.level.value = this.blink.on && side === 'right' ? 5 : 0.7
         this.beamOpacity.value = night
+        const lit = night > 0.01; if(this.pool.visible !== lit) { this.pool.visible = lit; for(const b of this.beams) b.visible = lit }   // by day they add nothing: not drawn
 
         // boost trails
         const boosting = driving && v.goingForward && p.boosting > 0.5 && p.accelerating > 0

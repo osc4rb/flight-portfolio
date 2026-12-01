@@ -70,8 +70,8 @@ kept read-only in `../vendor/folio-2025/` for reference.
   looked up by name (`LIVE_PARTS` in Game.js; the truck's wheels). About 340 fewer objects and draw calls.
   Parts whose material is a plain colour (Look tags it `userData.bake`) get that colour written into their vertices and
   share one material per model (`Look.bakedMaterial`), so a building is one or two draws. Also merged this way: each truck
-  wheel, the desk (not its `Screen`), the mailbox (not its `flag`), the chest (not its `Lid`), the blimp and every
-  signpost. `instance(scene, meshes)` draws copies of one part that move on their own (the explosive crates) as one
+  wheel, the jet's gear, the desk (not its `Screen`), the mailbox (not its `flag`), the chest (not its `Lid`), the blimp
+  and every signpost (its boards' text shares one canvas, a row each, so post, planks and faces are two draws). `instance(scene, meshes)` draws copies of one part that move on their own (the explosive crates) as one
   InstancedMesh, copying each hidden copy's world matrix in before every frame (sent only when one moved).
   Every instance matrix uses StaticDrawUsage and is flagged when it changes: three's WebGPU backend resends a
   DynamicDrawUsage buffer on every draw (`Attributes.update`), which sent every tree's matrices (~0.5 MB) each frame. The coins are one InstancedMesh
@@ -123,7 +123,7 @@ kept read-only in `../vendor/folio-2025/` for reference.
   - The blinkers blink while you steer, the stop lights light when you brake and the reverse lights when you back up.
   - Boost draws two glowing trails from the back corners (his `Trails.js`).
   - Ours: headlights with beams and a pool of light on the ground, and a roof light bar. All of them glow at night
-    (Look's `nightUniform`).
+    (Look's `nightUniform`); the beams and the pool are not drawn by day.
 - `hangar.html`: the hangar's side door (Room.js `DOORS`, the fifth, at (−18, −89.4) on its back wall) opens a page of
   its own, after husam.world's stops: its own palette (hangar grey, safety yellow, a hazard stripe), the flight work
   picked by title from `home.projects` (`site.js` → `world.hangar`), and a link back to `index.html#from-hangar`.
@@ -324,7 +324,8 @@ kept read-only in `../vendor/folio-2025/` for reference.
 - `Foliage.js`: a port of his `World/Foliage.js`. Tree crowns are three blobs of leaf cards with normals bent to
   the blob's sphere, a canvas-drawn leaf-cluster alpha, wind-turned cut-outs, and a lit/shadow side mix.
 - `Ambience.js` (ideas from his WindLines, Leaves, Flowers and PoleLights; the code is ours):
-  - six white wind streaks that sweep past near the camera and sometimes curl
+  - six white wind streaks that sweep past near the camera and sometimes curl, all ribbons of one mesh (one draw; a
+    hidden one is collapsed to a point)
   - a leaf drifting down from a tree near you every half second or so
   - 900 flower clusters in meadow patches
   - 29 lamp posts along the paths and by each station; their heads glow at night (`look.nightUniform`, bright
@@ -346,7 +347,8 @@ kept read-only in `../vendor/folio-2025/` for reference.
   The idea follows folio-2025's grass; the code is ours. A blade is the grass colour wherever it grows (on an island's
   soft edge the ground is half sand, and blades that took it read as orange grass), and as in his, the blade's shade
   runs from the shadow colour at the root to lit at the tip.
-- People (`Stations.js`) turn to face you inside 9 m, hop, and type their lines from `site.js` (`home.sections[i].say`)
+- People (`Stations.js`) are one draw past 40 m from the camera (a merged copy in the idle pose; the animation pauses), and
+  their parts share one tinted material. Near, they turn to face you inside 9 m, hop, and type their lines from `site.js` (`home.sections[i].say`)
   in a speech bubble. The first read throws confetti. Coins pop up, spin and shrink, with sparkles.
 
 ## Art

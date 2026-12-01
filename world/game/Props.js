@@ -333,27 +333,34 @@ export function makeSignpost(x, z, boards)
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, SIGN.top + 0.35, 0.18), wood)
     post.position.y = (SIGN.top + 0.35) / 2; group.add(post)
     const cap = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.1, 0.26), edge); cap.position.y = SIGN.top + 0.4; group.add(cap)
+    // every board's text on one canvas, a row each, so all the faces share one material (Game.js merges them into one draw)
+    const H = 96, font = `700 78px ${FONT}`, c = document.createElement('canvas'), ctx = c.getContext('2d')
+    ctx.font = font
+    const widths = boards.map(b => Math.ceil(ctx.measureText(b.text).width) + 56), W = Math.max(...widths)
+    c.width = W; c.height = H * boards.length
     boards.forEach((b, i) =>
     {
-        // the text first: its width sets the plank's length
-        const c = document.createElement('canvas'), ctx = c.getContext('2d'), H = 96, font = `700 78px ${FONT}`
-        ctx.font = font
-        const W = Math.ceil(ctx.measureText(b.text).width) + 56
-        c.width = W; c.height = H
-        ctx.fillStyle = SIGN.plank; ctx.fillRect(0, 0, W, H)
-        ctx.font = font; ctx.fillStyle = SIGN.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(b.text, W / 2, H / 2 + 4)
-        const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
-        const len = SIGN.h * W / H, tip = SIGN.h * 0.5
+        ctx.fillStyle = SIGN.plank; ctx.fillRect(0, i * H, W, H)                    // the whole row: nothing dark bleeds in at a distance
+        ctx.font = font; ctx.fillStyle = SIGN.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(b.text, widths[i] / 2, i * H + H / 2 + 4)
+    })
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
+    const face = new THREE.MeshLambertMaterial({ map: tex })
+    boards.forEach((b, i) =>
+    {
+        // its length follows its text's width
+        const w = widths[i], len = SIGN.h * w / H, tip = SIGN.h * 0.5
         // the plank: a box with a pointed end, from the post outward along +x
         const shape = new THREE.Shape()
         shape.moveTo(0, - SIGN.h / 2); shape.lineTo(len, - SIGN.h / 2); shape.lineTo(len + tip, 0); shape.lineTo(len, SIGN.h / 2); shape.lineTo(0, SIGN.h / 2); shape.closePath()
         const plank = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.07, bevelEnabled: false }).translate(0, 0, - 0.035), edge)
         const arm = new THREE.Group(); arm.rotation.y = b.yaw; arm.position.y = SIGN.top - i * SIGN.gap
         plank.position.x = 0.1; arm.add(plank)
-        const face = new THREE.MeshLambertMaterial({ map: tex })
+        // this board's row of the canvas (flipY: v runs bottom-up)
+        const geo = new THREE.PlaneGeometry(len, SIGN.h * 0.9), uv = geo.attributes.uv, n = boards.length
+        for(let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w / W, (n - 1 - i + uv.getY(k)) / n)
         for(const side of [ 1, - 1 ])
         {
-            const p = new THREE.Mesh(new THREE.PlaneGeometry(len, SIGN.h * 0.9), face)
+            const p = new THREE.Mesh(geo, face)
             p.position.set(0.1 + len / 2, 0, side * 0.037); if(side < 0) p.rotation.y = Math.PI
             arm.add(p)
         }
