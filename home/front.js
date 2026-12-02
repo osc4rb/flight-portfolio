@@ -53,7 +53,7 @@
     const own = it.room && it.room !== roomOf(sec) ? go(it.room, 'visit') : '';
     return `<li><span class="when">${esc(it.when || '')}</span><div>${lead}${lead && it.text ? ' ' : ''}${esc(it.text || '')}${own ? ' ' + own : ''}</div></li>`;
   };
-  const sections = H.sections || [];
+  const sections = (H.education ? [ H.education ] : []).concat(H.sections || []);
   const sec = s => `<section class="cv-sec" id="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}"><div class="sh"><h3 id="h-${esc(s.id)}"><a href="#${esc(s.id)}">${esc(s.title)}</a></h3>${go(roomOf(s), 'more')}</div><ul class="rows">` +
     (s.items || []).map(it => it.sub ? `<li class="sub">${esc(it.sub)}</li>` : row(it, s)).join('') + '</ul></section>';
   cv.innerHTML = `<h2 class="blk">${esc(tabs.cv)}</h2>` +

@@ -132,7 +132,10 @@ window.FLIGHT_SITE = {
     play: "Fly in",
     playNote: "the same résumé as a small 3D world",
     // the front (v7, after husam.world's front): the name, this one line, two buttons, contact at the foot
-    line: "Electrical & Computer Engineering cadet at the U.S. Air Force Academy, Class of 2029.",
+    line: "Electrical & Computer Engineering cadet at the U.S. Air Force Academy, Class of 2029, minor in Chinese.",
+  // the CV opens with education (home/front.js); its own block so the world's five people keep home.sections[0..4]
+  education: { id: "education", title: "Education", items: [
+    { when: "2025–2029", lead: "United States Air Force Academy.", text: "B.S. in Electrical and Computer Engineering, minor in Chinese. Class of 2029." } ] },
     enter: "Fly in",
     read: "Read the CV",
     // short names for the contact links, by site
@@ -222,6 +225,8 @@ window.FLIGHT_SITE = {
   world: {
     // T on foot (world/game/Summon.js)
     summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },
+    // T or the Truck button (world/game/TruckCall.js): the truck drives itself to you along the road
+    truck: { call: "Truck", callTitle: "Call the truck (T)", calling: "Truck on its way" },
     // the opening disc (world/game/Reveal.js): the label beside it
     intro: { start: "Click to start", tap: "Tap to start", sound: "Sound" },
     // the tabs at the screen's edges (world/game/Hud.js): Back (to the home page) on the left; Menu (O: the controls,
@@ -234,7 +239,7 @@ window.FLIGHT_SITE = {
     help: {
       groups: [
         { title: "On foot and driving", keys: [ [ "W / A / S / D", "Move or drive" ], [ "Shift", "Run or boost" ], [ "Space", "Jump" ],
-          [ "E", "Get in or out, talk, go in" ], [ "R", "Respawn" ], [ "H", "Honk" ], [ "T", "Bring the truck" ], [ "J", "Call the jet" ],
+          [ "E", "Get in or out, talk, go in" ], [ "R", "Respawn" ], [ "H", "Honk" ], [ "T", "Call the truck" ], [ "J", "Call the jet" ],
           [ "M", "Map" ], [ "N", "Sound" ], [ "Wheel", "Zoom" ], [ "Drag", "Look around" ], [ "Click", "Walk to a person, the truck or the jet" ] ] },
         { title: "In the jet", keys: [ [ "W", "Roll and pull up" ], [ "S", "Push down" ], [ "A / D", "Bank" ], [ "Shift", "Afterburner" ],
           [ "B", "Brake" ], [ "L", "Land at a place" ], [ "E", "Bail out" ] ] },
@@ -308,19 +313,14 @@ window.FLIGHT_SITE = {
         binder:  { label: "Summary",    project: "CS-37 squadron site", record: [ "CS-37 squadron site." ] },
         board:   { label: "CS-37",      project: "CS-37 squadron site", page: "https://osc4rb.github.io/squad-tools/" } } },
       hangar: { title: "Hangar", things: {
-        drone:    { label: "Drone",      project: "Drone flight-data logger", page: "sites/garage.html" },
-        rack:     { label: "ADS-B",      project: "ADS-B position verification", page: "sites/papers.html" },
-        receiver: { label: "Navigation", project: "Satellite navigation without GPS", page: "sites/lab.html" },
-        helmet:   { label: "SUITS",      project: "Spacesuit AR display", page: "sites/mission.html" },
+        receiver: { label: "Navigation", project: "Satellite navigation without GPS" },
         board:    { label: "Hangar",     page: "sites/hangar.html" } } },
       lab: { title: "RF lab", things: {
-        monitor: { label: "ADS-B",      project: "ADS-B position verification", page: "sites/lab.html", record: [ "ADS-B position verification, solo paper." ] },
-        rack:    { label: "Navigation", project: "Satellite navigation without GPS", record: [ "Satellite navigation without GPS." ] },
-        board:   { label: "Papers",     page: "sites/papers.html" } } },
+        monitor: { label: "Lab",        page: "sites/lab.html" },
+        rack:    { label: "ADS-B",      project: "ADS-B position verification", record: [ "ADS-B position verification, solo paper." ] } } },
       garage: { title: "Garage", things: {
-        drone:   { label: "Drone",      project: "Drone flight-data logger" },
-        bench:   { label: "Logger",     project: "Drone flight-data logger", page: "sites/garage.html", record: [ "NASA University Leadership Initiative, Task 1B." ] },
-        board:   { label: "Research",   page: "sites/research.html" } } },
+        drone:   { label: "Drone",      project: "Drone flight-data logger", record: [ "NASA University Leadership Initiative, Task 1B." ] },
+        bench:   { label: "Logger",     page: "sites/garage.html" } } },
       mission: { title: "Mission control", things: {
         console: { label: "SUITS",      project: "Spacesuit AR display", record: [ "NASA SUITS, team.", "Azimuth.", "Astronaut Scholarship Foundation." ] },
         wall:    { label: "Mission",    page: "sites/mission.html" },

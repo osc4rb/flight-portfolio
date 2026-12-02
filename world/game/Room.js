@@ -62,7 +62,6 @@ const PLACES = {
 // camera looks at it and how much of it fills the view (m). Five only: the CV, the projects, the papers, the
 // guitar and the contact; the laptop, the plush row, the speaker and the window stay as they are
 const MY_THINGS = [
-    { id: 'computer', box: [ - 2.16, - 1.8, 1.05, 1.8, - 0.7, 0.45 ], screen: 'pc', normal: [ 1, 0.1, 0 ], fit: 1.1 },
     { id: 'board', box: [ - 0.1, 1.76, 0.6, 1.7, - 1.97, - 1.72 ], normal: [ 0, 0.08, 1 ], fit: 1.95 },
     { id: 'shelf', box: [ - 2.3, - 1.62, 0.72, 2.17, 0.95, 2.12 ], normal: [ 1, 0.12, 0 ], fit: 1.6 },
     // the acoustic guitar leaning on the shelf (the headphones on the desk beside its neck stay put)
@@ -76,7 +75,7 @@ const MY_PICTURES = [ { thing: 'board', key: 'site-projects', at: [ 0.825, 1.15,
 // the neon sign over the desk's end by the guitar, on the wall (x = -2.18), facing into the room
 const SIGN = { at: [ - 2.17, 2.24, 0.24 ], lit: 9 }                // lit: how long (s) one strum keeps it on
 // the project rooms' things that open the same as another thing in the room: no marker, they stay part of the room
-const QUIET = { bullets: [ 'board' ], matcher: [ 'phone' ], cs37: [ 'board' ], mission: [ 'board' ], hangar: [ 'receiver' ] }
+const QUIET = { bullets: [ 'board' ], matcher: [ 'phone' ], cs37: [ 'board' ], mission: [ 'board' ] }
 // the studio's piano (Thing_piano + PianoKeys): how the camera looks at the keyboard
 const PIANO = { normal: [ 1, 0.62, 0.42 ], fit: 1.25 }
 // the computer room (Henry's desk): the orbit's centre over the desk, and how far the camera stands
