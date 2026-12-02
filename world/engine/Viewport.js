@@ -17,8 +17,9 @@ export class Viewport
     {
         const bounding = this.domElement.getBoundingClientRect()
 
-        this.width = bounding.width
-        this.height = bounding.height
+        // [world patch] never 0: a window still hidden or 0 tall at load would make every target and the swapchain empty
+        this.width = Math.max(1, bounding.width)
+        this.height = Math.max(1, bounding.height)
         this.ratio = this.width / this.height
 
         this.pixelRatioPure = window.devicePixelRatio

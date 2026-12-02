@@ -76,6 +76,13 @@ export function gltfLoader(renderer)
     draco.preload()                                    // fetch and compile both decoders' WASM now, not at the first model
     if(renderer) ktx2.init().catch(() => {})
     sharedLoader =new GLTFLoader().setDRACOLoader(draco).setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder)
+    // every 'palette' map is nearest from the moment it is parsed, before anything can build a shader with it: a map
+    // switched later (a model crisped after another one's compile) left a shader with a sampler and a layout without
+    // one ("Async render pipeline creation failed (renderPipeline_palette_…)")
+    sharedLoader.register(() => ({ name: 'crispPalette', afterRoot: async result =>
+    {
+        for(const scene of result.scenes || [ result.scene ]) scene && scene.traverse(o => { if(o.isMesh) for(const m of [].concat(o.material)) if(m && m.name === 'palette') crisp(m) })
+    } }))
     return sharedLoader
 }
 

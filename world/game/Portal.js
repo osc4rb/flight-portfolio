@@ -62,6 +62,7 @@ export class Portal
         addEventListener('popstate', () =>
         {
             if(this.ownBack) { this.ownBack = false; return }                       // our own step back off the page's entry
+            if(this.shutting) return                                                // a second Back during the closing flash: it only used up the guard entry
             if(!this.open) return; if(this.busy) this.popped = true; else this.exit({ popped: true })
         })
         // back from another site through the browser's back button: the page comes back from the cache still white
@@ -516,7 +517,9 @@ export class Portal
         this.frameEl.insertBefore(f, this.backEl)
         this.frameEl.classList.add('on')
         this.open = true
-        try { history.pushState({ portal: this.target.id }, '') } catch(e) {}
+        // a guard entry under the page's own: a Back pressed twice in the closing flash lands on it, not off the world.
+        // dropGuard() steps off it once the close is over
+        try { history.pushState({ portalGuard: 1 }, ''); history.pushState({ portal: this.target.id }, '') } catch(e) {}
         return new Promise(resolve =>
         {
             let done = false
@@ -582,7 +585,7 @@ export class Portal
     async closePage(o = {})
     {
         const done = this.closing; this.closing = null
-        this.busy = true
+        this.busy = true; this.shutting = true
         if(!o.popped) this.leaveEntry()
         const reduce = this.reduced(), white = k => this.light(k, Math.hypot(innerWidth, innerHeight) * 1.4, innerWidth / 2, innerHeight / 2, k)
         this.pauseWorld(false)
@@ -598,10 +601,20 @@ export class Portal
         this.light(0, 0, 0, 0, 0)
         this.classes(false, false)
         this.busy = false
+        this.dropGuard()
         done && done()
     }
 
     backLabel(text) { this.backEl.firstChild.textContent = text || this.words.back || '' }
+
+    // the close is over: off the guard entry under the page, unless a Back in the flash already used it up
+    dropGuard()
+    {
+        this.shutting = false
+        if(!history.state || !history.state.portalGuard) return
+        this.ownBack = true; clearTimeout(this.ownBackT); this.ownBackT = setTimeout(() => { this.ownBack = false }, 1000)
+        try { history.back() } catch(e) { this.ownBack = false }
+    }
 
     // closing a page by its own controls: off its history entry straight away (not at full white), so a browser Back
     // pressed during the white flash is one step more, never two at once
@@ -640,7 +653,7 @@ export class Portal
         if(!d) { if(o.outside) try { await o.outside() } catch(e) { console.error('portal outside', e) } return }
         if(!this.open && !o.outside) return
         this.busy = true
-        if(this.open && !o.popped) this.leaveEntry()
+        if(this.open) { this.shutting = true; if(!o.popped) this.leaveEntry() }
         const reduce = this.reduced(), W = () => innerWidth, H = () => innerHeight, big = () => Math.hypot(W(), H()) * 1.4
         this.classes(true)
         this.pauseWorld(false)
@@ -711,6 +724,7 @@ export class Portal
         g.canvasElement && g.canvasElement.focus && g.canvasElement.focus()
         this.target = null
         this.busy = false
+        this.dropGuard()
     }
 
     reset()
@@ -724,6 +738,6 @@ export class Portal
         this.frameEl.classList.remove('on')
         this.open = false
         if(this.target) this.finish()
-        else { this.light(0, 0, 0, 0, 0); this.classes(false, false); this.releaseCamera(); this.busy = false }
+        else { this.light(0, 0, 0, 0, 0); this.classes(false, false); this.releaseCamera(); this.busy = false; this.shutting = false }
     }
 }
