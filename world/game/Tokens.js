@@ -4,7 +4,7 @@
    enough for the bloom pass. A soft pool of light under it shows at night. Walk, drive or fly into one: it jumps,
    flashes and bursts, and a note under the counter shows your count and the next line from site.js world.tokens.lines
    (by how many you have, so the lines climb whatever the order). After the 24th, world.tokens.all shows, a beam of
-   light stands over the last token, and that token opens the reward card (world.tokens.reward). Achievements: 'tokens'
+   light stands over the last token (its place picked at random once per visitor, placeFinal), and that token opens the reward card (world.tokens.reward). Achievements: 'tokens'
    (all 24) and 'final'. Progress is kept on this device (localStorage 'world-tokens').
    Model: world/models/tokencube.glb (nodes Frame and Glyph), tools/blender-scripts/bake_models.py tokencube().
    Glyphs: world/models/token-glyphs.png, a 5×5 atlas of 128 px cells (cell k = Bruno's glyph CELLS[k]); cell 24 is the
@@ -25,7 +25,7 @@ export const SPOTS = [
     [ - 44, 62 ], [ - 80, 40 ], [ 20, - 92 ], [ 96, - 88 ], [ - 30, - 58 ], [ 30, - 46 ],                     // the meadows inside the loop; the airfield's grass
     [ 8, 206, 18 ], [ 189, - 32, 21 ],                                                                        // over two sea rocks: the jet's
 ]
-export const FINAL = [ - 8, 14 ]              // the last token, on the top of the high ground inside the loop (Layout.js HILL): shows only after the 24th
+export const FINAL = [ - 8, 14 ]              // one place the last token can be: the top of the high ground inside the loop (Layout.js HILL); placeFinal() picks
 const KEY = 'world-tokens'
 const SIZE = 1.25, FINAL_SIZE = 2.1           // scale of the 0.6 m model
 const LIFT = 1.1                              // m over the ground
@@ -47,6 +47,7 @@ export class Tokens
         this.final = { i: this.total, x: fx, z: fz, y: g.stage.height(fx, fz) + LIFT + 0.6, found: false, anim: - 1, phase: 0, on: false, grow: 0 }
         this.load()
         this.debug()
+        this.placeFinal(this.final.spot)
         this.uTime = uniform(0)
         this.atlas = new THREE.TextureLoader().load('models/token-glyphs.png', t => { this.atlasImage = t.image })
         this.atlas.colorSpace = THREE.NoColorSpace
@@ -72,11 +73,12 @@ export class Tokens
         if(!s) return
         for(const i of s.found || []) if(this.list[i]) this.list[i].found = true
         this.final.found = !!s.final
+        if(Number.isInteger(s.spot)) this.final.spot = s.spot
     }
     save()
     {
         if(this.noSave) return
-        try { localStorage.setItem(KEY, JSON.stringify({ found: this.list.filter(t => t.found).map(t => t.i), final: this.final.found })) } catch(e) {}
+        try { localStorage.setItem(KEY, JSON.stringify({ found: this.list.filter(t => t.found).map(t => t.i), final: this.final.found, spot: this.final.spot })) } catch(e) {}
     }
 
     // ?debug=1&tokens=N | final | reward: preview the later states without collecting (nothing is saved)
@@ -91,6 +93,17 @@ export class Tokens
         if(n === this.total) this.debugAction = () => this.note(this.total, this.words.all, true)
         if(v === 'final') this.debugAction = () => this.goFinal()
         if(v === 'reward') this.debugAction = () => this.reward()
+    }
+
+    // the last token's place, picked at random once per visitor and kept: the high ground or the place of any ground
+    // token but the first (that one is in sight of the start)
+    placeFinal(k)
+    {
+        const c = [ FINAL, ...SPOTS.slice(1).filter(s => s.length === 2) ], f = this.final
+        if(!(Number.isInteger(k) && k >= 0 && k < c.length)) k = Math.floor(Math.random() * c.length)
+        const [ x, z ] = c[k]
+        f.spot = k; f.x = x; f.z = z; f.y = this.game.stage.height(x, z) + LIFT + 0.6
+        this.beam && this.beam.position.set(f.x, f.y - LIFT - 0.6, f.z)
     }
 
     // ---------------------------------------------------------------- the look
