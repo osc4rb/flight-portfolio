@@ -46,7 +46,8 @@
     if (s.room) return s.room;
     const n = {};
     (s.items || []).forEach(i => { if (i.room) n[i.room] = (n[i.room] || 0) + 1; });
-    return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || '';
+    const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+    return top && n[top] * 2 > (s.items || []).filter(i => !i.sub).length ? top : '';      // only a room most of the section's rows share
   };
   const row = (it, sec) => {
     const lead = it.lead ? (it.href ? `<a class="lead" href="${esc(it.href)}"${tgt(it.href)}>${esc(it.lead)}</a>` : `<b>${esc(it.lead)}</b>`) : '';
