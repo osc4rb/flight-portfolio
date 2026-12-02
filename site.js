@@ -133,7 +133,7 @@ window.FLIGHT_SITE = {
     playNote: "the same résumé as a small 3D world",
     // the front (v7, after husam.world's front): the name, this one line, two buttons, contact at the foot
     line: "Electrical & Computer Engineering cadet at the U.S. Air Force Academy, Class of 2029.",
-    enter: "Enter the 3D world",
+    enter: "Fly in",
     read: "Read the CV",
     // short names for the contact links, by site
     linkNames: { "github.com": "GitHub", "instagram.com": "Instagram", "linkedin.com": "LinkedIn" },
@@ -610,7 +610,10 @@ window.FLIGHT_SITE = {
     // (file = the excerpt, keys = its key motion; a piece whose file is not there yet stays out of the list). Paths are
     // relative to world/index.html; sources and licences are in world/rooms/music/SOURCES.md
     music: {
-      neon: "rooms/music/neon.mp3",
+      neon: "",                     // set to "rooms/music/neon.mp3" once Oscar adds his own recording
+      neonVideo: "p7p72OchGV0",
+      neonStart: 0,
+      neonEnd: 32,
       strum: "rooms/music/strum.mp3",
       sign: "Neon",
       labels: { guitar: "Neon", piano: "Piano" },

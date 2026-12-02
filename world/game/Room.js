@@ -676,6 +676,7 @@ export class Room
     {
         const M = this.world.music || {}, S = this.space, now = this.game.ticker.elapsed
         if(this.player && this.player.kind === 'neon') { this.stopMusic(); return }
+        if(this.video) { this.closeVideo(); return }
         if(S && S.sign) { if(!S.sign.want) S.sign.flicker = 0.7; S.sign.want = 1; S.sign.until = now + SIGN.lit }
         if(S && S.guitar) S.guitar.kick = 1
         if(this.neonFile === undefined && M.neon)
@@ -683,9 +684,34 @@ export class Room
         try
         {
             if(this.neonFile) { const buf = await this.audio(M.neon); if(this.space === S) { this.playBuffer(buf, { kind: 'neon' }); if(S.sign) S.sign.until = Infinity } }
+            else if(M.neonVideo) { this.openVideo(M, S); if(S.sign) S.sign.until = Infinity }
             else if(M.strum) { const buf = await this.audio(M.strum); if(this.space === S) this.playBuffer(buf, { kind: 'strum' }, 0.8) }
         }
         catch(e) {}
+    }
+
+    // the official live video as the guitar's fallback: nothing loads from YouTube until the click; closing removes the iframe
+    openVideo(M, S)
+    {
+        if(this.video) return
+        const q = `start=${M.neonStart || 0}` + (M.neonEnd ? `&end=${M.neonEnd}` : '') + '&autoplay=1&rel=0&modestbranding=1&playsinline=1'
+        const el = this.video = document.createElement('div'); el.className = 'r-video'
+        el.innerHTML = `<div class="h-card r-vcard"><header><h2>${(M.labels && M.labels.guitar) || M.sign || ''}</h2><button type="button" class="h-x" data-close aria-label="${M.close || ''}">×</button></header>`
+            + `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(M.neonVideo)}?${q}" title="${(M.labels && M.labels.guitar) || ''}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`
+        el.addEventListener('click', e => { if(e.target.closest('[data-close]') || e.target === el) this.closeVideo() })
+        this.videoKey = e => { if(e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); this.closeVideo() } }
+        addEventListener('keydown', this.videoKey, true)
+        this.hud.appendChild(el)
+    }
+
+    closeVideo()
+    {
+        const el = this.video; if(!el) return
+        this.video = null
+        removeEventListener('keydown', this.videoKey, true)
+        el.remove()
+        const S = this.space && this.space.sign
+        if(S && S.want) S.until = (this.game.ticker.elapsed || 0) + 1.2
     }
 
     // a piece on the piano: the recording and its key motion (both fetched on the first pick)
@@ -944,6 +970,7 @@ export class Room
         this.back.hidden = true
         this.marks.classList.remove('on')
         this.stopMusic(true)
+        this.closeVideo()
         if(this.picker) this.picker.hidden = true
         const S = this.space
         // nothing left glowing (the tick stops once you are out): back to the baked colours
