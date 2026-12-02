@@ -256,7 +256,7 @@ export class Course
             feat(S[3], { r: 13 }),                                                             // the saddle between the two tallest summits
             { k: 'ring', x: 46, z: 120, y: over(46, 120, 15), r: 15 },                         // in over the north shore, by the studio
             { k: 'ring', x: 52, z: 34, y: over(52, 34, 11), r: 15 },                           // low over the pond
-            { k: 'ring', x: 10, z: - 2, y: over(10, - 2, 13), r: 15 },                         // the high ground's south-east flank, the middle of the island
+            { k: 'ring', x: 10, z: - 2, y: over(10, - 2, 13), r: 18 },                         // the high ground's south-east flank, the middle of the island (wider: it comes 55 m after the pond's turn)
             { k: 'ring', x: - 55, z: 5, y: over(- 55, 5, 15), r: 15 },                         // over the truck circuit
             { k: 'ring', x: - 100, z: 60, y: over(- 100, 60, 13), r: 15 },                     // the road by the cabin
             feat(S[6], { via: [ [ - 188, 132 ] ] }),                                           // the tall arch

@@ -59,7 +59,11 @@ export class Portal
             if(e.data.type === 'portal-ready' && this.frameReady) this.frameReady()
             if(e.data.type === 'portal-close' && this.open && !this.busy) this.exit()
         })
-        addEventListener('popstate', () => { if(!this.open) return; if(this.busy) this.popped = true; else this.exit({ popped: true }) })
+        addEventListener('popstate', () =>
+        {
+            if(this.ownBack) { this.ownBack = false; return }                       // our own step back off the page's entry
+            if(!this.open) return; if(this.busy) this.popped = true; else this.exit({ popped: true })
+        })
         // back from another site through the browser's back button: the page comes back from the cache still white
         addEventListener('pageshow', e => { if(e.persisted && this.leaving) this.reset() })
     }
@@ -579,6 +583,7 @@ export class Portal
     {
         const done = this.closing; this.closing = null
         this.busy = true
+        if(!o.popped) this.leaveEntry()
         const reduce = this.reduced(), white = k => this.light(k, Math.hypot(innerWidth, innerHeight) * 1.4, innerWidth / 2, innerHeight / 2, k)
         this.pauseWorld(false)
         this.play('flash')
@@ -587,7 +592,6 @@ export class Portal
         this.open = false
         this.frameEl.classList.remove('on')
         if(this.iframe) { this.iframe.remove(); this.iframe = null }
-        if(!o.popped && history.state && history.state.portal) try { history.back() } catch(e) {}
         this.backLabel()
         this.classes(true, false)
         await this.run(reduce ? 0.3 : 0.6, k => white(1 - outQuad(k)))
@@ -598,6 +602,15 @@ export class Portal
     }
 
     backLabel(text) { this.backEl.firstChild.textContent = text || this.words.back || '' }
+
+    // closing a page by its own controls: off its history entry straight away (not at full white), so a browser Back
+    // pressed during the white flash is one step more, never two at once
+    leaveEntry()
+    {
+        if(!history.state || !history.state.portal) return
+        this.ownBack = true; clearTimeout(this.ownBackT); this.ownBackT = setTimeout(() => { this.ownBack = false }, 1000)
+        try { history.back() } catch(e) { this.ownBack = false }
+    }
 
     // a white flash with no door (the hangar's computer into its room and back): white in, mid() at full white (it
     // may take a while: the white holds), white out. Resolves once the white has gone.
@@ -627,6 +640,7 @@ export class Portal
         if(!d) { if(o.outside) try { await o.outside() } catch(e) { console.error('portal outside', e) } return }
         if(!this.open && !o.outside) return
         this.busy = true
+        if(this.open && !o.popped) this.leaveEntry()
         const reduce = this.reduced(), W = () => innerWidth, H = () => innerHeight, big = () => Math.hypot(W(), H()) * 1.4
         this.classes(true)
         this.pauseWorld(false)
@@ -641,7 +655,6 @@ export class Portal
             this.open = false
             this.frameEl.classList.remove('on')
             if(this.iframe) { this.iframe.remove(); this.iframe = null }
-            if(!o.popped && history.state && history.state.portal) try { history.back() } catch(e) {}
         }
         if(o.outside) { try { await o.outside() } catch(e) { console.error('portal outside', e) } }
         g.modes && g.modes.lock(true)
