@@ -23,11 +23,11 @@ body{margin:0;background:var(--tar);color:var(--wht);font:400 16px/1.6 var(--fac
 a{color:inherit}
 .field{display:flex;flex-direction:column;justify-content:center;padding:clamp(56px,13vh,128px) 40px 56px}
 /* the sign array */
-.array{display:flex;justify-content:center;align-items:flex-start;margin:0 auto;width:100%}
-.slot{display:flex;flex-direction:column;align-items:stretch}
+.array{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;row-gap:10px;margin:0 auto;width:100%;max-width:1400px}
+.slot{display:flex;flex-direction:column;align-items:stretch;min-width:0;max-width:100%}
 .slot + .slot{margin-left:5px}
-.panel{all:unset;display:flex;align-items:center;justify-content:center;gap:.32em;height:2.05em;padding:0 .5em;
-  font:700 clamp(22px,2.9vw,46px)/1 var(--face);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;position:relative}
+.panel{all:unset;display:flex;align-items:center;justify-content:center;gap:.32em;min-height:2.05em;padding:.3em .5em;box-sizing:border-box;max-width:100%;
+  font:700 clamp(20px,2.2vw,34px)/1.05 var(--face);letter-spacing:.01em;text-transform:uppercase;text-align:center;overflow-wrap:anywhere;position:relative}
 .dir{background:var(--yel);color:var(--ink);cursor:pointer}
 .dir svg{height:.8em;width:auto;fill:var(--ink);flex:none}
 .loc{background:var(--ink);color:var(--yel);padding:0 .3em}
@@ -55,7 +55,7 @@ a{color:inherit}
 @media (max-width:900px){
   .field{padding:40px 16px 28px;min-height:auto}
   .array{flex-direction:column;align-items:stretch;max-width:420px}
-  .panel{font-size:30px;justify-content:space-between}
+  .panel{font-size:22px;justify-content:space-between;text-align:left}
   .slot + .slot{margin:6px 0 0}
   .slot.locs{order:-1;margin:0 0 14px}
   .loc{justify-content:center}
