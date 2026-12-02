@@ -346,7 +346,7 @@ export class Objects
             if(_object.physical)
             {
                 // Felt in the floor => reset
-                if(position.y < this.game.water.depthElevation)
+                if(position.y < this.game.water.depthElevation || (this.game.stage && position.y < this.game.stage.height(position.x, position.z) - 2.5)) // [world patch] also through the terrain: a blast can push a prop under it, where the water floats it until it sleeps
                 {
                     this.resetObject(_object)
                 }

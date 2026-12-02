@@ -39,7 +39,7 @@ Changed (each marked `[world patch]` in the code):
 - `Physics/Physics.js`: fixed and sleeping bodies are skipped, and a body's damping is set only when it goes in or out
   of the water (it was three WASM calls for each of ~900 bodies a frame). Below 30 fps the step is split so no step is
   longer than his longest (2/30 s scaled).
-- `Objects.js`: a sleeping body is skipped (no position read).
+- `Objects.js`: a sleeping body is skipped (no position read); a body more than 2.5 m under the terrain is reset like one that fell below the water depth.
 - `Passes/cheapDOF.js`: 10 blur taps per pixel, not his 25, and none in the middle band where the blur is 0 (three's
   hashBlur inlined; the taps read level 0, as a branch needs).
 - `Ticker.js`: delta is never negative, and a zero-length frame is skipped. Either one panics Rapier. `maxDelta` is
