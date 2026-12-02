@@ -298,35 +298,35 @@ window.FLIGHT_SITE = {
       bullets: { title: "Falcon Bullets", things: {
         monitor: { label: "Tracker",    page: "https://osc4rb.github.io/squad-tools/bullets/" },
         board:   { label: "Bullets",    project: "Falcon Bullets", page: "https://osc4rb.github.io/squad-tools/bullets/" },
-        printer: { label: "Report",     project: "Falcon Bullets", page: "https://osc4rb.github.io/squad-tools/bullets/", record: [ "Falcon Bullets." ] } } },
+        printer: { label: "Report",     project: "Falcon Bullets", record: [ "Falcon Bullets." ] } } },
       matcher: { title: "Coaching matcher", things: {
         laptop:  { label: "Matcher",    page: "sites/matcher.html" },
-        board:   { label: "Pairs",      project: "Honors coaching matcher", page: "sites/matcher.html" },
+        board:   { label: "Pairs",      project: "Honors coaching matcher" },
         phone:   { label: "Chats",      project: "Honors coaching matcher", page: "sites/matcher.html" } } },
       cs37: { title: "CS-37 site", things: {
         screen:  { label: "Site",       page: "https://osc4rb.github.io/squad-tools/" },
-        binder:  { label: "Summary",    project: "CS-37 squadron site", page: "https://osc4rb.github.io/squad-tools/", record: [ "CS-37 squadron site." ] },
+        binder:  { label: "Summary",    project: "CS-37 squadron site", record: [ "CS-37 squadron site." ] },
         board:   { label: "CS-37",      project: "CS-37 squadron site", page: "https://osc4rb.github.io/squad-tools/" } } },
       hangar: { title: "Hangar", things: {
         drone:    { label: "Drone",      project: "Drone flight-data logger", page: "sites/garage.html" },
-        rack:     { label: "ADS-B",      project: "ADS-B position verification", page: "sites/lab.html" },
+        rack:     { label: "ADS-B",      project: "ADS-B position verification", page: "sites/papers.html" },
         receiver: { label: "Navigation", project: "Satellite navigation without GPS", page: "sites/lab.html" },
         helmet:   { label: "SUITS",      project: "Spacesuit AR display", page: "sites/mission.html" },
         board:    { label: "Hangar",     page: "sites/hangar.html" } } },
       lab: { title: "RF lab", things: {
         monitor: { label: "ADS-B",      project: "ADS-B position verification", page: "sites/lab.html", record: [ "ADS-B position verification, solo paper." ] },
-        rack:    { label: "Navigation", project: "Satellite navigation without GPS", page: "sites/lab.html", record: [ "Satellite navigation without GPS." ] },
-        board:   { label: "Lab",        page: "sites/lab.html" } } },
+        rack:    { label: "Navigation", project: "Satellite navigation without GPS", record: [ "Satellite navigation without GPS." ] },
+        board:   { label: "Papers",     page: "sites/papers.html" } } },
       garage: { title: "Garage", things: {
-        drone:   { label: "Drone",      project: "Drone flight-data logger", page: "sites/garage.html" },
+        drone:   { label: "Drone",      project: "Drone flight-data logger" },
         bench:   { label: "Logger",     project: "Drone flight-data logger", page: "sites/garage.html", record: [ "NASA University Leadership Initiative, Task 1B." ] },
-        board:   { label: "Garage",     page: "sites/garage.html" } } },
+        board:   { label: "Research",   page: "sites/research.html" } } },
       mission: { title: "Mission control", things: {
-        console: { label: "SUITS",      project: "Spacesuit AR display", page: "sites/mission.html", record: [ "NASA SUITS, team.", "Azimuth.", "Astronaut Scholarship Foundation." ] },
+        console: { label: "SUITS",      project: "Spacesuit AR display", record: [ "NASA SUITS, team.", "Azimuth.", "Astronaut Scholarship Foundation." ] },
         wall:    { label: "Mission",    page: "sites/mission.html" },
         board:   { label: "NASA",       page: "sites/mission.html" } } },
       studio: { title: "Studio", things: {
-        screen:  { label: "Island",     project: "The island", page: "sites/studio.html", record: [ "This site." ] },
+        screen:  { label: "Island",     project: "The island", record: [ "This site." ] },
         board:   { label: "Studio",     page: "sites/studio.html" } } },
     },
     // the places behind doors 3 and 6-9 (world/place.html?id=<id>). Each picks its content by title or lead from this file:
