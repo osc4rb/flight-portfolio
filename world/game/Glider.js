@@ -1,6 +1,6 @@
 /* Glider.js — bailing out, or crashing in the air or on the ground, throws you clear under a hang glider that you
    steer down. A/D turn, W dives (faster, sinks more), S flares (slower, sinks less). Where you touch land you are on
-   foot and the truck is parked beside you; on the sea or a rock you are put on the nearest beach, the truck with you.
+   foot and the truck is called (it drives in, TruckCall.js); on the sea or a rock you are put on the nearest beach and it is called there.
    The robot hangs from the control bar; forward = +x like the jet and the car. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
@@ -146,7 +146,10 @@ export class Glider
             wk.setActive(true)
             wk.moveTo(new THREE.Vector3(x, gy + wk.half + wk.radius + 0.1, z), yaw)
             wk.squash.kick(- 6)
-            this.parkTruck(x, z, yaw)
+            // the truck is called (TruckCall.js: it drives in from out of sight), once the camera is back behind you so
+            // "out of sight" is judged from the view you will have; with no TruckCall it is parked beside you as before
+            if(g.truckCall) setTimeout(() => g.truckCall.call(true), 350)
+            else this.parkTruck(x, z, yaw)
             g.modes.refreshPrompt()
         }
         if(!wet)

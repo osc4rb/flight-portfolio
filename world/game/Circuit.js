@@ -148,8 +148,8 @@ export class Circuit
             // 0,1 the low edge; 2,3 the foot of the lip; 4,5 the lip
             const v = [ P(- 1, - 1, 0), P(- 1, 1, 0), P(1, - 1, 0), P(1, 1, 0), P(1, - 1, H), P(1, 1, H) ]
             g.objects.add(null, { type: 'fixed', colliders: [ { shape: 'hull', parameters: [ new Float32Array(v.flat()) ] } ] })
-            // faces wound outward: the slope, the back, the two sides, the base
-            const tri = [ 0, 4, 1, 1, 4, 5, 2, 3, 4, 4, 3, 5, 0, 2, 4, 1, 5, 3, 0, 1, 2, 1, 3, 2 ]
+            // faces wound outward (counter-clockwise seen from outside): the slope, the back, the two sides, the base
+            const tri = [ 0, 1, 4, 1, 5, 4, 2, 4, 3, 4, 5, 3, 0, 4, 2, 1, 3, 5, 0, 2, 1, 1, 2, 3 ]
             const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(tri.flatMap(i => v[i]), 3))
             geo.computeVertexNormals()
             const m = new THREE.Mesh(geo, red); m.castShadow = m.receiveShadow = true; this.stat.add(m)

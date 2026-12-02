@@ -87,7 +87,8 @@ export class TruckCall
         return this.seen(x, y + 1, z) || this.seen(x + tx * 3, y + 1, z + tz * 3) || this.seen(x - tx * 3, y + 1, z - tz * 3) || this.seen(x, y + 3, z)
     }
 
-    call()
+    // landed: true after a glider landing (Glider.land), where the truck is called without the ping or the robot's call line
+    call(landed = false)
     {
         const g = this.game, W = this.words(), v = this.v
         if(this.blocked()) return
@@ -95,7 +96,7 @@ export class TruckCall
         const dT = Math.hypot(v.position.x - me.x, v.position.z - me.z)
         if(this.job === 'drive')
         {
-            g.summon && g.summon.show({ position: v.position }, dT)
+            if(!landed) g.summon && g.summon.show({ position: v.position }, dT)
             return
         }
         // a vehicle already close: in sight, it is pinged; the truck out of sight drives over from where it stands
@@ -107,7 +108,7 @@ export class TruckCall
         }
         if(best && bd < NEAR && (!best.truck || this.seenTruck(best.position.x, best.position.y, best.position.z) || bd < 8))
         {
-            g.summon && g.summon.show(best, bd)
+            if(!landed) g.summon && g.summon.show(best, bd)
             return
         }
         if(dT < NEAR && !v.upsideDown.active) this.start('in')
@@ -118,8 +119,9 @@ export class TruckCall
             this.place(spot)
             this.start('road')
         }
-        g.walker && g.walker.react('call')
         if(W.calling) g.hud.toast(W.calling)
+        if(landed) return
+        g.walker && g.walker.react('call')
         g.sound && g.sound.pop && g.sound.pop(true)
     }
 
