@@ -134,6 +134,7 @@
   /* ------------------------------------------------------------ the contact, at the end */
   $('#contact').innerHTML = `<h2 class="blk">${esc(tabs.contact)}</h2>` +
     `<p class="mail"><a href="mailto:${esc(C.email)}">${esc(C.email)}</a><button class="tbtn" type="button" data-act="copy">${esc(H.copy)}</button></p>` +
+    (C.schoolEmail ? `<p class="mail"><a href="mailto:${esc(C.schoolEmail)}">${esc(C.schoolEmail)}</a></p>` : '') +
     (links.length ? `<p class="links">${links.map(l => `<a href="${esc(l.href)}"${tgt(l.href)}>${esc(short(l))}</a>`).join('')}</p>` : '') +
     (C.footer || []).map(t => `<p class="fine">${esc(t)}</p>`).join('');
 

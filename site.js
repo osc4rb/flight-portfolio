@@ -131,11 +131,21 @@ window.FLIGHT_SITE = {
     lede: "Electrical & Computer Engineering cadet at the **U.S. Air Force Academy**, Class of 2029, minor in Chinese. I build drone telemetry, RF security research and tools other cadets use every week.",
     play: "Fly in",
     playNote: "the same résumé as a small 3D world",
+    // the front (v7, after husam.world's front): the name, this one line, two buttons, contact at the foot
+    line: "Electrical & Computer Engineering cadet at the U.S. Air Force Academy, Class of 2029.",
+    enter: "Enter the 3D world",
+    read: "Read the CV",
+    // short names for the contact links, by site
+    linkNames: { "github.com": "GitHub", "instagram.com": "Instagram", "linkedin.com": "LinkedIn" },
     pdf: "Save as PDF",
+    copyEmail: "Copy email",
+    copy: "Copy",
     filter: "Filter",
+    filterHint: "drones, 2026, NASA…",
     empty: "Nothing on the page matches that.",
-    copied: "Email copied",
-    // the tabs at the top (2026-11-25, after silvjurado.com, kept black): Fly in is the front page
+    clear: "Clear the filter",
+    copied: "Copied",
+    // the tabs at the top right; each scrolls to its part of the page (#cv, #projects, #contact)
     tabs: { fly: "Fly in", cv: "CV", projects: "Projects", contact: "Contact" },
     // the link under a CV item that has a room: it opens the island inside that room (world/?go=<id>)
     visit: { room: "Visit my room", lab: "Visit the RF lab", garage: "Visit the garage", mission: "Visit mission control", studio: "Visit the studio", bullets: "Visit Falcon Bullets", matcher: "Visit the matcher", cs37: "Visit the ready room", hangar: "Visit the hangar" },
@@ -321,12 +331,16 @@ window.FLIGHT_SITE = {
         palette: { bg: "#070b12", panel: "#0c131e", line: "#173440", ink: "#eaf6ff", mu: "#8a9bb0", ac: "#4fe3ff" },
         projects: [ "The island" ] },
     },
-    // labels of the pages in world/sites/ that are not in home.sections (each page's own furniture)
+    // labels of the pages in world/sites/ that are not in home.sections (each page's own furniture). Every page also has
+    // `about` (whose it is and what it is about, under the title) and `key` (how to read the drawing), after husam.world's
+    // pages, which say both in a line or two under the title
     sites: {
       // research by altitude: each home.sections research item sits at the height of what it studies (at = metres:
       // 400 ft is the small-drone ceiling, 35,000 ft airliner cruise, Iridium's orbit about 780 km, the Moon's mean
       // distance 384,400 km: NASA SUITS is for Artemis spacewalks on the Moon)
       research: { hint: "Scroll up", jump: "Jump", ft: "ft", km: "km",
+        about: "Oscar Basaula's research, each piece at the height of what it studies.",
+        key: "Papers and conferences sit on the ground. Above them each project sits at its own altitude, up to the Moon. The black box on the right is your altitude.",
         levels: [
           { at: 0, name: "Ground level", items: [ "Journal of Student Research.", "Western Regional Honors Conference, UNLV.", "National Collegiate Research Conference 2027, Harvard." ] },
           { at: 121.92, name: "Small-drone ceiling", items: [ "NASA University Leadership Initiative, Task 1B." ] },
@@ -337,9 +351,11 @@ window.FLIGHT_SITE = {
       // the papers on the room's shelf (world.room.papers) as first pages in a pile; kind = how each is set: paper
       // (a two-column conference paper), abstract (a conference submission), poster, journal. JSR's title, authors and
       // date are its Crossref record (doi 10.47611/jsrhs.v13i2.6746); the firearm study's authors are the WRHC item's
-      papers: { hint: "Pick a page", affiliation: "U.S. Air Force Academy", abstract: "Abstract", submitted: "Submitted", presented: "Poster and talk",
+      papers: { affiliation: "U.S. Air Force Academy", abstract: "Abstract", submitted: "Submitted", accepted: "Accepted", presented: "Poster and talk",
+        about: "Oscar Basaula's papers and conference work, each shown as its first page.",
+        key: "A conference paper, a conference abstract, a poster and a journal article. The one in front is open; the rest are underneath.",
         pages: [
-          { lead: "ADS-B position verification, solo paper.", kind: "paper", title: "ADS-B position verification", authors: [ "Oscar Basaula" ], venue: "AICAP 2027" },
+          { lead: "ADS-B position verification, solo paper.", kind: "paper", status: "accepted", title: "ADS-B position verification", authors: [ "Oscar Basaula" ], venue: "AICAP 2027, Singapore" },
           { lead: "National Collegiate Research Conference 2027, Harvard.", kind: "abstract", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "National Collegiate Research Conference 2027 · Harvard" },
           { lead: "Western Regional Honors Conference, UNLV.", kind: "poster", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "Western Regional Honors Conference · UNLV" },
           { lead: "Journal of Student Research.", kind: "journal", title: "Hydrocephalus: Current State of Diagnostics and Treatment", authors: [ "Oscar Basaula" ], venue: "Journal of Student Research", issue: "Volume 13, Issue 2 · May 2024", doi: "10.47611/jsrhs.v13i2.6746" } ] },
@@ -351,20 +367,27 @@ window.FLIGHT_SITE = {
         doors: [ "bullets", "matcher", "cs37", "studio" ],
         head: "{commits} commits on {days} days, {from} to {to}.",
         days: [ "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" ],
-        hint: "Pick a tool or a day",
+        hint: "Tool · commits",
+        about: "The tools Oscar Basaula has built, and the days he wrote code for them.",
+        key: "Each square is a day and each column a week. The colour is the tool; the more of the square it fills, the more commits that day.",
         stats: { busiest: "Busiest day", run: "Longest run", runUnit: "days in a row", days: "Days with commits", span: "of {n} from first to last", tools: "Tools", open: "Open" } },
       // the room's board as a lobby directory letter board: every home.projects title and the door it lives behind
       // (world.doors id; the hangar's things repeat the flight work, so each project is listed at its own room)
-      projects: { cols: [ "Project", "Door" ], hint: "Pick a line", open: "Open",
+      projects: { cols: [ "Project", "Door" ], open: "Open",
+        about: "Oscar Basaula's projects, and the door on the island each one is behind.",
         where: { "ADS-B position verification": "lab", "Satellite navigation without GPS": "lab", "Drone flight-data logger": "garage",
           "Spacesuit AR display": "mission", "Falcon Bullets": "bullets", "Honors coaching matcher": "matcher", "CS-37 squadron site": "cs37", "The island": "studio" } },
       // outside the classroom as a player-piano roll: one lane per home.sections life item, perforated where it ran
-      outside: { play: "Play", stop: "Stop", now: "now" },
+      outside: { play: "Play", stop: "Stop", now: "now",
+        about: "What Oscar Basaula does outside class, from 2014 to now.",
+        key: "Drawn as a player-piano roll: one lane per activity, one hole for each month it ran. Play runs the roll, and each lane sounds its own note." },
       // the garage: the Flight-Log Verifier (matrix) run against the drone's legacy logs. Each check is one finding from
       // home.sections research (NASA ULI) with what checks or fixed it (matrix: Flight-Log Verifier, Battery Telemetry
       // Bench Test; flagships card: the 10 ms target). title = the matrix item it runs; log = what it runs against
       garage: { title: "Flight-Log Verifier", log: "Legacy logs, NASA ULI drone", run: "Run", again: "Run again", fail: "Fail", fixed: "Fix",
         logged: "Logged", target: "Target", ms: [ 100, 10 ], dup: 41, rows: "rows", dupLabel: "duplicate",
+        about: "Oscar Basaula's checks on the flight logs of the drone in NASA's electric-aircraft project.",
+        key: "The old logs: one sample every 100 ms where the target is 10 ms, and 41 of every 100 rows duplicated. Run checks them for the four faults he found, and shows each fix.",
         findings: [
           { check: "Battery sense", text: "A battery board that wasn't reading the battery.", fix: "Bench test of the ADS1115 battery-sense board against the autopilot power module: both channels were floating. Traced the fix." },
           { check: "Timestamps and duplicate rows", text: "100 ms timestamps with 41% duplicate rows.", fix: "Flight-Log Verifier checks timestamp granularity and duplicate rows before a flight is accepted. Timestamp-sync target: 10 ms." },
@@ -379,17 +402,19 @@ window.FLIGHT_SITE = {
       //   2441  the 2.4 GHz ISM band (2400–2483.5 MHz): Wi-Fi channels 1–13 (centres 2412 + 5n MHz, 20 MHz wide) and the
       //         64 subcarriers of a 20 MHz 802.11n channel (pilots at ±7 and ±21), the grid a CSI reading reports
       // project = home.projects title, record = its home.sections lead, bench = matrix title
-      lab: { bands: "Bands", now: "Now showing", pick: "",mhz: "MHz",
+      lab: { bands: "Bands", now: "Now showing", pick: "", mhz: "MHz",
+        about: "Oscar Basaula's radio work, by frequency.",
+        key: "The big number is a band's frequency in MHz. Under it is that band's own signal, drawn from its standard rather than his data.",
         presets: [
           { key: "1090", name: "ADS-B", project: "ADS-B position verification", record: "ADS-B position verification, solo paper.",
-            frame: "8D4840D6202CC371C32CE0576098", hint: "",
+            frame: "8D4840D6202CC371C32CE0576098", hint: "One ADS-B message: a public example frame, decoded field by field.",
             read: [ [ "Frame", "120 µs" ], [ "Data", "112 bits" ], [ "Pulse", "0.5 µs" ] ],
             fields: { pre: [ "Pre", "Preamble" ], DF: [ "DF", "Downlink format" ], CA: [ "CA", "Capability" ], ICAO: [ "ICAO", "Aircraft address" ],
               ME: [ "ME", "Message" ], PI: [ "PI", "Parity" ] },
             me: { tc: "Type", call: "Callsign" }, bits: "bits",
             links: [ { label: "LocaRDS dataset", href: "https://doi.org/10.5281/zenodo.4298998" } ] },
           { key: "1621", name: "Iridium", project: "Satellite navigation without GPS", record: "Satellite navigation without GPS.",
-            f: 1621.25, alt: 780, hint: "",
+            f: 1621.25, alt: 780, hint: "The Doppler shift of one satellite passing overhead, computed for a 780 km circular orbit.",
             read: [ [ "Band", "1616–1626.5 MHz" ], [ "Orbit", "780 km" ], [ "Shift", "±36 kHz" ] ],
             axis: { khz: "kHz", rise: "Rise", over: "Overhead", set: "Set", min: "min" } },
           { key: "2441", name: "Wi-Fi CSI", bench: "Wi-Fi CSI Sensing on ESP32", hint: "Channels 1–13, then channel 6's subcarriers.",
@@ -398,6 +423,8 @@ window.FLIGHT_SITE = {
       // mission control as an EVA cuff checklist: a page per item (record = its home.sections lead), its steps taken
       // from that item's own text; done = it has happened
       mission: { cover: "Cuff checklist", note: "Note", contents: "Contents",
+        about: "Oscar Basaula's space work: NASA SUITS, the Space Force's Azimuth program and the Astronaut Scholarship.",
+        key: "Set as a spacewalk cuff checklist, one page per item. A ticked step has happened; a red date is still to come.",
         pages: [
           { tab: "SUITS", record: "NASA SUITS, team.", steps: [
             { t: "Proposal submitted", when: "2026", done: true },
@@ -414,6 +441,8 @@ window.FLIGHT_SITE = {
       // features as the message and the site's address
       studio: { greeting: "Greetings from the", place: "Island", turn: "Turn over", front: "Front", postcard: "Post card",
         address: [ "osc4rb.github.io", "/flight-portfolio" ], fly: "Fly in",
+        about: "The island: this portfolio as a 3D world Oscar Basaula built.",
+        key: "The letters are filled with renders of the world. The back of the card lists what is there.",
         stills: [ "img/still-town.webp", "img/still-plaza.webp", "img/still-airfield.webp", "../../assets/world-hero-1200.webp" ],
         featuresLabel: "Features",
         features: [ "Walk, drive the truck and fly the jet anywhere on the island.", "A timed flight course through sea arches and gates, with a lap leaderboard.",
@@ -424,14 +453,20 @@ window.FLIGHT_SITE = {
       // description; repo = its commit days in data/commits.json
       matcher: { partners: [ "Coach", "Coachee" ], day: "Match day", play: "Run match day", again: "Run again", open: "GitHub",
         steps: [ "The form responses are read", "Every answer is weighed", "Each coachee is paired with a coach, within each coach's cap", "The group chats open" ],
-        repo: "martinson-coaching-match", commits: "commits", commit: "commit" },
+        repo: "martinson-coaching-match", commits: "commits", commit: "commit",
+        about: "Oscar Basaula's tool for the honors program: it pairs upper-class coaches with underclass cadets from a form, then opens their group chats.",
+        key: "One match day, played with stand-in marks: no real cadets and no real counts. Coaches on top, each with a slot per place under their cap; coachees below." },
       // the hangar as an airfield sign array (FAA AC 150/5340-18): the location sign is the hangar, and each flight project
       // (world.hangar.projects) gets a direction sign with its world.interiors.hangar label, pointing to the room page it
       // lives in (that thing's page; the room's name from world.doors). arrows: the sign's arrow for each project, in order
-      hangar: { arrows: [ "left", "up-left", "up-right", "right" ], pick: "Pick a sign" },
+      hangar: { arrows: [ "left", "up-left", "up-right", "right" ],
+        about: "Oscar Basaula's flight projects, as airfield signs.",
+        key: "The black sign is where you are. Each yellow sign names a project and points to the room on the island that holds it." },
       // leadership as a crowd that regroups (after The Pudding): one mark per person, only the counts in the items' own
       // text (home.sections leadership); the Forensics role has no count, so its marks are its five duties
-      leadership: { pick: "Pick a role", you: "Oscar", plus: "+",
+      leadership: { pick: "Roles", you: "Oscar", plus: "+",
+        about: "Oscar Basaula's four leadership roles, and the people each one serves.",
+        key: "Each dot is one person; the yellow one is Oscar. Public Affairs has no head count, so it shows his five duties.",
         roles: [
           { lead: "Class of 2029 Representative, Martinson Cadet Leadership.", n: 80, count: "about 80", what: "his class" },
           { lead: "Cadet Supervisor, Cadet Squadron 37.", n: 1, count: "1", what: "Class of 2030 cadet" },
@@ -440,7 +475,10 @@ window.FLIGHT_SITE = {
       // honours as a line-printer printout: the odds printed in characters, one mark per `unit` people (or per `unit` of
       // the field when only a share is known), the ones who got it in red; the banner is the odds, each big figure made
       // of its own character. of = how many entered, in = how many got it, pct = the top share; all from the items' text
-      honors: { oneIn: "1 in", top: "Top", pick: "", odds: [
+      honors: { oneIn: "1 in", top: "Top", pick: "",
+        about: "Oscar Basaula's honors, printed at their odds.",
+        key: "The banner is the odds. Under it the whole field is printed, one mark per group; the red marks got the honor.",
+        odds: [
         { lead: "USA Biology Olympiad, national top 50.", of: 12000, in: 50, unit: 10, who: "competitors", got: "national top 50" },
         { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336, unit: 100, who: "applicants", got: "semifinalists" },
         { lead: "National Merit Commended Scholar.", of: 1500000, pct: [ 2, 3 ], unit: 1000, who: "PSAT/NMSQT takers", got: "Commended, top 2%", range: "to 3%" },
@@ -453,6 +491,48 @@ window.FLIGHT_SITE = {
     // the hangar's own page (world/hangar.html): the flight work, picked by title from home.projects
     hangar: { title: "Hangar", open: "Open the door", back: "← Back to the island", projects: [ "ADS-B position verification", "Satellite navigation without GPS", "Drone flight-data logger", "Spacesuit AR display" ] },
     returned: "Back on the island",
+    // the 24 tokens hidden round the island (world/game/Tokens.js). lines[n - 1] shows when you pick up your n-th
+    // token (whichever one it is); `all` shows after the 24th, when the last token appears (a beam of light marks it).
+    // `reward` is the card the last token opens: Oscar's product, to be named. href: where the button goes
+    // (a sign-up page, or mailto); code: an optional code shown on the card, empty for none.
+    tokens: {
+      title: "Tokens",
+      lines: [
+        "Huh. What's this?",
+        "Wonder what this is, huh?",
+        "You wish you knew.",
+        "Find all 24 across the map to find out.",
+        "Each one has its own mark.",
+        "Keep going.",
+        "No, it doesn't do anything. Yet.",
+        "A third of the way.",
+        "Some are where nobody walks.",
+        "Still curious?",
+        "Some are higher than you think.",
+        "Halfway.",
+        "It's not a coin.",
+        "You're getting close to something.",
+        "The jet sees what the road doesn't.",
+        "Most people stop about here.",
+        "Seven left.",
+        "Still not telling.",
+        "Five more.",
+        "Four.",
+        "Three.",
+        "Two. Try the rocks out at sea.",
+        "One left.",
+      ],
+      all: "All 24. The last token is somewhere on the island now. Look for the light.",
+      reward: {
+        eyebrow: "Early access",
+        title: "[Product name]",
+        text: "[One line on what it is.] You found every token, so you get in before anyone else.",
+        code: "ISLAND-24",
+        cta: "Get early access",
+        href: "mailto:obasaula@gmail.com?subject=Early%20access%20(ISLAND-24)",
+        close: "Back to the island",
+      },
+    },
     // the jet's messages (world/game/Jet.js); crash: the reason, then `back`
     jet: {
       enter: "W throttle · Shift boost",
@@ -460,6 +540,11 @@ window.FLIGHT_SITE = {
       down: "B brakes",
       back: "Back to the hangar",
       crash: { runway: "Ran off the runway", crashed: "Crashed", splash: "Splashdown", rock: "Hit the rock" },
+      // the jet as a taxi (world/game/JetTaxi.js): L near a place lands beside it; J (or the button) calls the jet,
+      // which drops a rope; E grabs it and lets go, C climbs in
+      land: "Land", noRoom: "No room to land",
+      call: "Jet", callTitle: "Call the jet (J)", calling: "Jet on its way", near: "Jet nearby",
+      grab: "Grab the rope", letGo: "Let go", climbIn: "Climb in",
     },
     // what E does (world/game/Modes.js): the prompt by the truck, jet and computer, getting out, the five people
     // (talk/read, then their title), and the toast when you get in the truck
@@ -496,6 +581,10 @@ window.FLIGHT_SITE = {
       crash: ["I meant to do that.", "The seat works, at least.", "Note: the ground is hard.", "Ow. Sorry, jet."],
       splash: ["Wet. Very wet.", "Robots and salt water. Great.", "Not the landing I planned."],
       bail: ["Eject!", "Bye, jet.", "See you down there."],
+      call: ["Taxi!", "Over here!"],
+      rope: ["Hold on tight.", "Don't look down.", "Going up!"],
+      letgo: ["Letting go!", "Here goes.", "Geronimo!"],
+      dropoff: ["Door to door.", "Thanks for the lift.", "Right on the spot."],
       glide: ["Stuck the landing.", "Feet down. All good.", "Smooth."],
       wet: ["Swimming back.", "Wrong kind of landing.", "Glub."],
       coin: ["Coin!", "Shiny.", "Another one.", "Mine now."],
@@ -526,11 +615,12 @@ window.FLIGHT_SITE = {
     title: "Let's Build Something Extraordinary.",
     text: "Open to research collaborations, summer internships and hard problems in drones, RF and autonomy.",
     email: "obasaula@gmail.com",
+    schoolEmail: "c29oscar.basaula@afacademy.af.edu",
     copyLabel: "Copy Email Address",
     links: [
       { label: "github.com/osc4rb", href: "https://github.com/osc4rb" },
       { label: "@osc4r___b on Instagram", href: "https://www.instagram.com/osc4r___b/" },
-      { label: "LinkedIn",          href: "" },          // paste your LinkedIn URL; empty = hidden
+      { label: "LinkedIn",          href: "https://www.linkedin.com/in/oscar-basaula-33015731a/" },
       { label: "Email me",          href: "mailto:obasaula@gmail.com" },
     ],
     footer: ["© 2026 Oscar Basaula."],
