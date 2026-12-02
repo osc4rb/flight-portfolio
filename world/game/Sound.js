@@ -431,7 +431,8 @@ export class Sound
         const v = g.physicalVehicle || {}, P = g.player || {}, act = g.inputs && g.inputs.actions
         const accRaw = drive ? Math.abs(P.accelerating || 0) : 0, boostRaw = drive ? P.boosting || 0 : 0
         const acc = accRaw * 0.5, boosting = boostRaw + 1, xz = drive ? v.xzSpeed || 0 : 0
-        this.loop('engine', drive ? Math.max(0.05, acc * boosting * 0.8) : 0, remap(acc * boosting, 0, 1, 0.6, 1.1), 0.1, 0.4)
+        const tc = !drive && g.truckCall ? g.truckCall.engine(focus) : null          // the empty truck driving itself to you (TruckCall.js)
+        this.loop('engine', drive ? Math.max(0.05, acc * boosting * 0.8) : tc ? tc.vol : 0, tc ? tc.rate : remap(acc * boosting, 0, 1, 0.6, 1.1), 0.1, 0.4)
         const spin = clamp(xz * 0.1, 0, 1)
         this.loop('spin', spin * 0.3, 1 + spin, 0.1, 0.4)
         this.loop('energy', (0.5 + accRaw * 0.5) * boostRaw * 0.3, 0.95 + accRaw * 2, 0.1, 1)

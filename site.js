@@ -227,6 +227,12 @@ window.FLIGHT_SITE = {
     summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },
     // T or the Truck button (world/game/TruckCall.js): the truck drives itself to you along the road
     truck: { call: "Truck", callTitle: "Call the truck (T)", calling: "Truck on its way" },
+    // after 12 minutes of play, once (world/game/Application.js): the screen goes black and white and this form comes
+    // up; badge and badgeHow are its achievement
+    application: { form: "Form OB-12", rev: "Rev. 12/2026", title: "Application for employment", place: "Oscar's island",
+      fields: { name: "Name", years: "Years spent on this island", date: "Date", reason: "Reason for still being here", signature: "Signature" },
+      submit: "Submit application", back: "Return to island", stamp: "Hired", note: "Go outside.",
+      badge: "Overstayed", badgeHow: "Stay on the island long enough" },
     // the opening disc (world/game/Reveal.js): the label beside it
     intro: { start: "Click to start", tap: "Tap to start", sound: "Sound" },
     // the tabs at the screen's edges (world/game/Hud.js): Back (to the home page) on the left; Menu (O: the controls,
@@ -269,11 +275,14 @@ window.FLIGHT_SITE = {
         mailbox: "Email and links",
       } },
     // the markers by what you can use, and pins on the map (world/game/InteractivePoints.js, Places.js); the five people use their titles from `home`
-    places: { computer: "CV", jet: "Jet", truck: "Truck", circuit: "Race", blimp: "Links", mailbox: "Mail", office: "Door", chest: "Chest" },
+    places: { computer: "CV", jet: "Jet", truck: "Truck", circuit: "Race", track: "Track", blimp: "Links", mailbox: "Mail", office: "Door", chest: "Chest" },
     mail: { prompt: "Write to me", title: "Write to me", copy: "Copy", copied: "Copied", close: "Close" },
     // the race (world/game/Course.js, Leaderboard.js). leaderboard: the Supabase project URL and its public anon key;
     // empty = times stay on each visitor's device
-    race: { board: "Fastest laps", yourLap: "Your lap", name: "Your name", post: "Post", posted: "Posted", close: "Close" },
+    // start: the strip's label during the start lights; started, missed: toasts; lap, best, newBest: the finish toast
+    race: { board: "Fastest laps", yourLap: "Your lap", name: "Your name", post: "Post", posted: "Posted", close: "Close",
+      start: "Start", started: "Lap started", missed: "Missed gate +5 s", lap: "Lap", best: "best", newBest: "new best" },
+    car: { board: "Fastest laps, truck", start: "Start", started: "Race started", lap: "Lap", best: "best", newBest: "new best", respawn: "Back at the checkpoint" },
     leaderboard: {
       url: "https://uvxdpivsouktdstdbtjq.supabase.co",
       key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2eGRwaXZzb3VrdGRzdGRidGpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MzY0MDYsImV4cCI6MjExMTMxMjQwNn0.7LMBlol7leZ6_Wvj49za8iyVlC6KK7Cnb4oOfPgz9VQ",

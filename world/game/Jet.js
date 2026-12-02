@@ -193,6 +193,9 @@ export class Jet
     // where the pilot climbs out, and where the walker needs to stand to get in
     get door() { return this.position.clone().add(new THREE.Vector3(0, 0, 3.2).applyAxisAngle(UP, this.state.yaw)) }
 
+    // a boost ring (Course.js): dv m/s at once and the afterburner's look and sound for t s
+    surge(dv, t) { const s = this.state; if(s.ground || !s.pilot) return; s.v = Math.min(115, s.v + dv); this.surgeT = t }
+
     enter() { this.state.pilot = true; this.state.thr = Math.max(this.state.thr, 0.25); this.chase.init = false; this.fx.fov = 46; this.say('enter') }
     exit()
     {
@@ -240,7 +243,7 @@ export class Jet
         {
             const gy = this.groundAt(p.x, p.z), wet = gy < this.sea(), agl = p.y - Math.max(gy, this.sea())
             const k = this.gearDown ? SLACK : 1, sink = - Math.sin(s.pitch) * s.v
-            want = s.pilot && agl < LAND.low * k && s.v < LAND.fast * k && sink < LAND.sink * k && - sink < LAND.climb * k
+            want = s.pilot && !this.racing && agl < LAND.low * k && s.v < LAND.fast * k && sink < LAND.sink * k && - sink < LAND.climb * k
                 && Math.abs(s.bank) < LAND.bank * k && s.pitch > LAND.pitch * k && (wet || this.slope(p.x, p.z) < LAND.steep * k)
         }
         else if(this.floating) want = false
@@ -360,7 +363,9 @@ export class Jet
             s.yaw -= Math.max(- 1.1, Math.min(1.1, 9.81 * Math.tan(s.bank) / Math.max(s.v, 18) * 2.2)) * dt
             if(s.v < 17) s.pitch -= (17 - s.v) * 0.05 * dt                                     // stall: nose drops
             if(!s.pilot) s.pitch = Math.max(- 0.7, s.pitch - 0.5 * dt)                          // nobody aboard: it noses over and comes down
-            s.v = Math.min(90, Math.max(10, s.v + (thrust - 0.0035 * s.v * s.v - 9.81 * Math.sin(s.pitch)) * dt))
+            // a boost ring (Course.js → surge) lifts the cap to 115 m/s for a moment; after it the speed eases back to 90
+            const surging = (this.surgeT = Math.max(0, (this.surgeT || 0) - dt)) > 0
+            s.v = Math.min(surging ? 115 : Math.max(90, s.v - 25 * dt), Math.max(10, s.v + (thrust + (surging ? 16 : 0) - 0.0035 * s.v * s.v - 9.81 * Math.sin(s.pitch)) * dt))
             const cp = Math.cos(s.pitch)
             this.position.x += Math.cos(s.yaw) * cp * s.v * dt; this.position.z -= Math.sin(s.yaw) * cp * s.v * dt; this.position.y += Math.sin(s.pitch) * s.v * dt
             // stay over the area: turn back gently
@@ -401,7 +406,7 @@ export class Jet
         }
 
         if(s.pilot && inp.boost && !s.ground) this.game.juice.shake(0.006)                                   // afterburner buzz
-        this.updateFx(s.pilot && inp.boost)
+        this.updateFx(s.pilot && (inp.boost || (!s.ground && this.surgeT > 0)))
         if(s.ground) this.updateGear(dt)
         // landing: descending low along the strip on final, or rolling out after a touchdown (Letters.js reads it so a
         // landing over or into the name does not set off the takeoff blast)

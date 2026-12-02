@@ -61,8 +61,9 @@ export class Tracks
         for(const t of this.tracks) t.changed = false
         this.camera.position.set(x, y + 20, z)
         this.focusUniform.value.set(x, z)
+        // no setPixelRatio(1) here: three draws a render target at its own size whatever the ratio, and flipping the ratio
+        // resized the canvas twice per redraw (up to 20 times a second while driving, whenever the ratio is not 1)
         const state = THREE.RendererUtils.resetRendererState(r)
-        r.setPixelRatio(1)
         r.setRenderTarget(this.renderTarget)
         r.render(this.scene, this.camera)
         r.setRenderTarget(null)

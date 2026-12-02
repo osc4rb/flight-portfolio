@@ -97,6 +97,7 @@ export class Stops
     {
         const g = this.game, C = 2048, cellW = 512, cellH = 112, cols = C / cellW, rows = Math.ceil(this.list.length / cols)
         const cv = document.createElement('canvas'); cv.width = C; cv.height = rows * cellH
+        cv.getContext('2d')                 // a context now (blank until the font is in): a canvas without one cannot be uploaded, which the browser warns about
         const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8
         const P = [], UV = []
         this.list.forEach((st, i) =>

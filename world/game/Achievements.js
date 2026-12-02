@@ -30,6 +30,8 @@ export const ACHIEVEMENTS = [
     [ 'treasure', 'Arr!', 'Find the pirate chest hidden in the bushes' ],
     [ 'honk', 'Beep beep', 'Honk the truck horn (H)' ],
 ]
+const APPLY = ((window.FLIGHT_SITE || {}).world || {}).application
+if(APPLY) ACHIEVEMENTS.push([ 'hired', APPLY.badge, APPLY.badgeHow ])     // Application.js; its words are in site.js
 
 export class Achievements
 {

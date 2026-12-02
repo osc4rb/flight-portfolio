@@ -27,6 +27,7 @@ import { Jet } from '../game/Jet.js'
 import { Hangar } from '../game/Hangar.js'
 import { Glider } from '../game/Glider.js'
 import { Course } from '../game/Course.js'
+import { Circuit } from '../game/Circuit.js'
 import { Desk } from '../game/Desk.js'
 import { Room } from '../game/Room.js'
 import { Portal } from '../game/Portal.js'
@@ -41,7 +42,7 @@ import { Stops } from '../game/Stops.js'
 import { Modes } from '../game/Modes.js'
 import { Chase } from '../game/Chase.js'
 import { loadDetail } from '../game/Detail.js'
-import { mergeStatic, instance } from '../game/Batch.js'
+import { mergeStatic, mergeSkinned, instance } from '../game/Batch.js'
 import { Hud } from '../game/Hud.js'
 import { Sound } from '../game/Sound.js'
 import { Juice } from '../game/Juice.js'
@@ -51,12 +52,14 @@ import { Ambience } from '../game/Ambience.js'
 import { Reveal } from '../game/Reveal.js'
 import { Places } from '../game/Places.js'
 import { Summon } from '../game/Summon.js'
+import { TruckCall } from '../game/TruckCall.js'
 import { Cars } from '../game/Cars.js'
 import { IslandMap } from '../game/Map.js'
 import { Minimap } from '../game/Minimap.js'
 import { Perf } from '../game/Perf.js'
 import { Shadows } from '../game/Shadows.js'
 import { TabTitle } from '../game/TabTitle.js'
+import { Application } from '../game/Application.js'
 import { Lanterns } from '../game/Lanterns.js'
 
 const noop = () => {}
@@ -179,15 +182,18 @@ export class Game
         this.modes = new Modes()
         this.cars = new Cars()                     // every parked car can be driven (wraps modes.action and modes.leave)
         this.tokens = new Tokens()                 // the 24 tokens and the last one (wraps modes.close for its card)
+        this.circuit = new Circuit()               // the truck race on his circuit, in the west meadow (loads his areas.glb behind the opening)
         this.chase = new Chase()                   // the camera low and behind you on foot and in the truck
         this.quests = new Quests()                 // messages from Oscar: one thing to do at a time
         this.places = new Places()                 // labels over the places, and an arrow toward the current quest
         this.stops = new Stops()                   // the road's ten stops: pads, names on the road, the exit sign and the way in (wraps modes.action, room.close)
         this.summon = new Summon()                 // T brings the truck, or points at a vehicle already within reach
+        this.truckCall = new TruckCall()           // T (or the Truck button): the truck drives itself to you along the road
         this.map = new IslandMap()                 // M: the island from above; click a place to go there
         this.minimap = new Minimap()               // the round map in the corner: found places, and the closeness cue
         this.perf = new Perf()                     // fewer pixels if the frame rate is low
         this.tabTitle = new TabTitle()             // the scrolling tab title (his Title.js)
+        this.application = new Application()       // after 12 minutes of play: black and white and a job application (once)
         this.physicalVehicle.steeringAmplitude = 0.5    // his own (husam.world keeps it too): his car on his tuning
 
         // the buildings: one draw per material instead of one per part (before Modes.start gives each door its own materials)
@@ -195,7 +201,14 @@ export class Game
         for(const obj of built) mergeStatic(obj, LIVE_PARTS)
         if(this.carVisual.model) mergeStatic(this.carVisual.model, /^wheel/i)   // the truck's body: its wheels turn on their own
         if(this.carVisual.model) this.carVisual.model.traverse(o => { if(/^wheel/i.test(o.name) && !o.isMesh && o.children.length > 1) mergeStatic(o) })   // each wheel: one draw
+        // his car's four wheels (CarVisual.setModel): one skinned mesh per material, each wheel's container, strut and tyre a bone
+        const cv = this.carVisual
+        if(cv.wheelGroup && cv.ownWheels && cv.ownWheels.length) mergeSkinned(cv.wheelGroup, cv.ownWheels.flatMap(w => [ w.container, w.suspension, w.cylinder ].filter(Boolean)))
         if(this.jet.model) mergeStatic(this.jet.model)                          // the airframe (the gear is a separate group)
+        // the jet's hinged parts (JetVisual.js): one skinned mesh per material instead of ~110 draws; the ladder and the pilot
+        // are shown and hidden on their own, and the pilot's face gets its picture later, so they stay as they are
+        const jv = this.jet.visual
+        if(jv && jv.active) mergeSkinned(this.jet.model, Object.values(jv.h).map(p => p.o), o => o === jv.h.ladder?.o || o === jv.h.pilot?.o || o === jv.faceMesh)
         if(this.jet.gear) mergeStatic(this.jet.gear)                            // the three legs and wheels: one draw (the group folds as one)
         if(this.desk.group) mergeStatic(this.desk.group, /^Screen/)              // the screen carries the page
         if(this.mailbox.group) mergeStatic(this.mailbox.group, /^flag/)          // the flag swings up

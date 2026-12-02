@@ -85,6 +85,7 @@
 "world/game/Stops.js",
 "world/game/Summon.js",
 "world/game/TabTitle.js",
+"world/game/Application.js",
 "world/game/Tokens.js",
 "world/game/Tracks.js",
 "world/game/Treasure.js",

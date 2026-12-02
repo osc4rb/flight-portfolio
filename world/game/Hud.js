@@ -1,7 +1,7 @@
 /* Hud.js — the 2D layer over the world, in husam.world's UI (measured: .claude/shots/husam/SPEC.md §4, his index.html
    CSS lines 20-470): one "slab" material, flat cream with a 2.5 px ink edge and a hard ink drop, Bungee for labels and
    Barlow for sentences (self-hosted in world/fonts/). Tabs pinned to the screen's edges slide in once the island is up:
-   Back and the token count on the left; Menu, Map (yellow) and the jet's call button (JetTaxi.js) on the right. Menu (O)
+   Back and the token count on the left; Menu, Map (yellow) and the jet's and the truck's call buttons (JetTaxi.js, TruckCall.js) on the right. Menu (O)
    holds the controls, the achievements and sound. The next stop rides the screen's edge as his ink pill with a diamond
    and the stop's name, an arrow turning round it; it points to the jet only at the very start, then to the next stop
    along the road you have not been to (Stops.js). Also: the E prompt (only for what has no interactive point), résumé
@@ -301,15 +301,28 @@ export class Hud
         b.hidden = !on
     }
 
-    // the lap readout while flying, his green time-trial strip: next gate, lap time, best time on this device
+    // the lap readout while flying, his green time-trial strip: next gate (or the start's countdown), lap time with its
+    // penalties, best time on this device. Called every frame of a lap: built once, then only changed text is written;
+    // r.flash (a penalty) flashes it red
     race(r)
     {
         const el = this.$('h-race'); if(!el) return
-        el.hidden = !r || r.time === undefined || this.game.mode !== 'fly'
-        this.el.classList.toggle('racing', !el.hidden)
-        if(el.hidden) return
-        const N = this.nav, best = r.best ? `<small>${esc(N.best)} ${r.best.toFixed(1)}</small>` : ''
-        el.innerHTML = `<span class="hr-l">${esc(N.gate)} ${r.gate === 0 ? r.n : r.gate}/${r.n}${best}</span><span class="hr-t">${r.time.toFixed(1)}</span>`
+        const show = !!r && (r.time !== undefined || !!r.count) && (this.game.mode === 'fly' || this.game.mode === 'drive')
+        if(el.hidden === show) { el.hidden = !show; this.el.classList.toggle('racing', show) }
+        if(!show) return
+        if(!this.raceParts)
+        {
+            el.innerHTML = '<span class="hr-l"><span></span><small></small></span><span class="hr-t"></span>'
+            this.raceParts = [ el.querySelector('.hr-l > span'), el.querySelector('.hr-l small'), el.querySelector('.hr-t') ]
+        }
+        const N = this.nav, [ l, s, t ] = this.raceParts
+        const label = r.count ? r.start : `${N.gate} ${r.gate === 0 ? r.n : r.gate}/${r.n}`
+        const sub = (r.pen ? `+${r.pen} s` : '') + (r.pen && r.best ? ' · ' : '') + (r.best ? `${N.best} ${r.best.toFixed(1)}` : '')
+        const time = r.count ? String(r.count) : r.time.toFixed(1)
+        if(l.textContent !== label) l.textContent = label
+        if(s.textContent !== sub) { s.textContent = sub; s.hidden = !sub }
+        if(t.textContent !== time) t.textContent = time
+        if(r.flash && el.animate) el.animate([ { backgroundColor: '#e5484d', transform: 'translateX(-50%) scale(1.08)', offset: 0 } ], { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)' })
     }
 
     // his respawn fade: the sky closes over the view, the callback runs while it is covered, the view opens again

@@ -1,5 +1,4 @@
-import { hashBlur } from 'three/examples/jsm/tsl/display/hashBlur.js'
-import { convertToTexture, Fn, mix, nodeObject, uniform, uv } from 'three/tsl'
+import { convertToTexture, Fn, mix, nodeObject, uniform, uv, vec2, vec4, If, Loop, TWO_PI, cos, sin, rand, premultiplyAlpha, unpremultiplyAlpha } from 'three/tsl'
 import { Node } from 'three/webgpu'
 
 class CheapDOFNode extends Node
@@ -31,10 +30,21 @@ class CheapDOFNode extends Node
 			const strength = uv().y.sub(0.5).abs().smoothstep(this.start, this.end)
 			// return vec4(vec3(strength), 1)
 
-			// Hash blur
-			const blurOutput = hashBlur(this.textureNode, strength.mul(this.amount), {
-				repeats: this.repeats,
-				premultipliedAlpha: true
+			// Hash blur: three's hashBlur (examples/jsm/tsl/display/hashBlur.js), the same taps, but [world patch] only where
+			// the blur shows: the middle band (strength 0, about 40% of the screen) skips its taps. The taps read level 0
+			// (the pass has no mipmaps, so it is what a plain sample reads) because a branch may not take derivatives.
+			const amount = strength.mul(this.amount)
+			const blurOutput = vec4(0).toVar()
+			If(strength.greaterThan(0), () =>
+			{
+				const target = uv()
+				Loop({ start: 0., end: this.repeats, type: 'float' }, ({ i }) =>
+				{
+					const angle = i.div(this.repeats).mul(TWO_PI).toConst()
+					const q = vec2(cos(angle), sin(angle)).mul(rand(vec2(i, target.x.add(target.y))).add(amount))
+					blurOutput.addAssign(premultiplyAlpha(this.textureNode.sample(target.add(q.mul(amount))).level(0)))
+				})
+				blurOutput.assign(unpremultiplyAlpha(blurOutput.div(this.repeats)))
 			})
 
 			// // Box blur

@@ -10,7 +10,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'   // our GLBs are meshopt-compressed (tools/compress_models.mjs)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Game } from '../engine/Game.js'
-import { PropSet, TreeStand, baseParts, makeBushes, makeFlowers, makeSignpost, toPalette, loadFont } from './Props.js'
+import { PropSet, TreeStand, baseParts, makeBushes, makeFlowers, makeSignpost, toPalette, loadFont, crisp } from './Props.js'
 import { buildGroundAsync, curve } from './Ground.js'
 
 const KIT = {
@@ -83,6 +83,11 @@ const TREE_COLORS = { birch: [ '#ff4f2b', '#ff903f' ], oak: [ '#b4b536', '#d8cf3
 const BUSH_COLORS = [ '#b4b536', '#d8cf3b' ]
 
 // ground colours shared by the terrain, the grass blades and the light bounce (Look.js)
+// his palette models: their maps go to nearest filtering the moment they load (Props.crisp; CarVisual and baseParts did it
+// later). three samples a nearest-only texture without a sampler, so a shader built before the switch and one built after
+// disagreed on the bindings ("binding type doesn't match" at the palette pipeline, now and then, depending on timing)
+const CRISP = new Set([ 'vehicle', 'benches', 'fences', 'lanterns', 'poleLights', 'bricks', 'explosiveCrates' ])
+
 export const PALETTE = { grass: '#b8b62e', grass2: '#a9a828', hill: '#b8b62e', sand: '#ffa94e', wet: '#ffa94e', teal: '#5bc2b9', deep: '#13375f', slabHigh: '#ffcf8b', slabLow: '#a87762', asphalt: '#6a6b7c', road: '#4f5062', marking: '#ffe9c4' }   // his terrain gradient and slab colours (Terrain.js, Floor.js)
 
 // the plan (the road loop, its stops, every place's spot) and the terrain are in Layout.js, with no imports so node can
@@ -318,7 +323,7 @@ export class Stage
         let done = 0
         // the bytes were requested when the game started (prefetchModels); parse them here, or load them if that failed
         const get = (name) => fetched[name] ? fetched[name].then(([ buffer, base ]) => loader.parseAsync(buffer, base)) : loader.loadAsync(MODELS[name])
-        await Promise.all(names.map(name => get(name).catch(() => loader.loadAsync(MODELS[name])).then(g => { this.models[name] = g }).catch(e => { console.warn('model failed', name, e) }).finally(() => progress(++done / names.length))))
+        await Promise.all(names.map(name => get(name).catch(() => loader.loadAsync(MODELS[name])).then(g => { this.models[name] = g; if(CRISP.has(name)) g.scene.traverse(o => o.isMesh && crisp(o.material)) }).catch(e => { console.warn('model failed', name, e) }).finally(() => progress(++done / names.length))))
         // our Blender buildings in his palette's colours (Props.toPalette); every copy shares these materials
         for(const name of [ 'cabin', 'fountain', 'starthangar', 'garage', 'doorway', ...names.filter(n => /^place-/.test(n)) ]) if(this.models[name]) toPalette(this.models[name].scene)
     }

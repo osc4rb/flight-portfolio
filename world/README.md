@@ -31,7 +31,8 @@ Changed (each marked `[world patch]` in the code):
   The radius cap is his 30 m again (it was 42 m from 25 Nov to 28 Nov).
   The radius cap is 42 m, not his 30, because our jet and runway are about four times his car.
 - `Viewport.js`: the pixel-ratio cap is 1.5 (his 2) and is set once, so `game/Perf.js` can lower it.
-- `Rendering.js`: keeps `scenePassColor`, so Perf.js can drop the edge blur or the bloom on slow GPUs. The bloom has 2
+- `Rendering.js`: keeps `scenePass` and `scenePassColor`, so Perf.js can drop the multisampling, the edge blur or the
+  bloom on slow GPUs. No `powerPreference` on Windows (Chrome ignores it there and warns). The bloom has 2
   mips at every quality (his 5 on desktop): each mip is two more full-screen passes, ~10 ms of CPU a frame for 5 here. The three
   Inspector is imported only with `#inspector`. `drawing` is true while a frame renders: Game.js skips the water's
   screen copy outside a frame (the shader compile), which three reported as a bgra8/half-float format error.
@@ -39,7 +40,8 @@ Changed (each marked `[world patch]` in the code):
   of the water (it was three WASM calls for each of ~900 bodies a frame). Below 30 fps the step is split so no step is
   longer than his longest (2/30 s scaled).
 - `Objects.js`: a sleeping body is skipped (no position read).
-- `Passes/cheapDOF.js`: 10 blur taps per pixel, not his 25.
+- `Passes/cheapDOF.js`: 10 blur taps per pixel, not his 25, and none in the middle band where the blur is 0 (three's
+  hashBlur inlined; the taps read level 0, as a branch needs).
 - `Ticker.js`: delta is never negative, and a zero-length frame is skipped. Either one panics Rapier. `maxDelta` is
   1/10 s (his 1/30), so the game keeps real time down to 10 fps instead of running in slow motion under 30 fps;
   Physics.js substeps and Juice's springs step in 1/30 s pieces.
@@ -53,9 +55,18 @@ Not used from his repo: his world (`World/`, all `Areas`), his server and multip
 kept read-only in `../vendor/folio-2025/` for reference.
 
 ## Ours (`game/`)
-- `Perf.js`: times real frames from 0.5 s after the reveal (1.5 s windows) and keeps checking every 4 s; while the
-  median is over 20 ms it steps down: the moving things' shadow map drawn every other frame, pixel ratio 1.5 → 1.25 → 1,
-  no edge blur and a 1024 moving shadow map, then no bloom.
+- `Perf.js`: eight quality tiers (`LEVELS`), each a whole state, so `apply(i)` goes either way: pixel ratio 1.5 → 1.25
+  → 1; the moving shadow map every other frame at 1024; no edge blur; no multisampling (`Rendering.scenePass`); pixel
+  ratio 0.75; no bloom. A discrete GPU (adapter info: NVIDIA, Intel Arc) starts at tier 0, anything else at tier 4
+  (pixel ratio 1, half-rate moving shadows, no edge blur), which holds about 60 fps on an AMD 780M (measured
+  2026-12-01; the full look ran 25–35 ms there). From 1.5 s after the reveal it times 1 s windows of real frames, with
+  the GPU's own time where timestamp queries exist: a median over 20 ms steps down one tier (two over 40 ms), but not
+  into the pixel-only tiers (6, 7) unless the GPU takes over 45% of the frame (two slow windows in a row; without
+  timestamp queries the frame time decides). In the first 15 s a window with
+  headroom (p75 under 17.5 ms) tries one tier up; a slow window after that steps back and ends the trial. After that it
+  checks every 3 s: it steps down when it must, and a tier lost in a busy moment comes back after three calm windows
+  in a row (GPU p75 under 8 ms with frames holding 60 fps), at most twice and never above where it started, and never again once a way back fails,
+  so it cannot oscillate. `?tier=N` pins a tier.
 - `Shadows.js`: the sun's drop shadows in two maps. Still casters (buildings minus their `LIVE_PARTS`, the hangar minus
   its doors, the course minus its flags, the desk, signposts, trees, bushes, flowers, lamp posts) sit on layer 3 and are
   drawn into the sun's own map (2560², ±50 m) only when the view has moved 10 m, the sun has turned 0.005 rad, or
@@ -77,6 +88,11 @@ kept read-only in `../vendor/folio-2025/` for reference.
   Every instance matrix uses StaticDrawUsage and is flagged when it changes: three's WebGPU backend resends a
   DynamicDrawUsage buffer on every draw (`Attributes.update`), which sent every tree's matrices (~0.5 MB) each frame. The coins are one InstancedMesh
   (`Stage.syncCoins`) and the runway markings one mesh.
+  `mergeSkinned(root, bones, skip)` does the same for a model whose parts turn on hinges: one SkinnedMesh per
+  material, each vertex bound to the nearest hinge node above it (a bone; `root` for still parts), so the nodes keep
+  turning as before and the GPU moves the vertices. Game.js runs it on the jet (37 hinges: ~110 draws with the shadow
+  pass down to ~25; the ladder, the pilot and its face stay apart) and on his car's four wheels (32 draws to 4).
+  `CarVisual.parkedCopy` clones the wheels with SkeletonUtils so the copy gets its own bones.
 - `Reveal.js`: the hand-off from loading to play, with no opening animation (the ring, disc, grid and "Click to start"
   label were removed 2026-12-01; the front page's wipe is the intro). When the world is ready it seats the person beside
   the jet, puts the camera on them at zoom 0, sets the `wandering` input filter and runs `game.reveal.then()` callbacks
@@ -201,7 +217,9 @@ kept read-only in `../vendor/folio-2025/` for reference.
 - `Tracks.js`: his `Tracks.js` and `Trails.js`. Every wheel leaves a track in a 40 m render target that follows you; the
   grass shortens and the ground darkens there. Ours follows the player's height, since the island has hills. Its
   square snaps to a 4 m grid round the focus and is drawn again when it moves, or when a track changed but at most 20
-  times a second (the trails step at 30); driving, that halves its draws.
+  times a second (the trails step at 30); driving, that halves its draws. It no longer sets the pixel ratio to 1 for
+  that draw: three draws a render target at its own size anyway, and the flip resized the canvas twice per redraw
+  (the truck ran at 80 ms a frame with 176 ms stalls at pixel ratio 1.5; 23 ms after).
 - `Jet.js`: the F-35/F-47 from `../planes.js` with arcade flight: takeoff, landing, crash, bail out, and a chase
   camera.
   - its FOV opens from 46° to 56° with speed and kicks to about 68° on the afterburner, then goes back to his 25°
@@ -229,6 +247,13 @@ kept read-only in `../vendor/folio-2025/` for reference.
       - a wipe, then the pilot stands on the top step
       - the camera swings on the grass side for 4.8 s, with confetti and the fastest lap
       - another wipe leaves you on foot beside the podium
+- `Circuit.js` (2 Dec): the truck race, Bruno's CircuitArea from `bruno/areas/areas.glb` at half size (`Layout.js` TRACK: west meadow, one
+  level pad in PADS that cuts the high ground's west flank, nine no-grass circles in AREAS). His nodes go through the engine's Objects with
+  colliders scaled by S; his road (collider boxes) is drawn as asphalt; his podium moved to the kerb. Eight checkpoints in order and in their
+  direction, then the start line; lamps count down on the approach and the lap starts through the line (like the jet's); R, or leaving the
+  box, returns to the last checkpoint; his rails stand only for a lap; his bars swing a third less (the truck is not scaled). Only in the truck.
+  Times: `world-car-best`, `world-car-top`; shared board rows are `c.` + name in the jet's table (`Leaderboard.top(n, 'car')`), posted only from
+  a finished lap's card.
 - `Achievements.js`: 17 small goals, after his achievements, kept in localStorage.
   - flight: take off, a full lap, a lap under 25 s, the tunnel, all three arches, a close call, a landing, a
     splashdown
@@ -252,6 +277,17 @@ kept read-only in `../vendor/folio-2025/` for reference.
   speed, shake, a roll kick, sparks, a boom and 0.9 s of bullet time). While the jet waits in the hangar the name
   stands again 5 s after a hit. `fireball()` takes an optional fourth argument (ground height, strength, silent).
   `Explosions.explode` now pushes every dynamic body (it looped over the Map's entries, not its values, before).
+- `Letters.js` (1 Dec): the letters are `models/letters.glb` (A-Z, one node each), from `bake_models.py letters()`.
+  They follow Bruno's BRUNO SIMON as measured in his `areas.glb`: a heavy grotesque, extruded flat with no bevel,
+  0.32 of the cap deep, 0.1 of the cap apart and one cuboid collider each. Ours is Arial Bold (`C:/Windows/Fonts`),
+  thickened 0.028 of the cap per side to his weight, with a 2.9 m cap and 0.93 m depth. Each letter has a mass of 1.2.
+  The block font is kept only as a fallback. Rebuild: `blender -b --factory-startup -P
+  tools/blender-scripts/bake_models.py -- tools/models-src letters`, then run gltfpack (`-cc -kn -km -ke -noq`) into
+  `world/models/`.
+- `Application.js` (1 Dec): after 12 minutes of active play, once per device (`localStorage` `world-application`).
+  The frame holds, the ticker skips, the sound is suspended, a `backdrop-filter` turns the screen grey, and a paper
+  job application comes up. Submit stamps it "Hired" and closes after 2.4 s; Return or Esc closes it straight away.
+  Showing it unlocks `hired`. Its words are in `site.js` → `world.application`. Preview with `?debug=1&apply=1`.
 - Older notes on `Letters.js`: the name from `site.js` in 3 m block letters by the airstrip, after his LandingArea letters. It uses
   our own 5×7 block font. Each letter is a sleeping Rapier body with one cuboid per run of blocks, lighter than the
   truck (about 1.2 against 2.5), so the truck or the walker can knock it over. The jet is not a Rapier body: within

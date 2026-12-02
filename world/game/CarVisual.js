@@ -18,6 +18,7 @@ import { Game } from '../engine/Game.js'
 import { MeshDefaultMaterial } from '../engine/Materials/MeshDefaultMaterial.js'
 import { Spring } from './Juice.js'
 import { Track, Trails } from './Tracks.js'
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js'
 
 const REST = 0.513          // PhysicsVehicle's suspension length at rest
 const remapClamp = (v, a, b, c, d) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return c + (d - c) * t }
@@ -168,7 +169,8 @@ export class CarVisual
     parkedCopy()
     {
         const g = new THREE.Group()
-        g.add(this.holder.clone(true), this.cellGroup ? this.cellGroup.clone(true) : new THREE.Group(), this.wheelGroup.clone(true))
+        // the wheels are skinned (Game.js, Batch.mergeSkinned): SkeletonUtils gives the copy its own bones, so it stays still
+        g.add(this.holder.clone(true), this.cellGroup ? this.cellGroup.clone(true) : new THREE.Group(), cloneSkinned(this.wheelGroup))
         return g
     }
 

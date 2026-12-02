@@ -9,7 +9,11 @@
    the ground (or a few metres up with the afterburner). Every pass through it is a blast (Explosions.blast): a big
    fireball where the jet hits, smaller ones along the wall, the letters thrown hard, a shake, a double boom and a
    moment of bullet time. The jet does not crash. Once the letters have lain still for a while with nobody near, they
-   stand up again for the next takeoff. */
+   stand up again for the next takeoff.
+   The letters (1 Dec, owner: "more thick ... kind of how bruno has his") are world/models/letters.glb, built by
+   tools/blender-scripts/bake_models.py letters() after his BRUNO SIMON measured in folio-2025's areas.glb: a heavy
+   grotesque extruded flat, 0.32 of the cap deep, one cuboid collider a letter. The 5x7 block font is the fallback when
+   that model is missing. */
 import * as THREE from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Game } from '../engine/Game.js'
@@ -29,7 +33,8 @@ const FONT = {
     W: '10001 10001 10001 10101 10101 10101 01010', X: '10001 10001 01010 00100 01010 10001 10001',
     Y: '10001 10001 01010 00100 00100 00100 00100', Z: '11111 00001 00010 00100 01000 10000 11111',
 }
-const PX = 0.42, DEPTH = 0.7, GAP = 0.5, SPACE = 1.6
+const PX = 0.42, DEPTH = 0.7, GAP = 0.5, SPACE = 1.6     // the block font (fallback)
+const KERN = 0.3, MASS = 1.2               // the model's letters: his gap (0.1 of the cap); about the block letters' weight, under the truck's 2.5
 const WALL = { x: - 92, z: - 112 }        // on the runway, 20 m out of the start hangar's open front (Stage HANGAR)
 const BOX = { along: 7.5, side: 5.6, up: 3.4 }   // the jet's reach from its body's centre (its colliders, plus a letter's half size)
 const COLOR = '#e5373b'              // the name in red (owner, 28 Nov night; was orange)
@@ -43,17 +48,53 @@ export class Letters
         this.list = []
         const lines = String(this.game.site.name || '').toUpperCase().split(/\s+/).filter(Boolean)
         const mat = new THREE.MeshLambertMaterial({ color: COLOR })
-        // the last line on the ground, each line above it standing on it; read from the hangar side, so along +z
-        lines.forEach((line, i) =>
+        const model = this.game.stage.models && this.game.stage.models.letters
+        const glyphs = {}
+        if(model) model.scene.traverse(o => { if(o.isMesh && /^[A-Z]$/.test(o.name)) { o.geometry.computeBoundingBox(); glyphs[o.name] = o.geometry } })
+        if(Object.keys(glyphs).length) this.build(lines, glyphs, mat)
+        else
         {
-            const chars = [ ...line ].filter(ch => FONT[ch]), w = chars.length * 5 * PX + (chars.length - 1) * GAP
-            this.span = Math.max(this.span || 0, w / 2)
-            const level = lines.length - 1 - i
-            let along = w / 2 - 2.5 * PX
-            for(const ch of chars) { this.add(FONT[ch].split(' '), WALL.z - along, level, mat); along -= 5 * PX + GAP }
-        })
+            // the last line on the ground, each line above it standing on it; read from the hangar side, so along +z
+            lines.forEach((line, i) =>
+            {
+                const chars = [ ...line ].filter(ch => FONT[ch]), w = chars.length * 5 * PX + (chars.length - 1) * GAP
+                this.span = Math.max(this.span || 0, w / 2)
+                const level = lines.length - 1 - i
+                let along = w / 2 - 2.5 * PX
+                for(const ch of chars) { this.add(FONT[ch].split(' '), WALL.z - along, level, mat); along -= 5 * PX + GAP }
+            })
+        }
         this.lastHit = - 1e9
         this.game.ticker.events.on('tick', () => this.update(), 10)
+    }
+
+    // the model's letters: each its own body with one cuboid, the face toward -x, reading along +z; the last line on
+    // the ground and each line above standing on the tallest letter of the line under it
+    build(lines, glyphs, mat)
+    {
+        const H = this.game.stage.height, size = new THREE.Vector3()
+        let base = 0.05
+        for(let i = lines.length - 1; i >= 0; i--)
+        {
+            const chars = [ ...lines[i] ].filter(ch => glyphs[ch])
+            const dims = chars.map(ch => glyphs[ch].boundingBox.getSize(new THREE.Vector3()))
+            const w = dims.reduce((a, d) => a + d.x, 0) + (chars.length - 1) * KERN
+            this.span = Math.max(this.span || 0, w / 2)
+            let z = WALL.z - w / 2, top = 0
+            chars.forEach((ch, k) =>
+            {
+                size.copy(dims[k]); top = Math.max(top, size.y)
+                const cz = z + size.x / 2, cx = WALL.x, y = H(cx, cz) + base + size.y / 2
+                z += size.x + KERN
+                const mesh = new THREE.Mesh(glyphs[ch], mat); mesh.rotation.y = - Math.PI / 2
+                mesh.castShadow = mesh.receiveShadow = true; mesh.userData.softUp = 0.5
+                const group = new THREE.Group(); group.add(mesh)
+                const colliders = [ { shape: 'cuboid', parameters: [ size.z / 2, size.y / 2, size.x / 2 ], position: { x: 0, y: 0, z: 0 }, mass: MASS } ]
+                const o = this.game.objects.add({ model: group }, { type: 'dynamic', position: { x: cx, y, z: cz }, friction: 0.7, restitution: 0.05, sleeping: true, colliders })
+                this.list.push({ o, mesh, fallen: false, cool: 0 })
+            })
+            base += top + 0.03
+        }
     }
 
     add(rows, cz, level, mat)

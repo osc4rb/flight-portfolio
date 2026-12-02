@@ -105,6 +105,82 @@ export function mergeStatic(root, live, { bake = true } = {})
     return merged
 }
 
+/* mergeSkinned: a model whose parts move on hinges (the jet: 37 hinged nodes, ~67 meshes, ~110 draws a frame with its
+   shadow) becomes one SkinnedMesh per material. Each vertex is bound to the nearest hinge node above its mesh (a bone),
+   or to `root` for the still parts, so the hinge nodes keep turning exactly as before and the GPU moves the vertices.
+   `skip(node)` leaves a node and everything under it alone (parts that are shown or hidden on their own, a face whose
+   material is set later). A merged mesh that is a hinge or has children stays in place, drawn by no camera (layers off);
+   the rest leave the scene. Run after Look.convert and before anything copies a material per mesh (Juice.addTarget). */
+export function mergeSkinned(root, bones, skip)
+{
+    root.updateMatrixWorld(true)
+    const look = Game.getInstance().look
+    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), m = new THREE.Matrix4(), groups = new Map()
+    const index = new Map(bones.map((b, i) => [ b, i + 1 ]))          // 0 is root
+    const walk = (o, bone) =>
+    {
+        for(const c of o.children)
+        {
+            if(skip && skip(c)) continue
+            const b = index.has(c) ? index.get(c) : bone
+            if(c.isMesh && !c.isInstancedMesh && !c.isSkinnedMesh && c.visible && c.layers.mask && !Array.isArray(c.material)
+                && c.geometry && c.geometry.attributes.position && !Object.keys(c.geometry.morphAttributes).length)
+            {
+                m.multiplyMatrices(inv, c.matrixWorld)
+                if(m.determinant() > 0)
+                {
+                    const geo = c.geometry, bk = look && c.material.userData.bake && geo.attributes.normal ? c.material.userData.bake : null
+                    const material = bk ? look.bakedMaterial(root, bk) : c.material
+                    // a baked part comes out as position, normal and colour: the same layout as the parts mergeStatic already baked
+                    const layout = bk ? 'color3Float32Arrayfalse,normal3Float32Arrayfalse,position3Float32Arrayfalse' : Object.keys(geo.attributes).sort().map(n => { const a = geo.attributes[n]; return n + a.itemSize + a.array.constructor.name + a.normalized }).join()
+                    const key = [ material.uuid, c.castShadow, c.receiveShadow, c.renderOrder, c.layers.mask, layout ].join('|')
+                    if(!groups.has(key)) groups.set(key, [])
+                    groups.get(key).push({ c, m: m.clone(), bk, bone: b, material })
+                }
+            }
+            if(c.children.length) walk(c, b)
+        }
+    }
+    walk(root, 0)
+    const skeleton = new THREE.Skeleton([ root, ...bones ])              // inverses from the rest pose (matrices updated above)
+    let merged = 0
+    for(const list of groups.values())
+    {
+        const indexed = list.every(({ c }) => c.geometry.index)
+        const geos = list.map(({ c, m, bk, bone }) =>
+        {
+            let g = bk ? bakeGeometry(c.geometry, bk) : c.geometry.clone()
+            if(!indexed && g.index) { const t = g.toNonIndexed(); g.dispose(); g = t }
+            g.morphAttributes = {}; g.applyMatrix4(m)
+            const n = g.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4)
+            for(let i = 0; i < n; i++) { si[i * 4] = bone; sw[i * 4] = 1 }
+            g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4))
+            g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4))
+            return g
+        })
+        const geometry = mergeGeometries(geos)
+        geos.forEach(g => g.dispose())
+        if(!geometry) continue
+        const first = list[0].c, mesh = new THREE.SkinnedMesh(geometry, list[0].material)
+        mesh.name = 'skinned'
+        mesh.castShadow = first.castShadow; mesh.receiveShadow = first.receiveShadow; mesh.renderOrder = first.renderOrder
+        mesh.layers.mask = first.layers.mask
+        mesh.userData.keepMaterial = true
+        root.add(mesh)
+        mesh.updateMatrixWorld(true)
+        mesh.bind(skeleton, mesh.matrixWorld)
+        // the rest pose's bounds, grown for the gear and surfaces swinging out (computed once, as three does for skins)
+        geometry.computeBoundingSphere(); mesh.boundingSphere = geometry.boundingSphere.clone(); mesh.boundingSphere.radius += 2
+        for(const { c } of list)
+        {
+            if(c.children.length || index.has(c)) c.layers.disableAll()
+            else c.removeFromParent()
+        }
+        merged += list.length
+    }
+    return merged
+}
+
 /* instance: copies of one part (same geometry and material) that each move on their own, such as the explosive crates,
    drawn as one InstancedMesh. Each copy stays where it was as an invisible handle that physics moves; before every frame
    (Game.js, tick 997) its world matrix is copied into its instance, or a zero scale while it is out of the scene. */

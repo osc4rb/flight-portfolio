@@ -22,7 +22,7 @@ import { Game } from '../engine/Game.js'
 export const SPOTS = [
     [ - 100, - 86 ], [ 8, 0 ], [ - 24, 24 ], [ 14, 32 ], [ 52, 54 ], [ 70, 26 ], [ 32, 30 ], [ 134, 24 ],       // by the start; the high ground; the pond; the woods
     [ 140, 54 ], [ 136, - 10 ], [ 20, 128 ], [ - 30, 124 ], [ 62, 132 ], [ - 80, 118 ], [ - 146, 30 ], [ - 142, - 40 ],   // the woods; the far shore's dunes; the west cliffs
-    [ - 70, - 24 ], [ - 80, 40 ], [ 20, - 92 ], [ 96, - 88 ], [ - 40, - 40 ], [ 30, - 46 ],                     // the meadows inside the loop; the airfield's grass
+    [ - 44, 62 ], [ - 80, 40 ], [ 20, - 92 ], [ 96, - 88 ], [ - 30, - 58 ], [ 30, - 46 ],                     // the meadows inside the loop; the airfield's grass
     [ 8, 206, 18 ], [ 189, - 32, 21 ],                                                                        // over two sea rocks: the jet's
 ]
 export const FINAL = [ - 8, 14 ]              // the last token, on the top of the high ground inside the loop (Layout.js HILL): shows only after the 24th

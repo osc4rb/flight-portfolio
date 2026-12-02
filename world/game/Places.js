@@ -10,6 +10,7 @@ import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { InteractivePoints } from './InteractivePoints.js'
 import { PODIUM } from './Course.js'
+import { TRACK } from './Layout.js'
 
 const NEAR = { foot: 12, drive: 16, glide: 40, fly: 40 }      // m: closer than this, the quest arrow hides
 const FIND = { foot: 16, drive: 20, glide: 26, fly: 34 }     // m: this close to a door's place, you have found it
@@ -38,6 +39,8 @@ export class Places
             spot: () => { const p = g.physicalVehicle.position; return p.clone().add(v(0, 0, 3).applyQuaternion(g.physicalVehicle.quaternion)).setY(p.y + 1) } })
         add('circuit', P.circuit, { color: '#9fe0b7', lift: 7.5, at: (o = v()) => o.set(PODIUM.x, H(PODIUM.x, PODIUM.z), PODIUM.z),
             aim: (o = v()) => o.copy(g.course.gates[0].c), spot: () => v(PODIUM.x, H(PODIUM.x, PODIUM.z + 6) + 1.2, PODIUM.z + 6) })
+        add('track', P.track, { color: '#32ffc1', lift: 5, at: (o = v()) => o.set(TRACK.x + 3.2, H(TRACK.x + 3.2, TRACK.z - 3.8), TRACK.z - 3.8),
+            spot: () => v(TRACK.x + 2, H(TRACK.x + 2, TRACK.z + 5) + 1.2, TRACK.z + 5) })
         this.addName(add, P.name || g.site.name)
         // every door stands on one of the road's stops (Layout.js): none is hidden, the road passes them all
         if(g.room) for(const d of g.room.doors)

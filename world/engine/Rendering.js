@@ -38,7 +38,7 @@ export class Rendering
     {
         this.renderer = new THREE.WebGPURenderer({
             canvas: this.game.canvasElement,
-            powerPreference: 'high-performance',
+            powerPreference: /Windows/.test(navigator.userAgent) ? undefined : 'high-performance',   // [world patch] Chrome ignores it on Windows and warns in the console
             forceWebGL: false,
             antialias: this.game.viewport.pixelRatio < 2
         })
@@ -76,6 +76,7 @@ export class Rendering
         this.postProcessing = new THREE.RenderPipeline(this.renderer)
 
         const scenePass = pass(this.game.scene, this.game.view.camera)
+        this.scenePass = scenePass         // [world patch] Perf.js turns its multisampling off on the lowest tier
         const scenePassColor = scenePass.getTextureNode('output')
         this.scenePassColor = scenePassColor // [world patch] Perf.js drops the blur on slow GPUs
 

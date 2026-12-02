@@ -17,7 +17,7 @@ const mulberry = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let 
 const UP = new THREE.Vector3(0, 1, 0)
 
 // his palette is read with nearest filtering and no mipmaps, or the neighbouring swatches bleed into each other
-function crisp(material)
+export function crisp(material)
 {
     const map = material && material.map
     if(map) { map.minFilter = THREE.NearestFilter; map.magFilter = THREE.NearestFilter; map.generateMipmaps = false }

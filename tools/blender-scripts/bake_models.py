@@ -2436,7 +2436,55 @@ def tokencube():
     export('tokencube')
 
 
+# ------------------------------------------------------------------------------------------------ the name (Letters.js)
+NAME_FONT = os.environ.get('NAME_FONT') or 'C:/Windows/Fonts/arialbd.ttf'
+NAME_THICK = float(os.environ.get('NAME_THICK') or 0.028)
+def letters():
+    """The knock-over name's letters (Letters.js), after Bruno Simon's BRUNO SIMON in folio-2025's areas.glb
+    (refLettersPhysicalDynamic), measured there: a heavy grotesque (Helvetica Bold-like), extruded flat with no bevel,
+    1.45 m cap height, 0.46 m deep (0.32 of the cap), the I 0.36 m wide (0.25 of the cap), the B 1.22 m (0.84),
+    curves at a low resolution (72-258 vertices a letter), one cuboid collider a letter.
+    Ours: Arial Bold (the closest grotesque on Windows), thickened by NAME_THICK of the cap on each side (Blender's
+    text offset) to his weight, at a 2.9 m cap, 0.93 m deep. One node per letter A-Z, origin at its bounding box's
+    centre, Y up, the face toward glTF +Z."""
+    reset()
+    font = bpy.data.fonts.load(os.path.abspath(NAME_FONT))
+    CAP, DEPTH = 2.9, 0.93
+    red = mat('#e5373b', 0.7)
+    def glyph(ch, size, offset=0.0):
+        cu = bpy.data.curves.new('t' + ch, 'FONT'); cu.body = ch; cu.font = font; cu.size = size
+        cu.resolution_u = 4; cu.extrude = 0.0; cu.offset = offset; cu.fill_mode = 'BOTH'
+        o = bpy.data.objects.new(ch, cu); bpy.context.scene.collection.objects.link(o)
+        bpy.context.view_layer.update()
+        return o
+    # the cap height in font units: an E at size 1 (flat top and bottom)
+    e = glyph('E', 1.0); ys = [v[1] for v in e.bound_box]; cap1 = max(ys) - min(ys); bpy.data.objects.remove(e, do_unlink=True)
+    t = NAME_THICK * CAP
+    k = (CAP - 2 * t) / cap1                 # the offset grows the cap by 2t
+    for i in range(26):
+        ch = chr(65 + i)
+        o = glyph(ch, k, t)
+        o.data.extrude = DEPTH / 2
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.object.convert(target='MESH')
+        o = bpy.context.active_object; o.name = ch
+        # stand it up: the text lies in Blender's XY plane; turn it so its face looks toward -Y (glTF +Z)
+        o.rotation_euler = (math.pi / 2, 0, 0)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
+        o.data.materials.clear(); o.data.materials.append(red)
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bm.to_mesh(o.data); bm.free()
+        for p in o.data.polygons:
+            p.use_smooth = False
+        o.location = (0, 0, 0)
+        dims = o.dimensions
+        print('letter %s verts %4d  w %.2f  h %.2f  d %.2f' % (ch, len(o.data.vertices), dims.x, dims.z, dims.y))
+    export('letters')
+
 only = sys.argv[sys.argv.index('--') + 2:] if '--' in sys.argv else []
-for fn in (desk, fountain, arch, truck, jet, garage, room, cabin, doorway, crate, chest, token, tokencube, starthangar):
+for fn in (desk, fountain, arch, truck, jet, garage, room, cabin, doorway, crate, chest, token, tokencube, starthangar, letters):
     if not only or fn.__name__ in only:
         fn()
