@@ -132,7 +132,8 @@ window.FLIGHT_SITE = {
     play: "Fly in",
     playNote: "the same résumé as a small 3D world",
     // the front (v7, after husam.world's front): the name, this one line, two buttons, contact at the foot
-    line: "Electrical & Computer Engineering cadet at the U.S. Air Force Academy, Class of 2029, minor in Chinese.",
+    line: "Class of 2029 Cadet at the United States Air Force Academy",
+    study: "Major in Electrical and Computer Engineering · Minor in Chinese",
   // the CV opens with education (home/front.js); its own block so the world's five people keep home.sections[0..4]
   education: { id: "education", title: "Education", items: [
     { when: "2025–2029", lead: "United States Air Force Academy.", text: "B.S. in Electrical and Computer Engineering, minor in Chinese. Class of 2029." } ] },

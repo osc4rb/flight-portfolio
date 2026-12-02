@@ -40,7 +40,8 @@ html.past .me{opacity:1;transform:none;pointer-events:auto}
 .hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 .h-main{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 24px 24px}
 .h-name{font-size:clamp(44px,7vw,72px);font-weight:600;line-height:1.05;letter-spacing:-.03em;color:var(--hi)}
-.h-line{margin:16px 0 0;max-width:42em;font-size:17px;line-height:1.5;color:var(--tx-2);text-wrap:balance}
+.h-line{margin:16px 0 0;max-width:42em;font-size:19px;line-height:1.45;color:var(--tx);text-wrap:balance}
+.h-study{display:block;margin-top:6px;font-size:15px;color:var(--tx-2)}
 .h-doors{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(30px,4.5vh,40px)}
 .h-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 24px;border-radius:999px;
   font-size:16px;font-weight:500;letter-spacing:-.011em;white-space:nowrap;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;

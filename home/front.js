@@ -126,7 +126,7 @@
   $('.me').textContent = S.name || '';
   $('.tabs').innerHTML = ['cv', 'projects', 'contact'].map(k => `<a href="#${k}" data-spy="${k}">${esc(tabs[k] || k)}</a>`).join('');
   $('.h-name').textContent = S.name || '';
-  $('.h-line').textContent = H.line || '';
+  $('.h-line').innerHTML = esc(H.line || '') + (H.study ? `<span class="h-study">${esc(H.study)}</span>` : '');
   $('.h-world .h-word').textContent = H.enter || '';
   $('.h-cv .h-word').textContent = H.read || '';
   $('.h-foot').innerHTML = (C.email ? `<a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : '') +
