@@ -20,21 +20,7 @@ the score's own notes, so the keys match what plays.
 
 ## Waiting for a file
 
-- `mozart-k414.mp3` (Mozart, Piano Concerto No. 12, K. 414, I. Allegro, the piano part). No recording that is free
-  in the US could be fetched automatically.
-  - Commons and IMSLP hold Casadesus/Szell (1955/57), Serkin (1957) and Haebler (1955). These are public domain in
-    the EU only.
-  - IMSLP also holds Michael Stenov's solo-piano K. 414 I. Allegro (11:13, CC BY-SA 4.0). That is the right one, but
-    IMSLP puts its downloads behind a human check.
-  - No free score encoding exists to render from. The only public-domain score online is an 18th-century manuscript
-    for two harpsichords.
-  - Until the file is here, the piano's list leaves the Mozart out.
-  - To add it, download the Stenov file from https://imslp.org/wiki/Piano_Concerto_No.12_in_A_major,_K.414/385p_(Mozart,_Wolfgang_Amadeus)
-    (Recordings, Michael Stenov, 1. Allegro). Then run `tools/blender-scripts/room_music.py` (its header shows the
-    command) with the soloist's first entry as the start, and add a row here (Michael Stenov, CC BY-SA 4.0,
-    attribution, share-alike).
-  - The same script swaps the Beethoven rendering for a recording, for example Vlada Vassilieva's Op. 2 No. 2 on
-    IMSLP (CC BY-SA 4.0).
+- Mozart, K. 414: dropped (owner, 2 Dec 2026). The only recording free in the US (Michael Stenov, CC BY-SA 4.0, IMSLP #579279) sits behind a captcha.
 - `neon.mp3`: Oscar's own recording of his cover of the "Neon" intro, set in `site.js` → `world.music.neon`. Until it
   is here, the guitar plays `strum.mp3`. John Mayer's own recording is not used.
 

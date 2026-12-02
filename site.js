@@ -628,7 +628,6 @@ window.FLIGHT_SITE = {
       stop: "Stop",
       close: "Close",
       piano: [
-        { title: "Piano Concerto No. 12, K. 414", by: "Mozart · I. Allegro, piano part", file: "rooms/music/mozart-k414.mp3", keys: "rooms/music/mozart-k414.keys.json" },
         { title: "Scherzo No. 1, Op. 20", by: "Chopin", file: "rooms/music/chopin-scherzo-1.mp3", keys: "rooms/music/chopin-scherzo-1.keys.json" },
         { title: "Liebestraum No. 3", by: "Liszt", file: "rooms/music/liszt-liebestraum-3.mp3", keys: "rooms/music/liszt-liebestraum-3.keys.json" },
         { title: "Sonata Op. 2 No. 2", by: "Beethoven · I. Allegro vivace", file: "rooms/music/beethoven-op2-no2.mp3", keys: "rooms/music/beethoven-op2-no2.keys.json" },
