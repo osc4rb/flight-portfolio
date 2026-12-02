@@ -15,6 +15,13 @@
 
 .a-pin{position:absolute;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 5px;border:0;border-radius:999px;background:var(--paper);color:var(--ink);font:700 13px var(--sys);white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:translate(-13px,-50%);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
 .a-pin i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px #fff,0 0 0 1px rgba(0,0,0,.35)}
+.a-pin.off{padding:3px 5px;background:none;box-shadow:none}
+.a-pin.off span{position:absolute;top:calc(50% + var(--dy));left:calc(100% + 1px);transform:translateY(-50%);padding:3px 10px;border-radius:999px;background:var(--paper);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:background .2s,color .2s}
+.a-pin.off.left span{left:auto;right:calc(100% + 1px)}
+.a-pin.off::after{content:'';position:absolute;left:13px;top:50%;width:var(--lw);height:2px;margin-top:-1px;background:var(--ink);transform-origin:0 50%;transform:rotate(var(--la));pointer-events:none;z-index:-1}
+.a-pin.off.left{padding:3px 5px}
+.a-pin.off.hot{background:none;color:var(--ink)}
+.a-pin.off.hot span{background:var(--ink);color:#fff}
 .a-pin.left{flex-direction:row-reverse;padding:3px 5px 3px 10px;transform:translate(calc(13px - 100%),-50%)}
 .a-pin.hot{z-index:2000!important;background:var(--ink);color:#fff;transform:translate(-13px,-50%) scale(1.14)}
 .a-pin.left.hot{transform:translate(calc(13px - 100%),-50%) scale(1.14)}

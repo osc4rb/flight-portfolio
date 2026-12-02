@@ -95,7 +95,13 @@
       cv.querySelectorAll('.cv-sec').forEach(s => {
         let hits = 0;
         s.querySelectorAll('li.row').forEach(li => { const ok = !q || li.textContent.toLowerCase().includes(q); li.hidden = !ok; if (ok) hits++; });
-        s.querySelectorAll('li.sub').forEach(li => { li.hidden = !!q && !hits; });
+        let sub = null, seen = 0;
+        const endGroup = () => { if (sub) sub.hidden = !!q && !seen; };
+        s.querySelectorAll('li.sub, li.row').forEach(li => {
+          if (li.classList.contains('sub')) { endGroup(); sub = li; seen = 0; }
+          else if (!li.hidden) seen++;
+        });
+        endGroup();
         s.hidden = !!q && !hits;
         if (hits || !q) any = true;
       });

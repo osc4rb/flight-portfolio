@@ -25,7 +25,7 @@ export class Chase
     // start again behind whatever you control at the normal distance (back out of a room or a door's page)
     reset()
     {
-        this.theta = null; this.phi = PHI; this.free = 0; this.cl = undefined; this.aside = null; this.look = 0; this.idle = 0; this.snap = false
+        this.theta = null; this.phi = PHI; this.free = 0; this.cl = undefined; this.aside = null; this.look = 0; this.idle = 0; this.snap = false; this.behind = true     // stays directly behind you, even with a wall there, until you move or drag
     }
 
     get active()
@@ -71,6 +71,7 @@ export class Chase
         const h = this.heading()
         if(this.theta === null) { this.theta = h; this.snap = true; this.look = 0; this.free = 0 }          // (back) on: the first frame may cut straight to a clear side
         this.free = Math.max(0, this.free - dt)
+        if(this.behind) { if(g.walker.speed > 0.6 || this.free > 0) this.behind = false; else this.aside = null }
         // The camera finds its own comfortable place (owner, 28 Nov night): it eases round behind whatever you steer while
         // you move, quicker the more you head away from it, and settles behind you again after a moment standing still.
         // A drag of your own holds it for a couple of seconds.
@@ -134,7 +135,7 @@ export class Chase
         // every few frames and only while blocked, so it costs nothing in the open
         const hg = g.hangar, inside = hg && hg.inside, close = () => hitT < Math.min(4, len * 0.6)
         const sp = g.view.spherical, d = new THREE.Vector3()
-        if(inside) this.aside = null
+        if(inside || this.behind) this.aside = null
         else if(close() && this.free === 0 && this.look-- <= 0)
         {
             this.look = 6
@@ -160,7 +161,7 @@ export class Chase
         if(this.snap)
         {
             this.snap = false
-            if(this.aside !== null && close())
+            if(this.aside !== null && close() && !this.behind)
             {
                 this.theta = sp.theta = this.aside
                 dir.setFromSphericalCoords(1, sp.phi, this.aside); this.ray.origin = { x: from.x, y: from.y, z: from.z }

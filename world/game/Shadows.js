@@ -82,7 +82,12 @@ export class Shadows
         const at = (g.room && g.room.sunAt) || f, offset = st.sunOffset
         this.aim(this.mover, at, offset, HALF * 2 / this.mover.shadow.mapSize.x)
         const turned = this.direction.angleTo(offset) > TURN || !this.direction.lengthSq()
-        const moved = Math.hypot(at.x - this.centre.x, at.z - this.centre.z) > MARGIN || Math.abs(at.y - this.centre.y) > MARGIN
+        // in the air the still map is the heaviest thing drawn (the whole box of buildings and trees again every 10 m, at 70 m/s
+        // that is every few frames, each a stall on a slow GPU): there it waits at least half a second between draws, and the
+        // view may travel further (up to the box's own edge less the view's reach) before it is forced
+        const air = g.mode === 'fly' || g.mode === 'glide', now = performance.now()
+        const dist = Math.hypot(at.x - this.centre.x, at.z - this.centre.z), up = Math.abs(at.y - this.centre.y)
+        const moved = air ? ((dist > MARGIN || up > MARGIN) && now - (this.drawnAt || 0) > 600) || dist > MARGIN * 2.2 : dist > MARGIN || up > MARGIN
         const opening = g.reveal && g.reveal.active !== false                  // the sweep cuts shadows at its edge every frame
         // a change inside (a wobble, a fade) is drawn every other frame: 30 updates a second hold a sway's shadow
         const dirty = this.dirtyFrames > 0 && (this.odd = !this.odd)
@@ -91,7 +96,7 @@ export class Shadows
             if(this.dirtyFrames > 0) this.dirtyFrames--
             this.centre.copy(at); this.direction.copy(offset)
             this.aim(this.sun, at, offset, (HALF + MARGIN) * 2 / this.sun.shadow.mapSize.x)
-            this.sun.shadow.needsUpdate = true
+            this.sun.shadow.needsUpdate = true; this.drawnAt = now
         }
     }
 }

@@ -40,6 +40,7 @@ export class IslandMap
         this.you = this.el.querySelector('.a-you')
         this.hint = this.el.querySelector('.a-hint')
         this.list = this.el.querySelector('.a-list')
+        addEventListener('resize', () => { if(this.open) this.spread() })
         this.el.addEventListener('click', e => { if(e.target.closest('[data-close]') || e.target.classList.contains('a-stage')) this.close() })
         // Enter and E close modals everywhere else (Modes.js); here they must reach the focused Go button first
         this.el.addEventListener('keydown', e =>
@@ -72,6 +73,7 @@ export class IslandMap
         this.setPins()
         this.open = true
         this.el.hidden = false
+        this.spread()
         this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in')
         if(g.mode !== 'fly' && g.mode !== 'glide') g.modes.lock(true)   // in the air the jet and the glider keep their controls
         g.sound && g.sound.pop(true)
@@ -156,6 +158,51 @@ export class IslandMap
             li.querySelector('.a-go').addEventListener('click', () => this.go(p))
             this.bind(li, key)
             this.list.appendChild(li)
+        }
+    }
+
+    // Name labels that would overlap flip to the other side of their pin, then step up or down with a leader line to the
+    // pin (which never moves). Measured in pixels, so it runs again when the window changes size.
+    spread()
+    {
+        const pins = [ ...this.pins.querySelectorAll('.a-pin') ], S = 26
+        for(const b of pins) { b.classList.remove('off'); b.style.removeProperty('--lw'); b.style.removeProperty('--la'); b.style.removeProperty('--dy'); if(b.dataset.dir) b.classList.toggle('left', b.dataset.dir === 'L'); else b.dataset.dir = b.classList.contains('left') ? 'L' : 'R' }
+        const hit = (a, r) => a.l < r.r && r.l < a.r && a.t < r.b && r.t < a.b
+        const items = pins.map(b =>
+        {
+            const r = b.getBoundingClientRect(), isL = b.dataset.dir === 'L', ax = isL ? r.right - 13 : r.left + 13, ay = (r.top + r.bottom) / 2
+            return { b, isL, ax, ay, w: r.width, h: r.height, lw: b.querySelector('span').getBoundingClientRect().width + 20 }
+        })
+        if(!items.length || !items[0].w) return
+        const placed = items.map(i => ({ l: i.ax - 9, r: i.ax + 9, t: i.ay - 9, b: i.ay + 9, own: i }))
+        const box = (i, left, dy) =>
+        {
+            const h = i.h, t = i.ay + dy - h / 2
+            if(!dy) return left ? { l: i.ax + 13 - i.w, r: i.ax + 13, t, b: t + h } : { l: i.ax - 13, r: i.ax - 13 + i.w, t, b: t + h }
+            return left ? { l: i.ax - 14 - i.lw, r: i.ax - 14, t, b: t + h } : { l: i.ax + 14, r: i.ax + 14 + i.lw, t, b: t + h }
+        }
+        const labels = new Map()
+        const clear = (i, rect) => !placed.some(p => p.own !== i && hit(p, rect)) && ![ ...labels ].some(([ o, q ]) => o !== i && hit(q, rect))
+        for(const i of items.slice().sort((a, b) => a.ay - b.ay || a.ax - b.ax))
+        {
+            let pick = null
+            search: for(const dy of [ 0, S, - S, 2 * S, - 2 * S, 3 * S, - 3 * S ])
+                for(const left of [ i.isL, ! i.isL ])
+                {
+                    const rect = box(i, left, dy)
+                    if(!clear(i, rect)) continue
+                    pick = { left, dy, rect }; break search
+                }
+            if(!pick) pick = { left: i.isL, dy: 0, rect: box(i, i.isL, 0) }
+            labels.set(i, pick.rect)
+            const b = i.b
+            b.classList.toggle('left', pick.left)
+            if(pick.dy)
+            {
+                const dx = pick.left ? - 14 : 14
+                b.classList.add('off'); b.style.setProperty('--dy', pick.dy + 'px')
+                b.style.setProperty('--lw', Math.hypot(dx, pick.dy).toFixed(1) + 'px'); b.style.setProperty('--la', Math.atan2(pick.dy, dx) + 'rad')
+            }
         }
     }
 
