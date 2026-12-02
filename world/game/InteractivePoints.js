@@ -212,7 +212,7 @@ export class InteractivePoints
     current()
     {
         const g = this.game, a = g.modes && g.modes.action()
-        if(!a) return null
+        if(!a || a.rope) return null                                     // the called jet's rope has no point: the prompt shows
         const st = g.stations && g.stations.near
         if(g.mode === 'drive') return st ? this.items.find(i => i.station === st) || null : null
         if(g.mode !== 'foot') return null

@@ -4,32 +4,11 @@
 import { Game } from '../engine/Game.js'
 
 const KEY = 'world-achievements'
-export const ACHIEVEMENTS = [
-    [ 'takeoff', 'Wheels up', 'Take off in the jet' ],
-    [ 'lap', 'Full lap', 'Fly a whole lap of the gates' ],
-    [ 'fast', 'Under 25 s', 'Fly a lap in under 25 seconds' ],
-    [ 'tunnel', 'Through the mountain', 'Fly the tunnel' ],
-    [ 'arches', 'Threading', 'Fly through all three arches' ],
-    [ 'near', 'Close call', 'Pass within a few metres of rock' ],
-    [ 'land', 'Greaser', 'Land back on the runway' ],
-    [ 'splash', 'Splashdown', 'Land the jet gently on the sea' ],
-    [ 'computer', 'Screen in a screen', 'Read the résumé at the desk' ],
-    [ 'room', 'House call', 'Go into the cabin' ],
-    [ 'mail', 'Mail call', 'Open the mailbox' ],
-    [ 'explorer', 'Explorer', 'Find the cabin and every door' ],
-    [ 'glide', 'Soft landing', 'Glide down after bailing out' ],
-    [ 'people', 'Met everyone', 'Talk to all five people' ],
-    [ 'tokens', 'All 24', 'Find all 24 tokens' ],
-    [ 'final', 'The last token', 'Find the token that shows after the 24th' ],
-    [ 'letters', 'Bowled over', 'Knock over a letter of the name' ],
-    [ 'crates', 'Kaboom', 'Set off an explosive crate' ],
-    [ 'podium', 'Podium', 'Land and stop after a lap' ],
-    [ 'blimp', 'Hello up there', 'Fly close to the blimp' ],
-    [ 'secret', 'Crowned', 'Find the secret ring' ],
-    [ 'flip', 'Stunt driver', 'Flip the truck' ],
-    [ 'treasure', 'Arr!', 'Find the pirate chest hidden in the bushes' ],
-    [ 'honk', 'Beep beep', 'Honk the truck horn (H)' ],
-]
+// the ids in the order the list shows them; their titles and how-tos are in site.js → world.goals
+const GOALS = ((window.FLIGHT_SITE || {}).world || {}).goals || {}
+export const ACHIEVEMENTS = [ 'takeoff', 'lap', 'fast', 'tunnel', 'arches', 'near', 'land', 'splash', 'computer', 'room', 'mail',
+    'explorer', 'glide', 'people', 'tokens', 'final', 'letters', 'crates', 'podium', 'blimp', 'secret', 'flip', 'treasure', 'honk' ]
+    .filter(id => GOALS[id]).map(id => [ id, GOALS[id][0], GOALS[id][1] ])
 const APPLY = ((window.FLIGHT_SITE || {}).world || {}).application
 if(APPLY) ACHIEVEMENTS.push([ 'hired', APPLY.badge, APPLY.badgeHow ])     // Application.js; its words are in site.js
 

@@ -95,7 +95,7 @@ export class Stations
         if(url && g.portal && g.portal.page) g.portal.page(url, st.section.title).catch(e => { console.error('station page', e); g.hud.panel(st.section, st.color) })
         else g.hud.panel(st.section, st.color)
         if(first && st.npc) { g.juice.confetti(st.npc.model.position.clone().add(new THREE.Vector3(0, 1.6, 0)), 36); g.sound.chime(); this.hop(st) }
-        if(this.list.every(s => s.seen)) { g.hud.toast('You read the whole résumé. Thanks for stopping by!', true); g.achievements && g.achievements.unlock('people') }
+        if(this.list.every(s => s.seen)) { const t = (g.site.world || {}).readAll; if(t) g.hud.toast(t, true); g.achievements && g.achievements.unlock('people') }
     }
 
     hop(st, h = 0.45) { const n = st.npc; if(!n || n.hop > 0) return; n.hop = 0.0001; n.hopH = h; n.launched = false; n.squash.kick(- 4) }

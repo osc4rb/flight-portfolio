@@ -234,9 +234,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .desk-css{position:absolute;inset:0;pointer-events:none}
 .desk-screen{background:#100f0f;transition:opacity .25s}
 .desk-screen iframe{display:block;width:100%;height:100%;border:0;background:#100f0f}
-.h-deskback,.h-roomback{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--yellow)}
-.h-deskback:hover,.h-roomback:hover{transform:translate(-50%,-2px)}
-.h-deskback:active,.h-roomback:active{transform:translate(-50%,3px)}
+.h-roomback{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--yellow)}
+.h-roomback:hover{transform:translate(-50%,-2px)}
+.h-roomback:active{transform:translate(-50%,3px)}
+/* a monitor's page fills the screen up to its foot and starts with its heading on the left, so its Back sits in the top-right corner the tabs leave free */
+.h-deskback{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));background:var(--yellow)}
+.h-deskback:hover{transform:translateY(-2px)}
+.h-deskback:active{transform:translateY(3px)}
 
 /* the blimp's links */
 .h-links{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 32px)}
@@ -350,7 +354,7 @@ body .st-wipe .st-wipe-name{font:400 clamp(40px,9vw,120px)/.9 var(--display);let
   .r-go{padding:12px 10px 11px;font-size:14px}
 }
 @media (max-width:560px){
-  #h-prompt,.h-deskback,.h-roomback{bottom:max(110px,env(safe-area-inset-bottom))}
+  #h-prompt,.h-roomback{bottom:max(110px,env(safe-area-inset-bottom))}
   #hud .st-name{font-size:20px}
   .h-flight span{padding:8px 9px 7px}
   .h-flight b{font-size:15px}

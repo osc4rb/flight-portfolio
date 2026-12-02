@@ -581,7 +581,7 @@ export class JetTaxi
         if(!this.waiting()) return null
         const g = this.game, h = this.rope.hand, me = fromTruck ? g.physicalVehicle.position : g.walker.feet()
         if(Math.hypot(h.x - me.x, h.z - me.z) > (fromTruck ? 5 : 5) || Math.abs(h.y - me.y) > 3) return null
-        return { label: this.words().grab, run: () => this.grab() }
+        return { label: this.words().grab, rope: true, run: () => this.grab() }
     }
 
     grab()

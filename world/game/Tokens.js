@@ -262,7 +262,7 @@ export class Tokens
         if(!this.atlasImage) { setTimeout(() => this.reward(), 250); return }      // the glyphs are drawn from the atlas
         const ext = /^https?:/.test(r.href || '') ? ' target="_blank" rel="noopener"' : ''
         el.innerHTML = `<div aria-labelledby="tk-title"><div class="tk-row">${this.list.map(() => '<canvas width="48" height="48"></canvas>').join('')}</div>
-          <small>${esc(r.eyebrow)}</small><h2 id="tk-title">${esc(r.title)}</h2><p>${esc(r.text)}</p>${r.code ? `<span class="tk-code">${esc(r.code)}</span>` : ''}
+          <small id="tk-title">${esc(r.eyebrow)}</small>${r.title ? `<h2>${esc(r.title)}</h2>` : ''}<p>${esc(r.text)}</p>${r.code ? `<span class="tk-code">${esc(r.code)}</span>` : ''}
           <div class="tk-act">${r.href ? `<a href="${esc(r.href)}"${ext}>${esc(r.cta)}</a>` : ''}<button type="button" data-close>${esc(r.close)} <kbd>E</kbd></button></div></div>`
         el.querySelectorAll('.tk-row canvas').forEach((c, i) => this.drawGlyph(c, i, this.list[i].found))
         el.hidden = false; void el.offsetWidth; el.classList.add('on')

@@ -2437,15 +2437,15 @@ def tokencube():
 
 
 # ------------------------------------------------------------------------------------------------ the name (Letters.js)
-NAME_FONT = os.environ.get('NAME_FONT') or 'C:/Windows/Fonts/arialbd.ttf'
-NAME_THICK = float(os.environ.get('NAME_THICK') or 0.028)
+NAME_FONT = os.environ.get('NAME_FONT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fonts', 'ArchivoBlack-Regular.ttf')
+NAME_THICK = float(os.environ.get('NAME_THICK') or -0.015)
 def letters():
     """The knock-over name's letters (Letters.js), after Bruno Simon's BRUNO SIMON in folio-2025's areas.glb
     (refLettersPhysicalDynamic), measured there: a heavy grotesque (Helvetica Bold-like), extruded flat with no bevel,
     1.45 m cap height, 0.46 m deep (0.32 of the cap), the I 0.36 m wide (0.25 of the cap), the B 1.22 m (0.84),
     curves at a low resolution (72-258 vertices a letter), one cuboid collider a letter.
-    Ours: Arial Bold (the closest grotesque on Windows), thickened by NAME_THICK of the cap on each side (Blender's
-    text offset) to his weight, at a 2.9 m cap, 0.93 m deep. One node per letter A-Z, origin at its bounding box's
+    Ours: Archivo Black (SIL OFL, tools/fonts/), thickened by NAME_THICK of the cap on each side (Blender's
+    text offset; -0.015 as shipped: Archivo Black is heavier than his, so it is eroded a little), at a 2.9 m cap, 0.93 m deep. One node per letter A-Z, origin at its bounding box's
     centre, Y up, the face toward glTF +Z."""
     reset()
     font = bpy.data.fonts.load(os.path.abspath(NAME_FONT))

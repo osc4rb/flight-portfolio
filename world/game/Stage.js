@@ -35,6 +35,7 @@ const MODELS = {
     arch: 'models/arch.glb',
     jet: 'models/jet.glb',
     starthangar: 'models/starthangar.glb',
+    letters: 'models/letters.glb',                 // the name's letters, Archivo Black (Letters.js); the block font is the fallback
     garage: 'models/garage.glb',                   // the runway hangar at the road's first stop (the hangar page's door is on its back wall)
     cabin: 'models/cabin.glb',
     doorway: 'models/doorway.glb',

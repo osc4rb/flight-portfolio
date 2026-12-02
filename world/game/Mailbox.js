@@ -105,11 +105,14 @@ export class Mailbox
     update()
     {
         const g = this.game, dt = g.ticker.delta || 0.016
-        // the truck bumping it opens the letter
+        // the truck bumping it opens the letter: close enough that the bumper is at the post (its collider is 0.3 m, the
+        // truck's half length about 1.4 m), driving at it, and faster than pulling up onto the stop pad
         if(g.mode === 'drive' && !g.modes.locked)
         {
-            const v = g.physicalVehicle.position
-            if(Math.hypot(v.x - this.position.x, v.z - this.position.z) < 2.9 && g.physicalVehicle.speed > 1.5) this.open()
+            const pv = g.physicalVehicle, v = pv.position, dx = this.position.x - v.x, dz = this.position.z - v.z
+            const d = Math.hypot(dx, dz), vel = pv.velocity, vl = Math.hypot(vel.x, vel.z)
+            const toward = vl > 1e-6 && d > 1e-6 ? (vel.x * dx + vel.z * dz) / (vl * d) : 0
+            if(d < 2.1 && pv.speed > 2.5 && toward > 0.5) this.open()
         }
         // the flag: up while the letter is open (and a moment after), down again later
         const up = this.isOpen || performance.now() - this.last < 4000

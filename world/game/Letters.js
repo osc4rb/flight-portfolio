@@ -12,7 +12,7 @@
    stand up again for the next takeoff.
    The letters (1 Dec, owner: "more thick ... kind of how bruno has his") are world/models/letters.glb, built by
    tools/blender-scripts/bake_models.py letters() after his BRUNO SIMON measured in folio-2025's areas.glb: a heavy
-   grotesque extruded flat, 0.32 of the cap deep, one cuboid collider a letter. The 5x7 block font is the fallback when
+   grotesque (Archivo Black, SIL OFL, tools/fonts) extruded flat, 0.32 of the cap deep, one cuboid collider a letter. The 5x7 block font is the fallback when
    that model is missing. */
 import * as THREE from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'

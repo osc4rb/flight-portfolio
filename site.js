@@ -225,6 +225,21 @@ window.FLIGHT_SITE = {
   // its `goal` achievement unlocks (the ids are in world/game/Achievements.js). `away`: the first step's line when you
   // start away from the jet (?go=, #from-).
   world: {
+    // the achievements (world/game/Achievements.js): id → [ title, how ]; readAll is the toast once all five people are read
+    goals: {
+      takeoff: [ "Wheels up", "Take off in the jet" ], lap: [ "Full lap", "Fly a whole lap of the gates" ],
+      fast: [ "Under 25 s", "Fly a lap in under 25 seconds" ], tunnel: [ "Through the mountain", "Fly the tunnel" ],
+      arches: [ "Threading", "Fly through all three arches" ], near: [ "Close call", "Pass within a few metres of rock" ],
+      land: [ "Greaser", "Land back on the runway" ], splash: [ "Splashdown", "Land the jet gently on the sea" ],
+      computer: [ "Screen in a screen", "Read the résumé at the desk" ], room: [ "House call", "Go into the cabin" ],
+      mail: [ "Mail call", "Open the mailbox" ], explorer: [ "Explorer", "Visit every stop on the road" ],
+      glide: [ "Soft landing", "Glide down after bailing out" ], people: [ "Met everyone", "Read all five people's pages" ],
+      tokens: [ "All 24", "Find all 24 tokens" ], final: [ "The last token", "Find the token that shows after the 24th" ],
+      letters: [ "Bowled over", "Knock over a letter of the name" ], crates: [ "Kaboom", "Set off an explosive crate" ],
+      podium: [ "Podium", "Land and stop after a lap" ], blimp: [ "Hello up there", "Fly close to the blimp" ],
+      secret: [ "Crowned", "Find the secret ring" ], flip: [ "Stunt driver", "Flip the truck" ],
+      treasure: [ "Arr!", "Find the pirate chest hidden in the bushes" ], honk: [ "Beep beep", "Honk the truck horn (H)" ] },
+    readAll: "You read the whole résumé.",
     // T on foot (world/game/Summon.js)
     summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },
     // T or the Truck button (world/game/TruckCall.js): the truck drives itself to you along the road
@@ -545,11 +560,12 @@ window.FLIGHT_SITE = {
       all: "All 24. The last token is somewhere on the island now. Look for the light.",
       reward: {
         eyebrow: "Early access",
-        title: "[Product name]",
-        text: "[One line on what it is.] You found every token, so you get in before anyone else.",
-        code: "ISLAND-24",
+        // title and code wait for the owner to name the product (empty hides them)
+        title: "",
+        text: "You found every token, so you get in before anyone else.",
+        code: "",
         cta: "Get early access",
-        href: "mailto:obasaula@gmail.com?subject=Early%20access%20(ISLAND-24)",
+        href: "mailto:obasaula@gmail.com?subject=Early%20access",
         close: "Back to the island",
       },
     },
