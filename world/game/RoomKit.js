@@ -89,7 +89,7 @@ export async function myRoom(renderer)
     const [ room, chair, steam, pc, mac, elgato, leds, keys, day, night, light, ledMask, pcPic, macPic ] = await Promise.all([
         F('room'), F('chair'), F('steam'), F('pc'), F('mac'), F('elgato'), F('leds'), F('loupedeck'),
         picture(DIR + 'myroom/day.webp', false), picture(DIR + 'myroom/night.webp', false), picture(DIR + 'myroom/light.webp', false),
-        picture(DIR + 'myroom/ledmask.png', false), picture(DIR + 'screens/airfield.webp', true, true), picture(DIR + 'screens/site-building.webp', true, true) ])   // his screens' UVs run as his videos did (flipped)
+        picture(DIR + 'myroom/ledmask.png', false), picture(DIR + 'screens/airfield.webp', true, true), picture(DIR + 'screens/stealth.webp', true, true) ])   // his screens' UVs run as his videos did (flipped)
     const R = MYROOM
     const U = {
         night: uniform(1),
@@ -125,7 +125,7 @@ export async function myRoom(renderer)
     add(chair.scene, o => { o.material = material })
     const steamMat = steamMaterial()
     add(steam.scene, o => { o.material = steamMat; o.renderOrder = 2 })
-    // the screens: the CV page on the PC, the world's Building page on the Mac (he showed his own videos there)
+    // the screens: the CV page on the PC, Building: Stealth with the Stealth Startup logo from LinkedIn on the Mac (he showed his own videos there)
     let pcScreen = null, macScreen = null
     add(pc.scene, o => { o.material = flat({ map: pcPic }); pcScreen = o; o.name = 'PcScreen' })
     add(mac.scene, o => { o.material = flat({ map: macPic }); macScreen = o; o.name = 'MacScreen' })
