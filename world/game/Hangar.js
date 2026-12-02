@@ -187,7 +187,7 @@ export class Hangar
         this.doorWant = 1
         this.enable(this.doorBody, false)
         const g = this.game
-        g.sound && g.sound.ok && g.sound.tone({ type: 'square', f0: 180, f1: 120, d: 0.12, peak: 0.05 })
+        g.sound && g.sound.door('latch')
         g.juice && g.juice.shake(0.05)
         g.modes && g.modes.refreshPrompt()
     }
@@ -206,9 +206,10 @@ export class Hangar
     {
         f.fade = value
         f.opacity.value = value
+        if(f.node.visible !== value > 0.02) this.game.shadows && this.game.shadows.dirty()
         f.node.visible = value > 0.02
         const cast = value > 0.5
-        if(cast !== f.cast) { f.cast = cast; f.node.traverse(c => { if(c.isMesh && !c.userData.keepMaterial) c.castShadow = cast }) }
+        if(cast !== f.cast) { f.cast = cast; f.node.traverse(c => { if(c.isMesh && !c.userData.keepMaterial) c.castShadow = cast }); this.game.shadows && this.game.shadows.dirty() }
     }
 
     // the roll-up goes up while you drive the truck near it, from inside or out, and stays up while the truck is in
@@ -234,7 +235,7 @@ export class Hangar
         if(want !== this.rollWant)
         {
             this.rollWant = want
-            if(g.sound && g.sound.ok) { g.sound.burst({ type: 'bandpass', f0: 520, f1: 300, q: 1.6, a: 0.05, d: ROLL, peak: 0.05, rate: 0.6 }); g.sound.tone({ type: 'square', f0: 70, f1: 60, d: 0.08, peak: 0.03, delay: ROLL }) }
+            g.sound && g.sound.rollDoor(ROLL)
         }
         if(this.roll !== want)
         {

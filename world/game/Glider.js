@@ -134,6 +134,7 @@ export class Glider
     {
         const g = this.game, s = this.s, p = this.position.clone()
         this.active = false
+        g.walker && g.walker.react(wet ? 'wet' : 'glide')
         const finish = (x, z, yaw) =>
         {
             this.group.visible = false
@@ -187,7 +188,9 @@ export class Glider
         const look = this.position.clone().addScaledVector(fwd, 14).addScaledVector(UP, - 3)
         const k = this.chase.init ? Math.min(1, dt * 4) : 1
         this.chase.pos.lerp(want, k); this.chase.look.lerp(look, k); this.chase.init = true
-        cam.position.copy(this.chase.pos)
+        const cp = this.chase.pos, g = this.game, floor = Math.max(g.stage.height(cp.x, cp.z), g.water ? g.water.surfaceElevation : - 0.4) + 1.2
+        if(cp.y < floor) cp.y = floor                       // never under the ground or the sea
+        cam.position.copy(cp)
         cam.lookAt(this.chase.look)
     }
 }

@@ -1153,6 +1153,100 @@ def crate():
     export('crate')
 
 
+def _lid_half(o):
+    """Keep the upper half of a cylinder (its axis along x), closing the cut so the lid's underside is solid."""
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, 0, 1), clear_inner=True)
+    edge = [e for e in bm.edges if e.is_boundary]
+    bmesh.ops.holes_fill(bm, edges=edge, sides=0)
+    bm.to_mesh(o.data); bm.free()
+
+
+def chest():
+    """A small pirate treasure chest, 0.9 x 0.55 m, origin at the centre of its base. Two nodes: Body and Lid; the Lid's
+    origin is its hinge (back edge, top of the body), so Treasure.js opens it by turning the node about x. Colours are
+    swatches of folio-2025's palette. Body is hollow with a heap of gold inside."""
+    reset()
+    wood, seam, iron, gold, ink = '#b36d45', '#574e37', '#575a5e', '#e4a90c', '#1e0603'
+    W, D, H, R = 0.9, 0.55, 0.36, 0.275
+    body, lid = [], []
+    body.append(box('floor', (W, D, 0.04), (0, 0, 0.02), seam, 0.01))
+    for s in (-1, 1):
+        body.append(box('wall', (W, 0.045, H), (0, s * (D / 2 - 0.0225), H / 2), wood, 0.012))
+        body.append(box('wall', (0.045, D, H), (s * (W / 2 - 0.0225), 0, H / 2), wood, 0.012))
+    for k in (1, 2):                                   # plank seams on the front and the back
+        for s in (-1, 1):
+            body.append(box('seam', (W - 0.02, 0.012, 0.012), (0, s * (D / 2 + 0.002), k * H / 3), seam, 0))
+    for sx in (-1, 1):                                 # iron corners and the two straps across front and back
+        for sy in (-1, 1):
+            body.append(box('corner', (0.07, 0.07, H + 0.02), (sx * (W / 2 - 0.02), sy * (D / 2 - 0.02), H / 2), iron, 0.012))
+        for sy in (-1, 1):
+            body.append(box('strap', (0.075, 0.02, H), (sx * 0.27, sy * (D / 2 + 0.004), H / 2), iron, 0.006))
+    body.append(box('lockplate', (0.12, 0.022, 0.15), (0, -D / 2 - 0.006, H - 0.04), gold, 0.01))
+    body.append(box('keyhole', (0.02, 0.012, 0.05), (0, -D / 2 - 0.018, H - 0.05), ink, 0))
+    rnd = [(-0.30, -0.12), (-0.16, 0.10), (-0.02, -0.08), (0.12, 0.12), (0.28, -0.05), (0.2, -0.16), (-0.24, 0.16), (0.02, 0.08), (0.30, 0.14), (-0.08, -0.17)]
+    for i, (x, y) in enumerate(rnd):                   # the heap of gold inside, a few coins proud of it
+        body.append(sphere('gold', 0.095, (x, y, 0.2 + 0.05 * (i % 3)), gold, (1.3, 1.0, 0.65)))
+    # the lid: a barrel top, hinged on the back edge
+    cyl_o = cyl('lid', R, W, (0, 0, H), wood, rot=(0, math.pi / 2, 0), verts=32, bevel=0)
+    cyl_o.location = (0, 0, 0)
+    _lid_half(cyl_o); cyl_o.location = (0, 0, H)
+    bpy.context.view_layer.objects.active = cyl_o
+    bpy.ops.object.shade_smooth_by_angle(angle=0.6)
+    lid.append(cyl_o)
+    for sx in (-1, 1):
+        b = cyl('band', R + 0.012, 0.075, (sx * 0.27, 0, 0), iron, rot=(0, math.pi / 2, 0), verts=32, bevel=0)
+        _lid_half(b); b.location = (sx * 0.27, 0, H)
+        lid.append(b)
+    lid.append(box('hasp', (0.09, 0.02, 0.17), (0, -R - 0.004, H + 0.0), iron, 0.008))
+    lid.append(box('lidlip', (W, 0.02, 0.035), (0, -D / 2 + 0.0, H + 0.0), seam, 0.006))
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH':
+            o.select_set(True); bpy.context.view_layer.objects.active = o
+            bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+            densify(o, 0.12)
+    ground(0)
+    b_obj = join(body, 'Body'); l_obj = join(lid, 'Lid')
+    bpy.context.scene.cursor.location = (0, D / 2 - 0.01, H)
+    bpy.ops.object.select_all(action='DESELECT'); l_obj.select_set(True); bpy.context.view_layer.objects.active = l_obj
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR'); l_obj.select_set(False)
+    bake_ao(0.35, 0.5)
+    export('chest')
+
+
+def token():
+    """A pirate doubloon, 0.6 m across, origin at its centre, its face toward glTF +z: gold with a raised rim and a
+    skull and crossbones stamped on it (palette swatches: gold, light gold, white, black)."""
+    reset()
+    gold, rim, bone, ink = '#e4a90c', '#f8a658', '#fff2e8', '#1e0603'
+    parts = []
+    face = cyl('face', 0.27, 0.05, (0, 0, 0), gold, rot=(math.pi / 2, 0, 0), verts=40, bevel=0.004)
+    parts.append(face)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.285, minor_radius=0.034, major_segments=40, minor_segments=10, rotation=(math.pi / 2, 0, 0))
+    parts.append(finish(bpy.context.active_object, rim, 'rim', 0, smooth=1.2))
+    y = -0.03                                           # the stamped side is Blender -y (glTF +z)
+    for sx in (-1, 1):                                  # crossbones: two rods with a knob at each end
+        parts.append(_rod('bone', (-sx * 0.15, y, -0.14), (sx * 0.15, y, 0.06), 0.02, bone))
+        for ex, ez in ((-sx * 0.15, -0.14), (sx * 0.15, 0.06)):
+            for dx in (-0.018, 0.018):
+                parts.append(_ball('knob', 0.03, (ex + dx, y, ez), bone))
+    parts.append(_ball('skull', 0.115, (0, y - 0.008, 0.07), bone, (1, 0.55, 0.95)))
+    parts.append(box('jaw', (0.1, 0.05, 0.06), (0, y - 0.004, -0.01), bone, 0.012))
+    for sx in (-1, 1):
+        parts.append(_ball('eye', 0.032, (sx * 0.045, y - 0.03, 0.08), ink, (1, 0.5, 1.15)))
+    parts.append(box('nose', (0.02, 0.012, 0.035), (0, y - 0.034, 0.035), ink, 0))
+    for k in (-1, 0, 1):
+        parts.append(box('tooth', (0.012, 0.014, 0.05), (k * 0.032, y - 0.028, -0.012), ink, 0))
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH':
+            o.select_set(True); bpy.context.view_layer.objects.active = o
+            bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+            densify(o, 0.1)
+    join(parts, 'Token')
+    bake_ao(0.2, 0.6)
+    export('token')
+
+
 # ------------------------------------------------------------------------------------------------ start hangar (the spawn)
 # Built in the game's frame (metres): origin at the centre of the floor, floor top at y=0, +x the open front toward
 # the runway, +y up, +z the side toward the camera. _sh_b() maps that to Blender (x, -z, y); the glTF exporter maps
@@ -1878,6 +1972,6 @@ def starthangar():
 
 
 only = sys.argv[sys.argv.index('--') + 2:] if '--' in sys.argv else []
-for fn in (desk, fountain, arch, truck, jet, garage, room, cabin, doorway, crate, starthangar):
+for fn in (desk, fountain, arch, truck, jet, garage, room, cabin, doorway, crate, chest, token, starthangar):
     if not only or fn.__name__ in only:
         fn()

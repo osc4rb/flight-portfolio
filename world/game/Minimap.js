@@ -39,11 +39,19 @@ export class Minimap
     update()
     {
         const g = this.game, map = g.map
-        const hide = g.reveal.active || (g.room && g.room.state !== 'off') || g.desk.state !== 'idle' || (map && map.open) || (g.portal && (g.portal.busy || g.portal.open))
-            || !!document.querySelector('.h-help:not([hidden]),.h-achbox:not([hidden]),.h-unlock.on,.h-result:not([hidden])')   // they open in the same corner
-        this.el.hidden = !!hide
+        // the boxes that open in the same corner: looked up five times a second, not every frame
+        const now = performance.now()
+        if(now - (this.coveredAt || 0) > 200) { this.coveredAt = now; this.covered = !!document.querySelector('.h-help:not([hidden]),.h-achbox:not([hidden]),.h-unlock.on,.h-result:not([hidden])') }
+        const hide = !!(g.reveal.active || (g.room && g.room.state !== 'off') || g.desk.state !== 'idle' || (map && map.open) || (g.portal && (g.portal.busy || g.portal.open)) || this.covered)
+        if(this.el.hidden !== hide) this.el.hidden = hide
         if(hide || !map) return
-        if(!map.drawn) { map.draw(); map.drawn = true }
+        if(!map.drawn)
+        {
+            // the island's picture is still being painted in slices (Map.prepare): help it along a few ms a frame and show
+            // the minimap once it is done, instead of finishing it in one long frame (about 0.3 s)
+            if(map.job && !map.job.done) { map.step(4); if(!map.job.done) { this.el.hidden = true; return } }
+            map.draw(); map.drawn = true
+        }
         const dt = g.ticker.delta || 0.016
         const me = g.places.here()                                   // the glider's position while you glide
 
@@ -64,14 +72,18 @@ export class Minimap
             if(this.pulse.t >= 1 || !this.pulse.on)
             {
                 this.pulse.t = this.pulse.on ? this.pulse.t % 1 : 0; this.pulse.on = true
-                g.sound && g.sound.tone({ type: 'sine', f0: 520 + cue.k * 500, d: 0.09, peak: 0.035 + cue.k * 0.05 })
+                g.sound && g.sound.ping(cue.k)
             }
             this.pulse.color = cue.color
         }
         else this.pulse.on = false
 
-        const now = performance.now()
-        if(now - this.last < 33) return                               // about 30 drawings a second is plenty
+        // about 20 drawings a second, and none while nothing on it changes (you stand still, no ring, no flash)
+        if(now - this.last < 50) return
+        const yaw = g.mode === 'fly' ? g.jet.state.yaw : g.mode === 'glide' ? g.glider.s.yaw : g.mode === 'drive' ? g.physicalVehicle.yRotation : g.walker.yaw
+        const still = this.at && Math.abs(me.x - this.at.x) < 0.05 && Math.abs(me.z - this.at.z) < 0.05 && Math.abs(yaw - this.at.yaw) < 0.002 && this.at.mode === g.mode
+        if(still && !this.pulse.on && !this.flash && !this.wasPulsing && now - this.last < 1000) return
+        this.at = { x: me.x, z: me.z, yaw, mode: g.mode }; this.wasPulsing = this.pulse.on
         this.last = now
         this.draw(me)
     }
@@ -118,7 +130,7 @@ export class Minimap
         // just found: a ring opens over it
         if(this.flash)
         {
-            this.flash.t += 0.033
+            const tn = performance.now(); this.flash.t += this.flash.last ? Math.min(0.1, (tn - this.flash.last) / 1000) : 0.033; this.flash.last = tn
             const a = this.flash.p.at(T), [ cx, cy ] = at(a.x, a.z), k = this.flash.t / 0.9
             x.beginPath(); x.arc(cx, cy, 6 + k * 30, 0, Math.PI * 2); x.lineWidth = 3 * (1 - k); x.strokeStyle = 'rgba(159,224,183,' + (1 - k) + ')'; x.stroke()
             if(k >= 1) this.flash = null

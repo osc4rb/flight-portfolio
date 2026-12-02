@@ -319,6 +319,9 @@ export class Objects
         }
         this.list.forEach((_object) =>
         {
+            // [world patch] a sleeping body (every fixed one too) has nothing to copy, cannot fall and needs no distance
+            // test: skip the WASM read for the ~900 of them
+            if(!_object.needsUpdate && (!_object.physical || _object.physical.body.isSleeping())) return
             const position = _object.physical ? _object.physical.body.translation(this.tempPosition) : null
 
             // Apply physical to visual

@@ -240,14 +240,24 @@ export class Physics
 
     update()
     {
-        this.world.timestep = this.game.ticker.deltaScaled
-    
+        // [world patch] below 30 fps the step is split so no single step is longer than his longest (1/30 s × the 2× scale):
+        // the ticker now lets delta reach 1/10 s, so the game keeps real time instead of slowing down
+        const steps = Math.max(1, Math.ceil(this.game.ticker.deltaScaled / (2 / 30) - 1e-6))
+        this.world.timestep = this.game.ticker.deltaScaled / steps
+
         for(const physical of this.physicals)
         {
-            const waterDepth = Math.max(- physical.body.translation(this.tempPosition).y, this.game.water.surfaceElevation)
+            // [world patch] fixed and sleeping bodies cannot change their damping's effect, and the damping is set only when
+            // the body goes in or out of the water (900 bodies × 3 WASM calls a frame before)
+            const body = physical.body
+            if(body.isFixed() || body.isSleeping()) continue
+            const waterDepth = Math.max(- body.translation(this.tempPosition).y, this.game.water.surfaceElevation)
             // physical.body.setGravityScale(1 + waterDepth * physical.waterGravityMultiplier)
+            const wet = waterDepth > 0
+            if(physical.wet === wet) continue
+            physical.wet = wet
 
-            if(waterDepth > 0)
+            if(wet)
             {
                 physical.body.setLinearDamping(1)
                 physical.body.setAngularDamping(1)
@@ -260,7 +270,7 @@ export class Physics
         }
         
         // this.world.step()
-        this.world.step(this.eventQueue)
+        for(let i = 0; i < steps; i++) this.world.step(this.eventQueue)     // [world patch] substeps, see above
 
         // // Works but not handy
         // this.eventQueue.drainCollisionEvents((handle1, handle2, started) =>

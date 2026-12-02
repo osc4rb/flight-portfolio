@@ -134,6 +134,7 @@ window.FLIGHT_SITE = {
     pdf: "Save as PDF",
     filter: "Filter",
     empty: "Nothing on the page matches that.",
+    copied: "Email copied",
     // the tabs at the top (2026-11-25, after silvjurado.com, kept black): Fly in is the front page
     tabs: { fly: "Fly in", cv: "CV", projects: "Projects", contact: "Contact" },
     // the link under a CV item that has a room: it opens the island inside that room (world/?go=<id>)
@@ -147,35 +148,39 @@ window.FLIGHT_SITE = {
       { tag: "Shipped", title: "Falcon Bullets", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", chips: [ "JavaScript", "Supabase" ], href: "https://osc4rb.github.io/squad-tools/bullets/" },
       { tag: "Shipped", title: "Honors coaching matcher", text: "Pairs upper-class coaches with underclass cadets from a form, then opens the group chats on match day by itself.", chips: [ "TypeScript", "Power Automate" ], href: "https://github.com/osc4rb/martinson-coaching-match" },
       { tag: "In use", title: "CS-37 squadron site", text: "One site for my squadron: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
-      { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: Bruno Simon's open-source engine, models I built in Blender, a timed flight course and a lap leaderboard.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
+      { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: a timed flight course, a lap leaderboard, and a jet, truck, hangar and project rooms I modelled in Blender.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
     ],
     sections: [
-      { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper was accepted at AICAP 2027. It flags spoofed aircraft from signal strength alone.", "Next: finding position from Iridium satellite Doppler, for drones when GPS is jammed."],
+      { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper was accepted at AICAP 2027. It flags spoofed aircraft from signal strength alone.", "Next: finding position from Iridium satellite Doppler, for drones when GPS is jammed.", "In the old logs he found a battery board that wasn't reading the battery.", "41% of the rows in those logs were duplicates. He counted.", "The only sophomore on that team, with five seniors and two juniors.", "NASA SUITS: an AR display for spacesuits. Selection is in December."],
+        heard: { crash: ["I saw that jet come down. Someone should check the flight log."], boom: ["Was that a crate? I'm logging it."], truck: ["You drove here? It's a small island."] },
         items: [
-        { when: "2026–now", lead: "NASA University Leadership Initiative, Task 1B.", room: "garage", text: "ECE 499 under Dr. Stan Baek, on a $200K+ multi-university NASA project that models how much energy electric aircraft need, from flight data that doesn't exist yet. I wire the Raspberry Pi Zero into the aircraft, set up the MAVLink radio link to the ground, verify the recorded data and write the team's technical documentation. In the legacy logs I found a battery board that wasn't reading the battery, 100 ms timestamps with 41% duplicate rows, mislabeled IMU units and a frozen clock. Now bringing up the onboard logger on the team's delta wing. The only sophomore, alongside five seniors and two juniors." },
+        { when: "2026–now", lead: "NASA University Leadership Initiative, Task 1B.", room: "garage", text: "ECE 499, on a $200K+ multi-university NASA project that models how much energy electric aircraft need, from flight data that doesn't exist yet. I wire the Raspberry Pi Zero into the aircraft, set up the MAVLink radio link to the ground, verify the recorded data and write the team's technical documentation. In the legacy logs I found a battery board that wasn't reading the battery, 100 ms timestamps with 41% duplicate rows, mislabeled IMU units and a frozen clock. Now bringing up the onboard logger on the team's delta wing. The only sophomore, alongside five seniors and two juniors." },
         { when: "2026", lead: "ADS-B position verification, solo paper.", room: "lab", text: "Accepted at AICAP 2027, Singapore, January 2027. A receiver-side spoof detector that fuses learned signal-strength maps with sparse TDOA, so it still works when only one receiver hears the aircraft. Signal strength alone catches 90% of far spoofs at a 1% false-alarm rate on the public LocaRDS data." },
         { when: "2026–now", lead: "Satellite navigation without GPS.", room: "lab", text: "My flagship: a cheap receiver that finds its position from Iridium satellite Doppler on an SDR, for small drones when GPS is jammed. Aimed at the ION GNSS+ 2027 student paper competition." },
         { when: "2026", lead: "NASA SUITS, team.", room: "mission", text: "Proposal submitted for NASA's challenge to build an augmented-reality display for spacesuits; selection is expected in December, and testing at NASA Johnson in spring 2027." },
-        { when: "Nov 2026", lead: "National Collegiate Research Conference 2027, Harvard.", room: "room", text: "Submitted the team's study \u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d for the conference, 22–24 January 2027." },
-        { when: "Apr 2026", lead: "Western Regional Honors Conference, UNLV.", room: "room", text: "Selected with the team to present \u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d (Kim, Wang, Lee, Basaula, Kim) as a poster and talk. Learned the team's quasi-experimental methods, built the poster, and presented and defended the findings." },
+        { when: "Nov 2026", lead: "National Collegiate Research Conference 2027, Harvard.", room: "room", text: "\u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d, submitted to the conference, 22–24 January 2027." },
+        { when: "Apr 2026", lead: "Western Regional Honors Conference, UNLV.", room: "room", text: "Poster presentation and talk: \u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d. Learned its quasi-experimental methods, built the poster, and defended the findings." },
         { sub: "Before the Academy" },
-        { when: "2024", lead: "Journal of Student Research.", text: "Volume 13, issue 2. Published research on hydrocephalus and cranial nerve dysfunction and its socio-economic impact worldwide, mentored by Dr. Prahlad Parajuli of Wayne State University's neurosurgery department.", href: "https://doi.org/10.47611/jsrhs.v13i2.6746" },
+        { when: "2024", lead: "Journal of Student Research.", text: "Volume 13, issue 2. Paper on hydrocephalus and cranial nerve dysfunction and its socio-economic impact worldwide.", href: "https://doi.org/10.47611/jsrhs.v13i2.6746" },
       ] },
-      { id: "building", title: "Building", say: ["Falcon Bullets turns a cadet's year into rated bullets in minutes.", "The coaching matcher pairs cadets and opens the group chats on match day by itself.", "This island runs on Bruno Simon's open-source engine. Oscar built the rest."],
+      { id: "building", title: "Building", say: ["Falcon Bullets turns a cadet's year into rated bullets in minutes.", "The coaching matcher pairs cadets and opens the group chats on match day by itself.", "Evaluations in minutes instead of a weekend. That's the whole pitch.", "The CS-37 site: the staff-summary builder, the strat scorer and Falcon Bullets.", "He built this island too. Try the race: there's a lap leaderboard."],
+        heard: { crash: ["That jet crash? I'd file it as a bug report."], boom: ["Crates again. Someone should build a tool for that."], truck: ["Nice driving. Mind the fence."] },
         items: [
         { when: "2026–now", lead: "Falcon Bullets.", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", href: "https://osc4rb.github.io/squad-tools/bullets/" },
         { when: "2026", lead: "Honors coaching matcher.", text: "Pairs upper-class coaches with underclass cadets from a form, then opens the group chats on match day by itself.", href: "https://github.com/osc4rb/martinson-coaching-match" },
         { when: "2026–now", lead: "CS-37 squadron site.", text: "One site for my squadron: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
-        { when: "2026–now", lead: "This site.", room: "studio", text: "The résumé you're reading, plus a 3D island of it you can walk, drive and fly around. Built on Bruno Simon's open-source engine, with models I made in Blender, a timed flight course with a lap leaderboard, and the résumé on a computer inside the world.", href: "world/index.html" },
+        { when: "2026–now", lead: "This site.", room: "studio", text: "The résumé you're reading, plus a 3D island of it you can walk, drive and fly around. I modelled the jet, truck, hangar and project rooms in Blender; the world also has a timed flight course with a lap leaderboard, and the résumé on a computer inside it.", href: "world/index.html" },
       ] },
-      { id: "leadership", room: "room", title: "Leadership", say: ["Class of 2029 representative on the Martinson honors council.", "He mentors a Class of 2030 cadet and co-writes the squadron newsletter."],
+      { id: "leadership", room: "room", title: "Leadership", say: ["Class of 2029 representative on the Martinson honors council.", "He mentors a Class of 2030 cadet and co-writes the squadron newsletter.", "He represents a class of about 80 on the honors council.", "Study nights and socials for the honors program: he plans those too.", "He co-writes the Skyraider Scoop for 100+ cadets in his squadron."],
+        heard: { crash: ["Everyone walk away from that jet? Good."], boom: ["That's going in the newsletter."], truck: ["Park it straight, please."] },
         items: [
         { when: "2026–now", lead: "Class of 2029 Representative, Martinson Cadet Leadership.", room: "room", text: "Represent my class of about 80 on the honors program's council, link it to the council's leadership, and plan the study nights and socials that bring it together." },
         { when: "2026–now", lead: "Cadet Supervisor, Cadet Squadron 37.", room: "room", text: "Mentor and supervise a Class of 2030 cadet through their freshman year and their adjustment to Academy life." },
         { when: "2026–now", lead: "Skyraider Scoop, Cadet Squadron 37.", room: "room", text: "Write and publish the bimonthly squadron newsletter for 100+ cadets with two others: current events and squadron news." },
         { when: "2026–now", lead: "Public Affairs Officer, USAFA Forensics.", room: "room", text: "Slotted to run the team's media, photography, achievements, alumni tracking and gear." },
       ] },
-      { id: "honors", room: "room", title: "Honors", say: ["Dean's List both semesters, and national champions with USAFA Forensics.", "Before the Academy: an NROTC national scholarship, AIME, and USABO national top 50."],
+      { id: "honors", room: "room", title: "Honors", say: ["Dean's List both semesters, and national champions with USAFA Forensics.", "Before the Academy: an NROTC national scholarship, AIME, and USABO national top 50.", "The Astronaut Scholarship Foundation: past the first stage.", "Second place, novice, at the Loyola Invitational, in his first year on the circuit.", "Coca-Cola Scholars semifinalist: one of 1,336 from more than 105,000."],
+        heard: { crash: ["No medal for that landing."], boom: ["Loud. Still not a podium finish."], truck: ["No trophies for parking, sorry."] },
         items: [
         { when: "2026", lead: "Astronaut Scholarship Foundation.", room: "mission", text: "Advanced past the first stage." },
         { when: "2025–26", lead: "Dean's List, USAFA.", room: "room", text: "Fall 2025 and spring 2026." },
@@ -188,7 +193,8 @@ window.FLIGHT_SITE = {
         { when: "2024", lead: "National Merit Commended Scholar.", room: "room", text: "Top 2–3% of about 1.5 million PSAT/NMSQT takers." },
         { when: "2024", lead: "USA Biology Olympiad, national top 50.", room: "room", text: "Of about 12,000 competitors, on the open and semifinal exams." },
       ] },
-      { id: "life", room: "room", title: "Outside the classroom", say: ["British Parliamentary debate on the national circuit, and tutoring for the Wing.", "Twelve years of classical piano. Guitar now too.", "This summer: special-operations field training, then the Space Force's Azimuth program."],
+      { id: "life", room: "room", title: "Outside the classroom", say: ["British Parliamentary debate on the national circuit, and tutoring for the Wing.", "Twelve years of classical piano. Guitar now too.", "This summer: special-operations field training, then the Space Force's Azimuth program.", "Wing Tutor: Computer Science 110, Chemistry 100, ECE and Law 220.", "Azimuth ended with finding satellites on the Academy's telescopes.", "Every week: an interfaith group on AI, money, emotions and power."],
+        heard: { crash: ["Walked away from a jet crash. Field training would call that a non-assisted recovery."], boom: ["Electronic warfare was louder. Barely."], truck: ["Field training taught him to walk. You drove."] },
         items: [
         { when: "2025–now", lead: "USAFA Forensics.", room: "room", text: "The Academy's nationally competitive speech and debate team. British Parliamentary debate at tournaments across the country." },
         { when: "2026–now", lead: "Wing Tutor.", room: "room", text: "On the Wing roster for Computer Science 110, Chemistry 100, ECE, Law 220 and behavioral sciences: sessions before graded reviews, and a point of contact for questions." },
@@ -211,9 +217,12 @@ window.FLIGHT_SITE = {
     // the buttons at the top right (world/game/Hud.js): back to the home page, and the map
     nav: { back: "← Back", backTitle: "Back to the home page", map: "Map", mapTitle: "Map of the island (M)" },
     // the map (world/game/Map.js): click a place to go there
-    map: { title: "The island", hint: "Click a place to go there.", flying: "Land first, then pick a place to go.", close: "Close", you: "You", go: "Go" },
-    // labels over the places and pins on the map (world/game/Places.js); the five people use their titles from `home`
-    places: { computer: "CV", jet: "Jet", truck: "Truck", circuit: "Race", blimp: "Links", mailbox: "Mail" },
+    map: { title: "The island", hint: "", flying: "Land first, then pick a place to go.", close: "Close", you: "You", go: "Go" },
+    // the signposts where the paths meet (world/game/Stage.js setSigns): names that differ from the door labels and the
+    // people's section titles
+    signs: { square: "Square", life: "Outside" },
+    // the markers by what you can use, and pins on the map (world/game/InteractivePoints.js, Places.js); the five people use their titles from `home`
+    places: { computer: "CV", jet: "Jet", truck: "Truck", circuit: "Race", blimp: "Links", mailbox: "Mail", office: "Door", chest: "Chest" },
     mail: { prompt: "Write to me", title: "Write to me", copy: "Copy", copied: "Copied", close: "Close" },
     // the race (world/game/Course.js, Leaderboard.js). leaderboard: the Supabase project URL and its public anon key;
     // empty = times stay on each visitor's device
@@ -314,47 +323,128 @@ window.FLIGHT_SITE = {
     },
     // labels of the pages in world/sites/ that are not in home.sections (each page's own furniture)
     sites: {
-      research: { ids: [ "NULI", "ADSB", "IRDM", "SUITS", "NCRC", "WRHC", "JSR" ], clock: "UTC" },
+      // research by altitude: each home.sections research item sits at the height of what it studies (at = metres:
+      // 400 ft is the small-drone ceiling, 35,000 ft airliner cruise, Iridium's orbit about 780 km, the Moon's mean
+      // distance 384,400 km: NASA SUITS is for Artemis spacewalks on the Moon)
+      research: { hint: "Scroll up", jump: "Jump", ft: "ft", km: "km",
+        levels: [
+          { at: 0, name: "Ground level", items: [ "Journal of Student Research.", "Western Regional Honors Conference, UNLV.", "National Collegiate Research Conference 2027, Harvard." ] },
+          { at: 121.92, name: "Small-drone ceiling", items: [ "NASA University Leadership Initiative, Task 1B." ] },
+          { at: 10668, name: "Airliner cruise", items: [ "ADS-B position verification, solo paper." ] },
+          { at: 100000, name: "Kármán line" },
+          { at: 780000, name: "Iridium orbit", items: [ "Satellite navigation without GPS." ] },
+          { at: 384400000, name: "The Moon", items: [ "NASA SUITS, team." ] } ] },
+      // the papers on the room's shelf (world.room.papers) as first pages in a pile; kind = how each is set: paper
+      // (a two-column conference paper), abstract (a conference submission), poster, journal. JSR's title, authors and
+      // date are its Crossref record (doi 10.47611/jsrhs.v13i2.6746); the firearm study's authors are the WRHC item's
+      papers: { hint: "Pick a page", affiliation: "U.S. Air Force Academy", abstract: "Abstract", submitted: "Submitted", presented: "Poster and talk",
+        pages: [
+          { lead: "ADS-B position verification, solo paper.", kind: "paper", title: "ADS-B position verification", authors: [ "Oscar Basaula" ], venue: "AICAP 2027" },
+          { lead: "National Collegiate Research Conference 2027, Harvard.", kind: "abstract", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "National Collegiate Research Conference 2027 · Harvard" },
+          { lead: "Western Regional Honors Conference, UNLV.", kind: "poster", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "Western Regional Honors Conference · UNLV" },
+          { lead: "Journal of Student Research.", kind: "journal", title: "Hydrocephalus: Current State of Diagnostics and Treatment", authors: [ "Oscar Basaula" ], venue: "Journal of Student Research", issue: "Volume 13, Issue 2 · May 2024", doi: "10.47611/jsrhs.v13i2.6746" } ] },
       // in home.sections → building order: each tool's picture (a real screenshot) and its repo for the commit days (tools/commit_days.py)
       building: { images: [ "img/bullets.jpg", "img/matcher.jpg", "img/cs37.jpg", "../../assets/world-hero-800.webp" ],
-        repos: [ "squad-tools/bullets", "martinson-coaching-match", "squad-tools", "flight-portfolio" ], from: "from:", commits: "commits", commit: "commit" },
-      outside: { sides: [ "Side one", "Side two" ] },
-      // the garage's discrepancies: what the legacy logs showed (home.sections research, NASA ULI) and what checks or fixed
-      // it (matrix: Flight-Log Verifier, Battery Telemetry Bench Test; flagships card: the 10 ms target)
-      garage: { streamer: "Remove before flight", cols: [ "Discrepancy", "Corrective action" ], logged: "Logged", target: "Target", dupLabel: "duplicate rows",
-        ms: [ 100, 10 ], dup: 41,
+        repos: [ "squad-tools/bullets", "martinson-coaching-match", "squad-tools", "flight-portfolio" ], from: "from:", commits: "commits", commit: "commit",
+        // the contribution calendar: each tool's cells in the colour of its door (world.doors); squad-tools/bullets is a
+        // path inside squad-tools, so totals count each repo once
+        doors: [ "bullets", "matcher", "cs37", "studio" ],
+        head: "{commits} commits on {days} days, {from} to {to}.",
+        days: [ "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" ],
+        hint: "Pick a tool or a day",
+        stats: { busiest: "Busiest day", run: "Longest run", runUnit: "days in a row", days: "Days with commits", span: "of {n} from first to last", tools: "Tools", open: "Open" } },
+      // the room's board as a lobby directory letter board: every home.projects title and the door it lives behind
+      // (world.doors id; the hangar's things repeat the flight work, so each project is listed at its own room)
+      projects: { cols: [ "Project", "Door" ], hint: "Pick a line", open: "Open",
+        where: { "ADS-B position verification": "lab", "Satellite navigation without GPS": "lab", "Drone flight-data logger": "garage",
+          "Spacesuit AR display": "mission", "Falcon Bullets": "bullets", "Honors coaching matcher": "matcher", "CS-37 squadron site": "cs37", "The island": "studio" } },
+      // outside the classroom as a player-piano roll: one lane per home.sections life item, perforated where it ran
+      outside: { play: "Play", stop: "Stop", now: "now" },
+      // the garage: the Flight-Log Verifier (matrix) run against the drone's legacy logs. Each check is one finding from
+      // home.sections research (NASA ULI) with what checks or fixed it (matrix: Flight-Log Verifier, Battery Telemetry
+      // Bench Test; flagships card: the 10 ms target). title = the matrix item it runs; log = what it runs against
+      garage: { title: "Flight-Log Verifier", log: "Legacy logs, NASA ULI drone", run: "Run", again: "Run again", fail: "Fail", fixed: "Fix",
+        logged: "Logged", target: "Target", ms: [ 100, 10 ], dup: 41, rows: "rows", dupLabel: "duplicate",
         findings: [
-          { text: "A battery board that wasn't reading the battery.", fix: "Bench test of the ADS1115 battery-sense board against the autopilot power module: both channels were floating. Traced the fix." },
-          { text: "100 ms timestamps with 41% duplicate rows.", fix: "Flight-Log Verifier checks timestamp granularity and duplicate rows before a flight is accepted. Timestamp-sync target: 10 ms." },
-          { text: "Mislabeled IMU units.", fix: "Flight-Log Verifier checks units." },
-          { text: "A frozen clock.", fix: "Flight-Log Verifier checks that every sensor is alive." } ] },
-      // the lab as a spectrum analyzer: each project a preset at its real band (ADS-B 1090 MHz; Iridium's L-band
-      // 1616–1626.5 MHz; Wi-Fi's 2.4 GHz ISM band 2400–2483.5 MHz), with its project (home.projects) or bench item (matrix)
-      lab: { words: { center: "Center", span: "Span", mkr: "Mkr", mhz: "MHz" },
+          { check: "Battery sense", text: "A battery board that wasn't reading the battery.", fix: "Bench test of the ADS1115 battery-sense board against the autopilot power module: both channels were floating. Traced the fix." },
+          { check: "Timestamps and duplicate rows", text: "100 ms timestamps with 41% duplicate rows.", fix: "Flight-Log Verifier checks timestamp granularity and duplicate rows before a flight is accepted. Timestamp-sync target: 10 ms." },
+          { check: "Units", text: "Mislabeled IMU units.", fix: "Flight-Log Verifier checks units." },
+          { check: "Sensor liveness", text: "A frozen clock.", fix: "Flight-Log Verifier checks that every sensor is alive." } ] },
+      // the lab as bands: each band's frequency in MHz is its code, drawn big in characters and filled with binary; below
+      // it the band's own structure as text, from the protocol or band plan only (no measured traces):
+      //   1090  an ADS-B extended squitter: 8 µs preamble, 112 bits pulse-position coded (0.5 µs pulses). The frame is the
+      //         public textbook example 8D4840D6202CC371C32CE0576098, decoded on the page; it is not from Oscar's data
+      //   1621  Iridium's L-band (1616–1626.5 MHz) and the Doppler shift of one overhead pass, computed on the page for a
+      //         circular 780 km orbit (it comes to about ±36 kHz)
+      //   2441  the 2.4 GHz ISM band (2400–2483.5 MHz): Wi-Fi channels 1–13 (centres 2412 + 5n MHz, 20 MHz wide) and the
+      //         64 subcarriers of a 20 MHz 802.11n channel (pilots at ±7 and ±21), the grid a CSI reading reports
+      // project = home.projects title, record = its home.sections lead, bench = matrix title
+      lab: { bands: "Bands", now: "Now showing", pick: "",mhz: "MHz",
         presets: [
-          { key: "ADS-B", project: "ADS-B position verification", center: 1090, span: 10, marks: [ 1090 ] },
-          { key: "Iridium", project: "Satellite navigation without GPS", center: 1621.25, span: 12, marks: [ 1616, 1626.5 ] },
-          { key: "Wi-Fi CSI", bench: "Wi-Fi CSI Sensing on ESP32", center: 2441.75, span: 100, marks: [ 2400, 2483.5 ] } ] },
-      // mission control as the Apollo DSKY (its own panel words) beside a flight plan page
-      mission: { dsky: { prog: "Prog", verb: "Verb", noun: "Noun", comp: "Comp acty", keys: [ "Verb", "Noun", "Clr", "Pro", "Key rel", "Entr", "Rset" ] } },
-      // the studio as a film release: real renders of the island, what it has, and who made what
-      studio: { stills: [ "img/still-town.webp", "img/still-plaza.webp", "img/still-airfield.webp", "../../assets/world-hero-1200.webp" ],
-        featuresLabel: "Features", creditsLabel: "Credits",
+          { key: "1090", name: "ADS-B", project: "ADS-B position verification", record: "ADS-B position verification, solo paper.",
+            frame: "8D4840D6202CC371C32CE0576098", hint: "",
+            read: [ [ "Frame", "120 µs" ], [ "Data", "112 bits" ], [ "Pulse", "0.5 µs" ] ],
+            fields: { pre: [ "Pre", "Preamble" ], DF: [ "DF", "Downlink format" ], CA: [ "CA", "Capability" ], ICAO: [ "ICAO", "Aircraft address" ],
+              ME: [ "ME", "Message" ], PI: [ "PI", "Parity" ] },
+            me: { tc: "Type", call: "Callsign" }, bits: "bits",
+            links: [ { label: "LocaRDS dataset", href: "https://doi.org/10.5281/zenodo.4298998" } ] },
+          { key: "1621", name: "Iridium", project: "Satellite navigation without GPS", record: "Satellite navigation without GPS.",
+            f: 1621.25, alt: 780, hint: "",
+            read: [ [ "Band", "1616–1626.5 MHz" ], [ "Orbit", "780 km" ], [ "Shift", "±36 kHz" ] ],
+            axis: { khz: "kHz", rise: "Rise", over: "Overhead", set: "Set", min: "min" } },
+          { key: "2441", name: "Wi-Fi CSI", bench: "Wi-Fi CSI Sensing on ESP32", hint: "Channels 1–13, then channel 6's subcarriers.",
+            read: [ [ "Band", "2400–2483.5 MHz" ], [ "Channels", "1–13" ], [ "Subcarriers", "64" ] ],
+            ch: "Channel", sub: "Subcarrier", legend: { data: "data", pilot: "pilot", nul: "null" } } ] },
+      // mission control as an EVA cuff checklist: a page per item (record = its home.sections lead), its steps taken
+      // from that item's own text; done = it has happened
+      mission: { cover: "Cuff checklist", note: "Note", contents: "Contents",
+        pages: [
+          { tab: "SUITS", record: "NASA SUITS, team.", steps: [
+            { t: "Proposal submitted", when: "2026", done: true },
+            { t: "Selection", when: "Expected December" },
+            { t: "Testing at NASA Johnson", when: "Spring 2027" } ] },
+          { tab: "Azimuth", record: "Azimuth.", steps: [
+            { t: "Briefings, base visits and industry pitches", when: "Jun 2026", done: true },
+            { t: "Space-domain-awareness physics elective", when: "Jun 2026", done: true },
+            { t: "Satellites and star clusters on the one-meter and half-meter telescopes", when: "Jun 2026", done: true },
+            { t: "Apollo Dagger: electronic warfare, orbital warfare, missile warning", when: "Jun 2026", done: true } ] },
+          { tab: "ASF", record: "Astronaut Scholarship Foundation.", steps: [
+            { t: "First stage", when: "2026", done: true } ] } ] },
+      // the studio as a large-letter postcard: each letter of `place` filled with a real render; the back carries the
+      // features as the message and the site's address
+      studio: { greeting: "Greetings from the", place: "Island", turn: "Turn over", front: "Front", postcard: "Post card",
+        address: [ "osc4rb.github.io", "/flight-portfolio" ], fly: "Fly in",
+        stills: [ "img/still-town.webp", "img/still-plaza.webp", "img/still-airfield.webp", "../../assets/world-hero-1200.webp" ],
+        featuresLabel: "Features",
         features: [ "Walk, drive the truck and fly the jet anywhere on the island.", "A timed flight course through sea arches and gates, with a lap leaderboard.",
           "The résumé on a computer inside the world.", "Rooms behind doors: my room, and a room for each project.", "Bail out of the jet and land by hang glider.",
           "Day and night, wind, water and falling leaves." ],
-        credits: [ [ "Engine", "folio-2025 by Bruno Simon (MIT)" ], [ "Rendering", "three.js" ], [ "Physics", "Rapier" ],
-          [ "Art", "Kenney (CC0); City Builder Bits by Kay Lousberg (CC0)" ], [ "Models", "Built in Blender by Oscar Basaula" ] ] },
-      // the matcher as a dance card: its steps (from its own description) are the dances; the partner lines stay blank
-      matcher: { programme: "Programme", partners: [ "Coach", "Coachee" ], day: "Match day",
-        dances: [ "The form responses are read", "Every answer is weighed", "Each coachee is paired with a coach, within each coach's cap", "The group chats open", "The sheet is stamped" ] },
-      hangar: { cols: [ "Project", "Where", "Status" ] },
-      // honours drawn as odds (Isotype): of = how many entered, in = how many got it, or pct = the top share; all from the items' own text
-      honors: { oneIn: "1 in", top: "Top", odds: [
-        { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336 },
-        { lead: "National Merit Commended Scholar.", pct: [ 2, 3 ] },
-        { lead: "USA Biology Olympiad, national top 50.", of: 12000, in: 50 },
-        { lead: "AIME qualifier.", pct: [ 5, 5 ] } ] },
+        },
+      // the matcher's match day, played with anonymous marks (no real cadets, no real counts): its steps, from its own
+      // description; repo = its commit days in data/commits.json
+      matcher: { partners: [ "Coach", "Coachee" ], day: "Match day", play: "Run match day", again: "Run again", open: "GitHub",
+        steps: [ "The form responses are read", "Every answer is weighed", "Each coachee is paired with a coach, within each coach's cap", "The group chats open" ],
+        repo: "martinson-coaching-match", commits: "commits", commit: "commit" },
+      // the hangar as an airfield sign array (FAA AC 150/5340-18): the location sign is the hangar, and each flight project
+      // (world.hangar.projects) gets a direction sign with its world.interiors.hangar label, pointing to the room page it
+      // lives in (that thing's page; the room's name from world.doors). arrows: the sign's arrow for each project, in order
+      hangar: { arrows: [ "left", "up-left", "up-right", "right" ], pick: "Pick a sign" },
+      // leadership as a crowd that regroups (after The Pudding): one mark per person, only the counts in the items' own
+      // text (home.sections leadership); the Forensics role has no count, so its marks are its five duties
+      leadership: { pick: "Pick a role", you: "Oscar", plus: "+",
+        roles: [
+          { lead: "Class of 2029 Representative, Martinson Cadet Leadership.", n: 80, count: "about 80", what: "his class" },
+          { lead: "Cadet Supervisor, Cadet Squadron 37.", n: 1, count: "1", what: "Class of 2030 cadet" },
+          { lead: "Skyraider Scoop, Cadet Squadron 37.", n: 100, count: "100+", what: "readers", co: 2, coWhat: "co-writers" },
+          { lead: "Public Affairs Officer, USAFA Forensics.", duties: [ "Media", "Photography", "Achievements", "Alumni tracking", "Gear" ], count: "5", what: "duties" } ] },
+      // honours as a line-printer printout: the odds printed in characters, one mark per `unit` people (or per `unit` of
+      // the field when only a share is known), the ones who got it in red; the banner is the odds, each big figure made
+      // of its own character. of = how many entered, in = how many got it, pct = the top share; all from the items' text
+      honors: { oneIn: "1 in", top: "Top", pick: "", odds: [
+        { lead: "USA Biology Olympiad, national top 50.", of: 12000, in: 50, unit: 10, who: "competitors", got: "national top 50" },
+        { lead: "Coca-Cola Scholars semifinalist.", of: 105000, in: 1336, unit: 100, who: "applicants", got: "semifinalists" },
+        { lead: "National Merit Commended Scholar.", of: 1500000, pct: [ 2, 3 ], unit: 1000, who: "PSAT/NMSQT takers", got: "Commended, top 2%", range: "to 3%" },
+        { lead: "AIME qualifier.", pct: [ 5, 5 ], unit: "0.1%", who: "of AMC 12 takers", got: "AIME qualifiers" } ] },
     },
     // the page each of the five people opens in the frame (world/game/Stations.js), by home.sections id
     pages: { research: "sites/research.html", building: "sites/building.html", leadership: "sites/leadership.html", honors: "sites/honors.html", life: "sites/outside.html" },
@@ -377,8 +467,8 @@ window.FLIGHT_SITE = {
       car: "Drive the car",
       truck: "Drive the truck", jet: "Fly the jet", computer: "Use the computer",
       getOut: "Get out", climbOut: "Climb out", bailOut: "Bail out",
-      talk: "Talk", read: "Read",
-      drive: "W/S drive · A/D steer · Shift boost · Space jump · E gets out",
+      talk: "Talk", read: "Read", chest: "Open",
+      drive: "",
     },
     // the browser tab's scrolling title (world/game/TabTitle.js, after Bruno's Title.js); remove it to keep the page title
     title: { name: "Oscar", foot: "🚶", drive: "🛻", fly: "✈️", glide: "🪂", tree: "🌳" },
@@ -398,16 +488,34 @@ window.FLIGHT_SITE = {
         "Journal of Student Research.",
       ],
     },
+    // what the robot says when something happens (world/game/Walker.js react): a few short lines each, picked at
+    // random, never the same twice in a row
+    robot: {
+      ouch: ["Ow!", "Ow. Hot.", "That stung.", "My paint!", "Ears. Ringing."],
+      boom: ["Whoa.", "What was that?", "Someone found the crates.", "Loud."],
+      crash: ["I meant to do that.", "The seat works, at least.", "Note: the ground is hard.", "Ow. Sorry, jet."],
+      splash: ["Wet. Very wet.", "Robots and salt water. Great.", "Not the landing I planned."],
+      bail: ["Eject!", "Bye, jet.", "See you down there."],
+      glide: ["Stuck the landing.", "Feet down. All good.", "Smooth."],
+      wet: ["Swimming back.", "Wrong kind of landing.", "Glub."],
+      coin: ["Coin!", "Shiny.", "Another one.", "Mine now."],
+      fall: ["Oof.", "My knees.", "That was high.", "Ow, my bolts."],
+      fast: ["Wheee!", "Hang on!", "Faster!", "Who needs brakes?"],
+      door: ["Let's look inside.", "Knock knock.", "Wipe your feet."],
+      lap: ["Lap done!", "Clean lap.", "Again?"],
+      fastLap: ["Under 25 seconds!", "That's a fast one.", "Podium time."],
+      treasure: ["Arr!", "Arr! Pirate gold!", "Yo ho ho!", "Shiver me bolts!", "X marks the spot."],
+    },
     from: "Oscar",
     quests: [
-      { goal: "takeoff",  at: "jet",      text: "Hey, welcome to my island! Open the door, take the stairs down to the jet, press E, then hold W to roll out and take off." },
+      { goal: "takeoff",  at: "jet",      text: "Hey! The jet is right beside you: press E to get in, then hold W to roll out and take off." },
       { goal: "lap",      at: "circuit",  text: "Nice. See the yellow ring over the runway? Fly through it to start a lap, then follow the gates round the mountains." },
       { goal: "land",                    text: "Good flying! Now bring it down on the runway: throttle back with B and keep the wings level." },
       { goal: "computer", at: "computer", text: "The computer where you started has my résumé on its screen. Walk up to it and press E." },
-      { goal: "room",     at: "room",     text: "My room is the cabin on the north-west corner of town. Find it and go in." },
-      { goal: "people",   at: "people",  text: "Five people in town each hold one part of what I do. Go and say hi to all of them." },
+      { goal: "room",     at: "room",     text: "My room is the cabin past the studio. Follow the signs and go in." },
+      { goal: "people",   at: "people",  text: "Five people at the ends of the paths each hold one part of what I do. Go and say hi to all of them." },
       { goal: "blimp",    at: "blimp",    text: "The blimp circling the island carries my links. Fly close and they pop up." },
-      { goal: "explorer",                text: "Each of my projects has a building of its own: the cadet tools round the town square, the flight work along the airfield. Find them all." },
+      { goal: "explorer",                text: "Each of my projects has a building of its own: the cadet tools round the square, the flight work along the airfield. Find them all." },
       { goal: "secret",                  text: "Last one, if you like a challenge: a gold ring is hidden high above the island." },
     ],
     done: "That's everything. Thanks for flying by!",

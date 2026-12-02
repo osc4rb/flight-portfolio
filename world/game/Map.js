@@ -6,6 +6,7 @@
    a pin lights its slab and the other way round; arrows move between the Go buttons.
    The words are in site.js → world.map; the places come from Places.js; the style is in world/map.css.
    `canvas`, `drawn`, `toMap` and `draw()` are read by Minimap.js. */
+import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { PALETTE, R_LAND, coastR } from './Stage.js'
 
@@ -39,6 +40,7 @@ export class IslandMap
         this.you = this.el.querySelector('.a-you')
         this.hint = this.el.querySelector('.a-hint')
         this.list = this.el.querySelector('.a-list')
+        addEventListener('resize', () => { if(this.open) this.spread() })
         this.el.addEventListener('click', e => { if(e.target.closest('[data-close]') || e.target.classList.contains('a-stage')) this.close() })
         // Enter and E close modals everywhere else (Modes.js); here they must reach the focused Go button first
         this.el.addEventListener('keydown', e =>
@@ -71,6 +73,7 @@ export class IslandMap
         this.setPins()
         this.open = true
         this.el.hidden = false
+        this.spread()
         this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in')
         if(g.mode !== 'fly' && g.mode !== 'glide') g.modes.lock(true)   // in the air the jet and the glider keep their controls
         g.sound && g.sound.pop(true)
@@ -108,13 +111,19 @@ export class IslandMap
         this.pins.innerHTML = ''; this.list.innerHTML = ''
         const doors = (g.room && g.room.doors) || []
         const doorOf = p => doors.find(d => p.id === 'room' ? d.room : p.id === 'door-' + d.id)
-        const rows = []
+        const rows = [], placed = []
         for(const p of g.places.list)
         {
             const door = doorOf(p), at = p.at(), known = !p.find || p.found, key = p.id + (p.station ? '-' + p.name : '')
             let m
             if(known) m = this.toMap(at.x, at.z)
             else { const j = g.minimap ? g.minimap.jitter(p) : { x: 0, z: 0 }; m = this.toMap(at.x + j.x, at.z + j.z) }   // the same offset as on the minimap
+            if(known)                                                 // pins that would stack step down a row
+            {
+                let guard = 0
+                while(guard++ < 6 && placed.some(q => Math.abs(q.u - m.u) < 0.16 && Math.abs(q.v - m.v) < 0.04)) m = { u: m.u, v: m.v + 0.042 }
+                placed.push(m)
+            }
             const left = (m.u * 100).toFixed(2) + '%', top = (m.v * 100).toFixed(2) + '%'
             if(known)
             {
@@ -149,6 +158,51 @@ export class IslandMap
             li.querySelector('.a-go').addEventListener('click', () => this.go(p))
             this.bind(li, key)
             this.list.appendChild(li)
+        }
+    }
+
+    // Name labels that would overlap flip to the other side of their pin, then step up or down with a leader line to the
+    // pin (which never moves). Measured in pixels, so it runs again when the window changes size.
+    spread()
+    {
+        const pins = [ ...this.pins.querySelectorAll('.a-pin') ], S = 26
+        for(const b of pins) { b.classList.remove('off'); b.style.removeProperty('--lw'); b.style.removeProperty('--la'); b.style.removeProperty('--dy'); if(b.dataset.dir) b.classList.toggle('left', b.dataset.dir === 'L'); else b.dataset.dir = b.classList.contains('left') ? 'L' : 'R' }
+        const hit = (a, r) => a.l < r.r && r.l < a.r && a.t < r.b && r.t < a.b
+        const items = pins.map(b =>
+        {
+            const r = b.getBoundingClientRect(), isL = b.dataset.dir === 'L', ax = isL ? r.right - 13 : r.left + 13, ay = (r.top + r.bottom) / 2
+            return { b, isL, ax, ay, w: r.width, h: r.height, lw: b.querySelector('span').getBoundingClientRect().width + 20 }
+        })
+        if(!items.length || !items[0].w) return
+        const placed = items.map(i => ({ l: i.ax - 9, r: i.ax + 9, t: i.ay - 9, b: i.ay + 9, own: i }))
+        const box = (i, left, dy) =>
+        {
+            const h = i.h, t = i.ay + dy - h / 2
+            if(!dy) return left ? { l: i.ax + 13 - i.w, r: i.ax + 13, t, b: t + h } : { l: i.ax - 13, r: i.ax - 13 + i.w, t, b: t + h }
+            return left ? { l: i.ax - 14 - i.lw, r: i.ax - 14, t, b: t + h } : { l: i.ax + 14, r: i.ax + 14 + i.lw, t, b: t + h }
+        }
+        const labels = new Map()
+        const clear = (i, rect) => !placed.some(p => p.own !== i && hit(p, rect)) && ![ ...labels ].some(([ o, q ]) => o !== i && hit(q, rect))
+        for(const i of items.slice().sort((a, b) => a.ay - b.ay || a.ax - b.ax))
+        {
+            let pick = null
+            search: for(const dy of [ 0, S, - S, 2 * S, - 2 * S, 3 * S, - 3 * S ])
+                for(const left of [ i.isL, ! i.isL ])
+                {
+                    const rect = box(i, left, dy)
+                    if(!clear(i, rect)) continue
+                    pick = { left, dy, rect }; break search
+                }
+            if(!pick) pick = { left: i.isL, dy: 0, rect: box(i, i.isL, 0) }
+            labels.set(i, pick.rect)
+            const b = i.b
+            b.classList.toggle('left', pick.left)
+            if(pick.dy)
+            {
+                const dx = pick.left ? - 14 : 14
+                b.classList.add('off'); b.style.setProperty('--dy', pick.dy + 'px')
+                b.style.setProperty('--lw', Math.hypot(dx, pick.dy).toFixed(1) + 'px'); b.style.setProperty('--la', Math.atan2(pick.dy, dx) + 'rad')
+            }
         }
     }
 
@@ -257,7 +311,20 @@ export class IslandMap
         line([ [ rw.x0, rw.z ], [ rw.x1, rw.z ] ], 18, '#4c4f55')
         c.setLineDash([ 6 * s, 6 * s ]); line([ [ rw.x0 + 8, rw.z ], [ rw.x1 - 8, rw.z ] ], 0.8, '#f3eede'); c.setLineDash([])
 
-        for(const h of g.stage.houses) { const [ x, y ] = P(h.x, h.z), r = Math.max(2 * k, h.r * s * 0.9); c.fillStyle = 'rgba(70,52,40,.28)'; c.fillRect(x - r + k, y - r + 2 * k, 2 * r, 2 * r); c.fillStyle = '#efe6d6'; c.fillRect(x - r, y - r, 2 * r, 2 * r) }
+        // every building as its own footprint, turned as it stands: the fountain and the old hangar, then each door's
+        // building (Room.js), roof in the door's colour
+        const foot = (obj, fill) =>
+        {
+            const yaw = obj.rotation.y; obj.rotation.y = 0; obj.updateMatrixWorld(true)
+            const b = new THREE.Box3().setFromObject(obj); obj.rotation.y = yaw; obj.updateMatrixWorld(true)
+            const o = obj.position, cs = Math.cos(yaw), sn = Math.sin(yaw)
+            const pts = [ [ b.min.x, b.min.z ], [ b.max.x, b.min.z ], [ b.max.x, b.max.z ], [ b.min.x, b.max.z ] ].map(([ x, z ]) => { const dx = x - o.x, dz = z - o.z; return P(o.x + dx * cs + dz * sn, o.z - dx * sn + dz * cs) })
+            const poly = (dx, dy) => { c.beginPath(); pts.forEach(([ x, y ], i) => c[i ? 'lineTo' : 'moveTo'](x + dx, y + dy)); c.closePath() }
+            c.fillStyle = 'rgba(70,52,40,.28)'; poly(k, 2 * k); c.fill()
+            c.fillStyle = fill; poly(0, 0); c.fill()
+        }
+        for(const h of g.stage.houses) foot(h.obj, '#efe6d6')
+        for(const d of (g.room && g.room.doors) || []) if(d.obj && d.obj.parent) foot(d.obj, d.color || '#efe6d6')
 
         // the lap: a dotted line through the gates, back to the start
         const gates = (g.course && g.course.gates) || []

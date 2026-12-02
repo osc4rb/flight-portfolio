@@ -29,13 +29,17 @@ const fbm = (x, y, z) => noise3(x, y, z) * 0.65 + noise3(x * 2.3 + 7, y * 2.3, z
 function paint(geo, snowLine)
 {
     const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color(), base = new THREE.Color(ROCK.base), dark = new THREE.Color(ROCK.dark), moss = new THREE.Color(ROCK.moss), snow = new THREE.Color(ROCK.snow)
+    const seen = new Map()                                  // a corner shared by several faces is worked out once
     for(let i = 0; i < pos.count; i++)
     {
-        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), n = noise3(x * 0.08, y * 0.08, z * 0.08)
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), key = x + ',' + y + ',' + z, done = seen.get(key)
+        if(done !== undefined) { col.copyWithin(i * 3, done * 3, done * 3 + 3); continue }
+        seen.set(key, i)
+        const n = noise3(x * 0.08, y * 0.08, z * 0.08)
         c.copy(base).lerp(dark, n * 0.8)
         if(y < 5 + n * 4) c.lerp(moss, 0.75)
         if(y > snowLine + n * 10) c.copy(snow)
-        col.set([ c.r, c.g, c.b ], i * 3)
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b
     }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3))
 }
@@ -43,10 +47,13 @@ function paint(geo, snowLine)
 // a peak: an icosphere pulled into a rough cone; the lower half drops below the sea as a skirt
 function peakGeometry(r, h, seed)
 {
-    const g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position
+    const g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position, seen = new Map()
     for(let i = 0; i < p.count; i++)
     {
-        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), u = Math.max(0, y), a = Math.hypot(x, z) || 1
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), key = x + ',' + y + ',' + z, done = seen.get(key)
+        if(done !== undefined) { p.setXYZ(i, p.getX(done), p.getY(done), p.getZ(done)); continue }    // a shared corner: worked out once
+        seen.set(key, i)
+        const u = Math.max(0, y), a = Math.hypot(x, z) || 1
         const n = fbm(x * 1.8 + seed, y * 1.8, z * 1.8 + seed) - 0.5
         const rad = r * Math.pow(1 - u, SHAPE) * (1 + n * 0.55)
         p.setXYZ(i, x / a * rad, y < 0 ? - 8 : h * u * (1 + n * 0.3), z / a * rad)
@@ -381,6 +388,7 @@ export class Course
         if(!this.leaderboard.on) this.rows = this.top.map(time => ({ name: '', time }))
         this.drawBoard()
         const a = this.game.achievements; if(a) { a.unlock('lap'); if(t < 25) a.unlock('fast') }
+        this.game.walker && this.game.walker.react(t < 25 ? 'fastLap' : 'lap')
     }
 
     // ---------------------------------------------------------------- the result on the podium: your lap, a name, the board
@@ -447,7 +455,7 @@ export class Course
             g.walker.moveTo(new THREE.Vector3(x, top + 1.1, z), Math.PI / 2)
             g.modes.lock(true); g.modes.ceremony = true
             g.achievements && g.achievements.unlock('podium')
-            g.sound.chime(); setTimeout(() => g.sound.chime(), 450)
+            g.sound.applause()
             this.showResult()
             let t = 0
             g.cameraOverride = cam =>
@@ -508,7 +516,7 @@ export class Course
                 const t = (now - this.t0) / 1000, record = !this.best || t < this.best
                 if(record) { this.best = t; localStorage.setItem(BEST, t.toFixed(2)) }
                 this.lapDone(t)
-                this.game.sound.chime(); j.confetti(g.c.clone(), 60)
+                this.game.sound.finish(); j.confetti(g.c.clone(), 60)
                 this.game.hud.toast(`Lap ${t.toFixed(1)} s${record ? ' · new best' : ` · best ${this.best.toFixed(1)} s`}`, record)
             }
             else this.game.hud.toast('Lap started · fly through the gates in order')

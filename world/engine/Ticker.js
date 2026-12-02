@@ -11,7 +11,7 @@ export class Ticker
 
         this.elapsed = 0
         this.delta = 1 / 60
-        this.maxDelta = 1 / 30
+        this.maxDelta = 1 / 10                    // [world patch] his 1/30 put everything in slow motion under 30 fps; Physics.js substeps
         this.scale = 2
         this.deltaScaled = this.delta * this.scale
         this.elapsedScaled = 0

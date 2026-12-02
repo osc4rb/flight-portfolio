@@ -1,14 +1,13 @@
 /* Lanterns.js — standing lanterns you can knock over, after folio-2025's World/Lanterns.js (Bruno Simon, MIT). His are
    light dynamic Rapier bodies: one 0.7 x 1 x 0.7 m cuboid, mass 0.1, friction 0.7, asleep until touched, floating
    up in water (waterGravityMultiplier -1), a metal hit sound on contacts over a force of 10, drawn as one instanced
-   group. Ours: the lantern is built here from primitives (his model is not cleared for reuse), its glass glows at
+   group. Ours: his lantern model (lantern.glb), its glass glows at
    night (Look's nightUniform, bright enough for the bloom), and a lantern that was knocked over stands back at its
    spot 40 s after it last moved once you are 30 m away. They flank the doors, stand by the résumé people and ring the
-   plaza. */
+   plaza. His pole lights (poleLights.glb) stand round the plaza and along the paths out of it: fixed bodies, lit at night. */
 import * as THREE from 'three/webgpu'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { color, mix } from 'three/tsl'
 import { Game } from '../engine/Game.js'
+import { PropSet, baseParts, glassMaterial } from './Props.js'
 
 const HALF = { x: 0.35, y: 0.5, z: 0.35 }     // his collider: 0.7 x 1 x 0.7
 const BACK = 40                               // s still before it stands up again
@@ -20,11 +19,12 @@ export class Lanterns
     {
         this.game = Game.getInstance()
         this.list = []
+        this.setPoleLights()
         const spots = this.spots()
-        if(!spots.length) return
+        if(!spots.length || !this.game.stage.models.lanterns) return
         this.setMeshes(spots.length)
         spots.forEach((s, i) => this.add(s, i))
-        this.m = new THREE.Matrix4(); this.s = new THREE.Vector3(1, 1, 1)
+        this.m = new THREE.Matrix4(); this.pm = new THREE.Matrix4(); this.s = new THREE.Vector3(1, 1, 1)
         this.list.forEach((l, i) => this.write(l, i))
         this.game.ticker.events.on('tick', () => this.update(), 4.5)       // right after Objects (4) copies the bodies
     }
@@ -49,7 +49,7 @@ export class Lanterns
         }
         for(const s of (g.stations && g.stations.list) || [])
         {
-            // toward the town and to one side, the side away from the flag (x + 4, z + 1) and the lamp (x + 3.2, z + 3.2)
+            // toward the square and to one side, the side away from the lamp (x + 3.2, z + 3.2)
             const l = Math.hypot(s.x, s.z) || 1, fx = - s.x / l, fz = - s.z / l, sx = fz, sz = - fx
             const pick = [ 1, - 1 ].map(k => ({ x: s.x + fx * 2.6 + sx * 2.6 * k, z: s.z + fz * 2.6 + sz * 2.6 * k }))
                 .sort((a, b) => Math.min(Math.hypot(b.x - s.x - 4, b.z - s.z - 1), Math.hypot(b.x - s.x - 3.2, b.z - s.z - 3.2)) - Math.min(Math.hypot(a.x - s.x - 4, a.z - s.z - 1), Math.hypot(a.x - s.x - 3.2, a.z - s.z - 3.2)))[0]
@@ -60,28 +60,49 @@ export class Lanterns
         return out
     }
 
+    // his PoleLights: tall fixed lamps round the plaza and along the ring road's outer edge, lit at night
+    setPoleLights()
+    {
+        const g = this.game, st = g.stage, gltf = st.models.poleLights; if(!gltf) return
+        const out = []
+        const free = (x, z) => out.every(o => Math.hypot(o.x - x, o.z - z) > 14) && !st.nearRoad(x, z, 2.2)
+        for(let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + 0.2; out.push({ x: Math.cos(a) * 19.4, z: Math.sin(a) * 19.4, yaw: - a }) }
+        // along the paths out of the square (Stage.planRoads), every 22 m on alternate sides, inside the town's ground
+        for(const r of st.roads || [])
+        {
+            let run = 11, side = 1
+            for(let i = 1; i < r.points.length; i++)
+            {
+                const [ ax, az ] = r.points[i - 1], [ bx, bz ] = r.points[i], l = Math.hypot(bx - ax, bz - az) || 1
+                run += l
+                if(run < 22) continue
+                run = 0; side = - side
+                const nx = - (bz - az) / l, nz = (bx - ax) / l, o = r.width / 2 + 1.1, x = bx + nx * o * side, z = bz + nz * o * side
+                if(Math.hypot(x, z) < 26 || Math.abs(x) > 70 || Math.abs(z) > 70 || !free(x, z)) continue
+                out.push({ x, z, yaw: Math.atan2(nx * side, nz * side) })
+            }
+        }
+        this.poles = new PropSet(gltf, out, { fixed: true, glass: glassMaterial(g), collider: h => [ 0.2, h[1], 0.2 ] })
+    }
+
     setMeshes(n)
     {
-        // the frame: a base, four posts, a top plate, a hipped roof and a ring handle (body-centred, 1 m tall)
-        const parts = [
-            new THREE.BoxGeometry(0.7, 0.08, 0.7).translate(0, - 0.46, 0),
-            new THREE.BoxGeometry(0.62, 0.05, 0.62).translate(0, 0.355, 0),
-            new THREE.ConeGeometry(0.47, 0.2, 4, 1).rotateY(Math.PI / 4).translate(0, 0.48, 0),
-            new THREE.TorusGeometry(0.09, 0.022, 6, 12).translate(0, 0.62, 0),
-        ]
-        for(const [ x, z ] of [ [ 1, 1 ], [ 1, - 1 ], [ - 1, 1 ], [ - 1, - 1 ] ]) parts.push(new THREE.BoxGeometry(0.05, 0.78, 0.05).translate(x * 0.28, - 0.03, z * 0.28))
-        const frameGeo = mergeGeometries(parts)
-        this.frames = new THREE.InstancedMesh(frameGeo, new THREE.MeshLambertMaterial({ color: '#2f3242' }), n)
+        // his lantern.glb: a frame in the palette material and a light (emissive) part; each part's matrix is kept
+        const { parts, box } = baseParts(this.game.stage.models.lanterns)
+        this.parts = parts
+        this.drop = new THREE.Matrix4().makeTranslation(0, - HALF.y - box.min.y, 0)          // its feet on the body's floor
+        const frame = parts.find(p => !p.glow), light = parts.find(p => p.glow)
+        this.frames = new THREE.InstancedMesh(frame.geometry, frame.material, n)
         this.frames.castShadow = true; this.frames.receiveShadow = true
-        this.frames.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        this.frames.frustumCulled = false
+        this.frames.instanceMatrix.setUsage(THREE.StaticDrawUsage)
 
         // the glass: warm by day, a bright lamp at night
-        const night = this.game.look.nightUniform
-        const glassMat = new THREE.MeshBasicNodeMaterial({ toneMapped: false }); glassMat.fog = false
-        glassMat.colorNode = mix(color('#f3d9a6').mul(0.75), color('#ffb35c').mul(4.5), night)
-        this.glass = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.7, 0.5).translate(0, - 0.05, 0), glassMat, n)
+        this.glass = new THREE.InstancedMesh(light.geometry, glassMaterial(this.game), n)
         this.glass.userData.keepMaterial = true
-        this.glass.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        this.glass.frustumCulled = false
+        this.glass.instanceMatrix.setUsage(THREE.StaticDrawUsage)
+        this.frame = frame; this.light = light
 
         this.game.scene.add(this.frames, this.glass)
         this.game.look.convert(this.frames)                    // made after look.convert(): convert it here
@@ -124,8 +145,8 @@ export class Lanterns
 
     write(l, i)
     {
-        this.m.compose(l.visual.position, l.visual.quaternion, this.s)
-        this.frames.setMatrixAt(i, this.m); this.glass.setMatrixAt(i, this.m)
+        this.m.compose(l.visual.position, l.visual.quaternion, this.s).multiply(this.drop)
+        this.frames.setMatrixAt(i, this.pm.copy(this.m).multiply(this.frame.matrix)); this.glass.setMatrixAt(i, this.pm.copy(this.m).multiply(this.light.matrix))
     }
 
     update()

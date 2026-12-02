@@ -4,60 +4,170 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Papers</title>
-<!-- Sources: the library card catalog (an oak drawer with a brass label holder and pull; 3 x 5 inch cards typed on a
-     typewriter: the date where the call number goes, the main entry under the author's name, the title and imprint,
-     the note, a red rule at the top and the rod hole at the foot). One card per paper. Words: site.js → world.room
-     (labels.shelf, papers), home.sections. -->
+<!-- Sources: the first pages themselves, each set in its venue's own convention: an IEEE conference paper (Times, the
+     centred title and author block, two columns, the bold "Abstract—" run-in), a conference abstract submission, a
+     research poster (a title band across the top, large text in columns) and a journal article (the running head with
+     volume and issue, the title, the author line, the DOI). They lie in a pile on a desk blotter, after husam.world's
+     "The Bridge" (pages on a flat field). Pick one and it comes to the front.
+     Words: site.js → world.room (labels.shelf, papers), world.sites.papers, home.sections. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Cormorant+SC:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box}
-html{background:#2c1d12;-webkit-text-size-adjust:100%}
-body{margin:0;color:#262321;font:16px/1.5 "Special Elite","Courier New",monospace;overflow-x:hidden;min-width:320px;
-  background:repeating-linear-gradient(90deg,rgba(255,220,170,.03) 0 3px,transparent 3px 17px),linear-gradient(180deg,#4a3020,#2c1d12)}
-.drawer{max-width:1000px;margin:44px auto 0;padding:0 18px}
-.front{position:relative;height:170px;border-radius:6px;display:grid;place-items:center;
-  background:repeating-linear-gradient(88deg,rgba(0,0,0,.06) 0 2px,transparent 2px 14px),linear-gradient(180deg,#b9874f,#9c6c3a 60%,#8a5d31);
-  box-shadow:inset 0 0 0 3px #7b5129,inset 0 6px 10px rgba(255,255,255,.18),0 18px 30px rgba(0,0,0,.5)}
-.holder{position:relative;width:min(300px,70vw);padding:12px 16px;border-radius:4px;background:linear-gradient(180deg,#e9cf86,#b8923d);box-shadow:inset 0 0 0 2px #8f6c22,0 3px 5px rgba(0,0,0,.4)}
-.holder span{display:block;background:#f6f0de;text-align:center;font:600 30px/1.2 "Cormorant SC",Georgia,serif;letter-spacing:.12em;padding:6px 8px;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
-.pull{position:absolute;left:50%;bottom:26px;width:120px;height:22px;margin-left:-60px;border-radius:0 0 60px 60px/0 0 22px 22px;border:5px solid #c9a24f;border-top:0;box-shadow:0 4px 5px rgba(0,0,0,.4)}
-.cards{max-width:1000px;margin:0 auto;padding:30px 18px 130px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:26px}
-.card{position:relative;min-height:280px;background:#fbf8ef;padding:22px 26px 46px 26px;box-shadow:0 12px 24px rgba(0,0,0,.45);
-  background-image:linear-gradient(180deg,transparent 46px,#d9473c 46px,#d9473c 48px,transparent 48px),repeating-linear-gradient(180deg,transparent 0 23px,rgba(70,110,170,.18) 23px 24px);background-position:0 0,0 47px}
-.card:nth-child(odd){transform:rotate(-.6deg)}.card:nth-child(even){transform:rotate(.7deg)}
-.card::after{content:"";position:absolute;left:50%;bottom:10px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#2c1d12;box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
-.card .call{position:absolute;left:26px;top:20px;width:80px;font-size:14px;line-height:1.3}
-.card .entry{margin-left:96px;font-size:16px}
-.card .ti{margin:30px 0 0 120px;font-size:15.5px;line-height:24px}
-.card .ti a{color:inherit}
-.card .note{margin:0 0 0 120px;font-size:14px;line-height:24px;color:#3a3633}
-@media (max-width:560px){.card{padding:20px 16px 44px}.card .entry{margin-left:84px}.card .ti,.card .note{margin-left:12px}.card .call{left:16px}}
+:root{--desk:#23392e;--desk-ink:#e9e3cf;--paper:#fbfaf6;--ink:#191919;--peek:58px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--desk);-webkit-text-size-adjust:100%}
+body{background:var(--desk);color:var(--desk-ink);font:400 16px/1.5 "Source Serif 4",Georgia,serif;overflow-x:hidden;min-height:100vh}
+a{color:inherit}
+:focus-visible{outline:2px solid #f1d27a;outline-offset:4px}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;max-width:920px;margin:0 auto;padding:30px 16px 0}
+.top h1{font:700 30px/1 "Source Serif 4",Georgia,serif;font-variation-settings:"opsz" 60;letter-spacing:-.01em}
+.top p{font:500 14px/1 Archivo,Arial,sans-serif;font-stretch:87%;text-transform:uppercase;letter-spacing:.12em;opacity:.7}
+
+.pile{display:grid;align-content:center;min-height:calc(100vh - 70px);min-height:calc(100svh - 70px);max-width:920px;margin:0 auto;padding:calc(var(--peek) * 3 + 30px) 16px 120px}
+.sheet{grid-area:1/1;align-self:start;justify-self:center;width:min(860px,100%);background:var(--paper);color:var(--ink);
+  box-shadow:0 1px 0 rgba(0,0,0,.08),0 14px 30px -12px rgba(0,0,0,.55);transform-origin:50% 0;
+  will-change:transform}
+.ready .sheet{transition:transform .55s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.sheet.back{cursor:pointer}
+.sheet.back:hover{box-shadow:0 1px 0 rgba(0,0,0,.08),0 22px 40px -14px rgba(0,0,0,.7)}
+.sheet.back *{pointer-events:none}
+.sheet.back a{pointer-events:none}
+
+/* paper: an IEEE conference paper's first page */
+.k-paper{font-family:Tinos,"Times New Roman",Times,serif;padding:22px 58px 64px}
+.k-paper h2{font:400 34px/1.15 Tinos,"Times New Roman",serif;text-align:center;margin:0 auto 18px;max-width:30ch}
+.k-paper .au{text-align:center;font-size:16px;line-height:1.35}
+.k-paper .au i{display:block;font-size:14px}
+.k-paper .cols{columns:2;column-gap:30px;margin-top:32px;font-size:15.5px;line-height:1.42;text-align:justify;hyphens:auto}
+.k-paper .cols p{font-weight:700}
+.k-paper .cols p b{font-style:italic}
+.k-paper .foot{margin-top:40px;font-size:12px;border-top:1px solid #222;padding-top:6px;width:48%}
+
+/* abstract: a conference submission */
+.k-abstract{padding:22px 58px 58px;font-family:"Source Serif 4",Georgia,serif}
+.k-abstract .conf{display:flex;justify-content:space-between;gap:16px;font:600 12.5px/1.3 Archivo,Arial,sans-serif;font-stretch:87%;text-transform:uppercase;letter-spacing:.1em;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.k-abstract h2{font:700 30px/1.15 "Source Serif 4",Georgia,serif;font-variation-settings:"opsz" 48;margin:28px 0 10px;letter-spacing:-.01em}
+.k-abstract .au{font-size:16px;font-style:italic}
+.k-abstract .lbl{font:600 12.5px/1 Archivo,Arial,sans-serif;font-stretch:87%;text-transform:uppercase;letter-spacing:.1em;margin:30px 0 10px}
+.k-abstract .body{font-size:17px;line-height:1.6;max-width:60ch}
+
+/* poster: a research poster, landscape */
+.k-poster{padding:0 0 30px;font-family:Archivo,Arial,sans-serif}
+.k-poster .band{background:#7a1a22;color:#fff;padding:30px 34px 24px}
+.k-poster h2{font:800 34px/1.05 Archivo,Arial,sans-serif;font-stretch:80%;letter-spacing:-.005em;text-transform:none}
+.k-poster .au{font:500 16px/1.3 Archivo,Arial,sans-serif;margin-top:12px}
+.k-poster .ven{font:500 13px/1.3 Archivo,Arial,sans-serif;font-stretch:87%;text-transform:uppercase;letter-spacing:.1em;opacity:.8;margin-top:6px}
+.k-poster .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:28px 34px 0}
+.k-poster .grid h3{font:700 14px/1 Archivo,Arial,sans-serif;font-stretch:87%;text-transform:uppercase;letter-spacing:.12em;color:#7a1a22;border-bottom:2px solid #7a1a22;padding-bottom:8px;margin-bottom:12px}
+.k-poster .grid p{font:400 18px/1.5 Archivo,Arial,sans-serif;font-stretch:96%}
+.k-poster .grid .when{font:700 54px/1 Archivo,Arial,sans-serif;font-stretch:70%;color:#7a1a22}
+
+/* journal: a journal article */
+.k-journal{padding:22px 58px 58px;font-family:"Source Serif 4",Georgia,serif}
+.k-journal .run{display:flex;justify-content:space-between;gap:16px;font-size:13px;font-style:italic;border-bottom:1px solid var(--ink);padding-bottom:8px}
+.k-journal h2{font:600 34px/1.12 "Source Serif 4",Georgia,serif;font-variation-settings:"opsz" 60;margin:40px 0 14px;letter-spacing:-.015em;max-width:22ch}
+.k-journal .au{font-size:16.5px}
+.k-journal .doi{display:inline-block;margin-top:8px;font-size:14px;text-underline-offset:3px}
+.k-journal .abs{margin-top:30px;border-top:1px solid #bbb;border-bottom:1px solid #bbb;padding:16px 0 18px}
+.k-journal .abs h3{font:700 13px/1 Archivo,Arial,sans-serif;font-stretch:87%;text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
+.k-journal .abs p{font-size:16.5px;line-height:1.6}
+
+@media (max-width:640px){
+  :root{--peek:50px}
+  .top{padding:22px 16px 0}.top h1{font-size:26px}
+  .k-paper{padding:18px 22px 40px}.k-paper h2{font-size:25px}.k-paper .cols{columns:1;text-align:left;hyphens:manual}.k-paper .foot{width:70%}
+  .k-abstract{padding:18px 22px 38px}.k-abstract h2{font-size:24px}.k-abstract .body{font-size:16px}
+  .k-abstract .conf{flex-direction:column;gap:6px}
+  .k-poster .band{padding:22px 20px 18px}.k-poster h2{font-size:26px}.k-poster .grid{grid-template-columns:1fr;padding:22px 20px 0}.k-poster .grid p{font-size:16.5px}
+  .k-journal{padding:18px 22px 40px}.k-journal h2{font-size:26px;margin-top:28px}.k-journal .run{flex-direction:column;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
 </style>
 </head>
 <body>
-<section class="drawer"><div class="front"><div class="holder"><span id="label"></span></div><div class="pull"></div></div></section>
-<section class="cards" id="cards"></section>
+<header class="top"><h1 id="title"></h1><p id="hint"></p></header>
+<main class="pile" id="pile"></main>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  var S = window.FLIGHT_SITE || {}, R = (S.world || {}).room || {}
+  var S = window.FLIGHT_SITE || {}, Wd = S.world || {}, R = Wd.room || {}, W = (Wd.sites || {}).papers || {}
   var $ = function(i){ return document.getElementById(i) }
   function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
-  var label = (R.labels || {}).shelf || ''; document.title = label; $('label').textContent = label
+  var label = (R.labels || {}).shelf || ''
+  document.title = label; $('title').textContent = label; $('hint').textContent = W.hint || ''
   var all = []; ((S.home || {}).sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ if(i.lead) all.push(i) }) })
-  var items = (R.papers || []).map(function(l){ return all.filter(function(i){ return i.lead === l })[0] }).filter(Boolean)
-  // the main entry: the author's name, surname first
-  var n = (S.name || '').split(' '), entry = n.length > 1 ? n.slice(- 1) + ', ' + n.slice(0, - 1).join(' ') : S.name || ''
-  items.forEach(function(it){
-    var c = el('article', 'card')
-    c.appendChild(el('div', 'call', it.when)); c.appendChild(el('div', 'entry', entry))
-    var ti = el('div', 'ti')
-    if(it.href){ var a = el('a', '', it.lead); a.href = it.href; a.target = '_blank'; a.rel = 'noopener'; ti.appendChild(a) } else ti.textContent = it.lead
-    c.appendChild(ti); c.appendChild(el('p', 'note', it.text)); $('cards').appendChild(c)
+  function item(lead){ return all.filter(function(i){ return i.lead === lead })[0] }
+  var pages = (W.pages || []).filter(function(p){ return (R.papers || []).indexOf(p.lead) >= 0 && item(p.lead) })
+  function authors(a){ return a.length > 2 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join(' and ') }
+
+  var build = {
+    paper: function(p, it){
+      var s = el('article', 'sheet k-paper')
+      s.appendChild(el('h2', '', p.title))
+      var au = el('p', 'au', authors(p.authors)); au.appendChild(el('i', '', W.affiliation || '')); s.appendChild(au)
+      var c = el('div', 'cols'), para = el('p'); para.appendChild(el('b', '', (W.abstract || '') + '—')); para.appendChild(document.createTextNode(it.text)); c.appendChild(para); s.appendChild(c)
+      s.appendChild(el('p', 'foot', [p.venue, W.submitted, it.when].filter(Boolean).join(' · ')))
+      return s
+    },
+    abstract: function(p, it){
+      var s = el('article', 'sheet k-abstract'), c = el('div', 'conf')
+      c.appendChild(el('span', '', p.venue)); c.appendChild(el('span', '', [W.submitted, it.when].filter(Boolean).join(' · '))); s.appendChild(c)
+      s.appendChild(el('h2', '', p.title)); s.appendChild(el('p', 'au', authors(p.authors)))
+      s.appendChild(el('p', 'lbl', W.abstract)); s.appendChild(el('p', 'body', it.text))
+      return s
+    },
+    poster: function(p, it){
+      var s = el('article', 'sheet k-poster'), b = el('div', 'band')
+      b.appendChild(el('h2', '', p.title)); b.appendChild(el('p', 'au', authors(p.authors))); b.appendChild(el('p', 'ven', p.venue)); s.appendChild(b)
+      var g = el('div', 'grid'), a = el('div'), z = el('div')
+      a.appendChild(el('h3', '', W.presented)); a.appendChild(el('p', '', it.text))
+      z.appendChild(el('p', 'when', it.when))
+      g.appendChild(a); g.appendChild(z); s.appendChild(g)
+      return s
+    },
+    journal: function(p, it){
+      var s = el('article', 'sheet k-journal'), r = el('div', 'run')
+      r.appendChild(el('span', '', p.venue)); r.appendChild(el('span', '', p.issue || it.when)); s.appendChild(r)
+      s.appendChild(el('h2', '', p.title)); s.appendChild(el('p', 'au', authors(p.authors)))
+      var href = it.href || (p.doi ? 'https://doi.org/' + p.doi : '')
+      if(href){ var k = el('a', 'doi', p.doi ? 'doi:' + p.doi : href); k.href = href; k.target = '_blank'; k.rel = 'noopener'; s.appendChild(k) }
+      var ab = el('section', 'abs'); ab.appendChild(el('h3', '', W.abstract)); ab.appendChild(el('p', '', it.text)); s.appendChild(ab)
+      return s
+    }
+  }
+
+  var pile = $('pile'), sheets = pages.map(function(p){
+    var s = (build[p.kind] || build.abstract)(p, item(p.lead))
+    s.setAttribute('aria-label', p.title)
+    s.addEventListener('click', function(){ if(order[0] !== s) front(s) })
+    s.addEventListener('keydown', function(e){ if((e.key === 'Enter' || e.key === ' ') && order[0] !== s){ e.preventDefault(); front(s) } })
+    pile.appendChild(s); return s
   })
-  window.scrollTo(0, 0)
+  var order = sheets.slice()
+  // how each sheet lies in the pile, from the front: offset up, sideways, and turned
+  var LIE = [[0, 0, 0], [1, -14, -1.4], [2, 12, 1.1], [3, -6, -0.7]]
+  function peek(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--peek')) || 58 }
+  function lay(){
+    var pk = peek(), n = order.length, sx = innerWidth < 640 ? 0.35 : 1
+    pile.style.paddingTop = (pk * (n - 1) + 30) + 'px'
+    order.forEach(function(s, i){
+      var l = LIE[i] || [i, 0, 0]
+      s.style.transform = 'translate(' + (l[1] * sx) + 'px,' + (-l[0] * pk) + 'px) rotate(' + l[2] + 'deg)'
+      s.style.zIndex = String(n - i)
+      s.classList.toggle('back', i > 0)
+      if(i > 0){ s.setAttribute('role', 'button'); s.tabIndex = 0 } else { s.removeAttribute('role'); s.removeAttribute('tabindex') }
+    })
+  }
+  function front(s){
+    order.splice(order.indexOf(s), 1); order.unshift(s); lay()
+    var top = pile.getBoundingClientRect().top + window.scrollY - 10
+    if(window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' })
+  }
+  lay()
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ pile.classList.add('ready') }) })
+  window.addEventListener('resize', lay)
 })()
 </script>
 <script src="orb.js" defer></script>

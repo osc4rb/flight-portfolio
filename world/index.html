@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="world.css?v=c4">
 <link rel="stylesheet" href="explore.css">
 <link rel="stylesheet" href="portal.css?v=c4">
-<!-- Engine: Bruno Simon's folio-2025 (MIT) run without a build step: these names are the ones his modules import. -->
+<!-- The engine runs without a build step: these names are the ones its modules import. -->
 <script type="importmap">
 {
   "imports": {
@@ -47,6 +47,89 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/lines/LineGeometry.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/lines/webgpu/Line2.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/src/math/MathUtils.js">
+<!-- The rest of the boot graph, so the browser fetches it all at once instead of one import level at a time -->
+<link rel="modulepreload" href="engine/Events.js">
+<link rel="modulepreload" href="engine/Inputs/Gamepad.js">
+<link rel="modulepreload" href="engine/Inputs/Inputs.js">
+<link rel="modulepreload" href="engine/Inputs/InteractiveButtons.js">
+<link rel="modulepreload" href="engine/Inputs/Keyboard.js">
+<link rel="modulepreload" href="engine/Inputs/Nipple.js">
+<link rel="modulepreload" href="engine/Inputs/Pointer.js">
+<link rel="modulepreload" href="engine/Inputs/Wheel.js">
+<link rel="modulepreload" href="engine/Materials/MeshDefaultMaterial.js">
+<link rel="modulepreload" href="engine/Materials/MeshGridMaterial.js">
+<link rel="modulepreload" href="engine/Objects.js">
+<link rel="modulepreload" href="engine/Passes/cheapDOF.js">
+<link rel="modulepreload" href="engine/Physics/Physics.js">
+<link rel="modulepreload" href="engine/Physics/PhysicsVehicle.js">
+<link rel="modulepreload" href="engine/Player.js">
+<link rel="modulepreload" href="engine/Rendering.js">
+<link rel="modulepreload" href="engine/Ticker.js">
+<link rel="modulepreload" href="engine/Time.js">
+<link rel="modulepreload" href="engine/View.js">
+<link rel="modulepreload" href="engine/Viewport.js">
+<link rel="modulepreload" href="engine/threejs-override.js">
+<link rel="modulepreload" href="engine/utilities/ObservableSet.js">
+<link rel="modulepreload" href="engine/utilities/maths.js">
+<link rel="modulepreload" href="game/Achievements.js">
+<link rel="modulepreload" href="game/Ambience.js">
+<link rel="modulepreload" href="game/Batch.js">
+<link rel="modulepreload" href="game/CarVisual.js">
+<link rel="modulepreload" href="game/Cars.js">
+<link rel="modulepreload" href="game/Chase.js">
+<link rel="modulepreload" href="game/Course.js">
+<link rel="modulepreload" href="game/Desk.js">
+<link rel="modulepreload" href="game/Detail.js">
+<link rel="modulepreload" href="game/Explosions.js">
+<link rel="modulepreload" href="game/Face.js">
+<link rel="modulepreload" href="game/Foliage.js">
+<link rel="modulepreload" href="game/Glider.js">
+<link rel="modulepreload" href="game/Grass.js">
+<link rel="modulepreload" href="game/Ground.js">
+<link rel="modulepreload" href="game/Hangar.js">
+<link rel="modulepreload" href="game/Hud.js">
+<link rel="modulepreload" href="game/InteractivePoints.js">
+<link rel="modulepreload" href="game/Jet.js">
+<link rel="modulepreload" href="game/JetLights.js">
+<link rel="modulepreload" href="game/Juice.js">
+<link rel="modulepreload" href="game/Lanterns.js">
+<link rel="modulepreload" href="game/Leaderboard.js">
+<link rel="modulepreload" href="game/Letters.js">
+<link rel="modulepreload" href="game/Look.js">
+<link rel="modulepreload" href="game/Mailbox.js">
+<link rel="modulepreload" href="game/Map.js">
+<link rel="modulepreload" href="game/Minimap.js">
+<link rel="modulepreload" href="game/Modes.js">
+<link rel="modulepreload" href="game/Perf.js">
+<link rel="modulepreload" href="game/Places.js">
+<link rel="modulepreload" href="game/Portal.js">
+<link rel="modulepreload" href="game/Props.js">
+<link rel="modulepreload" href="game/Quests.js">
+<link rel="modulepreload" href="game/Reveal.js">
+<link rel="modulepreload" href="game/Room.js">
+<link rel="modulepreload" href="game/RoomKit.js">
+<link rel="modulepreload" href="game/Sky.js">
+<link rel="modulepreload" href="game/Sound.js">
+<link rel="modulepreload" href="game/Stage.js">
+<link rel="modulepreload" href="game/Stations.js">
+<link rel="modulepreload" href="game/Summon.js">
+<link rel="modulepreload" href="game/TabTitle.js">
+<link rel="modulepreload" href="game/Tracks.js">
+<link rel="modulepreload" href="game/Treasure.js">
+<link rel="modulepreload" href="game/Walker.js">
+<link rel="modulepreload" href="game/Water.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/ktx-parse.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/zstddec.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/lines/LineSegmentsGeometry.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/lines/webgpu/LineSegments2.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/DRACOLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/KTX2Loader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/math/ColorSpaces.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/SkeletonUtils.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/WorkerPool.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/src/constants.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/src/utils.js">
 <!-- Models in the opening (Stage.js loadModels requests these URLs) -->
 <link rel="preload" as="fetch" href="models/jet.glb" crossorigin>
 <link rel="preload" as="fetch" href="models/truck.glb" crossorigin>
@@ -57,7 +140,7 @@
 <script src="../planes.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body>
 <div class="game">
@@ -89,10 +172,10 @@
     try {
       const { Game } = await import('./engine/Game.js');
       // the ring is the loader (Reveal.boot): this plain background only covers the moment before it first draws
-      const game = new Game({ onProgress: () => out() });
+      const game = new Game({ onProgress: () => { performance.getEntriesByName('disc').length || performance.mark('disc'); out() } });
       if (/[?&]debug=1/.test(location.search)) window.game = game;
       await game.ready;
-      out(); setTimeout(() => loader.classList.contains('err') || loader.remove(), 700);
+      performance.mark('ready'); out(); setTimeout(() => loader.classList.contains('err') || loader.remove(), 700);
     } catch (e) {
       console.error(e);
       fail('The 3D world could not start here (offline, or the network blocks the CDN).');

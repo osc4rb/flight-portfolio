@@ -1,9 +1,10 @@
 /* Mailbox.js — the letter, after husam.world's mailbox (structure and timings measured from his page; our own art
    and words). Bump the mailbox with the truck, or walk up and press E: the flag goes up and a letter opens with an
-   airmail stripe, the avatar, the email with a Copy button and the links. X, a click outside or Esc closes it.
+   airmail stripe, the robot's face (Face.js), the email with a Copy button and the links. X, a click outside or Esc closes it.
    Words: site.js → world.mail; the email and links come from site.js → contact. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
+import { faceURL } from './Face.js'
 
 export const MAILBOX = { x: - 88, z: - 95, yaw: Math.PI / 4 }      // in sight of the start disc
 const NEAR = 2.8                                                    // m: on foot, E opens it
@@ -35,7 +36,7 @@ export class Mailbox
         const roof = mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.7, 16, 1, false, 0, Math.PI), blue, 0, 1.44, 0)
         roof.rotation.set(Math.PI / 2, 0, Math.PI / 2)
         mesh(new THREE.BoxGeometry(0.4, 0.34, 0.02), m('#1d3f63'), 0, 1.3, 0.355)                      // the door
-        this.flag = new THREE.Group(); this.flag.position.set(0.25, 1.3, - 0.18); group.add(this.flag)
+        this.flag = new THREE.Group(); this.flag.name = 'flag'; this.flag.position.set(0.25, 1.3, - 0.18); group.add(this.flag)
         const f1 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.05), m('#c8443b')); f1.position.y = 0.2; f1.castShadow = true
         const f2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.16), m('#c8443b')); f2.position.set(0, 0.36, 0.08); f2.castShadow = true
         this.flag.add(f1, f2)
@@ -48,8 +49,7 @@ export class Mailbox
     setLetter()
     {
         const g = this.game, W = this.words, C = g.site.contact || {}
-        const m = String(g.site.avatar || '').match(/github\.com\/([\w-]+)\.png/)
-        const face = m ? `https://avatars.githubusercontent.com/${m[1]}?s=144` : ''
+        const face = faceURL('happy', 144)
         const links = (C.links || []).filter(l => l.href && !/^mailto:/.test(l.href))
             .map(l => `<a class="l-link" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')
         this.el = document.createElement('div'); this.el.className = 'h-letter'; this.el.hidden = true
@@ -78,8 +78,7 @@ export class Mailbox
         if(this.isOpen || now - this.last < 2500) return
         this.last = now
         this.wobble = 1
-        g.sound && g.sound.tone({ type: 'triangle', f0: 880, d: 0.12, peak: 0.12 })
-        g.sound && g.sound.tone({ type: 'triangle', f0: 1320, d: 0.25, peak: 0.1, delay: 0.1 })
+        g.sound && g.sound.mail()
         g.achievements && g.achievements.unlock && g.achievements.unlock('mail')
         this.back = document.activeElement
         setTimeout(() =>                                   // his 260 ms: the flag goes up first

@@ -13,9 +13,13 @@ export class Spring
     kick(v) { this.v += v; return this }
     update(dt)
     {
-        dt = Math.min(dt, 1 / 30)
-        const a = - this.k * (this.x - this.target) - this.c * this.v
-        this.v += a * dt; this.x += this.v * dt
+        // in steps of 1/30 s at most, so a slow frame stays stable without slowing the spring down
+        const n = dt > 1 / 30 ? Math.ceil(dt * 30) : 1, h = dt / n
+        for(let i = 0; i < n; i++)
+        {
+            const a = - this.k * (this.x - this.target) - this.c * this.v
+            this.v += a * h; this.x += this.v * h
+        }
         if(Math.abs(this.v) < 1e-4 && Math.abs(this.x - this.target) < 1e-4) { this.x = this.target; this.v = 0 }
         return this.x
     }
@@ -30,7 +34,7 @@ class Pool
     {
         this.mesh = new THREE.InstancedMesh(geometry, material, MAX)
         this.mesh.frustumCulled = false
-        this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        this.mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage)
         this.mesh.setColorAt(0, new THREE.Color())
         this.items = []
         this.free = []
@@ -194,6 +198,11 @@ export class Juice
             if(w.cooldown > 0) w.cooldown -= dt
             if(w.sx.resting && w.sz.resting) continue
             const ax = w.sx.update(dt), az = w.sz.update(dt)
+            // a house that squashes: the still shadow map follows while the squash is big enough to see and the house
+            // stands inside that map. A tree's sway is not followed: the truck brushes trees all the time, and redrawing
+            // the whole still map for each cost the truck ~10 ms a frame; its shadow keeps the rest pose for the second
+            // or two it sways
+            if(w.kind !== 'tree' && Math.abs(ax) + Math.abs(az) > 0.004 && this.game.shadows) this.game.shadows.dirty(2, w.x, w.z)
             if(w.kind === 'tree' && trees)
             {
                 e.set(ax, 0, az); q.setFromEuler(e); qy.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, w.rot); q.multiply(qy)
@@ -214,6 +223,7 @@ export class Juice
     setPointer()
     {
         this.ray = new THREE.Raycaster()
+        this.ray.layers.enableAll()                 // still things live on their own layer (Shadows.js)
         this.ndc = new THREE.Vector2()
         this.hover = null
         this.targets = []          // { obj, kind, glow: [materials], spring, run(), near() }

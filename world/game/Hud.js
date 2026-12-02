@@ -1,4 +1,5 @@
-/* Hud.js — the 2D layer over the world: back link, coin count, controls, the E prompt, résumé panels, toasts,
+/* Hud.js — the 2D layer over the world: back link, coin count, controls, the E prompt (only for what has no
+   interactive point: getting out, bailing out), résumé panels, toasts,
    the flight readout and a diagonal wipe for respawns. Words come from site.js; the panel shows a section's items
    the same way the résumé page does. */
 import { Game } from '../engine/Game.js'
@@ -33,6 +34,7 @@ export class Hud
           <div class="h-achbox" id="h-achbox" hidden></div>
           <div class="h-unlock" id="h-unlock" role="status" aria-live="polite"></div>
           <div class="h-bubble" id="h-bubble" aria-live="polite"><span id="h-btext"></span></div>
+          <div class="h-bubble h-me" id="h-mbubble" aria-live="polite"><span id="h-mbtext"></span></div>
           <div class="h-prompt" id="h-prompt" hidden></div>
           <div class="h-flight" id="h-flight" hidden></div>
           <div class="h-race" id="h-race" hidden></div>
@@ -42,6 +44,12 @@ export class Hud
           <div class="h-links" id="h-links" hidden></div>
           <div class="h-wipe" id="h-wipe"></div>`
         this.$ = id => document.getElementById(id)
+        // a monitor, a room screen or a panel is the page: the top bar steps aside
+        this.game.ticker.events.on('tick', () =>
+        {
+            const g = this.game, on = (g.desk && g.desk.state !== 'idle') || !this.$('h-panel').hidden
+            if(on !== this.covered) { this.covered = on; this.el.classList.toggle('covered', on); if(on) { this.help(false); this.$('h-achbox').hidden = true; this.$('h-ach').setAttribute('aria-expanded', 'false') } }
+        }, 11)
         this.$('h-help').addEventListener('click', () => this.help(this.$('h-helpbox').hidden))
         this.$('h-ach').addEventListener('click', () => { const b = this.$('h-achbox'); b.hidden = !b.hidden; this.$('h-ach').setAttribute('aria-expanded', !b.hidden); if(!b.hidden) this.help(false) })
         this.$('h-map').addEventListener('click', () => this.game.map && (this.game.map.open ? this.game.map.close() : this.game.map.show()))
@@ -65,6 +73,7 @@ export class Hud
     prompt(text)
     {
         const p = this.$('h-prompt')
+        if(text && this.game.points && this.game.points.covers()) text = null     // its interactive point shows the label and the key
         if(!text) { p.hidden = true; this.promptText = null; return }
         if(text === this.promptText && !p.hidden) return
         this.promptText = text
@@ -98,9 +107,31 @@ export class Hud
         }, 26)
     }
 
-    bubbleAt(x, y)
+    // the robot's own bubble (Walker.react): typed the same way, gone again after a moment
+    me(text, color, voice = 0.72)
     {
-        const b = this.$('h-bubble')
+        const b = this.$('h-mbubble'), t = this.$('h-mbtext')
+        clearInterval(this.meT); clearTimeout(this.meHide)
+        b.style.setProperty('--c', color || 'var(--ac)')
+        t.textContent = ''; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on')
+        let i = 0
+        this.meT = setInterval(() =>
+        {
+            i++; t.textContent = text.slice(0, i)
+            const ch = text[i - 1]
+            if(ch && /[a-z0-9]/i.test(ch) && i % 2) this.game.sound && this.game.sound.blip(voice, ch)
+            if(i >= text.length) clearInterval(this.meT)
+        }, 30)
+        this.meHide = setTimeout(() => b.classList.remove('on'), 1900 + text.length * 30)
+    }
+
+    meOn() { return this.$('h-mbubble').classList.contains('on') }
+    bubbleBusy() { return this.$('h-bubble').classList.contains('on') }
+    meAt(x, y) { this.bubbleAt(x, y, 'h-mbubble') }
+
+    bubbleAt(x, y, id = 'h-bubble')
+    {
+        const b = this.$(id)
         if(x === null || x < - 0.1 || x > 1.1) { b.style.visibility = 'hidden'; return }
         b.style.visibility = ''
         const W = innerWidth, half = b.offsetWidth / 2 + 10, px = Math.min(W - half, Math.max(half, x * W))   // keep it on screen
@@ -185,11 +216,10 @@ export class Hud
     race(r)
     {
         const el = this.$('h-race'); if(!el) return
-        el.hidden = !r || this.game.mode !== 'fly'
+        el.hidden = !r || r.time === undefined || this.game.mode !== 'fly'
         if(el.hidden) return
         const best = r.best ? ` · best <b>${r.best.toFixed(1)}</b> s` : ''
-        el.innerHTML = r.time === undefined ? `Yellow ring starts the lap · ${r.n} gates${best}`
-            : `Gate <b>${r.gate === 0 ? r.n : r.gate}</b>/${r.n} · <b>${r.time.toFixed(1)}</b> s${best}`
+        el.innerHTML = `Gate <b>${r.gate === 0 ? r.n : r.gate}</b>/${r.n} · <b>${r.time.toFixed(1)}</b> s${best}`
     }
 
     // diagonal wipe in, run the callback while the screen is covered, wipe out

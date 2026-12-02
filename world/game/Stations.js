@@ -1,10 +1,14 @@
-/* Stations.js — the résumé in the world. Each section of site.js `home.sections` gets a station: a house, a flag,
-   a floating label and a person (Kenney character, CC0) who hands you that part of the résumé when you press E.
+/* Stations.js — the résumé in the world. Each section of site.js `home.sections` gets a station: a person (Kenney
+   character, CC0) on a slab forecourt at the end of a path, his fence behind them (Stage.setStreet), who hands you that
+   part of the résumé when you press E. Their marker is an interactive point (InteractivePoints.js).
    Also the coins: pick them all up for the "Island collector" note. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
-import { STATION_SPOTS, rng } from './Stage.js'
+import { STATION_SPOTS } from './Stage.js'
 import { Spring } from './Juice.js'
+import { mergeStatic } from './Batch.js'
+
+const FAR = 40                   // m from the camera: past it a person is drawn as one still mesh in its idle pose
 
 const COLORS = [ '#f2c94c', '#5fb3cf', '#9fe0b7', '#ef8a6f', '#b9a6ff' ]
 const VOICES = [ 1.25, 0.85, 1.45, 1.05, 1.6 ]           // talk-blip pitch per person
@@ -52,19 +56,11 @@ export class Stations
         this.coins = { got: 0, total: this.stage.coins.length }
 
         const sections = (this.game.site.home && this.game.site.home.sections) || []
-        const R = rng(77), houses = [ 'houseE', 'houseF', 'houseG', 'houseH', 'houseB' ]
         sections.slice(0, STATION_SPOTS.length).forEach((sec, i) =>
         {
-            const [ x, z ] = STATION_SPOTS[i], color = COLORS[i % COLORS.length], face = Math.atan2(- x, - z)  // face the town
-            const gy = this.stage.height(x, z)
-            const back = new THREE.Vector3(Math.sin(face), 0, Math.cos(face)).multiplyScalar(- 7)
-            this.stage.place(houses[i % houses.length], x + back.x, z + back.z, { size: 9, by: 'height', rotation: face })
-            const flag = this.stage.place('flag', x + 4, z + 1, { size: 4, by: 'height', collide: false })
-            const tag = label(sec.title, color); tag.position.set(x, gy + 6.2, z); this.game.scene.add(tag)
-            const ring = new THREE.Mesh(new THREE.RingGeometry(2.2, 2.6, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.75 }))
-            ring.rotation.x = - Math.PI / 2; ring.position.set(x, gy + 0.09, z); this.game.scene.add(ring)
+            const [ x, z ] = STATION_SPOTS[i], color = COLORS[i % COLORS.length], face = Math.atan2(- x, - z)  // face the square
             const npc = this.person(x, z, face, color)
-            const st = { section: sec, x, z, color, tag, ring, npc, flag, seen: false, face, voice: VOICES[i % VOICES.length], line: 0, talking: false, tagScale: tag.scale.clone(), tagSpring: new Spring(300, 12) }
+            const st = { section: sec, x, z, color, npc, seen: false, face, voice: VOICES[i % VOICES.length], line: 0, talking: false }
             if(npc) this.game.juice.addTarget(npc.model, 'person', () => this.game.modes.interact())
             this.list.push(st)
         })
@@ -78,13 +74,19 @@ export class Stations
         const src = this.stage.models.character; if(!src) return null
         const model = src.scene.clone(true), box = new THREE.Box3().setFromObject(model), k = 1.45 / box.getSize(new THREE.Vector3()).y
         model.scale.setScalar(k); model.position.set(x, this.stage.height(x, z) - box.min.y * k, z); model.rotation.y = face
-        model.traverse(c => { if(c.isMesh) { c.castShadow = true; c.material = c.material.clone(); if(c.material.color) c.material.color.lerp(new THREE.Color(color), 0.35) } })
+        // one tinted copy of each source material, shared by the parts that used it
+        const tinted = new Map()
+        model.traverse(c => { if(c.isMesh) { c.castShadow = true; if(!tinted.has(c.material)) { const m = c.material.clone(); if(m.color) m.color.lerp(new THREE.Color(color), 0.35); tinted.set(c.material, m) } c.material = tinted.get(c.material) } })
         this.game.scene.add(model)
         this.game.look && this.game.look.convert(model)
         const mixer = new THREE.AnimationMixer(model), idle = (src.animations || []).find(a => /idle/i.test(a.name))
         if(idle) mixer.clipAction(idle).play()
+        // the far copy: the idle pose merged into one draw (six parts are six draws, in the view and the shadow)
+        mixer.update(0)
+        const far = model.clone(true); mergeStatic(far); far.visible = false
+        this.game.scene.add(far)
         this.game.objects.add(null, { type: 'fixed', colliders: [ { shape: 'cylinder', parameters: [ 0.75, 0.4 ], position: { x, y: model.position.y + 0.75, z } } ] })
-        return { model, mixer, k, baseY: model.position.y, yaw: face, squash: new Spring(240, 11), hop: 0, nextHop: 2 + Math.random() * 3 }
+        return { model, far, mixer, k, baseY: model.position.y, yaw: face, squash: new Spring(240, 11), hop: 0, nextHop: 2 + Math.random() * 3 }
     }
 
     open(st)
@@ -103,9 +105,32 @@ export class Stations
     // the person's lines come from site.js (home.sections[i].say); without them they just wave
     lines(st) { return st.section.say || [] }
 
+    // something loud happened (Walker.react, Explosions.explode): people within earshot remember it for a while and
+    // bring it up the next time you come by (home.sections[i].heard: crash, boom, truck)
+    note(kind, at)
+    {
+        const k = kind === 'crash' || kind === 'splash' ? 'crash' : kind === 'ouch' || kind === 'boom' ? 'boom' : null
+        if(!k || !at) return
+        const now = performance.now()
+        for(const st of this.list) if(Math.hypot(at.x - st.x, at.z - st.z) < 80 && !(st.heard && st.heard.k === 'crash' && k === 'boom' && now - st.heard.t < 60000)) st.heard = { k, t: now }
+    }
+
+    // what the person says on greeting: something they saw or heard (once), else the next of their lines
+    greeting(st)
+    {
+        const H = st.section.heard || {}, now = performance.now()
+        const pick = L => L && L.length ? L[Math.floor(Math.random() * L.length)] : null
+        let k = st.heard && now - st.heard.t < 60000 ? st.heard.k : null
+        if(!k && this.game.mode === 'drive' && !st.sawTruck) { k = 'truck'; st.sawTruck = true }
+        st.aside = false
+        if(k) { st.heard = null; const line = pick(H[k]); if(line) { st.aside = true; return line } }
+        const L = this.lines(st)
+        return L.length ? L[st.line % L.length] : null
+    }
+
     update()
     {
-        const dt = this.game.ticker.delta, t = this.game.ticker.elapsed
+        const dt = this.game.ticker.delta
         const p = this.game.modes ? this.game.modes.activePosition() : null
         let near = null, talker = null, td = Infinity
         for(const st of this.list)
@@ -113,7 +138,11 @@ export class Stations
             const n = st.npc
             if(n)
             {
-                n.mixer.update(dt)
+                // far from the camera: the one-draw copy stands in, and the animation waits
+                const cam = this.game.view.camera.position, isFar = Math.hypot(cam.x - st.x, cam.z - st.z) > FAR
+                if(isFar !== n.far.visible) { n.far.visible = isFar; n.model.visible = !isFar }
+                if(isFar) { n.far.position.copy(n.model.position); n.far.quaternion.copy(n.model.quaternion); n.far.scale.copy(n.model.scale) }
+                else n.mixer.update(dt)
                 const d = p ? Math.hypot(p.x - st.x, p.z - st.z) : Infinity
                 // turn to face you when you come close, back to the town when you leave
                 const want = d < TALK + 3 && this.game.mode !== 'fly' ? Math.atan2(p.x - st.x, p.z - st.z) : st.face
@@ -132,22 +161,19 @@ export class Stations
                 const sq = Math.max(- 0.3, Math.min(0.3, n.squash.update(dt) * 0.5))
                 n.model.position.y = n.baseY + y
                 n.model.scale.set(n.k * (1 - sq * 0.5), n.k * (1 + sq), n.k * (1 - sq * 0.5))
-                if(d < TALK && this.game.mode === 'foot' && d < td) { td = d; talker = st }
+                const slow = this.game.mode === 'foot' || (this.game.mode === 'drive' && this.game.physicalVehicle.speed < (st === this.talker ? 12 : 6))
+                if(d < TALK && slow && d < td) { td = d; talker = st }
             }
-            const ts = 1 + st.tagSpring.update(dt) * 0.08
-            st.tag.scale.set(st.tagScale.x * ts, st.tagScale.y * ts, 1)
-            st.tag.position.y = this.stage.height(st.x, st.z) + 6.2 + Math.sin(t * 1.6 + st.x) * 0.12
-            st.ring.material.opacity = 0.5 + Math.sin(t * 3 + st.z) * 0.25
             if(p && this.game.mode !== 'fly' && Math.hypot(p.x - st.x, p.z - st.z) < (this.game.mode === 'drive' ? 8 : 5)) near = st
         }
-        if(near !== this.near) { if(near) near.tagSpring.kick(6); this.near = near; this.game.modes && this.game.modes.refreshPrompt() }
+        if(near !== this.near) { this.near = near; this.game.modes && this.game.modes.refreshPrompt() }
 
         // speech bubble over the nearest person in range, typed out with their voice
         if(talker !== this.talker)
         {
-            if(this.talker) { this.talker.line = (this.talker.line + 1) % Math.max(1, this.lines(this.talker).length) }
+            if(this.talker && !this.talker.aside) { this.talker.line = (this.talker.line + 1) % Math.max(1, this.lines(this.talker).length) }
             this.talker = talker
-            if(talker) { this.hop(talker); const L = this.lines(talker); this.game.hud.say(L.length ? L[talker.line % L.length] : null, talker.color, talker.voice) }
+            if(talker) { this.hop(talker); this.game.hud.say(this.greeting(talker), talker.color, talker.voice) }
             else this.game.hud.say(null)
         }
         if(talker && talker.npc)
@@ -165,6 +191,7 @@ export class Stations
             c.taken = true; c.anim = 0; this.coins.got++
             this.game.juice.sparkle(c.obj.position.clone(), 16); this.game.sound.coin()
             this.game.hud.coins(this.coins.got, this.coins.total)
+            this.game.walker && this.game.walker.react('coin')
             if(this.coins.got >= this.coins.total) this.game.achievements && this.game.achievements.unlock('coins')
             if(this.coins.got === this.coins.total) { this.game.hud.toast('Island collector: every coin found!', true); this.game.sound.chime(); this.game.juice.confetti(c.obj.position.clone(), 60) }
         }

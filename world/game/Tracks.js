@@ -8,6 +8,8 @@ import * as THREE from 'three/webgpu'
 import { screenUV, mul, cos, sin, sign, atan, varying, float, uv, texture, Fn, vec2, vec3, vec4, positionGeometry, attribute, cross, dot, mat3, modelViewMatrix, uniform, mix, color } from 'three/tsl'
 import { Game } from '../engine/Game.js'
 
+const STEP = 4                  // m: the grid the tracks' square snaps to
+
 export class Tracks
 {
     constructor()
@@ -47,8 +49,18 @@ export class Tracks
     {
         const r = this.game.rendering && this.game.rendering.renderer
         if(!r) return
-        this.camera.position.set(this.focusPoint.x, this.focusHeight + 20, this.focusPoint.y)
-        this.focusUniform.value.copy(this.focusPoint)
+        // ours: the square sits on a 4 m grid around the focus, so it moves only every few metres (40 m wide, it still
+        // reaches 18 m round you), and is drawn again when it moves, or when a track changed but at most 20 times a
+        // second (the trails themselves step at 30); on foot and parked nothing changes and nothing is drawn
+        const now = performance.now(), last = this.last || (this.last = new THREE.Vector3(Infinity, 0, 0))
+        const x = Math.round(this.focusPoint.x / STEP) * STEP, y = Math.round(this.focusHeight / STEP) * STEP, z = Math.round(this.focusPoint.y / STEP) * STEP
+        const moved = x !== last.x || y !== last.y || z !== last.z
+        if(!moved && !(this.tracks.some(t => t.changed) && now - (this.drawnAt || 0) >= 50)) return
+        this.drawnAt = now
+        last.set(x, y, z)
+        for(const t of this.tracks) t.changed = false
+        this.camera.position.set(x, y + 20, z)
+        this.focusUniform.value.set(x, z)
         const state = THREE.RendererUtils.resetRendererState(r)
         r.setPixelRatio(1)
         r.setRenderTarget(this.renderTarget)
@@ -119,9 +131,14 @@ export class Track
             }
             this.lastTime = this.game.ticker.elapsed
             this.lastPosition.copy(position)
+            this.shifted = true
         }
-        data[0] = position.x; data[1] = position.y; data[2] = position.z; data[3] = touching ? 1 : 0
+        const a = touching ? 1 : 0
+        if(data[0] === position.x && data[1] === position.y && data[2] === position.z && data[3] === a && !this.shifted) return      // ours: unchanged, nothing to send
+        this.shifted = false
+        data[0] = position.x; data[1] = position.y; data[2] = position.z; data[3] = a
         this.dataTexture.needsUpdate = true
+        this.changed = true
     }
 }
 
@@ -206,9 +223,13 @@ export class Trails
                 }
                 item.lastPosition.copy(item.position)
             }
-            for(let i = 0; i < this.subdivisions; i++) data[i * 4 + 3] = Math.max(data[i * 4 + 3] - this.game.ticker.deltaScaled * this.decay, 0)
+            let lit = item.alpha
+            for(let i = 0; i < this.subdivisions; i++) { const a = Math.max(data[i * 4 + 3] - this.game.ticker.deltaScaled * this.decay, 0); data[i * 4 + 3] = a; if(a > lit) lit = a }
             data[0] = item.position.x; data[1] = item.position.y; data[2] = item.position.z; data[3] = item.alpha
-            item.dataTexture.needsUpdate = true
+            // ours: a trail that has faded out entirely is not drawn or sent until it lights again
+            const on = lit > 0
+            if(on || item.mesh.visible) item.dataTexture.needsUpdate = true
+            item.mesh.visible = on
         }
     }
 }

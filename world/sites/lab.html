@@ -4,142 +4,531 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RF lab</title>
-<!-- Sources: the Hewlett-Packard 8566B spectrum analyzer's front panel (a grey case and dark panel, the CRT with its
-     10 x 8 graticule and annotation in the corners, softkeys down the screen's right edge, grey keys in labelled blocks,
-     the large tuning knob); the screen shows each project's real band, its markers and readouts, never a trace we do not
-     have. Below the instrument: the operating manual's page for the preset. Words: site.js → world.sites.lab,
-     world.destinations.lab, home.projects, matrix, flagships.feature. -->
+<!-- Sources: husam.world/everywhere.html and the ertdfgcvb.xyz character programs behind it (a page drawn on a character
+     grid; a big word built from text sampled at half-block resolution; ink-sorted ramps; a column header ruled with │;
+     pick a code and the big word rolls to it), changed: the big word is a frequency in MHz filled with binary, and the
+     field under it is that band's own structure as text. The structure comes from the protocols and band plans only:
+     the ADS-B extended squitter (RTCA DO-260B: 8 µs preamble, 112 bits, pulse-position coded) on the public example
+     frame 8D4840D6202CC371C32CE0576098, decoded here; the Doppler shift of an overhead Iridium pass, computed for a
+     circular 780 km orbit; the 2.4 GHz ISM band's Wi-Fi channels and the 64 subcarriers of an 802.11n 20 MHz channel.
+     Words: site.js → world.sites.lab, world.destinations.lab, home.projects, home.sections, matrix. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Archivo+Narrow:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;800&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box}
-:root{--tr:#b6f04a;--crt:#06110a}
-html{background:#e7e4dc;-webkit-text-size-adjust:100%}
-body{margin:0;color:#222;font:17px/1.55 "Source Serif 4",Georgia,serif;overflow-x:hidden;min-width:320px}
-.bench{background:linear-gradient(180deg,#2b2d2e,#1c1d1e);padding:46px 20px 54px}
-.inst{max-width:1180px;margin:0 auto;background:#c9c5bb;border-radius:10px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 2px 0 #e4e0d6,inset 0 -3px 0 #9d998f}
-.panel{background:#3b3e41;border-radius:4px;padding:22px 22px 18px;display:grid;grid-template-columns:minmax(0,1fr) 108px 250px;gap:22px;align-items:start;box-shadow:inset 0 0 0 1px #24262a}
-.brand{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;color:#e9e6dc;font:600 13px/1 "Archivo Narrow",sans-serif;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid #55595e;padding-bottom:10px}
-.brand b{font-size:24px;letter-spacing:.06em;text-transform:none}
-.bezel{background:#151617;border-radius:12px;padding:16px;box-shadow:inset 0 3px 10px rgba(0,0,0,.8)}
-.crt{position:relative;aspect-ratio:10/8;background:radial-gradient(ellipse at 50% 45%,#0c1f13,var(--crt) 75%);border-radius:14px/18px;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.9)}
-.crt svg{position:absolute;inset:0;width:100%;height:100%}
-.crt .g{stroke:rgba(182,240,74,.22);stroke-width:1}
-.crt .g.c{stroke:rgba(182,240,74,.4)}
-.crt .band{fill:rgba(182,240,74,.07)}
-.crt .mk{stroke:var(--tr);stroke-width:2;stroke-dasharray:5 5}
-.crt .dia{fill:var(--tr)}
-.ann{position:absolute;font:24px/1.05 "VT323",monospace;color:var(--tr);text-shadow:0 0 6px rgba(182,240,74,.7);white-space:nowrap;letter-spacing:.02em}
-.ann.tl{left:4%;top:3%}.ann.tr{right:4%;top:3%;text-align:right}.ann.bl{left:4%;bottom:3%}.ann.br{right:4%;bottom:3%;text-align:right}
-.ann.mid{left:50%;top:44%;transform:translate(-50%,-50%);font-size:44px;text-align:center}
-.crt::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);pointer-events:none}
-.soft{display:grid;gap:10px;padding-top:6px}
-.key{all:unset;cursor:pointer;display:block;background:linear-gradient(180deg,#d9d6ce,#b3b0a7);border-radius:3px;height:52px;box-shadow:0 3px 0 #77746c,0 4px 6px rgba(0,0,0,.4);
-  font:700 13px/1.1 "Archivo Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#222;text-align:center;display:grid;place-items:center;padding:0 6px}
-.key:active,.key.on{transform:translateY(2px);box-shadow:0 1px 0 #77746c}
-.key.on{background:linear-gradient(180deg,#6f9be0,#3f6fb6);color:#fff;box-shadow:0 1px 0 #2a4c80}
-.key:focus-visible{outline:2px solid var(--tr);outline-offset:3px}
-.side{display:grid;gap:18px;color:#e9e6dc}
-.blk{border:1px solid #6a6e73;border-radius:3px;padding:12px 10px 12px}
-.blk h3{margin:-20px 0 10px;width:max-content;background:#3b3e41;padding:0 6px;font:600 11px/1.6 "Archivo Narrow",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#cfccc3}
-.read{font:30px/1 "VT323",monospace;color:var(--tr);background:#0b140e;border-radius:3px;padding:8px 10px;text-shadow:0 0 5px rgba(182,240,74,.6);min-height:46px}
-.read small{display:block;font-size:18px;color:#7fae38;margin-top:4px}
-.knob{width:150px;height:150px;margin:6px auto 0;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5b5f64,#2a2c2f 62%,#1a1b1d);box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 2px 2px rgba(255,255,255,.15);position:relative;cursor:grab;touch-action:none}
-.knob::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;left:50%;top:18%;margin-left:-12px;background:radial-gradient(circle at 40% 35%,#3a3d41,#1d1e20);box-shadow:inset 0 2px 3px rgba(0,0,0,.7)}
-/* ---------------------------------------------------------------- the manual page */
-.manual{max-width:1000px;margin:0 auto;padding:56px 24px 130px}
-.manual .sec{font:700 13px/1 "Archivo Narrow",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#3f6fb6;margin:0 0 10px}
-.manual h1{font:700 clamp(36px,5vw,60px)/1 "Archivo Narrow",sans-serif;margin:0 0 18px;letter-spacing:-.01em}
-.manual p.t{font-size:19px;max-width:66ch}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:2px solid #222;border-bottom:2px solid #222;margin:26px 0}
-.stats div{padding:14px 14px 12px 0}
-.stats b{display:block;font:700 40px/1 "Archivo Narrow",sans-serif}
-.stats span{font:600 13px/1.3 "Archivo Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#555}
-.steps{counter-reset:s;display:grid;gap:0;margin:18px 0 0}
-.steps div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:14px 0;border-top:1px solid #bbb}
-.steps div b{font:700 13px/1.3 "Archivo Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#3f6fb6}
-.steps h4{margin:0 0 4px;font:700 19px/1.2 "Archivo Narrow",sans-serif}
-.steps p{margin:0;font-size:16px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
-.chips span{font:600 12px/1 "Archivo Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;border:1px solid #888;padding:6px 8px}
-.manual a{color:#3f6fb6}
-@media (max-width:980px){.panel{grid-template-columns:minmax(0,1fr) 96px}.side{grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:start}.knob{width:110px;height:110px}}
-@media (max-width:600px){.bench{padding:20px 8px 28px}.inst{padding:8px}.panel{grid-template-columns:1fr;padding:14px}.soft{grid-template-columns:repeat(3,1fr)}.side{grid-template-columns:1fr}.ann{font-size:17px}.ann.mid{font-size:28px}.knob{display:none}.steps div{grid-template-columns:1fr;gap:4px}}
+:root{--bg:#000;--fg:#bebebe;--hi:#fafafa;--mid:#7c7c7c;--dim:#454545;--ac:#b6f04a;--fs:15px;--lh:19px;
+  --font:"JetBrains Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;color-scheme:dark}
+@media (max-width:899px){:root{--fs:14px;--lh:18px}}
+@media (max-width:479px){:root{--fs:12.5px;--lh:16px}}
+*{box-sizing:border-box}
+html{background:#000}
+body{margin:0;background:#000;color:var(--fg);font:300 var(--fs)/var(--lh) var(--font);overflow-x:clip;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;font-variant-ligatures:none}
+p,ul,h1,h2,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+h1,h2{font:inherit}
+a{color:var(--hi);text-decoration:none}
+a:hover{background:var(--hi);color:#000}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+:focus-visible{outline:1px solid var(--hi);outline-offset:2px}
+::selection{background:var(--hi);color:#000}
+.hi{color:var(--hi)}.mid{color:var(--mid)}.ac{color:var(--ac)}
+
+/* the column header, ruled with │ */
+.cols{display:grid;grid-template-columns:18ch 26ch 40ch;column-gap:2ch;padding:var(--lh) 2ch 0}
+.cols>div{position:relative;min-width:0}
+.cols>div+div::before{content:"";position:absolute;left:calc(-1ch - .5px);top:0;bottom:0;border-left:1px solid var(--fg)}
+h1{color:var(--hi);font-weight:500}
+.codes li{display:block}
+.codes button{display:block;width:100%;white-space:nowrap}
+.codes button .k{color:var(--hi)}
+.codes button:hover,.codes button[aria-pressed=true]{background:var(--hi);color:#000}
+.codes button:hover .k,.codes button[aria-pressed=true] .k{color:#000}
+.gap{margin-top:var(--lh)}
+dl div{display:flex;gap:1ch}
+dt{color:var(--mid);min-width:12ch}
+dd{color:var(--hi)}
+@media (min-width:900px){#info{min-height:calc(var(--lh) * 2)}}
+@media (max-width:899px){
+  .cols{grid-template-columns:1fr 1fr;row-gap:var(--lh)}
+  .cols>div+div::before{left:calc(-1ch - .5px)}
+  .cols>.w2{grid-column:span 2}
+  .cols>.w2::before{left:0;right:0;top:calc(var(--lh) * -.5);bottom:auto;border-left:0;border-top:1px solid var(--fg)}
+  dt{min-width:10ch}
+}
+
+/* the hall: the big frequency and the band under it, one character grid */
+#stage{padding:var(--lh) 2ch 0;position:relative}
+#cv{display:block;touch-action:pan-y;cursor:crosshair}
+#hint{padding:0 2ch;color:var(--mid);margin-top:var(--lh)}
+
+/* written out */
+.out{margin-top:calc(var(--lh) * 3);padding:var(--lh) 2ch calc(var(--lh) * 6);border-top:1px solid var(--dim)}
+.out .cols{padding:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.out .cols>div+div::before{border-color:var(--dim)}
+.band{cursor:pointer}
+.band .code{color:var(--mid)}
+.band.on .code{color:var(--ac)}
+.band h2{color:var(--hi);font-weight:500;margin-top:var(--lh)}
+.band .tag{color:var(--mid)}
+.band p.t{margin-top:var(--lh);max-width:60ch}
+.band .chips{margin-top:var(--lh);color:var(--mid)}
+.band .links{margin-top:var(--lh)}
+.band .links a{margin-right:2ch}
+@media (max-width:899px){
+  .out .cols{grid-template-columns:1fr;row-gap:calc(var(--lh) * 2)}
+  .out .cols>div+div::before{left:0;right:0;top:calc(var(--lh) * -1);bottom:auto;border-left:0;border-top:1px solid var(--dim)}
+}
 </style>
 </head>
 <body>
-<section class="bench"><div class="inst"><div class="panel">
-  <div class="brand"><b id="title"></b><span id="who"></span></div>
-  <div class="bezel"><div class="crt"><svg id="scr" viewBox="0 0 1000 800" preserveAspectRatio="none"></svg>
-    <div class="ann tl" id="a-tl"></div><div class="ann tr" id="a-tr"></div><div class="ann bl" id="a-bl"></div><div class="ann br" id="a-br"></div><div class="ann mid" id="a-mid"></div></div></div>
-  <div class="soft" id="soft"></div>
-  <div class="side"><div class="blk"><h3 id="h-mkr"></h3><div class="read" id="read"></div></div><div class="knob" id="knob" aria-hidden="true"></div></div>
-</div></div></section>
-<section class="manual" id="manual"></section>
+<header class="cols">
+  <div><h1 id="t"></h1></div>
+  <div><p class="mid" id="bandsL"></p><ul class="codes" id="codes"></ul><p class="mid gap" id="pick"></p></div>
+  <div class="w2"><p class="mid" id="nowL"></p><p class="hi" id="now"></p><dl id="read" class="gap"></dl><p id="info" class="gap"></p></div>
+</header>
+<div id="stage"><canvas id="cv" aria-hidden="true"></canvas></div>
+<p id="hint"></p>
+<section class="out"><div class="cols" id="out"></div></section>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  var S = window.FLIGHT_SITE || {}, W = S.world || {}, L = (W.sites || {}).lab || {}, D = (W.destinations || {}).lab || {}, Wd = L.words || {}
-  var $ = function(i){ return document.getElementById(i) }, NS = 'http://www.w3.org/2000/svg'
-  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
-  function sv(t, a){ var e = document.createElementNS(NS, t); for(var k in a) e.setAttribute(k, a[k]); return e }
-  document.title = D.title || ''; $('title').textContent = D.title || ''; $('who').textContent = S.name || ''; $('h-mkr').textContent = Wd.mkr || ''
-  var projects = (S.home || {}).projects || [], bench = (S.matrix || {}).items || [], F = (S.flagships || {}).feature || {}
-  var presets = (L.presets || []).map(function(p){
-    var src = p.project ? projects.filter(function(x){ return x.title === p.project })[0] : bench.filter(function(x){ return x.title === p.bench })[0]
-    return { p: p, src: src || {} }
-  })
-  var f3 = function(v){ return v.toFixed(3) }
+'use strict'
+var S = window.FLIGHT_SITE || {}, Wd = S.world || {}, L = (Wd.sites || {}).lab || {}, D = (Wd.destinations || {}).lab || {}, H = S.home || {}
+var P = L.presets || []
+if(!P.length) return
+var doc = document, root = doc.documentElement
+var $ = function(s){ return doc.querySelector(s) }
+function el(t, c, x){ var e = doc.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
+var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
+var FONT = '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace'
+function clamp(v, a, b){ return v < a ? a : v > b ? b : v }
 
-  // the graticule: 10 x 8, the centre lines brighter
-  var scr = $('scr')
-  for(var i = 0; i <= 10; i++) scr.appendChild(sv('line', { class: 'g' + (i === 5 ? ' c' : ''), x1: i * 100, y1: 0, x2: i * 100, y2: 800 }))
-  for(var j = 0; j <= 8; j++) scr.appendChild(sv('line', { class: 'g' + (j === 4 ? ' c' : ''), x1: 0, y1: j * 100, x2: 1000, y2: j * 100 }))
-  var layer = sv('g', {}); scr.appendChild(layer)
+var leads = []; (H.sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ if(i.lead) leads.push(i) }) })
+function project(t){ return (H.projects || []).filter(function(p){ return p.title === t })[0] }
+function bench(t){ return ((S.matrix || {}).items || []).filter(function(m){ return m.title === t })[0] }
+function record(l){ return leads.filter(function(i){ return i.lead === l })[0] }
 
-  var keys = presets.map(function(o, k){ var b = el('button', 'key', o.p.key); b.type = 'button'; b.addEventListener('click', function(){ show(k) }); $('soft').appendChild(b); return b })
-  var cur = 0, mk = 0
-  function x(f, p){ return (f - (p.center - p.span / 2)) / p.span * 1000 }
-  function show(k){
-    cur = k; mk = 0; var o = presets[k], p = o.p
-    keys.forEach(function(b, n){ b.classList.toggle('on', n === k) })
-    while(layer.firstChild) layer.removeChild(layer.firstChild)
-    // the band between the first and last marker, then each marker as a dashed line with its diamond on top
-    if(p.marks.length > 1) layer.appendChild(sv('rect', { class: 'band', x: x(p.marks[0], p), y: 0, width: x(p.marks[p.marks.length - 1], p) - x(p.marks[0], p), height: 800 }))
-    p.marks.forEach(function(m){ var X = x(m, p); layer.appendChild(sv('line', { class: 'mk', x1: X, y1: 120, x2: X, y2: 800 })); layer.appendChild(sv('path', { class: 'dia', d: 'M' + X + ' 96l14 16-14 16-14-16z' })) })
-    $('a-tl').textContent = o.p.key
-    $('a-tr').textContent = ''
-    $('a-bl').textContent = (Wd.center || '') + ' ' + f3(p.center) + ' ' + (Wd.mhz || '')
-    $('a-br').textContent = (Wd.span || '') + ' ' + f3(p.span) + ' ' + (Wd.mhz || '')
-    // the ADS-B preset carries the paper's result on the screen
-    var st = o.p.project && F.title && /ADS-B/.test(F.title) && o.p.key === 'ADS-B' ? (F.stats || [])[0] : null
-    $('a-mid').textContent = st ? st.value : ''
-    if(st) $('a-mid').appendChild(el('div', '', st.label)).style.fontSize = '22px'
-    readout(); manual(o)
+doc.title = D.title || doc.title
+$('#t').textContent = D.title || ''
+$('#bandsL').textContent = L.bands || ''
+$('#nowL').textContent = L.now || ''
+$('#pick').textContent = L.pick || ''
+
+/* ------------------------------------------------------------------ the bands' own structure */
+function bitsOf(hex){ var s = ''; for(var i = 0; i < hex.length; i++) s += ('000' + parseInt(hex.charAt(i), 16).toString(2)).slice(-4); return s }
+function hexOf(b, a, z){ var s = ''; for(var i = a; i < z; i += 4) s += parseInt(b.slice(i, i + 4), 2).toString(16).toUpperCase(); return s }
+var AIS = '#ABCDEFGHIJKLMNOPQRSTUVWXYZ##### ###############0123456789######'
+function num(b, a, z){ return parseInt(b.slice(a, z), 2) }
+
+// the ADS-B frame: 8 preamble cells, then 112 data cells. Cell = 1 µs; a pulse in the first half is a 1, in the second a 0.
+function adsb(p){
+  var b = bitsOf(p.frame || ''), cells = [], F = p.fields || {}
+  var PRE = '▌▌ ▐▐   '                    // pulses at 0, 1, 3.5 and 4.5 µs
+  for(var i = 0; i < 8; i++) cells.push({ pulse: PRE.charAt(i), bit: ' ', f: 'pre' })
+  var spans = [ [ 'DF', 0, 5 ], [ 'CA', 5, 8 ], [ 'ICAO', 8, 32 ], [ 'ME', 32, 88 ], [ 'PI', 88, 112 ] ]
+  for(i = 0; i < 112; i++){
+    var f = spans.filter(function(s){ return i >= s[1] && i < s[2] })[0][0]
+    cells.push({ pulse: b.charAt(i) === '1' ? '▌' : '▐', bit: b.charAt(i), f: f })
   }
-  function readout(){ var p = presets[cur].p, m = p.marks[mk % p.marks.length]; $('read').textContent = f3(m) + ' ' + (Wd.mhz || ''); if(p.marks.length > 1) $('read').appendChild(el('small', '', (mk % p.marks.length + 1) + ' / ' + p.marks.length)) }
-  // the knob steps the marker through the preset's marks
-  var kn = $('knob'), ang = 0, last = null
-  kn.addEventListener('pointerdown', function(e){ last = e.clientX; kn.setPointerCapture(e.pointerId) })
-  kn.addEventListener('pointermove', function(e){ if(last === null) return; var d = e.clientX - last; if(Math.abs(d) > 24){ mk += d > 0 ? 1 : presets[cur].p.marks.length - 1; last = e.clientX; ang += d > 0 ? 30 : - 30; kn.style.transform = 'rotate(' + ang + 'deg)'; readout() } })
-  kn.addEventListener('pointerup', function(){ last = null })
+  var call = ''; for(var k = 0; k < 8; k++) call += AIS.charAt(num(b, 40 + 6 * k, 46 + 6 * k))
+  var tc = num(b, 32, 37)
+  var me = p.me || {}
+  var val = { pre: '8 µs', DF: String(num(b, 0, 5)), CA: String(num(b, 5, 8)), ICAO: hexOf(b, 8, 32),
+    ME: (me.tc || '') + ' ' + tc + ' · ' + (me.call || '') + ' ' + call.replace(/[# ]+$/, ''), PI: hexOf(b, 88, 112) }
+  // the decode row: each field's value at its start; inside ME the type code and each 6-bit character
+  var dec = {}
+  dec[8] = val.DF; dec[13] = val.CA; dec[16] = val.ICAO; dec[96] = val.PI
+  dec[40] = String(tc)
+  for(k = 0; k < 8; k++){ var c = AIS.charAt(num(b, 40 + 6 * k, 46 + 6 * k)); dec[48 + 6 * k + 2] = c === '#' ? '·' : c === ' ' ? '␣' : c }
+  return { cells: cells, val: val, dec: dec, names: F, bitsWord: p.bits || '', fill: b }
+}
+var A = adsb(P[0] && P[0].frame ? P[0] : P.filter(function(p){ return p.frame })[0] || {})
 
-  // the manual page for the preset: its text, the numbers, the detection pipeline for the paper, and its links
-  function manual(o){
-    var M = $('manual'); M.innerHTML = ''; var s = o.src
-    M.appendChild(el('div', 'sec', o.p.key)); M.appendChild(el('h1', '', s.title || ''))
-    if(s.tag || s.status) M.appendChild(el('div', 'sec', s.tag || s.status))
-    M.appendChild(el('p', 't', s.text || ''))
-    if(o.p.key === 'ADS-B' && F.stats){
-      var g = el('div', 'stats'); F.stats.forEach(function(x){ var d = el('div'); d.appendChild(el('b', '', x.value)); d.appendChild(el('span', '', x.label)); g.appendChild(d) }); M.appendChild(g)
-      var st = el('div', 'steps'); (F.layers || []).forEach(function(l){ var d = el('div'); d.appendChild(el('b', '', l.code)); var t = el('div'); t.appendChild(el('h4', '', l.title)); t.appendChild(el('p', '', l.text)); d.appendChild(t); st.appendChild(d) }); M.appendChild(st)
+// an overhead pass of a satellite in a circular orbit: range rate from the geometry, Doppler = −f·ṙ/c
+var RE = 6371, MU = 398600.4418, C = 299792.458
+function pass(p){
+  var a = RE + (p.alt || 780), w = Math.sqrt(MU / (a * a * a)), th = Math.acos(RE / a), T = 2 * th / w
+  return { T: T, max: 0, at: function(u){                    // u in [0,1] from rise to set; returns kHz
+    var t = -th + 2 * th * u, r = Math.sqrt(RE * RE + a * a - 2 * RE * a * Math.cos(t))
+    var rdot = RE * a * Math.sin(t) * w / r                  // km/s
+    return -(p.f || 1621.25) * rdot / C * 1000 } }
+}
+
+/* ------------------------------------------------------------------ the character grid */
+var M = null
+function measure(){
+  var cs = getComputedStyle(root), fs = parseFloat(cs.getPropertyValue('--fs')) || 15, lh = parseFloat(cs.getPropertyValue('--lh')) || 19
+  var g = doc.createElement('canvas').getContext('2d'); g.font = '300 ' + fs + 'px ' + FONT
+  var cw = g.measureText('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX').width / 50
+  g.font = '800 100px ' + FONT
+  var m0 = g.measureText('0')
+  return { fs: fs, lh: lh, cw: cw, adv: m0.width / 100, cap: (m0.actualBoundingBoxAscent || 73) / 100 }
+}
+var PAL = [ null, '#fafafa', '#bebebe', '#7c7c7c', '#454545', '#b6f04a', '#2a2a2a' ]   // 1 hi 2 fg 3 mid 4 dim 5 ac 6 faint
+var HI = 1, FG = 2, MID = 3, DIM = 4, AC = 5, FAINT = 6
+var BLK = { '█': [0, 0, 1, 1], '▀': [0, 0, 1, .5], '▄': [0, .5, 1, .5], '▌': [0, 0, .5, 1], '▐': [.5, 0, .5, 1] }
+var cv = $('#cv'), ctx = cv.getContext('2d')
+var G = { cols: 0, rows: 0, ch: [], fc: null, bd: null, hit: [] }
+function gridSize(cols, rows){
+  G.cols = cols; G.rows = rows
+  var dpr = Math.min(2, window.devicePixelRatio || 1); G.dpr = dpr
+  var w = cols * M.cw, h = rows * M.lh
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'
+  G.ch = new Array(cols * rows); G.fc = new Uint8Array(cols * rows); G.bd = new Uint8Array(cols * rows); G.hit = new Array(cols * rows)
+}
+function clear(){ G.ch.fill(' '); G.fc.fill(0); G.bd.fill(0); G.hit.fill(null) }
+function put(x, y, c, f, b, hit){
+  if(x < 0 || y < 0 || x >= G.cols || y >= G.rows) return
+  var i = y * G.cols + x; G.ch[i] = c; G.fc[i] = f || FG; G.bd[i] = b ? 1 : 0; if(hit !== undefined) G.hit[i] = hit
+}
+function text(x, y, s, f, b, hit){ for(var k = 0; k < s.length; k++) put(x + k, y, s.charAt(k), f, b, hit) }
+function render(){
+  var cw = M.cw, lh = M.lh, cols = G.cols
+  ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0)
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cols * cw, G.rows * lh)
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  var fonts = [ '300 ' + M.fs + 'px ' + FONT, '500 ' + M.fs + 'px ' + FONT ]
+  for(var c = 1; c < PAL.length; c++) for(var b = 0; b < 2; b++){
+    ctx.fillStyle = PAL[c]; ctx.font = fonts[b]
+    for(var i = 0; i < G.ch.length; i++){
+      if(G.fc[i] !== c || G.bd[i] !== b || G.ch[i] === ' ') continue
+      var y = (i / cols) | 0, x = i - y * cols, bk = BLK[G.ch[i]]
+      if(bk){
+        var X0 = Math.round((x + bk[0]) * cw), X1 = Math.round((x + bk[0] + bk[2]) * cw)
+        var Y0 = Math.round((y + bk[1]) * lh), Y1 = Math.round((y + bk[1] + bk[3]) * lh)
+        ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0)
+      } else ctx.fillText(G.ch[i], x * cw + cw / 2, y * lh + lh / 2 + .5)
     }
-    var ch = el('div', 'chips'); (s.chips || []).forEach(function(c){ ch.appendChild(el('span', '', c)) }); if(ch.children.length) M.appendChild(ch)
-    if(o.p.key === 'ADS-B') (D.links || []).forEach(function(l){ var a = el('a', '', l.label); a.href = l.href; a.target = '_blank'; a.rel = 'noopener'; var p = el('p'); p.appendChild(a); M.appendChild(p) })
   }
-  show(0)
-  window.scrollTo(0, 0)
+}
+
+/* ------------------------------------------------------------------ the big frequency */
+var BIG = { digits: P[0].key.split(''), tgt: P[0].key.split(''), t0: 0, next: 0, half: null, x0: 0, y0: 0, w: 0, rows: 0, a: 0 }
+var DRUM = '0123456789'
+function bigLayout(cols){
+  var TR = .14, capK = (M.cap / M.adv) * M.cw / M.lh       // cap rows per column of advance
+  BIG.lines = cols < 70 ? 2 : 1                              // a phone stacks the four figures two over two
+  var n = 4 / BIG.lines, gap = BIG.lines > 1 ? 2 : 0
+  var a = (cols - 5) / (n * (1 + TR))
+  var maxRows = cols > 110 ? 16 : cols > 70 ? 11 : 11
+  if(a * capK > maxRows) a = maxRows / capK
+  BIG.a = a; BIG.cap = Math.ceil(a * capK); BIG.gap = gap; BIG.rows = BIG.cap * BIG.lines + gap * (BIG.lines - 1); BIG.tr = TR
+}
+function buildBig(){
+  var cols = G.cols, SX = 4, SY = 4, rows = BIG.rows
+  var c = doc.createElement('canvas'); c.width = cols * SX; c.height = rows * 2 * SY
+  var g = c.getContext('2d', { willReadFrequently: true })
+  g.setTransform(SX / M.cw, 0, 0, 2 * SY / M.lh, 0, 0)
+  var fpx = BIG.a * M.cw / M.adv
+  g.font = '800 ' + fpx + 'px ' + FONT; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'
+  var adv = BIG.a * M.cw * (1 + BIG.tr), per = 4 / BIG.lines
+  BIG.digits.forEach(function(d, k){
+    var line = Math.floor(k / per), base = ((line + 1) * BIG.cap + line * BIG.gap) * M.lh
+    g.fillText(d, (k % per) * adv, base)
+  })
+  var data = g.getImageData(0, 0, c.width, c.height).data, Wp = c.width
+  var half = new Float32Array(cols * rows * 2)
+  for(var hy = 0; hy < rows * 2; hy++) for(var x = 0; x < cols; x++){
+    var s = 0
+    for(var sy = 0; sy < SY; sy++){ var o = ((hy * SY + sy) * Wp + x * SX) * 4; for(var sx = 0; sx < SX; sx++) s += data[o + sx * 4 + 3] }
+    half[hy * cols + x] = s / (SX * SY * 255)
+  }
+  BIG.half = half
+}
+function fillOf(p){
+  if(p.frame) return A.fill
+  return Math.round((p.f || +p.key) * 1000).toString(2)       // the frequency in kHz, in binary
+}
+var NOISE = '.,·-~+:;=*!?&#$@abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%()░▒'
+var cur = { x: -99, y: -99, px: -99, py: -99, r: 0, in: false }
+function drawBig(now){
+  var cols = G.cols, rows = BIG.rows, h = BIG.half, fill = fillOf(P[sel]), n = fill.length
+  var off = REDUCED ? 0 : Math.floor(now / 110)
+  for(var y = 0; y < rows; y++) for(var x = 0; x < cols; x++){
+    var t = h[(2 * y) * cols + x], b = h[(2 * y + 1) * cols + x]
+    var T = t > .45, B = b > .45
+    if(!T && !B) continue
+    var gy = y + BIG.y0
+    if(T && B){
+      var dx = x - cur.x, dy = (gy - cur.y) * M.lh / M.cw
+      if(cur.in && cur.r > .5 && dx * dx + dy * dy < cur.r * cur.r){ put(x, gy, NOISE.charAt((Math.random() * NOISE.length) | 0), MID, 0, 'big'); continue }
+      var ch = fill.charAt(((x + y * 7 - off) % n + n * 4) % n)
+      put(x, gy, ch, ch === '1' ? HI : FG, ch === '1', 'big')
+    } else put(x, gy, T ? '▀' : '▄', DIM, 0, 'big')
+  }
+  var mx = Math.ceil(4 / BIG.lines * BIG.a * (1 + BIG.tr)), mz = L.mhz || 'MHz'
+  if(mx + mz.length <= cols) text(mx, BIG.y0 + rows - 1, mz, HI, 1, 'big')
+}
+function rollTick(now){
+  if(now < BIG.next) return false
+  BIG.next = now + 33
+  var ch = false
+  for(var k = 0; k < BIG.digits.length; k++){
+    if(now - BIG.t0 < k * 100 || BIG.digits[k] === BIG.tgt[k]) continue
+    BIG.digits[k] = DRUM.charAt((DRUM.indexOf(BIG.digits[k]) + 1) % 10); ch = true
+  }
+  if(ch) buildBig()
+  return ch
+}
+
+/* ------------------------------------------------------------------ the field under it, per band */
+var hover = null
+function chunkLen(cols, unit){ var c = Math.floor(cols / unit) * unit; return Math.max(unit, c) }
+function drawADSB(y0){
+  var cells = A.cells, cols = G.cols, n = cells.length
+  var C = cols >= n ? n : chunkLen(cols, 8)
+  var y = y0, F = A.names
+  for(var s = 0; s < n; s += C){
+    var e = Math.min(n, s + C)
+    for(var i = s; i < e; i++){
+      var c = cells[i], x = i - s, on = hover === c.f, first = i === s || cells[i - 1].f !== c.f, last = i === e - 1 || cells[i + 1].f !== c.f
+      if(first){
+        var span = 1; while(i + span < e && cells[i + span].f === c.f) span++
+        var lab = ((F[c.f] || [])[0] || c.f)
+        if(lab.length > span - 1 && i + span < n) lab = ''
+        text(x, y, lab, on ? AC : MID, on, c.f)
+      }
+      put(x, y + 1, first && last ? '│' : first ? '┌' : last ? '┐' : '─', on ? AC : DIM, 0, c.f)
+      put(x, y + 2, c.pulse, on ? AC : FG, 0, c.f)
+      put(x, y + 3, c.bit, on ? AC : c.bit === '1' ? HI : MID, c.bit === '1', c.f)
+      if(A.dec[i] != null){
+        var v = A.dec[i], room = e - i
+        if(v.length <= room) text(x, y + 4, v, on ? HI : MID, 0, c.f)
+      }
+      for(var r = 0; r < 5; r++) if(G.hit[(y + r) * G.cols + x] == null) G.hit[(y + r) * G.cols + x] = c.f
+    }
+    y += 6
+  }
+  return y - y0 - 1
+}
+function rowsADSB(){ var n = A.cells.length, C = G.cols >= n ? n : chunkLen(G.cols, 8); return Math.ceil(n / C) * 6 - 1 }
+
+var PS = null
+function drawPass(y0, p){
+  var ax = p.axis || {}, cols = G.cols, lw = 9, pc = cols - lw, hr = rowsPassPlot(), hh = hr * 2
+  if(!PS || PS.p !== p){ PS = pass(p); PS.p = p; PS.vals = [] }
+  var vals = [], mx = 0
+  for(var i = 0; i < pc; i++){ var v = PS.at((i + .5) / pc); vals.push(v); mx = Math.max(mx, Math.abs(v)) }
+  PS.vals = vals; PS.mx = mx; PS.pc = pc; PS.lw = lw
+  var top = Math.ceil(mx)
+  function hy(v){ return clamp(Math.round((1 - v / top) / 2 * (hh - 1)), 0, hh - 1) }
+  var zero = hy(0)
+  for(i = 0; i < pc; i++){
+    var x = lw + i, h = hy(vals[i]), on = hover && hover.i === i
+    var a = Math.min(h, zero), b = Math.max(h, zero)
+    for(var r = 0; r < hr; r++){
+      var t = 2 * r, u = 2 * r + 1, inT = t >= a && t <= b, inB = u >= a && u <= b, gy = y0 + r
+      var ct = t === h, cb = u === h
+      if(ct || cb) put(x, gy, ct && cb ? '█' : ct ? '▀' : '▄', on ? HI : AC, 0, { i: i })
+      else if(inT || inB) put(x, gy, on ? '│' : ':', on ? HI : DIM, 0, { i: i })
+      else if(t === zero || u === zero) put(x, gy, '─', FAINT, 0, { i: i })
+      else put(x, gy, ' ', FG, 0, { i: i })
+    }
+  }
+  var k = ax.khz || 'kHz'
+  text(0, y0, ('+' + top + ' ' + k).slice(0, lw - 1), MID)
+  text(0, y0 + (zero >> 1), '0', MID)
+  text(0, y0 + hr - 1, ('−' + top + ' ' + k).slice(0, lw - 1), MID)
+  var yb = y0 + hr
+  for(i = 0; i < pc; i++) put(lw + i, yb, i === 0 || i === pc - 1 || i === (pc >> 1) ? '┴' : '─', DIM)
+  var tm = PS.T / 60, fmt = function(m){ return (Math.round(m * 10) / 10).toString() }
+  text(lw, yb + 1, ax.rise || '', MID)
+  var ov = ax.over || ''; text(lw + (pc >> 1) - (ov.length >> 1), yb + 1, ov, MID)
+  var st = ax.set || ''; text(lw + pc - st.length, yb + 1, st, MID)
+  text(lw, yb + 2, '0', DIM)
+  var mid = fmt(tm / 2); text(lw + (pc >> 1) - (mid.length >> 1), yb + 2, mid, DIM)
+  var en = fmt(tm) + ' ' + (ax.min || ''); text(lw + pc - en.length, yb + 2, en, DIM)
+  return hr + 3
+}
+function rowsPassPlot(){ return G.cols > 110 ? 9 : 7 }
+
+function drawWifi(y0, p){
+  var cols = G.cols, lo = 2395, hi = 2490, pc = cols, sc = pc / (hi - lo)
+  function cx(f){ return Math.round((f - lo) * sc) }
+  var y = y0, chn = p.ch || ''
+  for(var r = 0; r < 5; r++){
+    for(var n = r + 1; n <= 13; n += 5){
+      var fc = 2412 + 5 * (n - 1), a = cx(fc - 10), b = cx(fc + 10) - 1, on = hover && hover.ch === n
+      var main = n === 1 || n === 6 || n === 11
+      for(var x = a; x <= b; x++) put(x, y, '▀', on ? AC : main ? HI : DIM, 0, { ch: n, f: fc })
+      var lab = String(n); text(a - lab.length - 1, y, lab, on ? AC : main ? FG : DIM, 0, { ch: n, f: fc })
+    }
+    y++
+  }
+  var a0 = cx(2400), a1 = cx(2483.5)
+  for(x = 0; x < pc; x++) put(x, y, x === a0 || x === a1 ? '┴' : '─', x >= a0 && x <= a1 ? MID : DIM)
+  text(Math.max(0, a0 - 2), y + 1, '2400', MID)
+  var e = '2483.5'; text(Math.min(cols - e.length, a1 - 3), y + 1, e, MID)
+  y += 3
+  // channel 6: 64 subcarriers, −32 … +31
+  var lg = p.legend || {}, C = cols >= 64 ? 64 : 32
+  text(0, y, chn + ' 6 · 2437 MHz', HI, 1); y += 1
+  for(var s = 0; s < 64; s += C){
+    for(var k = s; k < s + C; k++){
+      var idx = k - 32, kind = (idx === 0 || idx < -28 || idx > 28) ? 'nul' : (Math.abs(idx) === 7 || Math.abs(idx) === 21) ? 'pilot' : 'data'
+      var on2 = hover && hover.sc === idx, xx = (k - s) * (cols >= 128 ? 2 : 1)
+      put(xx, y, kind === 'nul' ? '·' : kind === 'pilot' ? '┃' : '│', on2 ? HI : kind === 'pilot' ? AC : kind === 'nul' ? DIM : FG, kind === 'pilot', { sc: idx, kind: kind })
+      if(cols >= 128) put(xx + 1, y, ' ', FG, 0, { sc: idx, kind: kind })
+      if(idx === -32 || idx === -21 || idx === -7 || idx === 0 || idx === 7 || idx === 21 || idx === 31 || k === s){
+        var t = idx > 0 ? '+' + idx : String(idx)
+        if(G.ch[(y + 1) * cols + xx] === ' ' || G.ch[(y + 1) * cols + xx] == null) text(xx, y + 1, t, MID)
+      }
+    }
+    y += 2
+  }
+  text(0, y, '│ ' + (lg.data || ''), FG); var o = 4 + (lg.data || '').length
+  text(o, y, '┃', AC, 1); text(o + 2, y, lg.pilot || '', FG); o += 4 + (lg.pilot || '').length
+  text(o, y, '· ' + (lg.nul || ''), FG)
+  return y - y0 + 1
+}
+
+/* ------------------------------------------------------------------ layout, frame loop */
+var sel = 0, dirty = true, visible = true
+function fieldRows(){
+  var p = P[sel]
+  if(p.frame) return rowsADSB()
+  if(p.f) return rowsPassPlot() + 3
+  var C = G.cols >= 64 ? 64 : 32
+  return 5 + 3 + 1 + (64 / C) * 2 + 1
+}
+function layout(){
+  M = measure()
+  var w = $('#stage').clientWidth - 4 * M.cw
+  var cols = Math.max(30, Math.floor(w / M.cw))
+  G.cols = cols
+  bigLayout(cols)
+  BIG.y0 = 0
+  var rows = BIG.rows + 2 + fieldRows()
+  gridSize(cols, rows)
+  buildBig()
+  dirty = true
+}
+function frame(now){
+  if(!M) return
+  var rolled = rollTick(now)
+  clear()
+  drawBig(now)
+  var y0 = BIG.rows + 2, p = P[sel]
+  if(p.frame) drawADSB(y0)
+  else if(p.f) drawPass(y0, p)
+  else drawWifi(y0, p)
+  render()
+  if(cur.in) cur.r = cur.r * .8
+}
+var last = 0
+function loop(now){
+  requestAnimationFrame(loop)
+  if(!visible || doc.hidden) return
+  if(REDUCED && !dirty && BIG.digits.join('') === BIG.tgt.join('')) return
+  if(!dirty && now - last < 90 && BIG.digits.join('') === BIG.tgt.join('') && !(cur.in && cur.r > .5)) return
+  last = now; dirty = false
+  frame(now)
+}
+
+/* ------------------------------------------------------------------ the header, the readout, the written-out bands */
+var codes = $('#codes'), btns = []
+P.forEach(function(p, i){
+  var li = el('li'), b = el('button')
+  b.appendChild(el('span', 'k', p.key)); b.appendChild(doc.createTextNode(' ' + (p.name || '')))
+  b.setAttribute('aria-pressed', 'false')
+  b.addEventListener('click', function(){ choose(i) })
+  b.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowDown' || e.key === 'ArrowRight'){ e.preventDefault(); choose((i + 1) % P.length, true) }
+    if(e.key === 'ArrowUp' || e.key === 'ArrowLeft'){ e.preventDefault(); choose((i + P.length - 1) % P.length, true) }
+  })
+  li.appendChild(b); codes.appendChild(li); btns.push(b)
+})
+function what(p){ return p.project ? project(p.project) : bench(p.bench) }
+var out = $('#out'), blocks = []
+P.forEach(function(p, i){
+  var it = what(p) || {}, rec = p.record ? record(p.record) : null
+  var d = el('div', 'band')
+  d.appendChild(el('p', 'code', p.key + ' ' + (L.mhz || '') + ' · ' + (p.name || '')))
+  d.appendChild(el('h2', '', it.title || p.project || p.bench || ''))
+  d.appendChild(el('p', 'tag', it.tag || it.status || ''))
+  d.appendChild(el('p', 't', (rec && rec.text) || it.text || ''))
+  if(it.chips && it.chips.length) d.appendChild(el('p', 'chips', it.chips.join(' · ')))
+  var links = (p.links || []).slice(); if(it.href) links.push({ label: it.href.replace(/^https?:\/\//, ''), href: it.href })
+  if(rec && rec.href) links.push({ label: rec.href.replace(/^https?:\/\//, ''), href: rec.href })
+  if(links.length){
+    var lp = el('p', 'links')
+    links.forEach(function(l){ var a = el('a', '', l.label); a.href = l.href; a.target = '_blank'; a.rel = 'noopener'; lp.appendChild(a) })
+    d.appendChild(lp)
+  }
+  d.addEventListener('click', function(e){ if(e.target.tagName === 'A') return; choose(i); window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' }) })
+  out.appendChild(d); blocks.push(d)
+})
+function readout(){
+  var p = P[sel], it = what(p) || {}
+  $('#now').textContent = it.title || p.project || p.bench || ''
+  var dl = $('#read'); dl.textContent = ''
+  ;(p.read || []).forEach(function(r){ var dv = el('div'); dv.appendChild(el('dt', '', r[0])); dv.appendChild(el('dd', '', r[1])); dl.appendChild(dv) })
+  info()
+  $('#hint').textContent = p.hint || ''
+}
+function info(){
+  var p = P[sel], box = $('#info'); box.textContent = ''
+  if(!hover) return
+  if(p.frame && typeof hover === 'string'){
+    var nm = (A.names[hover] || [])[1] || hover, cnt = A.cells.filter(function(c){ return c.f === hover }).length
+    box.appendChild(el('span', 'ac', nm)); box.appendChild(doc.createTextNode(' · ' + cnt + ' ' + (hover === 'pre' ? 'µs' : A.bitsWord)))
+    box.appendChild(el('br')); box.appendChild(el('span', 'hi', A.val[hover] || ''))
+  } else if(p.f && hover.i != null && PS){
+    var u = (hover.i + .5) / PS.pc, v = PS.vals[hover.i], m = PS.T / 60 * u, ax = p.axis || {}
+    box.appendChild(el('span', 'ac', (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' ' + (ax.khz || '')))
+    box.appendChild(doc.createTextNode(' · ' + m.toFixed(1) + ' ' + (ax.min || '')))
+  } else if(hover.ch){
+    box.appendChild(el('span', 'ac', (p.ch || '') + ' ' + hover.ch)); box.appendChild(doc.createTextNode(' · ' + hover.f + ' ' + (L.mhz || '')))
+  } else if(hover.sc != null){
+    box.appendChild(el('span', 'ac', (p.sub || '') + ' ' + (hover.sc > 0 ? '+' : '') + hover.sc))
+    box.appendChild(doc.createTextNode(' · ' + ((p.legend || {})[hover.kind] || '')))
+  }
+}
+function choose(i, focus){
+  if(i === sel && BIG.tgt.join('') === P[i].key.split('').join('')) { if(focus) btns[i].focus(); return }
+  sel = i; hover = null
+  BIG.tgt = P[i].key.split(''); BIG.t0 = BIG.next = performance.now()
+  if(REDUCED){ BIG.digits = BIG.tgt.slice() }
+  btns.forEach(function(b, k){ b.setAttribute('aria-pressed', k === i ? 'true' : 'false') })
+  blocks.forEach(function(b, k){ b.classList.toggle('on', k === i) })
+  if(focus) btns[i].focus()
+  readout()
+  if(M){ var keep = BIG.digits; layout(); BIG.digits = keep; buildBig() }
+  dirty = true
+}
+
+/* ------------------------------------------------------------------ pointer */
+function cellAt(e){
+  var r = cv.getBoundingClientRect()
+  return { x: Math.floor((e.clientX - r.left) / M.cw), y: Math.floor((e.clientY - r.top) / M.lh) }
+}
+function same(a, b){ return a === b || (a && b && typeof a === 'object' && typeof b === 'object' && a.i === b.i && a.ch === b.ch && a.sc === b.sc) }
+cv.addEventListener('pointermove', function(e){
+  if(!M) return
+  var c = cellAt(e)
+  if(cur.in){ var sp = Math.hypot(c.x - cur.x, c.y - cur.y); cur.r = Math.min(cur.r * .75 + .6 * sp, 9) }
+  cur.x = c.x; cur.y = c.y; cur.in = true
+  var h = (c.x >= 0 && c.y >= 0 && c.x < G.cols && c.y < G.rows) ? G.hit[c.y * G.cols + c.x] : null
+  if(h === 'big') h = null
+  if(!same(h, hover)){ hover = h; info() }
+  dirty = true
+})
+cv.addEventListener('pointerleave', function(){ cur.in = false; cur.r = 0; if(hover){ hover = null; info() } dirty = true })
+cv.addEventListener('click', function(e){
+  var c = cellAt(e), h = G.hit[c.y * G.cols + c.x]
+  if(h === 'big') choose((sel + 1) % P.length)
+})
+
+if('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; dirty = true }).observe(cv)
+var rt = 0
+window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ var keep = BIG.digits; layout(); BIG.digits = keep; buildBig() }, 120) })
+
+btns[0].setAttribute('aria-pressed', 'true'); blocks[0].classList.add('on'); readout()
+var ready = doc.fonts && doc.fonts.load ? Promise.all([ doc.fonts.load('300 15px "JetBrains Mono"'), doc.fonts.load('800 100px "JetBrains Mono"'), doc.fonts.load('500 15px "JetBrains Mono"') ]) : Promise.resolve()
+var started = false
+function start(){ if(started) return; started = true; layout(); requestAnimationFrame(loop) }
+ready.then(start, start); setTimeout(start, 2500)
 })()
 </script>
 <script src="orb.js" defer></script>

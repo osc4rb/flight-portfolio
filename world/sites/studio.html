@@ -4,69 +4,174 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Studio</title>
-<!-- Sources: Criterion Collection releases: the front cover, a full-bleed still with the title small and spaced in one
-     corner; the back cover on black, a synopsis, the special-features list set with bullets, a row of stills and the
-     small-capital credit block. The stills are real renders of the island. Words: site.js → world.sites.studio,
-     world.destinations.studio, home.projects. -->
+<!-- Sources: Curt Teich's large-letter "Greetings from" linen postcards (Chicago, 1930s-1950s): a script greeting, the
+     place name in huge block letters with a white rim and a deep extruded edge, each letter filled with a view of the
+     place, all on textured linen over a scenic backdrop; and the divided back of the same cards (POST CARD across the
+     top, the message on the left, the address on ruled lines and a stamp box on the right). Every picture is a real
+     render of the island; the back carries the island's features as the message. Below: the project, written out.
+     Words: site.js → world.sites.studio, world.destinations.studio, home.projects, world.from. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Yellowtail&family=Caveat:wght@500;600&family=Libre+Franklin:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+:root{ --field:#12304a; --cream:#f4ecd9; --ink:#f4ecd9; --mute:#9db3c6; --rim:#fffaf0; --edge:#8e2a1c; --edge2:#5e1a10; --blue:#2c6fa8; --pad:clamp(16px,5vw,64px) }
 *,*::before,*::after{box-sizing:border-box}
-html{background:#0b0b0b;-webkit-text-size-adjust:100%}
-body{margin:0;color:#ecebe7;font:17px/1.6 "Jost",Futura,sans-serif;overflow-x:hidden;min-width:320px}
-.front{position:relative;height:min(92vh,880px);min-height:440px;overflow:hidden;background:#000}
-.front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
-.front::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
-.front .t{position:absolute;left:clamp(20px,5vw,64px);bottom:clamp(22px,6vh,64px);z-index:1}
-.front h1{margin:0;font:400 clamp(40px,6vw,84px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.02em}
-.front .who{font:500 14px/1 "Jost",sans-serif;letter-spacing:.42em;text-transform:uppercase;margin-top:14px}
-.back{max-width:1180px;margin:0 auto;padding:64px 24px 130px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px}
-.syn{font:500 clamp(22px,2.3vw,28px)/1.45 "Cormorant Garamond",Georgia,serif;margin:0 0 34px;color:#f4f3ef}
-h2{font:600 13px/1 "Jost",sans-serif;letter-spacing:.32em;text-transform:uppercase;margin:0 0 16px;color:#bdbab2}
-ul{list-style:none;margin:0;padding:0}
-li{position:relative;padding:0 0 12px 22px;font-weight:300;font-size:17px}
-li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;background:#ecebe7;border-radius:50%}
-.stills{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 40px}
-.stills button{all:unset;cursor:pointer;display:block;aspect-ratio:16/9;overflow:hidden;outline:1px solid #2a2a2a;outline-offset:0}
-.stills button img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.92);transition:transform .4s,filter .4s}
-.stills button:hover img,.stills button.on img{transform:scale(1.04);filter:none}
-.stills button.on{outline:2px solid #ecebe7;outline-offset:2px}
-.cred{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;font-size:15px}
-.cred dt{font:500 12px/1.9 "Jost",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#9d9a92}
-.cred dd{margin:0;font-weight:300}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 0}
-.chips span{font:500 12px/1 "Jost",sans-serif;letter-spacing:.2em;text-transform:uppercase;border:1px solid #555;padding:7px 10px}
-@media (max-width:860px){.back{grid-template-columns:1fr;gap:34px;padding-top:40px}.front{height:62vh}}
+html{background:var(--field)}
+body{margin:0;background:var(--field);color:var(--ink);font:400 17px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+
+.stage{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:40px var(--pad) 48px}
+.card{width:min(980px,100%);aspect-ratio:1.56;perspective:2200px;cursor:pointer;container-type:inline-size;outline:none}
+.card:focus-visible .face{box-shadow:0 0 0 3px #fff,0 30px 60px -20px rgba(0,0,0,.6)}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.75,.2,1)}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;overflow:hidden;box-shadow:0 30px 60px -22px rgba(0,0,0,.65)}
+
+/* front: the white border, then the linen view */
+.front{background:var(--rim);padding:2.2cqw}
+.view{position:relative;width:100%;height:100%;overflow:hidden;background:#6aa6d6 center/cover no-repeat;border-radius:2px}
+.view::before{content:"";position:absolute;inset:-8px;background:inherit;background-size:cover;background-position:center 40%;filter:saturate(1.25) brightness(1.06) blur(2px)}
+.view::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.35;
+  background:repeating-linear-gradient(0deg,rgba(120,90,50,.16) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(120,90,50,.12) 0 1px,transparent 1px 2px)}
+.words{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 2cqw 4cqw}
+.greet{align-self:flex-start;margin:0 0 -2.6cqw 5cqw;position:relative;z-index:2;font:400 8.6cqw/1 "Yellowtail",cursive;color:#fff;transform:rotate(-7deg);
+  text-shadow:.35cqw .35cqw 0 var(--edge),.7cqw .7cqw 0 var(--edge2),0 1cqw 2cqw rgba(0,0,0,.35)}
+.place{margin:0;display:flex;justify-content:center;font:400 20.3cqw/1 "Bowlby One",Impact,sans-serif;letter-spacing:0;text-transform:uppercase;transform:perspective(60cqw) rotateX(10deg)}
+.L{position:relative;display:inline-block;padding:0 .02em}
+.L::before{content:attr(data-c);position:absolute;inset:0;padding:inherit;z-index:0;color:var(--rim);-webkit-text-stroke:1.5cqw var(--rim);paint-order:stroke fill;
+  text-shadow:.25cqw .25cqw 0 var(--edge),.5cqw .5cqw 0 var(--edge),.75cqw .75cqw 0 var(--edge),1cqw 1cqw 0 var(--edge),1.25cqw 1.25cqw 0 var(--edge2),1.5cqw 1.5cqw 0 var(--edge2),1.75cqw 1.75cqw 0 var(--edge2),2cqw 2.2cqw 2cqw rgba(0,0,0,.45)}
+.L span{position:relative;z-index:1;display:block;color:transparent;-webkit-background-clip:text;background-clip:text;background-size:cover;background-repeat:no-repeat;-webkit-text-stroke:.25cqw rgba(40,20,10,.55);filter:saturate(1.3) contrast(1.08)}
+
+/* back: the divided back */
+.back{transform:rotateY(180deg);background:var(--cream);color:#2b2a33;padding:3.2cqw 3.6cqw;display:grid;grid-template-columns:1.15fr auto 1fr;grid-template-rows:auto 1fr;column-gap:3cqw;
+  background-image:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.6),transparent 60%)}
+.pc{grid-column:1/-1;text-align:center;font:600 2cqw/1 "Libre Franklin",sans-serif;letter-spacing:.9em;text-transform:uppercase;color:#6d6457;margin:0 0 2.6cqw;padding-left:.9em}
+.msg{margin:0;padding:0;list-style:none;font:500 2.9cqw/1.28 "Caveat",cursive;color:#1f3d77;align-self:start}
+.msg li{margin:0 0 1.1cqw}
+.sig{font:600 3.3cqw/1 "Caveat",cursive;color:#1f3d77;margin-top:1.4cqw}
+.rule{width:1px;background:#a99d8a;height:100%}
+.addr{display:flex;flex-direction:column;min-width:0}
+.stamp{align-self:flex-end;width:15cqw;aspect-ratio:.82;padding:.9cqw;background:#fffdf7 center/cover;position:relative;
+  -webkit-mask:radial-gradient(circle at center,#000 62%,transparent 64%) 0 0/1.3cqw 1.3cqw round,linear-gradient(#000,#000) center/calc(100% - 1.3cqw) calc(100% - 1.3cqw) no-repeat;
+          mask:radial-gradient(circle at center,#000 62%,transparent 64%) 0 0/1.3cqw 1.3cqw round,linear-gradient(#000,#000) center/calc(100% - 1.3cqw) calc(100% - 1.3cqw) no-repeat}
+.stamp i{display:block;width:100%;height:100%;background:center/cover}
+.lines{margin-top:auto;padding-bottom:2cqw}
+.lines div{border-bottom:1px solid #a99d8a;font:600 3.4cqw/1 "Caveat",cursive;color:#1f3d77;padding:3.2cqw 0 .6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.ctl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:30px;font:600 14px/1 "Libre Franklin",sans-serif;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid rgba(244,236,217,.55);color:var(--cream);transition:background .2s,color .2s}
+.btn:hover,.btn:focus-visible{background:var(--cream);color:var(--field)}
+.btn.go{background:var(--cream);color:var(--field);border-color:var(--cream)}
+.btn.go:hover,.btn.go:focus-visible{background:#fff}
+
+/* the project, written out */
+.out{max-width:980px;margin:0 auto;padding:0 var(--pad) 140px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px 56px;border-top:1px solid rgba(244,236,217,.18);padding-top:48px}
+.out .tag{font:500 13px/1.5 "Libre Franklin",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.out h2{margin:6px 0 0;font:400 clamp(34px,5vw,56px)/1 "Bowlby One",Impact,sans-serif;text-transform:uppercase;color:var(--cream);letter-spacing:.01em}
+.out p{margin:0 0 14px;max-width:60ch}
+.out ul{list-style:none;margin:20px 0 0;padding:0;columns:2;column-gap:32px}
+.out li{break-inside:avoid;padding:10px 0;border-top:1px solid rgba(244,236,217,.14);font-size:15px;color:#d8d2c3}
+.out .chips{color:var(--mute);font-size:14px;letter-spacing:.04em}
+
+@media (max-width:700px){
+  .card{aspect-ratio:.78}
+  .front{padding:3.4cqw}
+  .greet{font-size:12cqw;margin:0 0 -1cqw 5cqw}
+  .place{font-size:18cqw;flex-wrap:wrap}
+  .words{padding-bottom:10cqw}
+  .back{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr;padding:6cqw 6cqw}
+  .pc{font-size:3.6cqw;margin-bottom:4cqw}
+  .msg{font-size:5.1cqw;line-height:1.2}
+  .msg li{margin-bottom:1.6cqw}
+  .sig{font-size:5.6cqw}
+  .rule{width:100%;height:1px;margin:3.4cqw 0}
+  .addr{flex-direction:row;align-items:flex-end;gap:4cqw}
+  .stamp{order:2;width:22cqw;align-self:flex-start}
+  .lines{flex:1;padding-bottom:0;min-width:0}
+  .lines div{font-size:5.4cqw;padding-top:4cqw}
+  .out{grid-template-columns:1fr}
+  .out ul{columns:1}
+}
+@media (prefers-reduced-motion:reduce){.inner{transition:none}}
 </style>
 </head>
 <body>
-<section class="front"><img id="hero" alt=""><div class="t"><h1 id="h1"></h1><div class="who" id="who"></div></div></section>
-<section class="back">
-  <div><p class="syn" id="syn"></p><h2 id="fl"></h2><ul id="feat"></ul><div class="chips" id="chips"></div></div>
-  <div><div class="stills" id="stills"></div><h2 id="cl"></h2><dl class="cred" id="cred"></dl></div>
+<main>
+<section class="stage">
+  <div class="card" id="card" tabindex="0" role="button" aria-pressed="false">
+    <div class="inner">
+      <div class="face front"><div class="view" id="view"><div class="words"><h1 class="greet" id="greet"></h1><div class="place" id="place" aria-hidden="true"></div></div></div></div>
+      <div class="face back" aria-hidden="true" id="back">
+        <div class="pc" id="pc"></div>
+        <div><ul class="msg" id="msg"></ul><div class="sig" id="sig"></div></div>
+        <div class="rule"></div>
+        <div class="addr"><div class="stamp"><i id="stamp"></i></div><div class="lines" id="lines"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ctl"><button class="btn" id="turn" type="button"></button><a class="btn go" id="fly" href="../index.html"></a></div>
 </section>
+<section class="out" id="out"></section>
+</main>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  var S = window.FLIGHT_SITE || {}, W = S.world || {}, L = (W.sites || {}).studio || {}, D = (W.destinations || {}).studio || {}
+  var S = window.FLIGHT_SITE || {}, Wd = S.world || {}, W = (Wd.sites || {}).studio || {}
+  var D = (Wd.destinations || {}).studio || {}
   var $ = function(i){ return document.getElementById(i) }
   function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
-  var p = ((S.home || {}).projects || []).filter(function(x){ return (D.projects || []).indexOf(x.title) > - 1 })[0] || {}
-  document.title = D.title || p.title || ''
-  $('h1').textContent = p.title || D.title || ''; $('who').textContent = S.name || ''; $('syn').textContent = p.text || ''
-  $('fl').textContent = L.featuresLabel || ''; $('cl').textContent = L.creditsLabel || ''
-  ;(L.features || []).forEach(function(f){ $('feat').appendChild(el('li', '', f)) })
-  ;(p.chips || []).forEach(function(c){ $('chips').appendChild(el('span', '', c)) })
-  ;(L.credits || []).forEach(function(c){ $('cred').appendChild(el('dt', '', c[0])); $('cred').appendChild(el('dd', '', c[1])) })
-  // the stills: the first is the cover; any other takes its place
-  var hero = $('hero'), btns = (L.stills || []).map(function(src, i){
-    var b = el('button'), im = el('img'); im.src = src; im.alt = ''; im.loading = i ? 'lazy' : 'eager'; b.appendChild(im); b.type = 'button'
-    b.addEventListener('click', function(){ set(i); hero.scrollIntoView({ behavior: 'smooth' }) }); $('stills').appendChild(b); return b
+  var stills = W.stills || []
+  var pic = function(i){ return stills.length ? stills[i % stills.length] : '' }
+  document.title = D.title || ''
+
+  // front: the greeting, and the place in block letters, each filled with a render
+  $('greet').textContent = W.greeting || ''
+  var sr = el('span', '', ' ' + (W.place || '')); sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; $('greet').appendChild(sr)
+  $('view').style.backgroundImage = 'url("' + pic(1) + '")'
+  // which render and which part of it fills each letter (the plaza's backdrop is still 1)
+  var fills = [ [2, '18% 30%'], [0, '50% 60%'], [3, '82% 30%'], [2, '75% 70%'], [0, '20% 40%'], [1, '62% 75%'], [3, '40% 55%'], [0, '85% 50%'] ]
+  String(W.place || '').split('').forEach(function(c, i){
+    var L = el('span', 'L'); L.dataset.c = c
+    var f = el('span', '', c), fl = fills[i % fills.length]
+    f.style.backgroundImage = 'url("' + pic(fl[0]) + '")'; f.style.backgroundPosition = fl[1]
+    L.appendChild(f); $('place').appendChild(L)
   })
-  function set(i){ hero.style.opacity = 0; setTimeout(function(){ hero.src = L.stills[i]; hero.onload = function(){ hero.style.opacity = 1 } }, 200); btns.forEach(function(b, n){ b.classList.toggle('on', n === i) }) }
-  if(L.stills && L.stills[0]){ hero.src = L.stills[0]; btns[0].classList.add('on') }
-  window.scrollTo(0, 0)
+
+  // back: the features as the message, signed; the site as the address; a render as the stamp
+  $('pc').textContent = W.postcard || ''
+  ;(W.features || []).forEach(function(t){ $('msg').appendChild(el('li', '', t)) })
+  $('sig').textContent = Wd.from ? '— ' + Wd.from : ''
+  $('stamp').style.backgroundImage = 'url("' + pic(2) + '")'
+  ;(W.address || []).forEach(function(t){ $('lines').appendChild(el('div', '', t)) })
+  $('lines').appendChild(el('div', '', ' '))
+
+  // turning it over
+  var card = $('card'), turn = $('turn')
+  function flip(on){
+    card.classList.toggle('flip', on); card.setAttribute('aria-pressed', on ? 'true' : 'false')
+    $('back').setAttribute('aria-hidden', on ? 'false' : 'true')
+    turn.textContent = on ? (W.front || '') : (W.turn || '')
+  }
+  flip(false)
+  card.addEventListener('click', function(){ flip(!card.classList.contains('flip')) })
+  card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(!card.classList.contains('flip')) } })
+  turn.addEventListener('click', function(){ flip(!card.classList.contains('flip')) })
+
+  // fly in: on its own the page opens the island; inside the island it closes the frame
+  var framed = window.parent !== window || new URLSearchParams(location.search).get('framed') === '1'
+  $('fly').textContent = (W.fly || '') + ' →'
+  $('fly').addEventListener('click', function(e){ if(framed && window.parent !== window){ e.preventDefault(); window.parent.postMessage({ type: 'portal-close' }, '*') } })
+
+  // the project, written out
+  var proj = ((S.home || {}).projects || []).filter(function(p){ return (D.projects || []).indexOf(p.title) >= 0 })[0]
+  if(proj){
+    var a = el('div'); a.appendChild(el('div', 'tag', proj.tag)); a.appendChild(el('h2', '', proj.title))
+    var b = el('div'); b.appendChild(el('p', '', proj.text))
+    if(proj.chips) b.appendChild(el('p', 'chips', proj.chips.join(' · ')))
+    var ul = el('ul'); (W.features || []).forEach(function(t){ ul.appendChild(el('li', '', t)) }); b.appendChild(ul)
+    $('out').appendChild(a); $('out').appendChild(b)
+  }
 })()
 </script>
 <script src="orb.js" defer></script>

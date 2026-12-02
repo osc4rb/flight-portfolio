@@ -57,6 +57,7 @@ button{font:inherit;cursor:pointer}
 .h-bubble.on{transform:translate(-50%,-100%) scale(1);opacity:1;transition:transform .45s cubic-bezier(.34,1.7,.64,1),opacity .15s}
 .h-bubble span{position:relative;z-index:1}
 .h-bubble span:empty::before{content:"…"}
+.h-me{background:#121619;color:#8ff5e4;font-size:14px;max-width:min(240px,70vw)}.h-me::after{background:#121619}
 .h-flight{position:absolute;left:14px;bottom:20px;display:flex;gap:14px;padding:8px 14px;border-radius:12px;background:rgba(16,15,15,.72);font:13px var(--mono);color:var(--tx)}
 .h-flight b{color:var(--hi);font-size:16px}
 .h-race{position:absolute;left:50%;top:108px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(16,15,15,.72);font:13px var(--mono);color:var(--tx);white-space:nowrap;pointer-events:none}
@@ -258,3 +259,6 @@ button{font:inherit;cursor:pointer}
 .r-tag[hidden]{display:none}
 .r-tag i{width:10px;height:10px;border-radius:50%;flex:none}
 #hud:not(.in-room) .r-tag{display:none}
+
+/* a monitor, a room screen or a panel is open: the top bar steps aside */
+#hud.covered .h-top,#hud.covered .h-achbox,#hud.covered .h-race{display:none}

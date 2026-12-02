@@ -7,6 +7,25 @@ import { Game } from '../engine/Game.js'
 import { Inputs } from '../engine/Inputs/Inputs.js'
 import { Spring } from './Juice.js'
 import { R_LAND, HANGAR, coastR } from './Stage.js'
+import { Face, INK } from './Face.js'
+
+// what each event does to the face (Face.js) and how often its line may come (site.js world.robot[kind])
+const REACT = {
+    ouch:  { face: 'ouch',  hold: 2.4, urgent: true, cooldown: 4 },     // an explosion right by you
+    boom:  { face: 'shock', hold: 1.8, cooldown: 10 },                  // one a little further off
+    crash: { face: 'dizzy', hold: 3.2, urgent: true, cooldown: 3 },     // the jet hit something with you aboard
+    splash:{ face: 'wet',   hold: 3.2, urgent: true, cooldown: 3 },     // the jet went into the sea
+    bail:  { face: 'shock', hold: 2.2, urgent: true, cooldown: 4 },
+    glide: { face: 'happy', hold: 2.4, cooldown: 8 },                   // the glider down on land
+    wet:   { face: 'wet',   hold: 3,   cooldown: 8 },                   // the glider down in the sea
+    coin:  { face: 'happy', hold: 1.2, cooldown: 25, chance: 0.5 },
+    fall:  { face: 'ouch',  hold: 1.6, cooldown: 14 },                  // a hard landing on foot
+    fast:  { face: 'grin',  hold: 3,   cooldown: 30 },                  // the truck flat out
+    door:  { face: 'happy', hold: 2,   cooldown: 20 },                  // going in at a door
+    treasure: { face: 'grin', hold: 3.5, urgent: true, cooldown: 5 },   // the pirate chest
+    lap:   { face: 'grin',  hold: 3,   urgent: true, cooldown: 5 },
+    fastLap: { face: 'grin', hold: 3.5, urgent: true, cooldown: 5 },
+}
 
 export class Walker
 {
@@ -25,10 +44,17 @@ export class Walker
         this.stepPhase = 0
         this.airTime = 0
         this.target = null                        // click-to-go: { point, done }
+        this.kindAt = {}; this.lastLine = {}; this.fastT = 0     // react(): when each kind last spoke, its last line
+
+        this.frame = { key: '', theta: 0 }          // the camera azimuth the held keys are read against (readMove)
+        this.jumpAt = - 99                          // when Space was last pressed (ticker seconds): a tap between two frames still counts
+        this.groundedAt = - 99                      // when the feet were last on something (a jump just after walking off an edge still counts)
+        this.stepOff = 0                            // the model's lag behind a step up, so steps and kerbs read as a lift, not a pop
 
         this.setBody()
         this.setModel()
         this.game.inputs.addActions([ { name: 'jump', categories: [ 'wandering' ], keys: [ 'Keyboard.Space', 'Gamepad.triangle' ] } ])
+        this.game.inputs.events.on('jump', (action) => { if(action.active) this.jumpAt = this.game.ticker.elapsed })
         this.game.ticker.events.on('tick', () => this.update(), 2.5)
     }
 
@@ -46,28 +72,62 @@ export class Walker
         this.controller.setCharacterMass(1.5)
     }
 
-    // the owner's GitHub avatar (site.js -> avatar, the only picture of him allowed) as the robot's face: a framed
-    // plane on the front of the torso box, unlit so it reads from the 15-30 m camera, kept out of look.convert()
+    // the robot's screen face (Face.js): a framed plane on the front of the torso box, unlit so it reads from the
+    // 15-30 m camera, kept out of look.convert()
     setFace(model)
     {
-        const torso = model.getObjectByName('torso'), m = String(this.game.site.avatar || '').match(/github\.com\/([\w-]+)\.png/)
-        // github.com/<login>.png redirects without CORS headers; GitHub's avatar host serves the same image with them
-        const url = m ? `https://avatars.githubusercontent.com/${m[1]}?s=256` : this.game.site.avatar
-        if(!url || !torso) return
-        const c = document.createElement('canvas'); c.width = c.height = 256
-        const x = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace
-        const round = (r) => { x.beginPath(); x.roundRect(r, r, 256 - 2 * r, 256 - 2 * r, 40 - r); }
-        x.fillStyle = '#1d1c1b'; round(0); x.fill()
-        const img = new Image(); img.crossOrigin = 'anonymous'
-        img.onload = () => { x.save(); round(14); x.clip(); x.drawImage(img, 14, 14, 228, 228); x.restore(); tex.needsUpdate = true }
-        img.src = url
+        const torso = model.getObjectByName('torso'); if(!torso) return
+        this.screen = new Face(256)
         torso.geometry.computeBoundingBox()
         const b = torso.geometry.boundingBox, w = (b.max.x - b.min.x) * 0.74
-        const face = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: tex }))
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: this.screen.texture }))
         face.position.set((b.min.x + b.max.x) / 2, b.max.y - w / 2 - (b.max.y - b.min.y) * 0.08, b.max.z + 0.01)
         face.userData.keepMaterial = true
         torso.add(face)
         this.face = face
+    }
+
+    // something happened: the face changes for a moment and, unless it spoke a moment ago, the robot says a line from
+    // site.js world.robot[kind] in its own bubble (never the same line twice in a row). Lines are rate-limited: one
+    // every 6 s at most and each kind once per `cooldown`; the urgent ones (hits, crashes) only wait 1.5 s.
+    react(kind, at)
+    {
+        const R = REACT[kind]; if(!R) return
+        const g = this.game, now = performance.now() / 1000
+        this.screen && this.screen.set(R.face, R.hold || 2.2)
+        if(at && g.stations && g.stations.note) g.stations.note(kind, at)
+        const lines = (((g.site || {}).world || {}).robot || {})[kind]
+        if(!lines || !lines.length || (R.chance && Math.random() > R.chance)) return
+        const since = now - (this.saidAt || - 99)
+        if(since < (R.urgent ? 1.5 : 6) || now - (this.kindAt[kind] || - 99) < (R.cooldown || 12)) return
+        if(g.hud.bubbleBusy && g.hud.bubbleBusy() && !R.urgent) return          // a person is talking
+        let i = Math.floor(Math.random() * lines.length)
+        if(lines.length > 1 && (i === this.lastLine[kind] || lines[i] === this.lastText)) i = (i + 1 + Math.floor(Math.random() * (lines.length - 1))) % lines.length
+        this.lastLine[kind] = i; this.lastText = lines[i]; this.saidAt = now; this.kindAt[kind] = now
+        this.lookT = Math.max(this.lookT || 0, R.hold || 2.2)                                       // turn the face to the camera
+        g.hud.me(lines[i], INK, 0.72)
+        this.screen && this.screen.talk(lines[i].length * 0.026 + 0.1)
+    }
+
+    // events that no other module reports: a fast truck run, going in at a door; and the robot's bubble follows it
+    watch(dt)
+    {
+        const g = this.game, v = g.physicalVehicle
+        if(g.mode === 'drive' && v && v.speed > 15) { if((this.fastT += dt) > 1.2) { this.fastT = - 20; this.react('fast') } }
+        else if(this.fastT > 0) this.fastT = 0
+        else if(this.fastT < 0) this.fastT = Math.min(0, this.fastT + dt)
+        const busy = !!(g.portal && g.portal.busy)
+        if(busy && !this.portalBusy && g.mode === 'foot') this.react('door')
+        this.portalBusy = busy
+        if(this.screen) this.screen.update(g.ticker.delta)
+        // the robot's bubble, over whatever it is in
+        if(g.hud.meOn && g.hud.meOn())
+        {
+            const p = (g.modes ? g.modes.activePosition() : this.position).clone(); p.y += g.mode === 'foot' ? 1.25 : g.mode === 'fly' ? 3 : 2.4
+            const cam = g.view.camera; cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
+            p.project(cam)
+            g.hud.meAt(p.z < 1 ? (p.x + 1) / 2 : null, (1 - p.y) / 2)
+        }
     }
 
     setModel()
@@ -136,7 +196,35 @@ export class Walker
         this.position.copy(position)
         this.body.setTranslation(position, true)
         this.body.setNextKinematicTranslation(position)
-        this.yaw = yaw; this.velocityY = 0
+        this.yaw = yaw; this.velocityY = 0; this.speed = 0; this.moved = 0; this.velocity.set(0, 0, 0)
+        this.grounded = false; this.airTime = 0; this.stepOff = 0; this.target = null; this.jumpAt = - 99
+        this.group.position.set(position.x, position.y - this.half - this.radius, position.z)
+        this.group.rotation.y = yaw + Math.PI / 2
+    }
+
+    // moveTo for a jump across the map (respawn, a fall off the world): the camera cuts there instead of gliding
+    // through everything in between, and starts behind you
+    teleport(position, yaw = this.yaw)
+    {
+        this.moveTo(position, yaw)
+        const g = this.game, f = g.view.focusPoint
+        if(g.mode === 'foot') { f.trackedPosition.copy(position); f.smoothedPosition.copy(position); f.position && f.position.copy(position) }
+        g.chase && g.chase.reset()
+    }
+
+    // a spot near `from` where the capsule fits (getting out of the truck beside a wall): the first clear one of
+    // `candidates`, else `from` raised a little
+    clearSpot(candidates, from)
+    {
+        const w = this.game.physics.world, R = this.game.RAPIER
+        const shape = new R.Capsule(this.half, this.radius), rot = { x: 0, y: 0, z: 0, w: 1 }
+        const solid = c => c !== this.collider && !c.isSensor()
+        for(const p of candidates)
+        {
+            const hit = w.intersectionWithShape({ x: p.x, y: p.y, z: p.z }, rot, shape, undefined, undefined, undefined, undefined, solid)
+            if(!hit) return p
+        }
+        return from.clone().setY(from.y + 1.6)
     }
 
     // walk on your own towards a point (a click on a person, the truck or the jet), then run `done`
@@ -163,7 +251,14 @@ export class Walker
         const pad = this.game.inputs.gamepad.joysticks.left
         if(pad.active) move.set(pad.safeX, - pad.safeY)
         let mag = Math.min(1, move.length())
-        const theta = this.game.view.spherical.theta
+        // The keys are read against the camera as it was when you pressed them. The chase camera swings round behind
+        // you while you move (Chase.js); read against the live camera, A or D alone (or S, or W with A) walked a
+        // circle, because every bit of swing turned "right" a bit further round. A new key, a new stick direction or
+        // your own drag of the camera takes the camera as it is now.
+        const live = this.game.view.spherical.theta, ch = this.game.chase
+        const key = mag > 0.05 ? (pad.active ? 'p' + Math.round(Math.atan2(move.y, move.x) / (Math.PI / 8)) : move.x + ',' + move.y) : ''
+        if(key !== this.frame.key || !key || !(ch && ch.on) || ch.free > 0) { this.frame.key = key; this.frame.theta = live }
+        const theta = this.frame.theta
         let dir = null
         if(mag > 0.05) { move.normalize(); const fx = - Math.sin(theta), fz = - Math.cos(theta), rx = Math.cos(theta), rz = - Math.sin(theta); dir = new THREE.Vector2(fx * move.y + rx * move.x, fz * move.y + rz * move.x) }
         const nipple = this.game.inputs.nipple
@@ -175,8 +270,40 @@ export class Walker
         return { dir, mag }
     }
 
+    // The sea and the ponds: you wade in up to the waist and no further. Without this the robot walked on along the
+    // seabed under the water until the terrain ended and it fell off the world. Along the shore you slide instead of
+    // stopping; walking back to shallower water is always allowed. Only on the ground (a pier or a deck is not checked)
+    wade(desired)
+    {
+        const g = this.game, st = g.stage, water = g.water
+        if(!water || !st || !st.height) return
+        const p = this.position, wl = water.surfaceElevation, MAX = 0.9
+        if(p.y - this.half - this.radius - st.height(p.x, p.z) > 0.5) return
+        if(Math.hypot(desired.x, desired.z) < 1e-5) return
+        const d0 = wl - st.height(p.x, p.z)
+        const ok = (x, z, band = 0) =>
+        {
+            const l = Math.hypot(x, z), k = (l + this.radius) / l               // look one body radius past the step
+            const d = wl - st.height(p.x + x * k, p.z + z * k)
+            return d <= MAX + band || d <= d0 - 0.002
+        }
+        if(ok(desired.x, desired.z)) return
+        // keep only the part of the step along the shore: drop what heads down the seabed's slope
+        const e = 0.5, gx = st.height(p.x + e, p.z) - st.height(p.x - e, p.z), gz = st.height(p.x, p.z + e) - st.height(p.x, p.z - e), gl = Math.hypot(gx, gz)
+        if(gl > 1e-4)
+        {
+            const nx = - gx / gl, nz = - gz / gl, into = desired.x * nx + desired.z * nz, l0 = Math.hypot(desired.x, desired.z)
+            if(into > 0) { desired.x -= into * nx; desired.z -= into * nz }
+            // past the limit already (a curving shore): lean a little toward the beach while sliding, so it never creeps deeper
+            if(d0 > MAX) { desired.x -= nx * l0 * 0.3; desired.z -= nz * l0 * 0.3 }
+            if(Math.hypot(desired.x, desired.z) > 1e-5 && ok(desired.x, desired.z, Math.max(0, d0 - MAX) + 0.03)) return
+        }
+        desired.x = 0; desired.z = 0
+    }
+
     update()
     {
+        this.watch(this.game.ticker.delta)
         if(!this.active) { this.velocity.set(0, 0, 0); if(this.mixer) this.mixer.update(this.game.ticker.delta); return }
         const dt = this.game.ticker.deltaScaled, a = this.game.inputs.actions, locked = this.game.modes && this.game.modes.locked
         let { dir, mag } = locked ? { dir: null, mag: 0 } : this.readMove()
@@ -185,14 +312,17 @@ export class Walker
         {
             const t = this.target, dx = t.point.x - this.position.x, dz = t.point.z - this.position.z, l = Math.hypot(dx, dz)
             t.t += dt
-            if(l < 2.6 || t.t > 12) { this.target = null; if(l < 4) t.done && t.done() }
+            // walking into something on the way (a railing, a wall): give up after a second without progress rather
+            // than marching on the spot until the 12 s timeout
+            if(t.best === undefined || l < t.best - 0.3) { t.best = l; t.stall = 0 } else t.stall = (t.stall || 0) + this.game.ticker.delta
+            if(l < 2.6 || t.t > 12 || t.stall > 1) { this.target = null; if(l < 4) t.done && t.done() }
             else { dir = new THREE.Vector2(dx / l, dz / l); mag = 1 }
         }
         const run = !locked && a.get('boost').active
         const target = dir ? (run ? 5.2 : 2.6) * mag : 0
         this.speed += (target - this.speed) * Math.min(1, dt * 8)
         if(dir) { const want = Math.atan2(- dir.y, dir.x); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 10) }
-        // standing still for a moment, the robot turns its face (the owner's avatar) to the camera
+        // standing still for a moment, the robot turns its face to the camera
         this.still = dir ? 0 : (this.still || 0) + dt
         if(this.still > 1.2 && this.active && !this.game.chaseOn)
         {
@@ -201,23 +331,34 @@ export class Walker
         }
 
         // gravity + jump
-        const j = this.game.juice, snd = this.game.sound
-        if(this.grounded && !locked && a.get('jump').active && !this.jumpHeld)
+        // A press is caught by its event, so a quick tap between two frames still jumps; it is kept for 0.15 s, so a
+        // press just before landing jumps on landing; and for 0.12 s after walking off an edge you can still jump
+        const j = this.game.juice, snd = this.game.sound, now = this.game.ticker.elapsed
+        if(this.grounded) this.groundedAt = now
+        if(!locked && now - this.jumpAt < 0.15 && now - this.groundedAt < 0.12 && this.velocityY <= 0)
         {
-            this.velocityY = 5.2; this.grounded = false; this.jumpHeld = true
+            this.velocityY = 5.2; this.grounded = false; this.jumpAt = - 99; this.groundedAt = - 99
             this.squash.kick(7); snd && snd.jump(); j && j.dust(this.feet(), 4, { size: 0.35, up: 0.4 })
         }
-        if(!a.get('jump').active) this.jumpHeld = false
         this.velocityY = Math.max(this.velocityY - 9.81 * dt, - 30)
 
         const fx = Math.cos(this.yaw), fz = - Math.sin(this.yaw)
         const desired = { x: fx * this.speed * dt, y: this.velocityY * dt, z: fz * this.speed * dt }
+        this.wade(desired)
         this.controller.computeColliderMovement(this.collider, desired)
         const m = this.controller.computedMovement()
         const p = this.body.translation()
         const next = { x: p.x + m.x, y: p.y + m.y, z: p.z + m.z }
         this.body.setNextKinematicTranslation(next)
         if(dt > 0) this.velocity.set(m.x / dt, m.y / dt, m.z / dt)
+        // how fast the feet really go (walking into a wall or the sea's edge: no walking on the spot)
+        const moved = dt > 0 ? Math.min(this.speed, Math.hypot(m.x, m.z) / dt) : 0
+        this.moved = (this.moved || 0) + (moved - (this.moved || 0)) * Math.min(1, this.game.ticker.delta * 12)
+        if(this.velocityY > 0 && desired.y > 0.001 && m.y < desired.y * 0.5) this.velocityY = 0       // head against a ceiling: fall now, don't hang there
+        // a step up (a stair, a kerb, a prop) lifts the capsule in one frame; the model follows over a few frames.
+        // Slopes rise less than the 50° climb limit per metre walked, so they never lag
+        const rise = m.y - Math.hypot(m.x, m.z) * 1.2
+        if(this.grounded && rise > 0.04) this.stepOff = Math.max(- 0.5, this.stepOff - m.y)
         const wasGrounded = this.grounded, fall = this.velocityY
         this.grounded = this.controller.computedGrounded()
         if(!this.grounded) this.airTime += dt
@@ -226,6 +367,7 @@ export class Walker
             const k = Math.min(1, Math.max(0, (- fall - 2) / 10))
             this.squash.kick(- 3 - k * 6); snd && snd.land(k)
             j && (j.ring(this.feet(), 8 + Math.round(k * 10), '#e9dfc6', 2.5 + k * 3), k > 0.5 && j.shake(k * 0.25))
+            if(k > 0.55) this.react('fall')
         }
         if(this.grounded) this.airTime = 0
         if(this.grounded && this.velocityY < 0) this.velocityY = - 0.5
@@ -236,43 +378,56 @@ export class Walker
             if(w) j.bump(w, this.position, this.speed * 1.1)
         }
 
-        // fell into the sea or off the world
-        if(next.y < - 6) { this.moveTo(this.game.modes ? this.game.modes.home() : this.game.respawns.getDefault().position.clone()); return }
+        // fell off the world: back to the start, the camera with you
+        if(next.y < - 6) { const M = this.game.modes; this.teleport(M ? M.home() : this.game.respawns.getDefault().position.clone(), M && this.game.hangar ? this.game.hangar.startYaw() : this.yaw); return }
 
+        const rdt = this.game.ticker.delta
+        this.stepOff *= Math.max(0, 1 - rdt * 14)
+        if(!this.grounded) this.stepOff = Math.max(this.stepOff, - 0.05)
         this.position.set(next.x, next.y, next.z)
-        this.group.position.set(next.x, next.y - this.half - this.radius, next.z)
+        this.group.position.set(next.x, next.y - this.half - this.radius + this.stepOff, next.z)
         this.group.rotation.y = this.yaw + Math.PI / 2
 
         // squash and stretch (volume kept roughly constant) and a lean into the run
-        const rdt = this.game.ticker.delta, sq = Math.max(- 0.35, Math.min(0.3, this.squash.update(rdt) * 0.6))
+        const sq = Math.max(- 0.35, Math.min(0.3, this.squash.update(rdt) * 0.6))
         this.body3.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5)
         this.lean.target = Math.min(0.22, this.speed * 0.03) + (target - this.speed) * 0.02
         this.body3.rotation.x = this.lean.update(rdt)
+        // the face looks at you: standing still for a while, or when something just happened, the body (not the yaw,
+        // so the chase camera stays put) turns to the camera, and turns back as soon as you move
+        this.lookT = Math.max(0, (this.lookT || 0) - rdt)
+        const look = this.speed < 0.5 && !locked && this.grounded && (this.still > 3 || this.lookT > 0)
+        let off = 0
+        if(look) { const c = this.game.view.camera.position; off = Math.atan2(- (c.z - next.z), c.x - next.x) - this.yaw; off = Math.atan2(Math.sin(off), Math.cos(off)) }
+        let dl = off - (this.look || 0); dl = Math.atan2(Math.sin(dl), Math.cos(dl))
+        this.look = (this.look || 0) + dl * Math.min(1, rdt * (look ? 5 : 12))
+        this.body3.rotation.y = this.look
 
         // footsteps: a puff and a tap twice per stride
-        if(this.grounded && this.speed > 0.6)
+        const v = this.moved
+        if(this.grounded && v > 0.6)
         {
-            this.stepPhase += rdt * (this.speed > 3.6 ? 3.2 : 2.2) * Math.max(0.7, this.speed / (this.speed > 3.6 ? 5.2 : 2.6))
+            this.stepPhase += rdt * (v > 3.6 ? 3.2 : 2.2) * Math.max(0.7, v / (v > 3.6 ? 5.2 : 2.6))
             if(this.stepPhase >= 1)
             {
                 this.stepPhase -= 1
-                snd && snd.step(this.speed > 3.6, this.surface(), this.speed)
-                if(j && this.speed > 3.6) j.dust(this.feet(), 2, { size: 0.3, up: 0.3, spread: 0.4, life: 0.5 })
+                snd && snd.step(v > 3.6, this.surface(), v)
+                if(j && v > 3.6) j.dust(this.feet(), 2, { size: 0.3, up: 0.3, spread: 0.4, life: 0.5 })
             }
         }
 
         // animation
         if(!this.grounded && this.velocityY > 0.5) this.play('jump')
         else if(!this.grounded && this.velocityY < - 3) this.play('fall')
-        else if(this.speed > 3.6) this.play('run')
-        else if(this.speed > 0.3) this.play('walk')
+        else if(v > 3.6) this.play('run')
+        else if(v > 0.3) this.play('walk')
         else this.play('idle')
-        if(this.mixer) this.mixer.update(this.game.ticker.delta * (this.current === 'walk' || this.current === 'run' ? Math.max(0.6, this.speed / (this.current === 'run' ? 5.2 : 2.6)) : 1))
+        if(this.mixer) this.mixer.update(this.game.ticker.delta * (this.current === 'walk' || this.current === 'run' ? Math.max(0.6, v / (this.current === 'run' ? 5.2 : 2.6)) : 1))
 
         // camera + touch joystick follow the walker
         if(this.game.mode === 'foot')
         {
-            this.game.view.focusPoint.trackedPosition.copy(this.position)
+            this.game.view.focusPoint.trackedPosition.copy(this.position); this.game.view.focusPoint.trackedPosition.y += this.stepOff
             this.game.inputs.nipple.setCoordinates(this.position.x, this.position.y - 0.8, this.position.z, Math.atan2(fz, fx))
         }
     }

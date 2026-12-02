@@ -4,13 +4,14 @@
      bullet time when the truck takes a big hit, and (ours) trees bending away and screen shake by distance.
    - fireball(): his noisy sphere that grows, burns from yellow to red and eats itself away. His noise texture is
      replaced by three's 3D noise (mx_noise_float), so no image is needed.
-   - crates: our Blender crate (crate.glb) as light sleeping Rapier boxes. Anything that hits one, the truck, the
+   - crates: his explosive crate (explosiveCrates.glb) as light sleeping Rapier boxes. Anything that hits one, the truck, the
      jet or the robot, sets it off: a click, then 0.4 s later the boom. A crate comes back 30 s later, once you
      are away. Ours also lets the jet's crash and the robot set them off (the jet is not a Rapier body). */
 import * as THREE from 'three/webgpu'
 import gsap from 'gsap'
 import { Fn, mix, positionGeometry, positionWorld, vec3, vec4, color, uniform, step, mx_noise_float } from 'three/tsl'
 import { Game } from '../engine/Game.js'
+import { baseParts } from './Props.js'
 
 const remapClamp = (v, a, b, c, d) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return c + (d - c) * t }
 
@@ -46,6 +47,12 @@ export class Explosions
     {
         const g = this.game
         const distance = g.view.focusPoint.position.distanceTo(coordinates)
+        // ours: the robot winces at one beside it and starts at one nearby (a jet crash reacts on its own, Jet.crash);
+        // the people hear it too (Stations.note)
+        const me = g.modes && g.walker && !(g.jet && g.jet.crashing) ? g.modes.activePosition().distanceTo(coordinates) : Infinity
+        if(me < radius * 1.4) g.walker.react('ouch', coordinates)
+        else if(me < radius * 4) g.walker.react('boom', coordinates)
+        else g.stations && g.stations.note && g.stations.note('boom', coordinates)
         g.view.roll.kick(remapClamp(distance, 2, 15, 1, 0))
         if(g.juice)
         {
@@ -140,19 +147,32 @@ export class Explosions
         }
         g.view && g.view.roll && g.view.roll.kick(2.5)
         g.time && g.time.bulletTime && g.time.bulletTime.activate(0.9)
-        if(g.sound && g.sound.ok)
-        {
-            g.sound.tone({ type: 'sine', f0: 62, f1: 20, d: 1.9, peak: 0.55, delay: 0.1 })
-            g.sound.burst({ type: 'lowpass', f0: 1100, f1: 60, a: 0.01, d: 1.7, peak: 0.4, delay: 0.08 })
-        }
+        g.sound && g.sound.blast()
     }
 
     // ---------------------------------------------------------------- his ExplosiveCrates, on our model
     setCrates()
     {
-        const g = this.game, src = g.stage.models.crate
-        const model = src ? src.scene : new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: '#c8412d' }))
-        model.traverse(c => { if(c.isMesh) { c.castShadow = true; c.receiveShadow = true } })
+        const g = this.game, src = g.stage.models.explosiveCrates
+        // his crate (explosiveCrates.glb, palette material): drawn at 1 m, centred on its body
+        let make = () => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: '#c8412d' }))
+        if(src)
+        {
+            const { parts, box } = baseParts(src), k = 1 / Math.max(...box.getSize(new THREE.Vector3()).toArray()), centre = box.getCenter(new THREE.Vector3())
+            const fit = new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(- centre.x, - centre.y, - centre.z))
+            make = () =>
+            {
+                const group = new THREE.Group()
+                for(const p of parts)
+                {
+                    const mesh = new THREE.Mesh(p.geometry, p.material)
+                    mesh.matrixAutoUpdate = false; mesh.matrix.copy(fit).multiply(p.matrix)
+                    mesh.castShadow = true; mesh.receiveShadow = true
+                    group.add(mesh)
+                }
+                return group
+            }
+        }
         let id = 0
         for(const [ x, z, layout ] of SPOTS)
         {
@@ -164,7 +184,7 @@ export class Explosions
                 const px = x + off.x, pz = z + off.z
                 const y = g.stage.height(px, pz) + 0.5 + layer * 1.0 + 0.02
                 const crate = { id: id++, exploded: false, home: new THREE.Vector3(px, y, pz) }
-                const visual = new THREE.Group(); visual.add(model.clone(true))
+                const visual = crate.visual = new THREE.Group(); visual.add(make())
                 crate.object = g.objects.add({ model: visual }, {
                     type: 'dynamic',
                     position: crate.home.clone(),
@@ -186,7 +206,7 @@ export class Explosions
         if(crate.exploded) return
         crate.exploded = true
         const g = this.game, body = crate.object.physical.body
-        g.sound && g.sound.tone({ type: 'square', f0: 2400, f1: 1800, d: 0.05, peak: 0.12 })
+        g.sound && g.sound.crate()
         gsap.delayedCall(0.4, () =>
         {
             const p = new THREE.Vector3().copy(body.translation())

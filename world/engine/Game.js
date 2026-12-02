@@ -16,10 +16,11 @@ import { Objects } from './Objects.js'
 import { Physics } from './Physics/Physics.js'
 import { PhysicsVehicle } from './Physics/PhysicsVehicle.js'
 import { Player } from './Player.js'
-import { Stage } from '../game/Stage.js'
+import { Stage, prefetchModels } from '../game/Stage.js'
 import { CarVisual } from '../game/CarVisual.js'
 import { Tracks } from '../game/Tracks.js'
 import { Explosions } from '../game/Explosions.js'
+import { Treasure } from '../game/Treasure.js'
 import { Water, WaterSurface } from '../game/Water.js'
 import { Walker } from '../game/Walker.js'
 import { Jet } from '../game/Jet.js'
@@ -38,6 +39,7 @@ import { Stations } from '../game/Stations.js'
 import { Modes } from '../game/Modes.js'
 import { Chase } from '../game/Chase.js'
 import { loadDetail } from '../game/Detail.js'
+import { mergeStatic, instance } from '../game/Batch.js'
 import { Hud } from '../game/Hud.js'
 import { Sound } from '../game/Sound.js'
 import { Juice } from '../game/Juice.js'
@@ -51,10 +53,14 @@ import { Cars } from '../game/Cars.js'
 import { IslandMap } from '../game/Map.js'
 import { Minimap } from '../game/Minimap.js'
 import { Perf } from '../game/Perf.js'
+import { Shadows } from '../game/Shadows.js'
 import { TabTitle } from '../game/TabTitle.js'
 import { Lanterns } from '../game/Lanterns.js'
 
 const noop = () => {}
+// parts of a building that move, glow, change colour or are looked up by name later (Room.js, Portal.js, Hangar.js)
+const LIVE_PARTS = /^(Panel|Door|Doorway|knob|dark|Inside|Dish|Prop|Sock|GlowBeacon|Screen|Exit|Thing_|Focus|Baked|Lamps|Roof|WallNear|TruckDoor|OfficeDoor|OfficeFront|Mezzanine)/
+const mark = (name) => performance.mark('w:' + name)   // load timeline: performance.getEntriesByType('mark')
 const sound = { play: noop, playRandomNext: noop, stop: noop, volume: 0 }
 
 export class Game
@@ -100,19 +106,26 @@ export class Game
             hide: noop
         }
 
+        mark('init')
         progress(0.05, 'engine')
+        // the downloads start now, before the renderer and Rapier are up: every model's bytes (Stage.loadModels parses
+        // them) and the ground photographs (Look needs them only after the island is built; Detail reads their average
+        // in a worker, since a canvas read-back here would wait on the GPU starting up)
+        this.modelFetch = prefetchModels()
+        const detail = loadDetail().catch(() => null)
         this.ticker = new Ticker()
         this.time = new Time()
         this.viewport = new Viewport(this.domElement)
         this.inputs = new Inputs([], [ 'wandering' ])
         this.rendering = new Rendering()
-        await this.rendering.setRenderer()
-
-        progress(0.15, 'physics')
-        await RAPIER.init()
-        this.RAPIER = RAPIER
-
+        const gpu = this.rendering.setRenderer().then(() => mark('renderer')), physics = RAPIER.init()   // the GPU and Rapier's WASM side by side
         this.stage = new Stage()                   // respawns first: the view and player read them
+        this.stage.startGround()                   // the ground map, made in workers while the GPU starts (Stage.startGround)
+        await Promise.all([ gpu, physics ])
+        this.RAPIER = RAPIER
+        progress(0.15, 'physics')
+
+        mark('rapier')
         this.respawns = this.stage.respawns
         this.view = new View()
         if(!this.debug.active) this.scene.remove(this.view.cameraHelper)   // his debug-only helper: NaN while the viewport has no size
@@ -123,8 +136,10 @@ export class Game
         this.objects = new Objects()
         this.physics = new Physics()
 
-        this.detail = await loadDetail().catch(() => null)          // the ground photographs (Detail.js)
+        mark('engine')
         await this.stage.build((k) => progress(0.2 + k * 0.7, 'world'))
+        mark('stage')
+        this.detail = await detail                 // the ground photographs (Detail.js), requested at the start
         this.sound = new Sound()
         this.juice = new Juice()
         this.tracks = new Tracks()                 // tyre tracks (his Tracks.js): the grass and the ground read them
@@ -148,9 +163,12 @@ export class Game
         this.mailbox = new Mailbox()               // the letter: bump the mailbox or press E (after husam.world's)
         this.letters = new Letters()               // the name in big blocks you can knock over
         this.explosions = new Explosions()         // explosive crates and fireballs (his Explosions, Fireballs, ExplosiveCrates)
+        this.treasure = new Treasure()             // the pirate chest in the bushes: rustle, open, the doubloon
         this.sky = new Sky()                       // the blimp with the links, and the secret ring
+        mark('systems1')
         this.look = new Look()                     // folio-2025's lighting, fog and materials, our colours
         this.look.convert()
+        mark('look')
         this.waterSurface = new WaterSurface()     // his WaterSurface: see-through shallows, ripples, the surface
         this.grass.mesh.material = this.look.grassMaterial(this.grass)
         this.stations = new Stations()
@@ -169,16 +187,44 @@ export class Game
         this.tabTitle = new TabTitle()             // the scrolling tab title (his Title.js)
         this.physicalVehicle.steeringAmplitude = 0.62   // his 0.5: the truck turns a little sharper
 
+        // the buildings: one draw per material instead of one per part (before Modes.start gives each door its own materials)
+        const built = new Set([ ...this.room.doors.map(d => d.obj), ...this.stage.houses.map(h => h.obj) ].filter(Boolean))
+        for(const obj of built) mergeStatic(obj, LIVE_PARTS)
+        if(this.carVisual.model) mergeStatic(this.carVisual.model, /^wheel/i)   // the truck's body: its wheels turn on their own
+        if(this.carVisual.model) this.carVisual.model.traverse(o => { if(/^wheel/i.test(o.name) && !o.isMesh && o.children.length > 1) mergeStatic(o) })   // each wheel: one draw
+        if(this.jet.model) mergeStatic(this.jet.model)                          // the airframe (the gear is a separate group)
+        if(this.jet.gear) mergeStatic(this.jet.gear)                            // the three legs and wheels: one draw (the group folds as one)
+        if(this.desk.group) mergeStatic(this.desk.group, /^Screen/)              // the screen carries the page
+        if(this.mailbox.group) mergeStatic(this.mailbox.group, /^flag/)          // the flag swings up
+        if(this.treasure.group) mergeStatic(this.treasure.group, /^Lid/)         // the lid opens
+        if(this.sky.blimp) mergeStatic(this.sky.blimp)                          // the banner (its own material) waves on its own
+        for(const s of this.stage.signposts) mergeStatic(s)
+        // the explosive crates: one instanced draw per part instead of one per crate
+        const crateParts = []; for(const c of this.explosions.crates) c.visual && c.visual.traverse(o => { if(o.isMesh) crateParts.push(o) })
+        const instanced = instance(this.scene, crateParts)
+        if(instanced.length) this.ticker.events.on('tick', () => { for(const i of instanced) i.sync() }, 997)
+        // the shadow pass: still things are drawn into the sun's map only when it moves (Shadows.js)
+        this.shadows = new Shadows()
+        const st = this.stage
+        this.shadows.still([ this.hangar.obj ], /^(TruckDoor|OfficeDoor)/)          // its fading parts call Shadows.dirty (Hangar.setFade)
+        this.shadows.still([ ...built, this.course.group, this.desk.group, ...st.signposts, ...(st.stand ? st.stand.groups.flatMap(t => [ t.bodies, t.leaves ]) : []), st.bushes, st.undergrowth, st.flowers, this.ambience.lamps && this.ambience.lamps.poles ], LIVE_PARTS)
+        for(const f of this.course.flags || []) f.traverse(o => o.layers.set(0))     // the course's flags wave: they stay with the moving things
         this.modes.start()
         this.room.arrive()                         // back from a door's page: start at that door
         this.reveal.mask()                         // the few materials that are not MeshDefaultMaterial
         // compile every shader now, behind the loader, so nothing hitches the first time it comes into view
+        mark('systems2')
         progress(0.95, 'shaders')
         const t = performance.now()
         const every = this.view.camera.clone(); every.layers.enableAll()           // the camera only sees the ring while loading
         // the compile takes seconds on a slow GPU; the opening needs only the office, so wait two seconds at most and let the rest finish behind it
-        try { await Promise.race([ this.rendering.renderer.compileAsync(this.scene, every), new Promise(r => setTimeout(r, 2000)) ]) } catch(e) { console.warn('compile', e) }
+        // the water reads a copy of the screen. The compile has no screen to copy (it would copy the bgra8 canvas into the
+        // half-float copy, which three reports as an error), so a copy asked for outside a frame (Rendering.drawing) is skipped
+        const r = this.rendering.renderer, copy = r.copyFramebufferToTexture, rendering = this.rendering
+        r.copyFramebufferToTexture = function(texture, rect) { if(!rendering.drawing) return; return copy.call(this, texture, rect) }
+        try { await Promise.race([ r.compileAsync(this.scene, every), new Promise(r => setTimeout(r, 2000)) ]) } catch(e) { console.warn('compile', e) }
         this.compileMs = Math.round(performance.now() - t)
+        mark('compile')
         progress(1, 'ready')
         this.reveal.start(this.walker.position.clone().add({ x: - 2, y: 0, z: - 1.8 }))  // the disc: you, the desk and the jet's cockpit
     }

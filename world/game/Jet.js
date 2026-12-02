@@ -8,6 +8,14 @@ import { HANGAR } from './Stage.js'
 
 const UP = new THREE.Vector3(0, 1, 0)
 const NAME_X = - 92                        // the name standing across the runway (Letters.js WALL.x): a westbound roll-out stops short of it
+// Landing (owner, 1 Dec): the gear is the cue. It comes down once you are low and levelled out inside these limits, goes
+// back up when you leave them or climb away, and a touchdown with the gear down always lands (on the runway, grass, sand,
+// or the sea as a splashdown). With the gear up it is a crash. One set of numbers serves both, so the cue never lies.
+//   sink: descent rate (m/s), bank: |roll| (rad, 0.6 = 34 deg), pitch: the nose no lower than this (rad, -0.2 = 11 deg
+//   down), low: height over the ground or the sea (m), fast: faster than this (m/s) it stays up (a belly pass),
+//   climb: climbing faster than this (m/s) it goes up, steep: ground steeper than this (rise over run) is no place to land
+const LAND = { sink: 8, bank: 0.6, pitch: - 0.2, low: 30, fast: 75, climb: 3, steep: 0.35 }
+const SLACK = 1.15                         // the gear goes back up only once a limit is passed by 15%, so it does not flicker
 
 export class Jet
 {
@@ -84,6 +92,7 @@ export class Jet
             this.gear.add(s, w)
         }
         this.group.add(this.model, this.gear)
+        this.gearDown = true; this.gearK = 1     // the gear: down (the landing cue) and its animation, 0 stowed to 1 down
         this.length = 12
     }
 
@@ -153,7 +162,8 @@ export class Jet
         // inside the start hangar on its lead-in line, nose at the stop bar, facing the runway (runway.z = HANGAR.z - 3)
         const x = HANGAR.x - 1, z = HANGAR.z - 3
         Object.assign(this.state, { yaw: 0, pitch: 0, bank: 0, v: 0, thr: 0, ground: true })
-        this.rollout = false; this.landing = false
+        this.rollout = false; this.landing = false; this.floating = false; this.gearDown = true; this.setGear(1)
+        this.model.position.y = this.gearH
         this.position.set(x, this.groundAt(x, z), z)
         this.applyPose(true)
     }
@@ -184,7 +194,72 @@ export class Jet
     get door() { return this.position.clone().add(new THREE.Vector3(0, 0, 3.2).applyAxisAngle(UP, this.state.yaw)) }
 
     enter() { this.state.pilot = true; this.state.thr = Math.max(this.state.thr, 0.25); this.chase.init = false; this.fx.fov = 46; this.say('enter') }
-    exit() { this.state.pilot = false; this.state.thr = 0; this.setFov(25); this.lines.visible = false; this.flame.visible = false }
+    exit()
+    {
+        this.state.pilot = false; this.state.thr = 0; this.setFov(25); this.lines.visible = false; this.flame.visible = false
+        if(this.floating && this.state.ground) this.swim()
+    }
+
+    // out of the jet afloat: the way the glider's sea landing goes, a splash and a wipe to the nearest beach, facing
+    // inland; the jet is back in the start hangar
+    swim()
+    {
+        const g = this.game, p = this.position.clone()
+        g.walker && g.walker.react && g.walker.react('wet')
+        g.juice.ring(new THREE.Vector3(p.x, this.sea(), p.z), 14, '#e6f4fb', 4)
+        const a = Math.atan2(p.z, p.x)
+        let rr = Math.min(Math.hypot(p.x, p.z), 145)
+        while(rr > 20 && this.stage.height(Math.cos(a) * rr, Math.sin(a) * rr) < 0.4) rr -= 4
+        const x = Math.cos(a) * rr, z = Math.sin(a) * rr
+        g.hud.wipe(() =>
+        {
+            const wk = g.walker, gy = this.stage.height(x, z)
+            if(g.mode === 'foot' && wk) wk.moveTo(new THREE.Vector3(x, gy + wk.half + wk.radius + 0.1, z), Math.atan2(z, - x))
+            this.park()
+        })
+    }
+
+    sea() { return this.game.water ? this.game.water.surfaceElevation : - 0.4 }
+
+    // rise over run of the ground at (x, z), over 4 m; the runway and the hangar floor are flat
+    slope(x, z)
+    {
+        const h = (a, b) => this.stage.height(a, b)
+        if(this.onRunway(x, z) || this.groundAt(x, z) !== h(x, z)) return 0
+        return Math.max(Math.abs(h(x + 2, z) - h(x - 2, z)), Math.abs(h(x, z + 2) - h(x, z - 2))) / 4
+    }
+
+    onRunway(x, z) { const rw = this.stage.runway; return Math.abs(z - rw.z) < 9 && x > rw.x0 && x < rw.x1 }
+
+    // the landing cue (LAND above): down when low and levelled out, up when a limit is passed or you climb away
+    updateGear(dt)
+    {
+        const s = this.state, p = this.position
+        let want = true
+        if(!s.ground)
+        {
+            const gy = this.groundAt(p.x, p.z), wet = gy < this.sea(), agl = p.y - Math.max(gy, this.sea())
+            const k = this.gearDown ? SLACK : 1, sink = - Math.sin(s.pitch) * s.v
+            want = s.pilot && agl < LAND.low * k && s.v < LAND.fast * k && sink < LAND.sink * k && - sink < LAND.climb * k
+                && Math.abs(s.bank) < LAND.bank * k && s.pitch > LAND.pitch * k && (wet || this.slope(p.x, p.z) < LAND.steep * k)
+        }
+        else if(this.floating) want = false
+        if(want !== this.gearDown)
+        {
+            this.gearDown = want
+            const snd = this.game.sound
+            if(snd && snd.ok && s.pilot) snd.gear(want)
+        }
+        this.setGear(this.gearK + ((want ? 1 : 0) - this.gearK) * Math.min(1, dt * (want ? 5 : 9)))
+    }
+
+    // the legs fold up into the body (at gearH) as k goes to 0
+    setGear(k)
+    {
+        this.gearK = k
+        this.gear.visible = k > 0.02
+        this.gear.scale.y = Math.max(0.02, k); this.gear.position.y = this.gearH * (1 - k)
+    }
 
     input()
     {
@@ -202,7 +277,7 @@ export class Jet
         const inp = s.pilot && !(this.game.modes && this.game.modes.locked) ? this.input() : { pitch: 0, roll: 0, boost: false, brake: !s.ground ? false : true }
 
         // throttle: up while W on the ground or flying, back with brake; afterburner on Shift
-        if(s.pilot) s.thr = Math.min(1, Math.max(0, s.thr + ((inp.brake ? - 0.8 : 0) + (s.ground && inp.pitch > 0 ? 0.6 : 0) + (!s.ground ? 0.15 : 0)) * dt))
+        if(s.pilot) s.thr = Math.min(1, Math.max(0, s.thr + ((inp.brake ? - 0.8 : 0) + (s.ground && inp.pitch > 0 ? 0.6 : 0) + (!s.ground ? (this.gearDown && !inp.boost ? (s.thr > 0.55 ? - 0.25 : 0) : 0.15) : 0)) * dt))     // gear down: back to approach power
         const thrust = (s.thr * 11 + (inp.boost && s.pilot ? 12 : 0)) * (s.pilot ? 1 : 0)
 
         if(s.ground)
@@ -211,8 +286,14 @@ export class Jet
             // before its end, where the ground rises; west: before the name); W throttles up again for a touch-and-go
             if(this.rollout && (inp.pitch > 0 || s.v < 0.5)) this.rollout = false
             let brake = inp.brake ? 14 : (s.thr < 0.05 ? 2 : 0.4)
-            if(this.rollout) brake = Math.max(brake, this.rolloutBrake())
-            s.v = Math.max(0, s.v + (thrust - 0.002 * s.v * s.v - (s.v > 0.1 ? brake : 0)) * dt)
+            if(this.rollout) brake = Math.max(brake, this.onRunway(this.position.x, this.position.z) ? this.rolloutBrake() : 6)
+            // off the strip the grass, the sand and the sea hold you back instead of wrecking you
+            const px = this.position.x, pz = this.position.z, under = this.groundAt(px, pz), wet = under < this.sea() - 0.05
+            const rough = !wet && !this.onRunway(px, pz) && under === this.stage.height(px, pz)
+            // afloat the engine only idles you along (no jet boat out to sea); on the grass it takes the afterburner to lift off
+            if(wet) brake += 5 + 0.03 * s.v * s.v
+            else if(rough) brake += 6 + 0.006 * s.v * s.v
+            s.v = Math.max(0, s.v + ((wet ? thrust * 0.3 : thrust) - 0.002 * s.v * s.v - (s.v > 0.1 ? brake : 0)) * dt)
             s.yaw -= inp.roll * 0.6 * Math.min(1, s.v / 4) * dt
             s.bank *= 0.8
             s.pitch = s.v > 24 && inp.pitch > 0 ? Math.min(0.2, s.pitch + 0.5 * dt) : Math.max(0, s.pitch - 0.6 * dt)
@@ -227,10 +308,24 @@ export class Jet
                 if(want !== hz) this.position.z += (want - hz) * Math.min(1, dt * 6)
                 if(hx < - 1.2) { this.position.x = HANGAR.x - 1.2; s.v = 0 }
             }
-            const gy = this.groundAt(this.position.x, this.position.z); this.position.y = gy
-            if(s.pilot && s.v > 8) this.game.juice.shake(Math.min(0.012, s.v * 0.0004))                // runway rumble
-            if(s.v > 26 && s.pitch > 0.12) { s.ground = false; this.position.y += 0.4; this.game.sound.whoosh(); this.game.achievements && this.game.achievements.unlock('takeoff'); this.say('up') }
-            if(s.v > 8 && Math.abs(gy - this.stage.runway.y) > 1.5) this.crash('runway')
+            const gy = this.groundAt(this.position.x, this.position.z), sea = this.sea()
+            this.floating = gy < sea - 0.05
+            // afloat the body sits in the water with the gear stowed and bobs; on land the wheels follow the ground
+            this.position.y = this.floating ? sea - this.gearH * 0.7 + Math.sin(performance.now() * 0.0025) * 0.06 : gy
+            const j = this.game.juice, roughNow = !this.floating && !this.onRunway(this.position.x, this.position.z) && gy === this.stage.height(this.position.x, this.position.z)
+            if(s.pilot && s.v > 8) j.shake(Math.min(roughNow ? 0.03 : 0.012, s.v * (roughNow ? 0.001 : 0.0004)))       // runway rumble, rougher off it
+            this.puff = (this.puff || 0) - dt
+            if(s.v > 4 && this.puff < 0 && (roughNow || this.floating))
+            {
+                this.puff = 0.12
+                const back = this.position.clone().addScaledVector(this.forward, - 4).setY(this.floating ? sea : gy)
+                if(this.floating) j.dust(back, 4, { color: '#e6f4fb', spread: 1.6, up: 2 + s.v * 0.08, size: 0.7, life: 0.8 })
+                else j.dust(back, 3, { color: '#d9cba4', spread: 1.2, up: 1.2, size: 0.8, life: 0.9 })
+            }
+            this.model.position.y = this.gearH + (roughNow && s.v > 6 ? Math.sin(performance.now() * 0.03) * Math.min(0.06, s.v * 0.003) : 0)   // bumps off the strip
+            if(s.v > 26 && s.pitch > 0.12) { s.ground = false; this.floating = false; this.position.y = Math.max(gy, sea) + 0.4; this.game.sound.whoosh(); this.game.achievements && this.game.achievements.unlock('takeoff'); this.say('up') }
+            // rolling into a hillside is still flying into terrain
+            else if(s.v > 8 && !this.floating && this.slope(this.position.x, this.position.z) > 0.6) this.crash('crashed')
         }
         else
         {
@@ -238,7 +333,14 @@ export class Jet
             const wantBank = inp.roll * 1.35
             s.bank += (wantBank - s.bank) * Math.min(1, dt * 6)
             s.pitch = Math.max(- 1.1, Math.min(1.1, s.pitch + inp.pitch * 1.2 * dt))
-            if(Math.abs(inp.pitch) < 0.05) s.pitch -= s.pitch * 0.4 * dt                      // gentle self-levelling
+            // gentle self-levelling; low down with the nose below a shallow glide it comes up to that glide (-0.06) more
+            // quickly, so a tap of S and letting go is a steady approach and not a dive
+            if(Math.abs(inp.pitch) < 0.05)
+            {
+                const low = this.position.y - Math.max(this.groundAt(this.position.x, this.position.z), this.sea()) < LAND.low
+                if(low && s.pitch < - 0.06) s.pitch += (- 0.06 - s.pitch) * Math.min(1, dt * 1.5)
+                else s.pitch -= s.pitch * 0.4 * dt
+            }
             s.yaw -= Math.max(- 1.1, Math.min(1.1, 9.81 * Math.tan(s.bank) / Math.max(s.v, 18) * 2.2)) * dt
             if(s.v < 17) s.pitch -= (17 - s.v) * 0.05 * dt                                     // stall: nose drops
             if(!s.pilot) s.pitch = Math.max(- 0.7, s.pitch - 0.5 * dt)                          // nobody aboard: it noses over and comes down
@@ -249,13 +351,32 @@ export class Jet
             const r = Math.hypot(this.position.x, this.position.z)
             if(r > 330) { const back = Math.atan2(this.position.z, - this.position.x); let d = back - s.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); s.yaw += Math.sign(d) * 0.5 * dt; s.bank += (Math.sign(d) * - 0.6 - s.bank) * dt }
             if(this.position.y > 220) s.pitch = Math.min(s.pitch, 0)
-            // touchdown or crash
-            const gy = this.stage.height(this.position.x, this.position.z), agl = this.position.y - Math.max(gy, - 0.4)
+            // touchdown: with the gear down it lands (LAND above), with it up it is a crash
+            const sea = this.sea(), gy = this.groundAt(this.position.x, this.position.z), wet = gy < sea, agl = this.position.y - Math.max(gy, sea)
+            this.updateGear(dt)
             if(agl <= 0)
             {
-                const sink = - Math.sin(s.pitch) * s.v, onRunway = Math.abs(this.position.z - this.stage.runway.z) < 9 && this.position.x > this.stage.runway.x0 && this.position.x < this.stage.runway.x1
-                if(onRunway && sink < 6 && Math.abs(s.bank) < 0.4 && s.pitch > - 0.15) { s.ground = true; s.pitch = 0; s.thr = 0; this.rollout = true; this.position.y = gy; this.game.juice.shake(0.2 + sink * 0.05); this.game.sound.land(0.6); this.game.juice.ring(this.position.clone(), 18, '#d9d6cf', 7); this.say('down', true); this.game.achievements && this.game.achievements.unlock('land') }
-                else this.crash(gy < - 0.4 ? 'splash' : 'crashed')
+                const sink = - Math.sin(s.pitch) * s.v, p = this.position, j = this.game.juice
+                this.touch = { x: p.x, z: p.z, v: s.v, sink, pitch: s.pitch, bank: s.bank, gear: this.gearDown, wet, pilot: s.pilot }
+                if(!s.pilot || !this.gearDown) this.crash(wet ? 'splash' : 'crashed')
+                else if(wet)
+                {
+                    // a splashdown: it skims, throws spray and settles afloat; E gets you out (swim()), or bail to the glider
+                    s.ground = true; s.pitch = 0; s.bank = 0; s.thr = 0; this.rollout = true; this.floating = true
+                    p.y = sea - this.gearH * 0.7
+                    j.shake(0.25 + sink * 0.03); this.game.sound.land(0.5); j.ring(new THREE.Vector3(p.x, sea, p.z), 24, '#e6f4fb', 8)
+                    j.dust(new THREE.Vector3(p.x, sea, p.z), 18, { color: '#e6f4fb', spread: 3, up: 5, size: 1.1, life: 1.1 })
+                    this.game.achievements && this.game.achievements.unlock('splash')
+                }
+                else
+                {
+                    const rough = !this.onRunway(p.x, p.z) && gy === this.stage.height(p.x, p.z)
+                    s.ground = true; s.pitch = 0; s.bank = 0; s.thr = 0; this.rollout = true; p.y = gy
+                    j.shake((rough ? 0.35 : 0.2) + sink * 0.05); this.game.sound.land(rough ? 0.8 : 0.6)
+                    j.ring(p.clone(), 18, rough ? '#d9cba4' : '#d9d6cf', 7)
+                    if(rough) j.dust(p.clone(), 14, { color: '#d9cba4', spread: 3, up: 3, size: 1.2, life: 1.2 })
+                    this.say('down', true); this.game.achievements && this.game.achievements.unlock('land')
+                }
             }
             // rock: the course's peaks, arches and tunnel
             const course = this.game.course, clear = course ? course.distance(this.position) : 1e9
@@ -265,7 +386,7 @@ export class Jet
 
         if(s.pilot && inp.boost && !s.ground) this.game.juice.shake(0.006)                                   // afterburner buzz
         this.updateFx(s.pilot && inp.boost)
-        this.gear.visible = s.ground || this.position.y - this.stage.height(this.position.x, this.position.z) < 25
+        if(s.ground) this.updateGear(dt)
         // landing: descending low along the strip on final, or rolling out after a touchdown (Letters.js reads it so a
         // landing over or into the name does not set off the takeoff blast)
         const rw = this.stage.runway, p = this.position
@@ -299,7 +420,6 @@ export class Jet
             const text = glide ? why : [ why, W.back ].filter(Boolean).join('. ')
             if(text) this.game.hud.toast(text)
         }
-        if(reason === 'splash') this.game.achievements && this.game.achievements.unlock('splash')
         if(reason !== 'respawn')
         {
             const j = this.game.juice, p = this.position.clone()
@@ -309,6 +429,7 @@ export class Jet
             j.ring(p, 24, reason === 'splash' ? '#e6f4fb' : '#9a948a', 9); j.dust(p, 14, { color: '#6d6a66', spread: 3, up: 4, size: 1.4, life: 1.4 }); j.sparkle(p, 24, '#ff9a3c')
         }
         this.game.view.roll.kick(3)
+        if(s.pilot && reason !== 'respawn' && reason !== 'ejected' && this.game.walker) this.game.walker.react(reason === 'splash' ? 'splash' : 'crash', this.position.clone())
         const wasPilot = s.pilot
         s.v = 0; s.thr = 0
         // the seat fires: you glide down from the wreck, and the jet is back at the airstrip
@@ -363,7 +484,10 @@ export class Jet
         const look = this.position.clone().addScaledVector(this.forward, ahead)
         const k = this.chase.init ? Math.min(1, dt * 8) : 1
         this.chase.pos.lerp(want, k); this.chase.look.lerp(look, k); this.chase.init = true
-        cam.position.copy(this.chase.pos)
+        // never under the runway, the ground or the sea (rolling out of the hangar the camera eased down through the strip)
+        const cp = this.chase.pos, floor = Math.max(this.groundAt(cp.x, cp.z), this.sea()) + 1.2
+        if(cp.y < floor) cp.y = floor
+        cam.position.copy(cp)
         cam.up.copy(UP).lerp(this.up, 0.35).normalize()
         cam.lookAt(this.chase.look)
         cam.up.copy(UP)

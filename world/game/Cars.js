@@ -1,4 +1,6 @@
-/* Cars.js — every parked car on the island (KayKit sedan, taxi, hatchback, wagon; Stage.setStreet) can be driven.
+/* Cars.js — a parked car on the island can be driven. The island has none now (the KayKit cars left with the town:
+   the truck and the jet are the vehicles), so `list` is empty and Modes' actions pass through unchanged; a scene object
+   with a mesh named car_<kind>_wheel… would be picked up again.
    There is one physics vehicle (folio-2025's PhysicsVehicle, shown by CarVisual as the truck). Getting into a car
    hides the parked mesh, moves the vehicle to its spot and yaw, and swaps CarVisual's body and wheels for that car's
    (the model is baked to the chassis scale: wheelbase 1.8 m). The truck stays behind as a parked copy with its own

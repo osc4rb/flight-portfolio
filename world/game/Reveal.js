@@ -29,6 +29,7 @@ export class Reveal
         this.active = true                          // true until the world is fully revealed
         this.waiting = []
         this.skip = /[?&]skip=1/.test(location.search) || /[?&]go=\w/.test(location.search) || /skip|^#from-/i.test(location.hash)   // #from-<door>: back from a door's page
+        this.started = /[?&]start=1/.test(location.search)          // the front page's Click to start already sent you here: no second click
         this.position = this.game.respawns.getDefault().position.clone()
         this.position2Uniform = uniform(vec2(this.position.x, this.position.z))
         this.distance = uniform(0)
@@ -136,8 +137,8 @@ export class Reveal
                 zoom.smoothedRatio = zoom.baseRatio = 0.6
                 gsap.to(zoom, { baseRatio: 0.3, ease: 'power1.inOut', duration: 1.25, overwrite: true })
                 g.sound.pop(true)
-                gsap.delayedCall(1, () => this.showLabel())
-                this.listen()
+                if(this.started) gsap.delayedCall(1.6, () => this.updateStep(1))
+                else { gsap.delayedCall(1, () => this.showLabel()); this.listen() }
             })
         }
         else if(step === 1)
@@ -162,7 +163,7 @@ export class Reveal
     finish()
     {
         this.active = false
-        this.game.chaseOn = true                                   // the camera from behind starts once the opening is over
+        this.game.chaseOn = true                                   // the owner prefers the third-person camera behind you (Chase.js) once the opening is over
         this.game.ticker.events.off('tick', this.update)
         for(const callback of this.waiting.splice(0)) callback()
     }

@@ -4,124 +4,184 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mission control</title>
-<!-- Sources: the Apollo DSKY (display and keyboard: the grey case, the electroluminescent green seven-segment PROG,
-     VERB and NOUN pairs and three five-digit registers, the 19 square keys) and the Apollo flight plan pages (a time
-     column on the left, ruled rows of activities, typewriter caps). PROG picks an item: its year in R1, its month in R2
-     when the item names one. Words: site.js → world.sites.mission, world.destinations.mission, home.sections,
-     home.projects. -->
+<!-- Sources: the EVA cuff checklist (the small spiral-bound book an astronaut wears on the wrist, Apollo to the ISS):
+     white pages bound at the top, coloured tabs down the side, a black header bar on each page, numbered steps in
+     bold condensed capitals with a box to tick, a ruled NOTE box, the page number at the foot; and NASA's own type
+     (Helvetica, all capitals, on NASA blue). One page per item; its steps come from that item's own text.
+     Words: site.js → world.sites.mission, world.destinations.mission, home.sections. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
+:root{ --field:#0b2459; --field2:#081a42; --paper:#fbfaf6; --ink:#121212; --mute:#6b6b6b; --white:#f2f5fb; --soft:#9fb0d0; --red:#fc3d21;
+  --t0:#ffd23f; --t1:#ff8a1f; --t2:#3fbf6a; --t3:#5ab4ff; --pad:clamp(16px,5vw,64px) }
 *,*::before,*::after{box-sizing:border-box}
-html{background:#06142f;-webkit-text-size-adjust:100%}
-body{margin:0;color:#f2f5fb;font:16px/1.5 "Courier Prime",monospace;overflow-x:hidden;min-width:320px}
-.wrap{max-width:1240px;margin:0 auto;padding:40px 20px 120px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:40px;align-items:start}
-h1{grid-column:1/-1;margin:0;font:700 clamp(44px,7vw,96px)/.9 "Archivo Narrow",sans-serif;letter-spacing:-.01em;text-transform:uppercase}
-h1 span{display:block;font:500 16px/1 "Archivo Narrow",sans-serif;letter-spacing:.24em;color:#9fb0d0;margin-top:14px}
-/* ---------------------------------------------------------------- the DSKY */
-.dsky{position:sticky;top:20px;background:linear-gradient(180deg,#9a9c98,#7f817d);border-radius:6px;padding:16px;box-shadow:0 24px 50px rgba(0,0,0,.6),inset 0 1px 0 #c3c5c0}
-.dsky .disp{background:#1b1c1b;border-radius:3px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;box-shadow:inset 0 2px 8px rgba(0,0,0,.8)}
-.lit{font:700 11px/1 "Archivo Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;border-radius:2px;padding:6px 4px;color:#1b1c1b;background:#3e5a2d}
-.lit.on{background:#7cf36a;box-shadow:0 0 10px rgba(124,243,106,.7)}
-.cell .lab{font:700 11px/1 "Archivo Narrow",sans-serif;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:#1b1c1b;background:#7cf36a;border-radius:2px;padding:4px;margin-bottom:4px}
-.seg{display:block;height:54px;width:auto;margin:0 auto}
-.reg .seg{height:46px;margin:0 0 0 auto}
-.lit{align-self:start}
-.seg .on{fill:#7cf36a;filter:drop-shadow(0 0 3px rgba(124,243,106,.8))}
-.seg .off{fill:#232823}
-.reg{grid-column:1/-1;border-top:3px solid #7cf36a;padding-top:6px}
-.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
-.keys button{all:unset;cursor:pointer;aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(180deg,#3a3b3a,#232423);color:#f2f5fb;border-radius:3px;
-  font:700 12px/1.05 "Archivo Narrow",sans-serif;text-transform:uppercase;text-align:center;letter-spacing:.04em;box-shadow:0 3px 0 #111,0 4px 6px rgba(0,0,0,.5)}
-.keys button:active{transform:translateY(2px);box-shadow:0 1px 0 #111}
-.keys button:focus-visible{outline:2px solid #7cf36a}
-.keys button.n{font-size:20px}
-/* ---------------------------------------------------------------- the flight plan */
-.plan{background:#f4f1e8;color:#161616;padding:26px 26px 30px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
-.plan .hd{display:flex;justify-content:space-between;border-bottom:3px solid #161616;padding-bottom:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
-.row{display:grid;grid-template-columns:130px minmax(0,1fr);border-bottom:1px solid #a9a496;cursor:pointer;transition:background .2s}
-.row>div{padding:12px 12px 14px}
-.row .t{border-right:2px solid #161616;font-weight:700;text-transform:uppercase;font-size:14px;letter-spacing:.04em}
-.row .p{font-size:13px;color:#555;font-weight:700}
-.row h2{margin:0 0 6px;font:700 17px/1.3 "Courier Prime",monospace;text-transform:uppercase}
-.row p{margin:0;font-size:15px;line-height:1.5}
-.row.on{background:#e8f6d8}
-.row.on .t{color:#1b6d12}
-.row a{color:#0b3d91}
-.proj{margin-top:26px;border:2px solid #161616;padding:14px 16px}
-.proj b{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin-bottom:6px;color:#fc3d21}
-.proj h3{margin:0 0 6px;font:700 20px/1.2 "Courier Prime",monospace}
-.proj p{margin:0}
-@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:26px;padding-top:24px}.dsky{position:static;max-width:440px}.row{grid-template-columns:96px minmax(0,1fr)}}
+html{background:var(--field)}
+body{margin:0;background:var(--field);color:var(--white);font:400 17px/1.55 "Archivo",Helvetica,Arial,sans-serif;font-stretch:100%;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+
+.stage{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) 470px;align-items:center;gap:40px clamp(32px,6vw,96px);padding:48px var(--pad) 56px;max-width:1240px;margin:0 auto}
+h1{margin:0;font:900 clamp(44px,6.3vw,96px)/.88 "Archivo",Helvetica,sans-serif;font-stretch:125%;letter-spacing:-.02em;text-transform:uppercase;color:var(--white)}
+.toc{list-style:none;margin:36px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;max-width:420px}
+.toc button{all:unset;cursor:pointer;display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:14px;padding:11px 0;border-top:1px solid rgba(242,245,251,.16);width:100%;font:700 15px/1.2 "Archivo",sans-serif;font-stretch:80%;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.toc button:hover,.toc button.on{color:var(--white)}
+.toc button:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+.toc i{width:14px;height:14px;border-radius:2px;background:var(--c)}
+.toc span:last-child{font-variant-numeric:tabular-nums;color:var(--soft)}
+
+/* the cuff checklist */
+.book{position:relative;width:440px;max-width:100%;aspect-ratio:.78;perspective:1600px;margin-right:30px}
+.rings{position:absolute;left:8%;right:8%;top:-13px;height:30px;display:flex;justify-content:space-between;z-index:30;pointer-events:none}
+.rings i{width:7px;height:30px;border-radius:5px;background:linear-gradient(90deg,#7d8594,#e7ebf2 45%,#9aa3b2);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.page{position:absolute;inset:0;background:var(--paper);color:var(--ink);border-radius:3px 3px 6px 6px;transform-origin:50% 0;transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .7s;box-shadow:0 1px 0 #d9d6cc,0 2px 0 #fff,0 3px 0 #d9d6cc,0 24px 50px -22px rgba(0,0,0,.7);cursor:pointer;display:flex;flex-direction:column;padding:34px 22px 16px}
+.page.up{transform:rotateX(-178deg);opacity:0;pointer-events:none}
+.page::before{content:"";position:absolute;left:8%;right:8%;top:9px;height:8px;
+  background:radial-gradient(circle at 50% 50%,var(--field2) 2.6px,transparent 3.2px) 0 0/calc(100% / 13) 8px repeat-x}
+.tab{position:absolute;right:-30px;width:30px;height:62px;border-radius:0 5px 5px 0;background:var(--c);display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;padding:0}
+.tab b{writing-mode:vertical-rl;font:800 10px/1 "Archivo",sans-serif;font-stretch:75%;letter-spacing:.14em;text-transform:uppercase;color:#141414}
+.tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bar{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;padding:7px 10px;font:800 13px/1 "Archivo",sans-serif;font-stretch:80%;letter-spacing:.12em;text-transform:uppercase}
+.bar span:last-child{color:var(--c)}
+.lead{margin:14px 0 10px;font:900 21px/1.08 "Archivo",sans-serif;font-stretch:72%;letter-spacing:.01em;text-transform:uppercase}
+.steps{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:20px 18px 1fr;gap:8px;align-items:start;padding:9px 0 8px;border-bottom:1px solid #cfccc2}
+.steps .n{font:800 14px/1.25 "Archivo",sans-serif;font-stretch:75%}
+.box{width:16px;height:16px;border:2px solid var(--ink);margin-top:1px;position:relative}
+.done .box::after{content:"";position:absolute;left:3px;top:-2px;width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(40deg)}
+.steps .t{font:700 14px/1.25 "Archivo",sans-serif;font-stretch:75%;letter-spacing:.03em;text-transform:uppercase}
+.steps .w{display:block;margin-top:2px;font:600 12px/1.2 "Archivo",sans-serif;font-stretch:85%;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+li:not(.done) .w{color:var(--red)}
+.note{margin-top:auto;border:2px solid var(--ink);padding:8px 10px 9px;font:500 12.5px/1.38 "Archivo",sans-serif;font-stretch:88%}
+.note b{display:block;text-align:center;font:900 12px/1 "Archivo",sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px}
+.foot{display:flex;justify-content:space-between;margin-top:10px;font:700 11px/1 "Archivo",sans-serif;font-stretch:80%;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+/* the cover */
+.cover .big{margin:auto 0 0;font:900 46px/.88 "Archivo",sans-serif;font-stretch:70%;text-transform:uppercase;letter-spacing:-.005em}
+.cover .who{margin:12px 0 auto;font:700 14px/1.2 "Archivo",sans-serif;font-stretch:85%;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.cover ol{list-style:none;margin:0 0 6px;padding:0;border-top:2px solid var(--ink)}
+.cover ol li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #cfccc2;font:700 13px/1.2 "Archivo",sans-serif;font-stretch:78%;letter-spacing:.08em;text-transform:uppercase}
+.cover ol i{width:12px;height:12px;background:var(--c)}
+
+/* written out */
+.out{max-width:1240px;margin:0 auto;padding:16px var(--pad) 140px}
+.out article{display:grid;grid-template-columns:minmax(0,14ch) minmax(0,1fr);gap:6px 48px;padding:26px 0;border-top:1px solid rgba(242,245,251,.18)}
+.out .when{font:700 13px/1.6 "Archivo",sans-serif;font-stretch:85%;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.out h2{margin:0 0 6px;font:800 24px/1.15 "Archivo",sans-serif;font-stretch:90%}
+.out p{margin:0;max-width:64ch;color:#d5ddec}
+.out a{color:var(--white);text-underline-offset:3px}
+@media (max-width:860px){
+  .stage{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:36px}
+  .toc{display:none}
+  .book{justify-self:center;width:calc(100% - 30px);margin-right:30px;max-width:420px}
+  .out article{grid-template-columns:1fr}
+}
+@media (max-width:400px){ .page{padding:30px 16px 14px} .lead{font-size:18px} .steps .t{font-size:13px} .cover .big{font-size:38px} }
+@media (prefers-reduced-motion:reduce){.page{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1 id="h1"></h1>
-  <div class="dsky"><div class="disp" id="disp"></div><div class="keys" id="keys"></div></div>
-  <div class="plan"><div class="hd"><span id="hd"></span><span id="who"></span></div><div id="rows"></div><div id="proj"></div></div>
-</div>
+<main>
+<section class="stage">
+  <div><h1 id="title"></h1><ol class="toc" id="toc"></ol></div>
+  <div class="book" id="book" aria-live="polite"><div class="rings" id="rings"></div></div>
+</section>
+<section class="out" id="out"></section>
+</main>
 <script src="../../site.js"></script>
 <script>
 (function(){
-  var S = window.FLIGHT_SITE || {}, W = S.world || {}, K = ((W.sites || {}).mission || {}).dsky || {}, D = (W.destinations || {}).mission || {}
-  var $ = function(i){ return document.getElementById(i) }, NS = 'http://www.w3.org/2000/svg'
+  var S = window.FLIGHT_SITE || {}, Wd = S.world || {}, W = (Wd.sites || {}).mission || {}, D = (Wd.destinations || {}).mission || {}
+  var $ = function(i){ return document.getElementById(i) }
   function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
-  document.title = D.title || ''; $('h1').textContent = D.title || ''; $('who').textContent = S.name || ''; $('hd').textContent = D.title || ''
-  // the record: NASA SUITS first (the project), then the destination's record, as site.js items
-  var all = []; ((S.home || {}).sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ all.push(i) }) })
-  var leads = [ 'NASA SUITS, team.' ].concat(D.record || []), items = leads.map(function(l){ return all.filter(function(i){ return i.lead === l })[0] }).filter(Boolean)
-  var proj = ((S.home || {}).projects || []).filter(function(p){ return (D.projects || []).indexOf(p.title) > - 1 })
+  var all = []; ((S.home || {}).sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ if(i.lead) all.push(i) }) })
+  var byLead = function(l){ return all.filter(function(i){ return i.lead === l })[0] }
+  var bare = function(s){ return String(s || '').replace(/\.$/, '') }
+  var TABS = [ 'var(--t0)', 'var(--t1)', 'var(--t2)', 'var(--t3)' ]
+  var title = D.title || ''
+  document.title = title; $('title').textContent = title
+  for(var r = 0; r < 12; r++) $('rings').appendChild(el('i'))
 
-  // seven segments: a b c d e f g
-  var SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', '+': 'g', ' ': '' }
-  var P = { a: 'M6 2h20l-4 4H10z', b: 'M27 3v20l-4-3V7z', c: 'M27 25v20l-4-4V28z', d: 'M6 46h20l-4-4H10z', e: 'M5 25v20l4-4V28z', f: 'M5 3v20l4-3V7z', g: 'M7 24l3-3h12l3 3-3 3H10z' }
-  function digits(str, n){
-    var s = String(str).padStart(n, ' ').slice(- n), svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'seg'); svg.setAttribute('viewBox', '0 0 ' + (n * 34) + ' 48')
-    for(var i = 0; i < n; i++){ var on = SEG[s[i]] || ''; for(var k in P){ var p = document.createElementNS(NS, 'path'); p.setAttribute('d', P[k]); p.setAttribute('transform', 'translate(' + (i * 34) + ',0)'); p.setAttribute('class', on.indexOf(k) > - 1 ? 'on' : 'off'); svg.appendChild(p) } }
-    if(s[0] === '+'){ var v = document.createElementNS(NS, 'path'); v.setAttribute('d', 'M13 12h6v24h-6z'); v.setAttribute('class', 'on'); svg.appendChild(v) }
-    return svg
-  }
-  var disp = $('disp'), comp = el('div', 'lit', K.comp)
-  function cell(label, val, n){ var c = el('div', 'cell'); c.appendChild(el('div', 'lab', label)); c.appendChild(digits(val, n)); return c }
-  var MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
-  var prog = 1, verb = '06', noun = '01', typed = null, mode = null
-  function draw(){
-    disp.innerHTML = ''
-    var it = items[prog - 1] || {}, w = it.when || '', y = (w.match(/\d{4}/) || [ '' ])[0], m = w.match(/\b([A-Z][a-z]{2})\b/), mo = m ? MON.indexOf(m[1]) + 1 : 0
-    disp.appendChild(comp); disp.appendChild(cell(K.prog, String(prog).padStart(2, '0'), 2))
-    disp.appendChild(cell(K.verb, typed !== null && mode === 'v' ? typed : verb, 2)); disp.appendChild(cell(K.noun, typed !== null && mode === 'n' ? typed : noun, 2))
-    ;[ y ? '+' + y : '', mo ? '+' + String(mo).padStart(4, '0') : '', '' ].forEach(function(v){ var r = el('div', 'reg'); r.appendChild(digits(v, 5)); disp.appendChild(r) })
-    rows.forEach(function(r, i){ r.classList.toggle('on', i === prog - 1) })
-  }
-  // the keys: a digit after PRO, or PRO alone, picks the next program; VERB and NOUN take two digits then ENTR
-  var KEYS = [ K.keys[0], '+', '7', '8', '9', K.keys[2], K.keys[3], K.keys[1], '-', '4', '5', '6', K.keys[4], K.keys[5], '', '0', '1', '2', '3', K.keys[6], '' ]
-  KEYS.forEach(function(k){
-    var b = el('button', /^\d$/.test(k) ? 'n' : '', k); b.type = 'button'; if(!k){ b.style.visibility = 'hidden'; b.tabIndex = - 1 }
-    b.addEventListener('click', function(){ key(k) }); $('keys').appendChild(b)
-  })
-  function key(k){
-    comp.classList.add('on'); setTimeout(function(){ comp.classList.remove('on') }, 180)
-    if(k === K.keys[0]){ mode = 'v'; typed = '' } else if(k === K.keys[1]){ mode = 'n'; typed = '' }
-    else if(/^\d$/.test(k)){
-      if(mode){ typed = (typed + k).slice(- 2) } else { var n = + k; if(n >= 1 && n <= items.length) prog = n }
-    }
-    else if(k === K.keys[5]){ if(mode === 'v' && typed) verb = typed.padStart(2, '0'); if(mode === 'n' && typed) noun = typed.padStart(2, '0'); mode = null; typed = null }
-    else if(k === K.keys[3]){ prog = prog % items.length + 1 }
-    else if(k === K.keys[2] || k === K.keys[6]){ mode = null; typed = null; if(k === K.keys[6]){ verb = '06'; noun = '01' } }
-    draw(); if(rows[prog - 1]) rows[prog - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  }
+  var pages = (W.pages || []).map(function(p){ return { p: p, item: byLead(p.record) || {} } })
+  var total = pages.length + 1, book = $('book'), sheets = [], cur = 0
 
-  // the flight plan: one row per item, the time on the left
-  var rows = items.map(function(it, i){
-    var r = el('div', 'row'), t = el('div', 't', it.when); t.appendChild(el('div', 'p', K.prog + ' ' + String(i + 1).padStart(2, '0'))); r.appendChild(t)
-    var b = el('div'); b.appendChild(el('h2', '', it.lead.replace(/\.$/, ''))); b.appendChild(el('p', '', it.text)); r.appendChild(b)
-    r.addEventListener('click', function(){ prog = i + 1; draw() }); $('rows').appendChild(r); return r
+  function tab(page, i, label){
+    var t = el('button', 'tab'); t.type = 'button'; t.style.setProperty('--c', TABS[i % TABS.length]); t.style.top = (70 + i * 70) + 'px'
+    t.appendChild(el('b', '', label)); t.setAttribute('aria-label', label)
+    t.addEventListener('click', function(e){ e.stopPropagation(); go(i + 1) })
+    page.appendChild(t)
+  }
+  function foot(page, n){ var f = el('div', 'foot'); f.appendChild(el('span', '', title)); f.appendChild(el('span', '', n + '/' + total)); page.appendChild(f) }
+
+  // the cover: what the book is, whose, and its contents
+  var cover = el('div', 'page cover'); cover.style.zIndex = 20
+  var bar = el('div', 'bar'); bar.appendChild(el('span', '', title)); bar.appendChild(el('span', '', '')); cover.appendChild(bar)
+  cover.appendChild(el('div', 'big', W.cover || '')); cover.appendChild(el('div', 'who', S.name || ''))
+  var ol = el('ol')
+  pages.forEach(function(x, i){
+    var li = el('li'); var sw = el('i'); sw.style.setProperty('--c', TABS[i % TABS.length]); li.appendChild(sw)
+    li.appendChild(el('span', '', bare(x.item.lead || x.p.tab))); li.appendChild(el('span', '', (i + 2) + '/' + total)); ol.appendChild(li)
   })
-  proj.forEach(function(p){ var c = el('div', 'proj'); c.appendChild(el('b', '', p.tag)); c.appendChild(el('h3', '', p.title)); c.appendChild(el('p', '', p.text)); (D.links || []).forEach(function(l){ var a = el('a', '', l.label); a.href = l.href; a.target = '_blank'; a.rel = 'noopener'; var q = el('p'); q.style.marginTop = '8px'; q.appendChild(a); c.appendChild(q) }); $('proj').appendChild(c) })
-  draw()
-  window.scrollTo(0, 0)
+  cover.appendChild(ol); foot(cover, 1)
+  book.appendChild(cover); sheets.push(cover)
+
+  // a page per item: its steps, ticked where done, and the item's own text in the note box
+  pages.forEach(function(x, i){
+    var pg = el('div', 'page'); pg.style.zIndex = 19 - i; pg.style.setProperty('--c', TABS[i % TABS.length])
+    var b = el('div', 'bar'); b.appendChild(el('span', '', x.p.tab)); b.appendChild(el('span', '', x.item.when || '')); pg.appendChild(b)
+    pg.appendChild(el('div', 'lead', bare(x.item.lead)))
+    var ul = el('ol', 'steps')
+    ;(x.p.steps || []).forEach(function(s, k){
+      var li = el('li', s.done ? 'done' : ''); li.appendChild(el('span', 'n', (k + 1) + '.')); li.appendChild(el('span', 'box'))
+      var t = el('span', 't', s.t); t.appendChild(el('span', 'w', s.when || '')); li.appendChild(t); ul.appendChild(li)
+    })
+    pg.appendChild(ul)
+    if(x.item.text){ var n = el('div', 'note'); n.appendChild(el('b', '', W.note || '')); n.appendChild(document.createTextNode(x.item.text)); pg.appendChild(n) }
+    foot(pg, i + 2)
+    book.appendChild(pg); sheets.push(pg)
+  })
+  // the tabs belong to the pages under the cover; they stay visible on whichever page is on top
+  sheets.forEach(function(pg){ pages.forEach(function(x, i){ tab(pg, i, x.p.tab) }) })
+
+  function go(n){
+    cur = (n + total) % total
+    sheets.forEach(function(s, k){ s.classList.toggle('up', k < cur) })
+    var tb = $('toc').querySelectorAll('button'); for(var k = 0; k < tb.length; k++) tb[k].classList.toggle('on', k === cur - 1)
+  }
+  sheets.forEach(function(s){ s.addEventListener('click', function(){ go(cur + 1) }) })
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown'){ e.preventDefault(); go(Math.min(cur + 1, total - 1)) }
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp'){ e.preventDefault(); go(Math.max(cur - 1, 0)) }
+  })
+
+  // the contents beside the book, on a wide screen
+  pages.forEach(function(x, i){
+    var li = el('li'), b = el('button'); b.type = 'button'
+    var sw = el('i'); sw.style.setProperty('--c', TABS[i % TABS.length]); b.appendChild(sw)
+    b.appendChild(el('span', '', bare(x.item.lead))); b.appendChild(el('span', '', x.item.when || ''))
+    b.addEventListener('click', function(){ go(i + 1) }); li.appendChild(b); $('toc').appendChild(li)
+  })
+
+  // written out
+  pages.forEach(function(x){
+    var it = x.item; if(!it.lead) return
+    var a = el('article'); a.appendChild(el('div', 'when', it.when || ''))
+    var d = el('div'); d.appendChild(el('h2', '', bare(it.lead))); d.appendChild(el('p', '', it.text || ''))
+    a.appendChild(d); $('out').appendChild(a)
+  })
+  ;(D.links || []).forEach(function(l){
+    var a = el('article'); a.appendChild(el('div', 'when', ''))
+    var p = el('p'); var k = el('a', '', l.label + ' →'); k.href = l.href; k.target = '_blank'; k.rel = 'noopener'; p.appendChild(k); a.appendChild(p); $('out').appendChild(a)
+  })
+  // the book is as tall as its longest page
+  function fit(){
+    book.style.height = ''; book.style.aspectRatio = ''; var h = book.clientHeight
+    sheets.forEach(function(s){ s.style.bottom = 'auto'; s.style.height = 'auto'; h = Math.max(h, s.offsetHeight + 24); s.style.bottom = ''; s.style.height = '' })
+    book.style.aspectRatio = 'auto'; book.style.height = h + 'px'
+  }
+  fit(); if(document.fonts) document.fonts.ready.then(fit)
+  var rw = window.innerWidth; window.addEventListener('resize', function(){ if(window.innerWidth !== rw){ rw = window.innerWidth; fit() } })
+  go(0)
 })()
 </script>
 <script src="orb.js" defer></script>
