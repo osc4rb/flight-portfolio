@@ -41,6 +41,8 @@ export class Walker
         this.yaw = 0
         this.speed = 0
         this.velocity = new THREE.Vector3()        // m/s, from the last move (Foliage.js GroundLeaves pushes leaves with it)
+        this.vel = new THREE.Vector2(); this._want = new THREE.Vector2()   // the walking velocity on the ground (x, z), per scaled second
+        this.travel = null                          // the heading the keys ask for, while they do
         this.grounded = false
         this.active = true
         this.squash = new Spring(260, 13)        // + stretches tall, - squashes flat
@@ -200,10 +202,11 @@ export class Walker
         this.position.copy(position)
         this.body.setTranslation(position, true)
         this.body.setNextKinematicTranslation(position)
-        this.yaw = yaw; this.velocityY = 0; this.speed = 0; this.moved = 0; this.velocity.set(0, 0, 0)
+        this.yaw = yaw; this.velocityY = 0; this.speed = 0; this.moved = 0; this.velocity.set(0, 0, 0); this.vel.set(0, 0); this.travel = null
         this.grounded = false; this.airTime = 0; this.stepOff = 0; this.target = null; this.jumpAt = - 99
+        this.look = 0; this.still = 0; if(this.body3) this.body3.rotation.y = 0
         this.group.position.set(position.x, position.y - this.half - this.radius, position.z)
-        this.group.rotation.y = yaw + Math.PI / 2
+        this.group.rotation.set(0, yaw + Math.PI / 2, 0)
     }
 
     // moveTo for a jump across the map (respawn, a fall off the world): the camera cuts there instead of gliding
@@ -324,8 +327,17 @@ export class Walker
         }
         const run = !locked && a.get('boost').active
         const target = dir ? (run ? 5.2 : 2.6) * mag : 0
-        this.speed += (target - this.speed) * Math.min(1, dt * 8)
-        if(dir) { const want = Math.atan2(- dir.y, dir.x); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 10) }
+        // You move the way you pressed, at once; the body turns to that way on its own. Moving along the body's facing
+        // made every start and turn an arc from wherever the body pointed (and the camera follows that heading).
+        const vel = this.vel
+        if(dir) vel.lerp(this._want.set(dir.x * target, dir.y * target), Math.min(1, dt * 9))
+        else vel.multiplyScalar(1 - Math.min(1, dt * 9))
+        this.speed = vel.length()
+        this.travel = dir ? Math.atan2(- dir.y, dir.x) : null           // the heading you asked for (Chase.js follows it)
+        // a body turned to the camera (standing still) becomes the facing the moment you move, so it turns once, the
+        // short way, to where you go, instead of walking off with its face to the camera while the offset fades
+        if(dir && this.look) { this.yaw = Math.atan2(Math.sin(this.yaw + this.look), Math.cos(this.yaw + this.look)); this.look = 0; this.body3.rotation.y = 0 }
+        if(dir) { let d = this.travel - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 12) }
         // standing still for a moment, the robot turns its face to the camera
         this.still = dir ? 0 : (this.still || 0) + dt
         if(this.still > 1.2 && this.active && !this.game.chaseOn)
@@ -347,7 +359,10 @@ export class Walker
         this.velocityY = Math.max(this.velocityY - 9.81 * dt, - 30)
 
         const fx = Math.cos(this.yaw), fz = - Math.sin(this.yaw)
-        const desired = { x: fx * this.speed * dt, y: this.velocityY * dt, z: fz * this.speed * dt }
+        // On the ground only a token push down (Rapier snaps to the ground only when the move points down): the old
+        // 0.5-0.8 m/s push was slid along any slope or the road's camber, and walking across one drifted 3-8° downhill
+        const glued = this.grounded && this.velocityY <= 0
+        const desired = { x: vel.x * dt, y: glued ? - 0.002 : this.velocityY * dt, z: vel.y * dt }
         this.wade(desired)
         this.controller.computeColliderMovement(this.collider, desired)
         const m = this.controller.computedMovement()
@@ -390,7 +405,7 @@ export class Walker
         if(!this.grounded) this.stepOff = Math.max(this.stepOff, - 0.05)
         this.position.set(next.x, next.y, next.z)
         this.group.position.set(next.x, next.y - this.half - this.radius + this.stepOff, next.z)
-        this.group.rotation.y = this.yaw + Math.PI / 2
+        this.group.rotation.set(0, this.yaw + Math.PI / 2, 0)          // all three: the glider's bank and pitch must not stay on
 
         // squash and stretch (volume kept roughly constant) and a lean into the run
         const sq = Math.max(- 0.35, Math.min(0.3, this.squash.update(rdt) * 0.6))
@@ -400,7 +415,7 @@ export class Walker
         // the face looks at you: standing still for a while, or when something just happened, the body (not the yaw,
         // so the chase camera stays put) turns to the camera, and turns back as soon as you move
         this.lookT = Math.max(0, (this.lookT || 0) - rdt)
-        const look = this.speed < 0.5 && !locked && this.grounded && (this.still > 3 || this.lookT > 0)
+        const look = !dir && this.speed < 0.3 && !locked && this.grounded && (this.still > 3 || this.lookT > 0)
         let off = 0
         if(look) { const c = this.game.view.camera.position; off = Math.atan2(- (c.z - next.z), c.x - next.x) - this.yaw; off = Math.atan2(Math.sin(off), Math.cos(off)) }
         let dl = off - (this.look || 0); dl = Math.atan2(Math.sin(dl), Math.cos(dl))

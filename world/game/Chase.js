@@ -38,7 +38,8 @@ export class Chase
     heading()
     {
         const g = this.game
-        if(g.mode === 'foot') return g.walker.yaw - Math.PI / 2
+        // on foot: the way the keys send you while they do (the body is still turning there for a few frames), else the facing
+        if(g.mode === 'foot') return (g.walker.travel ?? g.walker.yaw) - Math.PI / 2
         const f = new THREE.Vector3(1, 0, 0).applyQuaternion(g.physicalVehicle.quaternion)
         return Math.atan2(- f.x, - f.z)
     }
