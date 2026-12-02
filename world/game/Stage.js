@@ -415,7 +415,7 @@ export class Stage
                 bush.push([ x, z, 0.7 + R() * 0.6 ])
             }
         }
-        this.bushes = makeBushes(toward, bush.map(([ x, z, k ]) => [ x, height(x, z), z, k ]), BUSH_COLORS)
+        this.bushes = makeBushes(toward, bush.map(([ x, z, k ]) => [ x, height(x, z), z, k ]), BUSH_COLORS, { chunk: true })
         // flowers (his Flowers): a cluster beside every other bush and a ring outside the square's
         const beds = bush.filter((_, i) => i % 2 === 0).map(([ x, z ]) => [ x + 1.6, 0, z + 1.2 ])
         for(let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * Math.PI * 2, x = PLAZA.x + Math.cos(a) * 20.5, z = PLAZA.z + Math.sin(a) * 20.5; if(!this.nearRoad(x, z, 3)) beds.push([ x, 0, z ]) }
@@ -493,7 +493,7 @@ export class Stage
             if(this.nearRoad(bx, bz, 4.6) || areas.some(c => Math.hypot(bx - c.x, bz - c.z) < c.r * 0.8) || approach(bx, bz) || height(bx, bz) < 0.8) continue
             under.push([ bx, height(bx, bz), bz, 0.7 + P() * 0.7 ])
         }
-        if(under.length) this.undergrowth = makeBushes(this.cameraDirection(), under, BUSH_COLORS)
+        if(under.length) this.undergrowth = makeBushes(this.cameraDirection(), under, BUSH_COLORS, { chunk: true })
         this.trees = { trunk: this.stand.trunk, crown: this.stand.crown, list }       // Juice wobbles the trees through these
     }
     // the fixed camera's direction from its angles alone: the offset also holds a radius that is NaN while the

@@ -9,6 +9,7 @@ import * as THREE from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Fn, float, mix, normalWorld, positionLocal, positionWorld, rotateUV, sin, cos, fract, texture, time, uniform, uv, vec2, vec4, color, instancedBufferAttribute, positionGeometry, normalGeometry, normalLocal, instanceIndex, cameraPosition, varyingProperty, smoothstep } from 'three/tsl'
 import { rng, HANGAR } from './Stage.js'
+import { Game } from '../engine/Game.js'
 
 // his foliage field: a 128 px signed-distance image in the red channel (world/bruno/foliage/foliageSDF.png), cut at a threshold
 // in the shader. Read with his filters: nearest, no mipmaps, no colour space
@@ -21,14 +22,15 @@ export function leafTexture()
 
 // his Foliage.setGeometry: 80 cards of 0.8 m scattered through a unit sphere (denser toward the shell), each normal bent
 // 85% toward the sphere's own, so the whole clump shades like one soft ball. One clump is a tree's leaf cluster or a bush
-let cloud = null
-export function cloudGeometry()
+// cloudGeometry(n): the same ball with n cards, each grown so the n cover what his 80 do (the far version: see leafLod)
+const clouds = new Map()
+export function cloudGeometry(n = 80)
 {
-    if(cloud) return cloud
-    const R = rng(11), planes = []
-    for(let i = 0; i < 80; i++)
+    if(clouds.has(n)) return clouds.get(n)
+    const R = rng(11), planes = [], side = 0.8 * Math.sqrt(80 / n)
+    for(let i = 0; i < n; i++)
     {
-        const plane = new THREE.PlaneGeometry(0.8, 0.8)
+        const plane = new THREE.PlaneGeometry(side, side)
         const position = new THREE.Vector3().setFromSpherical(new THREE.Spherical(1 - Math.pow(R(), 3), Math.PI * 2 * R(), Math.PI * R()))
         plane.rotateZ(R() * 9999)
         plane.translate(position.x, position.y, position.z)
@@ -37,7 +39,33 @@ export function cloudGeometry()
         plane.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
         planes.push(plane)
     }
-    return cloud = mergeGeometries(planes)
+    const geo = mergeGeometries(planes); geo.computeBoundingSphere()
+    clouds.set(n, geo)
+    return geo
+}
+
+// Far leaves: a clump mesh (a square of trees or bushes, with its own bounding sphere) whose nearest edge is more than
+// FAR metres from the camera draws the 24-card ball instead of the 80-card one. Checked a few times a second.
+const FAR = 55, lodMeshes = []
+export function leafLod(mesh)
+{
+    lodMeshes.push(mesh)
+    if(lodMeshes.length > 1) return
+    const g = Game.getInstance(), near = cloudGeometry(80), far = cloudGeometry(24), c = new THREE.Vector3()
+    let wait = 0
+    g.ticker.events.on('tick', () =>
+    {
+        if((wait -= 1) > 0) return
+        wait = 12
+        const cam = g.view.camera.position
+        for(const m of lodMeshes)
+        {
+            if(!m.boundingSphere) continue
+            c.copy(m.boundingSphere.center).applyMatrix4(m.matrixWorld)
+            const want = c.distanceTo(cam) - m.boundingSphere.radius > FAR ? far : near
+            if(m.geometry !== want) m.geometry = want
+        }
+    }, 9)
 }
 
 // the live camera's basis, shared by every clump: right, up and back (toward the camera), set once a frame

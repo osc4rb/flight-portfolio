@@ -11,10 +11,11 @@ import * as THREE from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { color, mix } from 'three/tsl'
 import { Game } from '../engine/Game.js'
-import { cloudGeometry, leafFacing, leafSizes } from './Foliage.js'
+import { cloudGeometry, leafFacing, leafSizes, leafLod } from './Foliage.js'
 
 const mulberry = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 const UP = new THREE.Vector3(0, 1, 0)
+const CELL = 60        // metres: trees and bushes are drawn in squares this size, so those out of view are skipped
 
 // his palette is read with nearest filtering and no mipmaps, or the neighbouring swatches bleed into each other
 export function crisp(material)
@@ -131,9 +132,13 @@ export class TreeStand
     {
         const g = this.game = Game.getInstance(), R = mulberry(77)
         this.groups = []; this.at = new Map()
-        for(const name in species)
+        // each species is cut into CELL-metre squares, one pair of meshes per square, so three can skip the squares
+        // outside the view (the whole island's leaves were drawn every frame: about 900k triangles)
+        const cells = new Map()
+        for(const t of items) { const k = t.sp + '|' + Math.floor(t.x / CELL) + '|' + Math.floor(t.z / CELL); if(!cells.has(k)) cells.set(k, []); cells.get(k).push(t) }
+        for(const [ key, list ] of cells)
         {
-            const list = items.filter(t => t.sp === name); if(!list.length) continue
+            const name = key.split('|')[0]; if(!species[name]) continue
             const { gltf, colors } = species[name]
             let body = null; const clusters = []
             gltf.scene.updateMatrixWorld(true)
@@ -160,7 +165,7 @@ export class TreeStand
             })
             for(const mesh of [ bodies, leaves ])
             {
-                mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage); mesh.frustumCulled = false     // static: three's WebGPU backend resends a DynamicDrawUsage buffer on every draw; ours are flagged when they move
+                mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage)     // static: three's WebGPU backend resends a DynamicDrawUsage buffer on every draw; ours are flagged when they move
                 mesh.castShadow = true; mesh.receiveShadow = true
                 g.scene.add(mesh)
             }
@@ -184,7 +189,12 @@ export class TreeStand
 
         const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3()
         for(const t of items) { m.compose(p.set(t.x, t.y, t.z), q.setFromAxisAngle(UP, t.rot), s.setScalar(t.s)); this.setBody(t.i, m); this.setLeaves(t.i, m) }
-        for(const grp of this.groups) { grp.bodies.instanceMatrix.needsUpdate = true; grp.leaves.instanceMatrix.needsUpdate = true; grp.dirty.bodies = [ Infinity, - 1 ]; grp.dirty.leaves = [ Infinity, - 1 ] }
+        for(const grp of this.groups)
+        {
+            grp.bodies.instanceMatrix.needsUpdate = true; grp.leaves.instanceMatrix.needsUpdate = true; grp.dirty.bodies = [ Infinity, - 1 ]; grp.dirty.leaves = [ Infinity, - 1 ]
+            for(const mesh of [ grp.bodies, grp.leaves ]) { mesh.computeBoundingSphere(); mesh.boundingSphere.radius += 4 }     // room for a wobble or a blast
+            leafLod(grp.leaves)
+        }
     }
 
     setBody(i, m)
@@ -213,8 +223,17 @@ export class TreeStand
 
 // ---------------------------------------------------------------- bushes (his Bushes.js: one leaf clump each)
 // spots: [ [ x, y, z, size ] ] with y the ground there
-export function makeBushes(toward, spots, colors)
+export function makeBushes(toward, spots, colors, { chunk = false, culled = false } = {})
 {
+    if(chunk)
+    {
+        // one mesh per CELL-metre square, so the squares outside the view are skipped (see TreeStand)
+        const cells = new Map(), group = new THREE.Group()
+        for(const sp of spots) { const k = Math.floor(sp[0] / CELL) + '|' + Math.floor(sp[2] / CELL); if(!cells.has(k)) cells.set(k, []); cells.get(k).push(sp) }
+        for(const list of cells.values()) group.add(makeBushes(toward, list, colors, { culled: true }))
+        Game.getInstance().scene.add(group)
+        return group
+    }
     const g = Game.getInstance(), R = mulberry(23)
     const mat = new THREE.MeshLambertMaterial({ color: '#4f9a4a' }); mat.userData.foliage = true
     const mesh = new THREE.InstancedMesh(cloudGeometry(), mat, spots.length)
@@ -226,8 +245,9 @@ export function makeBushes(toward, spots, colors)
         m.compose(p.set(x, y + 0.45 * size, z), leafFacing(), s.setScalar(size)); R()
         mesh.setMatrixAt(i, m); sizes.array[i] = size; mesh.setColorAt(i, c.setRGB(1, 1, 1).offsetHSL((R() - 0.5) * 0.06, 0, (R() - 0.5) * 0.12))
     })
-    mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true
-    g.scene.add(mesh)
+    mesh.castShadow = true; mesh.receiveShadow = true
+    if(culled) { mesh.computeBoundingSphere(); mesh.boundingSphere.radius += 2; leafLod(mesh) }
+    else { mesh.frustumCulled = false; g.scene.add(mesh) }
     return mesh
 }
 
