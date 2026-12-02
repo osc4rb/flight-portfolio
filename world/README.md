@@ -77,17 +77,11 @@ kept read-only in `../vendor/folio-2025/` for reference.
   Every instance matrix uses StaticDrawUsage and is flagged when it changes: three's WebGPU backend resends a
   DynamicDrawUsage buffer on every draw (`Attributes.update`), which sent every tree's matrices (~0.5 MB) each frame. The coins are one InstancedMesh
   (`Stage.syncCoins`) and the runway markings one mesh.
-- `Reveal.js`: the opening, ported from his `Reveal.js`, `World/Intro.js` and `World/Grid.js`. A blue ring closes as
-  the loader fades and shrinks away. A 7 m disc (his is 3.5 m) holding the robot, the desk and the jet's cockpit then opens on a dark blue grid, with a "Click to start"
-  label (words in `site.js` → `world.intro`). A click, a tap, Enter, Space, W or ↑ sweeps the glowing edge out to 45 m
-  (back.in, 2 s); then everything shows. His timing and eases are kept. The sound is synthesized (`Sound.reveal()`).
-  - Every MeshDefaultMaterial cuts at the reveal distance with his glowing band. Other materials get `maskNode`, and
-    MeshDefaultMaterials get `maskShadowNode`, so hidden things cast no shadow into the disc.
-  - The HUD (`.game.intro`), the quests and the Juice hover all wait for `game.reveal.then()`.
-  - The input filter is `intro` until the sweep starts, and `wandering` 150 ms later, so Enter does not also board
-    the jet.
-  - `?skip=1` or `#skip` opens the world at once.
-  - The camera follows his zoom: 0.6 → 0.3 while the disc waits, then out to 0 (the 42 m cap) for play.
+- `Reveal.js`: the hand-off from loading to play, with no opening animation (the ring, disc, grid and "Click to start"
+  label were removed 2026-12-01; the front page's wipe is the intro). When the world is ready it seats the person beside
+  the jet, puts the camera on them at zoom 0, sets the `wandering` input filter and runs `game.reveal.then()` callbacks
+  (HUD, quests, rooms, tokens, sound). `?skip=1`, `?go=`, `#skip` and `#from-<door>` skip the seating. The page loader
+  (`#10131f`, the colour the wipe ends on) fades out over the scene; a thin bar shows only after 1.5 s of loading.
 - `Places.js` (28 Nov): every place, door and the name shows far out as a 16 px round marker in its colour, which
   opens into its one-word label as you close in (ranges by mode: foot 60/30/14 m, truck 120/55/22, glide 220/110/60,
   jet 320/160/80). Hidden places show only a '?' (45/70/100/120 m); found, the '?' shrinks and the label pops with

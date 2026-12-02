@@ -159,6 +159,7 @@
 </div>
 
 <div class="loader" id="loader">
+  <div class="l-bar" id="l-bar" hidden><i id="l-fill"></i></div>
   <p class="l-step" id="l-step" hidden></p>
   <a class="l-back" href="../index.html" hidden>← Back</a>
 </div>
@@ -171,11 +172,13 @@
   else {
     try {
       const { Game } = await import('./engine/Game.js');
-      // the ring is the loader (Reveal.boot): this plain background only covers the moment before it first draws
-      const game = new Game({ onProgress: () => { performance.getEntriesByName('disc').length || performance.mark('disc'); out() } });
+      // the loader is the page's #10131f (the front page's wipe ends on it); a thin bar shows only if loading is slow
+      const bar = document.getElementById('l-bar'), fill = document.getElementById('l-fill');
+      const slow = setTimeout(() => { bar.hidden = false }, 1500);
+      const game = new Game({ onProgress: (k) => { fill.style.width = Math.round(k * 100) + '%' } });
       if (/[?&]debug=1/.test(location.search)) window.game = game;
       await game.ready;
-      performance.mark('ready'); out(); setTimeout(() => loader.classList.contains('err') || loader.remove(), 700);
+      clearTimeout(slow); bar.hidden = true; performance.mark('ready'); out(); setTimeout(() => loader.classList.contains('err') || loader.remove(), 700);
     } catch (e) {
       console.error(e);
       fail('The 3D world could not start here (offline, or the network blocks the CDN).');

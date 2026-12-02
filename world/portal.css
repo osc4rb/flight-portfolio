@@ -2,7 +2,7 @@
    variables every frame), and the page behind a door shows full screen with one back button. */
 
 /* the HUD steps aside while you go through, and while a page is open */
-html.portal .hud,html.portal .touch-buttons,html.portal .r-exit,html.portal .intro-label{opacity:0!important;pointer-events:none!important;transition:opacity .25s!important}
+html.portal .hud,html.portal .touch-buttons,html.portal .r-exit{opacity:0!important;pointer-events:none!important;transition:opacity .25s!important}
 
 /* the light: a soft white glow around (--px, --py) with radius --pr, and a solid white (--pf) over everything */
 .portal-light{position:fixed;inset:0;z-index:95;pointer-events:none;visibility:hidden;opacity:var(--pa,0);

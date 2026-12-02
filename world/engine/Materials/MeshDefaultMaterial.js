@@ -7,16 +7,8 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
 {
     static revealDiscardNodeBuilder = (game, outputColor) =>
     {
-        return Fn(([ outputColor ]) =>
-        {
-            const distanceToCenter = positionWorld.xz.sub(game.reveal.position2Uniform).length()
-            distanceToCenter.greaterThan(game.reveal.distance).discard()
-
-            const revealMix = distanceToCenter.step(game.reveal.distance.sub(game.reveal.thickness))
-            // const revealMix = game.reveal.distance.sub(distanceToCenter).oneMinus().max(0).pow(4)
-            const revealColor = game.reveal.color.mul(game.reveal.intensity)
-            return mix(outputColor.rgb, revealColor, revealMix)
-        })(outputColor)
+        // [world patch] the opening's disc is gone: the colour passes through unchanged
+        return outputColor.rgb
     }
     
     constructor(parameters = {})

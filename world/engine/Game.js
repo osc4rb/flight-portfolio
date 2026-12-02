@@ -85,7 +85,7 @@ export class Game
     async init()
     {
         const report = this.options.onProgress || noop
-        const progress = (k, what) => { this.reveal && this.reveal.progress && this.reveal.progress(k); report(k, what) }
+        const progress = (k, what) => report(k, what)
         this.site = window.FLIGHT_SITE || {}
         this.domElement = document.querySelector('.game')
         this.canvasElement = this.domElement.querySelector('.js-canvas')
@@ -133,8 +133,7 @@ export class Game
         if(!this.debug.active) this.scene.remove(this.view.cameraHelper)   // his debug-only helper: NaN while the viewport has no size
         this.rendering.setPostprocessing()
         this.rendering.start()
-        this.reveal = new Reveal()                 // the opening: the ring and grid show now, the world loads behind them
-        this.reveal.boot && this.reveal.boot()     // guarded: a cached older Reveal.js has no boot
+        this.reveal = new Reveal()                 // the hand-off from loading to play
         this.objects = new Objects()
         this.physics = new Physics()
 
@@ -215,7 +214,6 @@ export class Game
         for(const f of this.course.flags || []) f.traverse(o => o.layers.set(0))     // the course's flags wave: they stay with the moving things
         this.modes.start()
         this.room.arrive()                         // back from a door's page: start at that door
-        this.reveal.mask()                         // the few materials that are not MeshDefaultMaterial
         // compile every shader now, behind the loader, so nothing hitches the first time it comes into view
         mark('systems2')
         progress(0.95, 'shaders')
@@ -244,6 +242,6 @@ export class Game
         this.compileMs = Math.round(performance.now() - t)
         mark('compile')
         progress(1, 'ready')
-        this.reveal.start(this.walker.position.clone().add({ x: - 2, y: 0, z: - 1.8 }))  // the disc: you, the desk and the jet's cockpit
+        this.reveal.start()
     }
 }

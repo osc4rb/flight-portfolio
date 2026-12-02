@@ -107,7 +107,6 @@ export class Hangar
                 }
                 c.material = made.get(m)
             })
-            if(g.reveal && g.reveal.active) g.reveal.mask(f.node)      // cut by the opening's disc like everything else
         }
         return true
     }

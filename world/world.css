@@ -35,6 +35,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* loader */
 .loader{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#10131f;color:var(--tx);transition:opacity .4s}
 .loader.done{opacity:0;pointer-events:none}
+.loader{transition:opacity .7s ease}
+.l-bar{width:160px;height:3px;background:#2a2f45;border-radius:2px;overflow:hidden}
+.l-bar i{display:block;height:100%;width:0;background:#cfd6ff;transition:width .3s}
 .l-step{margin:0;font:500 14px var(--text);color:var(--mu)}
 .l-back{margin-top:18px;color:var(--mu);font:600 14px var(--text)}
 .loader.err .l-step{color:#ef8a6f;max-width:420px;text-align:center}
@@ -42,9 +45,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- the HUD layer ---------- */
 .hud{position:absolute;inset:0;pointer-events:none}
 .hud>*{pointer-events:auto}
-/* the opening (Reveal.js): no HUD until the island is revealed */
-.hud,.touch-buttons{transition:opacity .6s .3s}
-.game.intro .hud,.game.intro .touch-buttons{opacity:0;pointer-events:none}
 
 /* the slab button: cream, ink edge, hard drop; up 2 px on hover, pressed into its drop */
 .h-btn{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 16px;border:0;background:var(--cream);color:var(--ink);font:400 15px/1 var(--display);text-decoration:none;white-space:nowrap;box-shadow:var(--slab);transition:transform .15s var(--spring),box-shadow .15s,background .2s}
@@ -262,19 +262,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .h-thread li.typing span:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,60%,100%{translate:0 0;opacity:.45}30%{translate:0 -3px;opacity:1}}
 
-/* the opening's label (Reveal.setLabel), after Bruno's: tall hand lettering right of the disc, an arrow toward it, and
-   the sound button under it. Page text, so it stays sharp. Its type is his label font (Amatic SC, Props.js). */
-.intro-label{position:fixed;left:0;top:0;z-index:40;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 10px;margin-top:-34px;color:#fff;pointer-events:none;opacity:0;transition:opacity .6s}
-.intro-label.on{opacity:1}
-.il-arrow{width:54px;height:30px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 6px rgba(10,16,48,.6))}
-.il-text{max-width:3.2em;font:700 54px/.92 "Amatic SC",var(--text);letter-spacing:.03em;text-transform:uppercase;text-shadow:0 2px 14px rgba(10,16,48,.65)}
-.il-sound{grid-column:2;justify-self:start;width:40px;height:34px;margin:10px 0 0 4px;padding:0;border:0;background:none;color:#fff;cursor:pointer;pointer-events:auto;opacity:.9}
-.il-sound:hover{opacity:1}
-.il-sound svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.il-sound .x{display:none}
-.il-sound.off .x{display:inline}
-.il-sound.off .w{display:none}
-
 /* ---------- the race result on the podium (Course.showResult): a paper slab ---------- */
 .h-result{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));z-index:46;width:min(330px,calc(100vw - 32px))}
 .r-card{background:var(--paper);color:var(--ink);box-shadow:0 0 0 2.5px var(--ink),0 6px 0 2.5px var(--ink);overflow:hidden;animation:card .5s var(--spring)}
@@ -365,7 +352,6 @@ body .st-wipe .st-wipe-name{font:400 clamp(40px,9vw,120px)/.9 var(--display);let
   .h-flight span{padding:8px 9px 7px}
   .h-flight b{font-size:15px}
   .h-race .hr-l small{display:none}
-  .il-text{font-size:36px}.il-arrow{width:40px}
 }
 @media (max-width:560px) and (pointer:coarse){.r-exit{width:calc(100vw - 104px);left:16px;transform:translate(0,calc(100% + 70px))}.r-exit.show{transform:none}}
 #hud.coarse .h-tabs kbd,#hud.coarse .h-prompt kbd,#hud.coarse .h-btn kbd{display:none}
