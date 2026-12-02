@@ -236,6 +236,11 @@ const LETTERS = {
     e: [ 50, (c, x) => { c.moveTo(x + 6, 66); c.lineTo(x + 44, 66); c.arc(x + 25, 66, 19, 0, Math.PI * 0.28, true) } ],
     o: [ 48, (c, x) => { c.moveTo(x + 43, 66); c.arc(x + 24, 66, 19, 0, Math.PI * 2) } ],
     n: [ 46, (c, x) => { c.moveTo(x + 6, 86); c.lineTo(x + 6, 64); c.arc(x + 23, 64, 17, Math.PI, 0); c.lineTo(x + 40, 86) } ],
+    s: [ 40, (c, x) => { const q = Math.PI / 4; c.moveTo(x + 20 + 10 * Math.cos(q), 57 - 10 * Math.sin(q)); c.arc(x + 20, 57, 10, - q, Math.PI / 2, true); c.arc(x + 20, 76.5, 9.5, - Math.PI / 2, 3 * q) } ],
+    c: [ 44, (c, x) => { const q = Math.PI / 4; c.moveTo(x + 23 + 19 * Math.cos(q), 66 - 19 * Math.sin(q)); c.arc(x + 23, 66, 19, - q, q, true) } ],
+    r: [ 36, (c, x) => { c.moveTo(x + 6, 86); c.lineTo(x + 6, 48); c.moveTo(x + 6, 64); c.arc(x + 20, 64, 14, Math.PI, - Math.PI / 4) } ],
+    b: [ 50, (c, x) => { c.moveTo(x + 6, 18); c.lineTo(x + 6, 86); c.moveTo(x + 44, 66); c.arc(x + 25, 66, 19, 0, Math.PI * 2) } ],
+    4: [ 48, (c, x) => { c.moveTo(x + 34, 86); c.lineTo(x + 34, 18); c.lineTo(x + 4, 64); c.lineTo(x + 44, 64) } ],
 }
 const letter = ch => LETTERS[ch] || LETTERS[ch.toLowerCase()] || [ 30, () => {} ]
 function neonCanvas(word, lit)
