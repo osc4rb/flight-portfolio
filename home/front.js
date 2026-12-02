@@ -148,7 +148,10 @@
   /* the bar: tinted once the page moves, the small name once the big one has gone, the tab you are in */
   const bar = $('#bar'), big = $('.h-name'), side = () => pj.offsetLeft > cv.offsetLeft + 100;
   const spies = [...document.querySelectorAll('[data-spy]')];
-  let tick = 0;
+  let tick = 0, pick = '';      /* side by side, CV and Projects share the screen: the one under the pointer, clicked or tabbed into */
+  const choose = k => () => { pick = k; onScroll(); };
+  spies.forEach(a => a.addEventListener('click', () => { pick = a.dataset.spy; requestAnimationFrame(onScroll); }));
+  ['pointerenter', 'pointerdown', 'focusin'].forEach(e => { pj.addEventListener(e, choose('projects')); cv.addEventListener(e, choose('cv')); });
   const onScroll = () => {
     tick = 0;
     doc.classList.toggle('scrolled', scrollY > 8);
@@ -159,6 +162,7 @@
       if (k === 'projects' && side()) return;
       if (document.getElementById(k).getBoundingClientRect().top <= y) on = k;
     });
+    if (on === 'cv' && side() && pick === 'projects') on = 'projects';
     if (nearEnd) on = 'contact';
     spies.forEach(a => { const is = a.dataset.spy === on; a.classList.toggle('on', is); if (is) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   };
