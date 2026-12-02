@@ -59,6 +59,11 @@ button{font:inherit;color:inherit}
 .lines{margin-top:auto;padding-bottom:2cqw}
 .lines div{border-bottom:1px solid #a99d8a;font:600 3.4cqw/1 "Caveat",cursive;color:#1f3d77;padding:3.2cqw 0 .6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+.intro{width:min(980px,100%);display:flex;flex-direction:column;gap:6px}
+.intro .about{margin:0;font:600 clamp(18px,2vw,22px)/1.35 "Libre Franklin",sans-serif;color:var(--cream)}
+.intro .key{margin:0;font-size:15px;line-height:1.5;color:var(--mute);max-width:70ch}
+/* on a wide screen the card shrinks so the words above it and the buttons under it fit on the first screen */
+@media (min-width:701px){ .card,.intro{width:min(980px,100%,max(640px,calc((100vh - 250px) * 1.56)))} }
 .ctl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:30px;font:600 14px/1 "Libre Franklin",sans-serif;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid rgba(244,236,217,.55);color:var(--cream);transition:background .2s,color .2s}
 .btn:hover,.btn:focus-visible{background:var(--cream);color:var(--field)}
@@ -99,6 +104,7 @@ button{font:inherit;color:inherit}
 <body>
 <main>
 <section class="stage">
+  <div class="intro"><p class="about" id="about"></p><p class="key" id="key"></p></div>
   <div class="card" id="card" tabindex="0" role="button" aria-pressed="false">
     <div class="inner">
       <div class="face front"><div class="view" id="view"><div class="words"><h1 class="greet" id="greet"></h1><div class="place" id="place" aria-hidden="true"></div></div></div></div>
@@ -124,6 +130,7 @@ button{font:inherit;color:inherit}
   var stills = W.stills || []
   var pic = function(i){ return stills.length ? stills[i % stills.length] : '' }
   document.title = D.title || ''
+  $('about').textContent = W.about || ''; $('key').textContent = W.key || ''
 
   // front: the greeting, and the place in block letters, each filled with a render
   $('greet').textContent = W.greeting || ''
@@ -174,6 +181,6 @@ button{font:inherit;color:inherit}
   }
 })()
 </script>
-<script src="orb.js" defer></script>
+<script src="ready.js" defer></script>
 </body>
 </html>

@@ -53,6 +53,8 @@ button{font:inherit;color:inherit}
 /* the title screen and the ground */
 .title{position:absolute;left:0;right:var(--tape);bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px;text-align:center}
 .title h1{font:800 clamp(76px,15vw,196px)/.86 var(--font);font-stretch:62%;text-transform:uppercase;letter-spacing:-.005em}
+.title .about{margin-top:14px;font:500 clamp(20px,2.3vw,27px)/1.25 var(--font);font-stretch:80%;max-width:30ch}
+.title .key{margin-top:10px;font:400 16px/1.45 var(--font);max-width:52ch;opacity:.78}
 .hint{display:inline-flex;align-items:center;gap:10px;margin-bottom:26px;font:500 19px/1 var(--font);font-stretch:75%;text-transform:uppercase;letter-spacing:.1em;background:none;border:0;cursor:pointer;padding:6px 8px}
 .hint svg{width:14px;height:18px;animation:bob 1.6s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
@@ -184,6 +186,8 @@ button{font:inherit;color:inherit}
   hint.innerHTML = '<svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 1v16M1 7l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
   hint.appendChild(document.createTextNode(W.hint || ''))
   title.appendChild(hint); title.appendChild(el('h1', '', sec.title || ''))
+  if(W.about) title.appendChild(el('p', 'about', W.about))
+  if(W.key) title.appendChild(el('p', 'key', W.key))
   climb.appendChild(title)
   $('mark').textContent = sec.title || ''
 
@@ -315,6 +319,6 @@ button{font:inherit;color:inherit}
   window.addEventListener('message', function(e){ if(e.data && e.data.type === 'portal-shown' && altAt(innerHeight / 2).h === 0){ layout(); start(); frame() } })
 })()
 </script>
-<script src="orb.js" defer></script>
+<script src="ready.js" defer></script>
 </body>
 </html>

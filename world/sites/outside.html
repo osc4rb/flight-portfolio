@@ -29,6 +29,8 @@ a{color:var(--ink)}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(28px,7vh,72px) var(--pad) clamp(20px,4vh,36px)}
 h1{margin:0;font:400 clamp(44px,8.4vw,118px)/.92 "Bodoni Moda",Georgia,serif;font-optical-sizing:auto;letter-spacing:-.02em;color:var(--ink);max-width:11ch}
 h1 i{font-style:italic;color:var(--paper)}
+.about{margin:18px 0 0;font:400 clamp(20px,2.2vw,26px)/1.3 "Bodoni Moda",Georgia,serif;color:var(--paper);max-width:36ch}
+.key{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--mute);max-width:60ch}
 .play{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:14px;padding:0 26px 0 8px;height:64px;border-radius:40px;background:var(--red);color:var(--paper);font:600 15px/1 "Instrument Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:transform .2s,background .2s;flex:none}
 .play:hover{transform:translateY(-2px);background:#c44233}
 .play:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
@@ -80,7 +82,7 @@ h1 i{font-style:italic;color:var(--paper)}
 </head>
 <body>
 <header>
-  <h1 id="title"></h1>
+  <div><h1 id="title"></h1><p class="about" id="about"></p><p class="key" id="key"></p></div>
   <button class="play" id="play" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ecdfc2"/><path id="glyph" d="M19 15 L34 24 L19 33 Z" fill="#b3362a"/></svg><span id="playw"></span></button>
 </header>
 <section class="deck" aria-label="Roll">
@@ -101,6 +103,8 @@ h1 i{font-style:italic;color:var(--paper)}
   document.title = sec.title || ''
   $('title').textContent = sec.title || ''
   $('playw').textContent = W.play || ''
+  $('about').textContent = W.about || ''
+  $('key').textContent = W.key || ''
 
   // months from each `when`: "2025–now", "Jun–Jul 2026", "Jun 2026"
   var MON = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 }
@@ -268,6 +272,6 @@ h1 i{font-style:italic;color:var(--paper)}
   rw = window.innerWidth
 })()
 </script>
-<script src="orb.js" defer></script>
+<script src="ready.js" defer></script>
 </body>
 </html>

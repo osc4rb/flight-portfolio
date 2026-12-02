@@ -39,6 +39,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 .cols>div{position:relative;min-width:0}
 .cols>div+div::before{content:"";position:absolute;left:calc(-1ch - .5px);top:0;bottom:0;border-left:1px solid var(--fg)}
 h1{color:var(--hi);font-weight:500}
+#key{padding:var(--lh) 2ch 0;max-width:calc(84ch + 4ch)}
 .codes li{display:block}
 .codes button{display:block;width:100%;white-space:nowrap}
 .codes button .k{color:var(--hi)}
@@ -60,7 +61,7 @@ dd{color:var(--hi)}
 /* the hall: the big frequency and the band under it, one character grid */
 #stage{padding:var(--lh) 2ch 0;position:relative}
 #cv{display:block;touch-action:pan-y;cursor:crosshair}
-#hint{padding:0 2ch;color:var(--mid);margin-top:var(--lh)}
+#hint{padding:0 2ch;color:var(--hi);min-height:var(--lh)}
 
 /* written out */
 .out{margin-top:calc(var(--lh) * 3);padding:var(--lh) 2ch calc(var(--lh) * 6);border-top:1px solid var(--dim)}
@@ -83,12 +84,13 @@ dd{color:var(--hi)}
 </head>
 <body>
 <header class="cols">
-  <div><h1 id="t"></h1></div>
+  <div><h1 id="t"></h1><p id="about"></p></div>
   <div><p class="mid" id="bandsL"></p><ul class="codes" id="codes"></ul><p class="mid gap" id="pick"></p></div>
   <div class="w2"><p class="mid" id="nowL"></p><p class="hi" id="now"></p><dl id="read" class="gap"></dl><p id="info" class="gap"></p></div>
 </header>
-<div id="stage"><canvas id="cv" aria-hidden="true"></canvas></div>
+<p id="key"></p>
 <p id="hint"></p>
+<div id="stage"><canvas id="cv" aria-hidden="true"></canvas></div>
 <section class="out"><div class="cols" id="out"></div></section>
 <script src="../../site.js"></script>
 <script>
@@ -114,6 +116,8 @@ $('#t').textContent = D.title || ''
 $('#bandsL').textContent = L.bands || ''
 $('#nowL').textContent = L.now || ''
 $('#pick').textContent = L.pick || ''
+$('#about').textContent = L.about || ''
+$('#key').textContent = L.key || ''
 
 /* ------------------------------------------------------------------ the bands' own structure */
 function bitsOf(hex){ var s = ''; for(var i = 0; i < hex.length; i++) s += ('000' + parseInt(hex.charAt(i), 16).toString(2)).slice(-4); return s }
@@ -531,6 +535,6 @@ function start(){ if(started) return; started = true; layout(); requestAnimation
 ready.then(start, start); setTimeout(start, 2500)
 })()
 </script>
-<script src="orb.js" defer></script>
+<script src="ready.js" defer></script>
 </body>
 </html>

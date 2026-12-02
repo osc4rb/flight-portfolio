@@ -26,6 +26,8 @@ a{color:inherit}
 h1{margin:0;font:700 clamp(52px,9.4vw,132px)/.86 var(--cond);letter-spacing:-.025em}
 .file{margin:20px 0 0;font:500 14px/1.3 var(--mono);color:var(--mu)}
 .file::before{content:"> ";color:var(--ink)}
+.about{margin:18px 0 0;font:600 clamp(19px,2vw,24px)/1.3 var(--cond);max-width:44ch}
+.key{margin:28px 0 0;font:400 14px/1.6 var(--mono);color:var(--mu);max-width:86ch}
 #run{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:16px;background:var(--ink);color:var(--paper);
   font:700 26px/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;padding:24px 38px 24px 32px;margin-bottom:6px;transition:background .15s}
 #run:hover{background:var(--red)}
@@ -33,7 +35,7 @@ h1{margin:0;font:700 clamp(52px,9.4vw,132px)/.86 var(--cond);letter-spacing:-.02
 #run svg{width:14px;height:16px;fill:currentColor}
 #run[disabled]{cursor:default;background:var(--mu)}
 /* strips */
-.strips{margin:44px 0 0;border-top:3px solid var(--rule)}
+.strips{margin:20px 0 0;border-top:3px solid var(--rule)}
 .strip{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:22px 0;border-bottom:1px solid var(--rule)}
 .lab{font:600 13px/1.25 var(--mono);text-transform:uppercase;letter-spacing:.04em}
 .lab b{display:block;font:700 40px/1 var(--cond);letter-spacing:-.01em;text-transform:none;margin-top:6px}
@@ -91,10 +93,12 @@ svg.rows{display:block;width:100%;height:72px}
     <div>
       <p class="place" id="place"></p>
       <h1 id="title"></h1>
+      <p class="about" id="about"></p>
       <p class="file" id="file"></p>
     </div>
     <button id="run" type="button"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0 14 8 0 16z"/></svg><span id="runLabel"></span></button>
   </header>
+  <p class="key" id="key"></p>
 
   <section class="strips" id="strips">
     <div class="strip">
@@ -126,6 +130,8 @@ svg.rows{display:block;width:100%;height:72px}
   $('place').textContent = door.name || ''
   $('title').textContent = G.title || ''
   $('file').textContent = G.log || ''
+  $('about').textContent = G.about || ''
+  $('key').textContent = G.key || ''
   $('runLabel').textContent = G.run || ''
 
   // the timing strip: one second of log, ticks every logged step against the target step
@@ -226,6 +232,6 @@ svg.rows{display:block;width:100%;height:72px}
   }
 })()
 </script>
-<script src="orb.js" defer></script>
+<script src="ready.js" defer></script>
 </body>
 </html>
