@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../assets/favicon.svg">
 <title>RF lab</title>
 <!-- Sources: husam.world/everywhere.html and the ertdfgcvb.xyz character programs behind it (a page drawn on a character
      grid; a big word built from text sampled at half-block resolution; ink-sorted ramps; a column header ruled with │;
@@ -85,10 +86,9 @@ dd{color:var(--hi)}
 <body>
 <header class="cols">
   <div><h1 id="t"></h1><p id="about"></p></div>
-  <div><p class="mid" id="bandsL"></p><ul class="codes" id="codes"></ul><p class="mid gap" id="pick"></p></div>
+  <div><p class="mid" id="bandsL"></p><ul class="codes" id="codes"></ul></div>
   <div class="w2"><p class="mid" id="nowL"></p><p class="hi" id="now"></p><dl id="read" class="gap"></dl><p id="info" class="gap"></p></div>
 </header>
-<p id="key"></p>
 <p id="hint"></p>
 <div id="stage"><canvas id="cv" aria-hidden="true"></canvas></div>
 <section class="out"><div class="cols" id="out"></div></section>
@@ -115,9 +115,7 @@ doc.title = D.title || doc.title
 $('#t').textContent = D.title || ''
 $('#bandsL').textContent = L.bands || ''
 $('#nowL').textContent = L.now || ''
-$('#pick').textContent = L.pick || ''
 $('#about').textContent = L.about || ''
-$('#key').textContent = L.key || ''
 
 /* ------------------------------------------------------------------ the bands' own structure */
 function bitsOf(hex){ var s = ''; for(var i = 0; i < hex.length; i++) s += ('000' + parseInt(hex.charAt(i), 16).toString(2)).slice(-4); return s }

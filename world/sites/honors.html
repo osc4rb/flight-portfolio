@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../assets/favicon.svg">
 <title>Honors</title>
 <!-- Sources: the line-printer printout (continuous green-bar paper, 1/2-inch bands of three lines at six lines to the inch,
      tractor-feed holes in the margins, a two-colour black and red ribbon) and its banner page,
@@ -53,9 +54,7 @@ h1{font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 .picks button .o{color:var(--red);font-weight:600}
 .picks button:hover,.picks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .picks button:hover .o,.picks button[aria-pressed=true] .o{color:var(--paper)}
-#pick{margin-top:var(--lh)}
 .about{margin-top:var(--lh);font-weight:600;max-width:80ch}
-.key{max-width:80ch}
 @media (max-width:899px){
   .cols{grid-template-columns:1fr;row-gap:var(--lh)}
   .picks button{grid-template-columns:9ch minmax(0,1fr)}
@@ -89,10 +88,10 @@ h1{font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 <main class="sheet">
   <header class="cols">
     <div><h1 id="t"></h1></div>
-    <div><ul class="picks" id="picks"></ul><p class="mid" id="pick"></p></div>
+    <div><ul class="picks" id="picks"></ul></div>
   </header>
   <p class="about" id="about"></p>
-  <p class="key mid" id="key"></p>
+  
   <div id="stage"><canvas id="cv" role="img"></canvas></div>
   <p id="legend"></p>
   <section class="list" id="list"></section>
@@ -113,9 +112,7 @@ var fmt = function(n){ return Math.round(n).toLocaleString('en-US') }
 
 doc.title = sec.title || doc.title
 $('#t').textContent = sec.title || ''
-$('#pick').textContent = Hn.pick || ''
 $('#about').textContent = Hn.about || ''
-$('#key').textContent = Hn.key || ''
 
 /* the odds, from the items' own numbers */
 function odds(o){

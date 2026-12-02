@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../assets/favicon.svg">
 <title>Coaching matcher</title>
 <!-- Sources: The Pudding's explainers (one process played out in front of you with plain marks, one step lit at a
      time) and the NRMP's Match Day (the day the pairings are released all at once). The marks are anonymous and their
@@ -23,7 +24,6 @@ a{color:inherit}
 .lab{font:700 15px/1.2 var(--f);letter-spacing:.01em}
 h1{margin:10px 0 0;font:800 clamp(64px,11vw,150px)/.86 var(--f);font-variation-settings:"opsz" 96;letter-spacing:-.045em}
 .about{margin:20px 0 0;font:700 clamp(19px,2vw,23px)/1.3 var(--f);letter-spacing:-.01em;max-width:46ch}
-.key{margin:8px 0 0;font:500 15px/1.5 var(--f);color:var(--mu);max-width:62ch}
 .play{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 26px 0 20px;border-radius:28px;background:var(--ink);color:var(--bg);font:700 17px/1 var(--f);cursor:pointer;transition:transform .15s}
 .play::before{content:"";width:0;height:0;border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent}
 .play:hover{transform:translateY(-2px)}
@@ -91,7 +91,7 @@ figure img{display:block;width:100%;height:auto}
     <button class="play" id="play" type="button"></button>
   </header>
   <p class="about" id="about"></p>
-  <p class="key" id="key"></p>
+  
   <div class="stage"><svg id="svg" role="img"></svg></div>
   <ol class="steps" id="steps"></ol>
   <section class="out">
@@ -113,8 +113,7 @@ figure img{display:block;width:100%;height:auto}
   document.title = Dst.title || P.title || ''
   $('lab').textContent = Dst.title || P.title || ''
   $('day').textContent = L.day || ''
-  $('about').textContent = L.about || ''; $('key').textContent = L.key || ''
-  $('shot').alt = P.title || ''
+  $('about').textContent = L.about || '';  $('shot').alt = P.title || ''
   var steps = L.steps || []
   var ol = $('steps'); ol.style.setProperty('--n', steps.length)
   var lis = steps.map(function(s){ var li = el('li', '', s); ol.appendChild(li); return li })

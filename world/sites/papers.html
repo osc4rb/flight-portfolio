@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../assets/favicon.svg">
 <title>Papers</title>
 <!-- Sources: each sheet set in its venue's own convention: an IEEE conference paper (Times, the
      centred title and author block, two columns), a conference abstract submission, a
@@ -25,7 +26,6 @@ a{color:inherit}
 .top h1{font:700 30px/1 "Source Serif 4",Georgia,serif;font-variation-settings:"opsz" 60;letter-spacing:-.01em}
 .intro{max-width:920px;margin:0 auto;padding:12px 16px 0}
 .intro .about{font:400 19px/1.4 "Source Serif 4",Georgia,serif}
-.intro .key{margin-top:4px;font:400 15px/1.5 "Source Serif 4",Georgia,serif;opacity:.7}
 
 .pile{display:grid;align-content:center;min-height:calc(100vh - 70px);min-height:calc(100svh - 70px);max-width:920px;margin:0 auto;padding:calc(var(--peek) * 3 + 30px) 16px 120px}
 .sheet{grid-area:1/1;align-self:start;justify-self:center;width:min(860px,100%);background:var(--paper);color:var(--ink);
@@ -90,7 +90,7 @@ a{color:inherit}
 </head>
 <body>
 <header class="top"><h1 id="title"></h1></header>
-<div class="intro"><p class="about" id="about"></p><p class="key" id="key"></p></div>
+<div class="intro"><p class="about" id="about"></p></div>
 <main class="pile" id="pile"></main>
 <script src="../../site.js"></script>
 <script>
@@ -100,8 +100,7 @@ a{color:inherit}
   function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e }
   var label = (R.labels || {}).shelf || ''
   document.title = label; $('title').textContent = label
-  $('about').textContent = W.about || ''; $('key').textContent = W.key || ''
-  var all = []; ((S.home || {}).sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ if(i.lead) all.push(i) }) })
+  $('about').textContent = W.about || '';  var all = []; ((S.home || {}).sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ if(i.lead) all.push(i) }) })
   function item(lead){ return all.filter(function(i){ return i.lead === lead })[0] }
   var pages = (W.pages || []).filter(function(p){ return (R.papers || []).indexOf(p.lead) >= 0 && item(p.lead) })
   function body(p, it){ if(p.body != null) return p.body; var pr = ((S.home || {}).projects || []).filter(function(x){ return x.title === p.project })[0]; return pr ? pr.text : it.text }

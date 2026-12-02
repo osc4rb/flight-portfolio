@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../assets/favicon.svg">
 <title>Research</title>
 <!-- Sources: neal.fun/deep-sea and husam.world/depths.html (one long scroll, a counter that keeps running at a fixed
      line, the colour of the water changing with depth, each thing appearing at its own depth), turned upside down: the
@@ -54,7 +55,6 @@ button{font:inherit;color:inherit}
 .title{position:absolute;left:0;right:var(--tape);bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px;text-align:center}
 .title h1{font:800 clamp(76px,15vw,196px)/.86 var(--font);font-stretch:62%;text-transform:uppercase;letter-spacing:-.005em}
 .title .about{margin-top:14px;font:500 clamp(20px,2.3vw,27px)/1.25 var(--font);font-stretch:80%;max-width:30ch}
-.title .key{margin-top:10px;font:400 16px/1.45 var(--font);max-width:52ch;opacity:.78}
 .hint{display:inline-flex;align-items:center;gap:10px;margin-bottom:26px;font:500 19px/1 var(--font);font-stretch:75%;text-transform:uppercase;letter-spacing:.1em;background:none;border:0;cursor:pointer;padding:6px 8px}
 .hint svg{width:14px;height:18px;animation:bob 1.6s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
@@ -187,7 +187,6 @@ button{font:inherit;color:inherit}
   hint.appendChild(document.createTextNode(W.hint || ''))
   title.appendChild(hint); title.appendChild(el('h1', '', sec.title || ''))
   if(W.about) title.appendChild(el('p', 'about', W.about))
-  if(W.key) title.appendChild(el('p', 'key', W.key))
   climb.appendChild(title)
   $('mark').textContent = sec.title || ''
 
@@ -200,12 +199,27 @@ button{font:inherit;color:inherit}
   climb.appendChild(el('div', 'tape-rule'))
 
   // layout: G = the ground's sky under the title (altitude 0), D = pixels per decade, top = room above the Moon
-  var G, D, H, Lmax = L(levels.length ? levels[levels.length - 1].at : 1)
-  function pos(h){ return G + D * L(h) }                    // pixels above the horizon
+  // the scale is logarithmic, but each stretch of empty sky between two levels is cut to at most half a screen:
+  // KN holds [decades, pixels above the horizon] at the ground and at each level, and heights between are interpolated
+  var G, D, H, KN = [[0, 0]]
+  function px(l){
+    for(var i = 1; i < KN.length; i++) if(l <= KN[i][0]){ var a = KN[i - 1], b = KN[i]; return a[1] + (b[1] - a[1]) * (l - a[0]) / (b[0] - a[0]) }
+    var z = KN[KN.length - 1]; return z[1] + D * (l - z[0])
+  }
+  function lAt(q){                                         // the inverse of px
+    for(var i = 1; i < KN.length; i++) if(q <= KN[i][1]){ var a = KN[i - 1], b = KN[i]; return a[0] + (b[0] - a[0]) * (q - a[1]) / (b[1] - a[1]) }
+    var z = KN[KN.length - 1]; return z[0] + (q - z[1]) / D
+  }
+  function pos(h){ return G + px(L(h)) }                    // pixels above the horizon
   function layout(){
     var vh = window.innerHeight, gh = ground.offsetHeight
     // the first screen: the title's sky above the whole ground when the ground fits in half the screen
     G = Math.max(Math.min(320, Math.round(vh * 0.36)), vh - gh); D = Math.max(560, Math.round(vh * 0.95))
+    KN = [[0, 0]]
+    blocks.forEach(function(b){
+      var z = KN[KN.length - 1], l = L(b.lv.at)
+      KN.push([l, z[1] + b.block.offsetHeight + 18 + Math.min(D * (l - z[0]), vh * 0.5)])
+    })
     var top = 0
     blocks.forEach(function(b){ var p = pos(b.lv.at); b.el.style.bottom = p + 'px'; b.el.style.height = '0'; top = Math.max(top, p + b.block.offsetHeight + 18) })
     ticks.forEach(function(t){ t.el.style.bottom = pos(t.h) + 'px' })
@@ -219,7 +233,8 @@ button{font:inherit;color:inherit}
   function altAt(y){
     var p = H - (window.scrollY + y)                        // pixels above the horizon
     var top = levels.length ? levels[levels.length - 1].at : 0
-    return { p: p, h: p <= G ? 0 : Math.min(top, Math.pow(10, (p - G) / D) - 1), l: Math.min(L(top), (p - G) / D) }
+    var l = Math.min(L(top), lAt(Math.max(0, p - G)))
+    return { p: p, h: p <= G ? 0 : Math.pow(10, l) - 1, l: p <= G ? (p - G) / D : l }
   }
   function scrollToAlt(h, smooth){
     var y = H - (h <= 0 ? G * 0.5 : pos(h)) - window.innerHeight * 0.5

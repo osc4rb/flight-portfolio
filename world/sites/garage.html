@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../assets/favicon.svg">
 <title>Garage</title>
 <!-- Sources: a data-QA run report as an engineer prints it (IBM Plex, black on white paper, one red for a failure),
      set like a printed test sheet: the check list numbered down the left, the status in its own column, the finding and
@@ -27,7 +28,6 @@ h1{margin:0;font:700 clamp(52px,9.4vw,132px)/.86 var(--cond);letter-spacing:-.02
 .file{margin:20px 0 0;font:500 14px/1.3 var(--mono);color:var(--mu)}
 .file::before{content:"> ";color:var(--ink)}
 .about{margin:18px 0 0;font:600 clamp(19px,2vw,24px)/1.3 var(--cond);max-width:44ch}
-.key{margin:28px 0 0;font:400 14px/1.6 var(--mono);color:var(--mu);max-width:86ch}
 #run{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:16px;background:var(--ink);color:var(--paper);
   font:700 26px/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;padding:24px 38px 24px 32px;margin-bottom:6px;transition:background .15s}
 #run:hover{background:var(--red)}
@@ -98,7 +98,7 @@ svg.rows{display:block;width:100%;height:72px}
     </div>
     <button id="run" type="button"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0 14 8 0 16z"/></svg><span id="runLabel"></span></button>
   </header>
-  <p class="key" id="key"></p>
+  
 
   <section class="strips" id="strips">
     <div class="strip">
@@ -131,7 +131,6 @@ svg.rows{display:block;width:100%;height:72px}
   $('title').textContent = G.title || ''
   $('file').textContent = G.log || ''
   $('about').textContent = G.about || ''
-  $('key').textContent = G.key || ''
   $('runLabel').textContent = G.run || ''
 
   // the timing strip: one second of log, ticks every logged step against the target step
@@ -216,19 +215,13 @@ svg.rows{display:block;width:100%;height:72px}
     p.then(function(){ running = false; $('run').disabled = false; $('runLabel').textContent = G.again || G.run || '' })
   })
 
-  // written out: the project and the ULI record
+  // written out: the project (the ULI record's text lists the same four faults as the checks, so it is left off)
   var proj = ((S.home || {}).projects || []).filter(function(p){ return p.title === 'Drone flight-data logger' })[0]
-  var rec = null
-  ;((S.home || {}).sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ if(i.lead === 'NASA University Leadership Initiative, Task 1B.') rec = i }) })
   if(proj){
     var a = el('article'); a.appendChild(el('h2', '', proj.title)); a.appendChild(el('p', 'tag', proj.tag || ''))
     a.appendChild(el('p', 't', proj.text || ''))
     if(proj.chips){ var ul = el('ul', 'chips'); proj.chips.forEach(function(c){ ul.appendChild(el('li', '', c)) }); a.appendChild(ul) }
     $('written').appendChild(a)
-  }
-  if(rec){
-    var b = el('article'); b.appendChild(el('h2', '', rec.lead.replace(/\.$/, ''))); b.appendChild(el('p', 'tag', rec.when || ''))
-    b.appendChild(el('p', 't', rec.text || '')); $('written').appendChild(b)
   }
 })()
 </script>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../assets/favicon.svg">
 <title>Leadership</title>
 <!-- Sources: The Pudding's people charts (one plain mark per person, a crowd that walks into a new formation when you
      change the question, each mark easing on its own small delay; a big serif number beside it), and Isotype's rule that
@@ -22,7 +23,6 @@ a{color:inherit}
 .top{display:grid;grid-template-columns:minmax(300px,410px) minmax(0,1fr);gap:48px;max-width:1280px;margin:0 auto;padding:44px 40px 40px;min-height:min(100vh,900px)}
 h1{margin:0 0 16px;font:800 clamp(56px,7vw,96px)/.9 var(--serif);font-variation-settings:"opsz" 144;letter-spacing:-.025em}
 .about{margin:0 0 8px;font:600 20px/1.3 var(--serif);font-variation-settings:"opsz" 30}
-.key{margin:0 0 28px;font:400 15px/1.5 var(--sans);color:var(--mu)}
 .pick{margin:0 0 12px;font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
 .roles{list-style:none;margin:0;padding:0;border-top:1px solid rgba(245,239,226,.35)}
 .roles button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:34px 1fr;width:100%;padding:13px 12px 13px 0;border-bottom:1px solid rgba(245,239,226,.35);transition:background .2s,color .2s}
@@ -51,23 +51,15 @@ h1{margin:0 0 16px;font:800 clamp(56px,7vw,96px)/.9 var(--serif);font-variation-
   border:1.5px solid var(--cream);border-radius:999px;padding:.5em .9em .45em;will-change:transform,opacity;
   transition:transform .95s cubic-bezier(.65,0,.25,1),opacity .5s ease}
 .plus{position:absolute;left:0;top:0;font:800 34px/1 var(--serif);transition:transform .95s cubic-bezier(.65,0,.25,1),opacity .5s}
-/* all four, written out */
-.all{background:var(--deep)}
-.all .in{max-width:1280px;margin:0 auto;padding:64px 40px 150px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 56px}
-.all article{border-top:1px solid rgba(245,239,226,.35);padding-top:16px}
-.all .w{font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:0 0 10px}
-.all h2{margin:0 0 10px;font:600 26px/1.15 var(--serif);font-variation-settings:"opsz" 36}
-.all p{margin:0;max-width:540px}
 @media (max-width:900px){
   .top{display:flex;flex-direction:column;gap:0;padding:28px 16px 32px;min-height:0}
   .top > div:first-child{display:contents}
   h1{margin-bottom:8px;order:1}
-  .about{order:1;font-size:18px}.key{order:1;margin-bottom:4px}
+  .about{order:1;font-size:18px}
   .stage{order:2;min-height:0;height:min(104vw,480px);margin-bottom:20px}
   .pick{order:3}.roles{order:4}.now{order:5}
   .count b{font-size:64px}
   .count span{font-size:15px;margin-top:6px}
-  .all .in{grid-template-columns:1fr;gap:32px;padding:44px 16px 140px}
 }
 @media (prefers-reduced-motion:reduce){.m,.duty,.plus{transition:opacity .2s}}
 .duty,.plus{opacity:0}
@@ -79,7 +71,7 @@ h1{margin:0 0 16px;font:800 clamp(56px,7vw,96px)/.9 var(--serif);font-variation-
     <div>
       <h1 id="title"></h1>
       <p class="about" id="about"></p>
-      <p class="key" id="key"></p>
+      
       <p class="pick" id="pick"></p>
       <ul class="roles" id="roles" role="tablist"></ul>
       <div class="now" id="now" aria-live="polite"></div>
@@ -89,7 +81,6 @@ h1{margin:0 0 16px;font:800 clamp(56px,7vw,96px)/.9 var(--serif);font-variation-
       <div class="count" id="count"></div>
     </div>
   </section>
-  <section class="all"><div class="in" id="all"></div></section>
 </main>
 <script src="../../site.js"></script>
 <script>
@@ -104,7 +95,6 @@ h1{margin:0 0 16px;font:800 clamp(56px,7vw,96px)/.9 var(--serif);font-variation-
   $('title').textContent = sec.title || ''
   $('pick').textContent = L.pick || ''
   $('about').textContent = L.about || ''
-  $('key').textContent = L.key || ''
 
   var roles = (L.roles || []).map(function(r){
     var it = sec.items.filter(function(i){ return i.lead === r.lead })[0] || {}
@@ -216,12 +206,6 @@ h1{margin:0 0 16px;font:800 clamp(56px,7vw,96px)/.9 var(--serif);font-variation-
       if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); var n = (k + (e.key === 'ArrowDown' ? 1 : -1) + roles.length) % roles.length; show(n); $('roles').querySelectorAll('button')[n].focus() }
     })
     li.appendChild(b); $('roles').appendChild(li)
-  })
-
-  // all four, written out
-  sec.items.forEach(function(it){
-    var a = el('article'); a.appendChild(el('p', 'w', it.when || '')); a.appendChild(el('h2', '', (it.lead || '').replace(/\.$/, ''))); a.appendChild(el('p', '', it.text || ''))
-    $('all').appendChild(a)
   })
 
   // start scattered, then walk into the first role

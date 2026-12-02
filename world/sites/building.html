@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../assets/favicon.svg">
 <title>Building</title>
 <!-- Sources: Nicholas Felton's annual reports (one person's year as numbers: a headline sentence of counts, small
      multiples with a big figure over a short label, hairline rules) and GitHub's contribution graph (week columns, day
@@ -27,7 +28,6 @@ button{font:inherit;color:inherit}
 h1{margin:0;font:400 clamp(34px,4.6vw,60px)/1.02 var(--serif);letter-spacing:-.01em;max-width:17ch}
 h1 b{font-weight:400;font-style:italic}
 .label small{max-width:24ch;font-size:13px;line-height:1.45}
-.key{grid-column:2;margin:14px 0 0;max-width:62ch;font-size:15px;color:var(--mu)}
 /* the year in cells */
 .board{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;margin-top:36px;align-items:start}
 .cal{display:grid;grid-template-columns:34px repeat(var(--weeks),minmax(0,var(--cell)));grid-auto-rows:auto;column-gap:6px;row-gap:6px}
@@ -83,7 +83,6 @@ h1 b{font-weight:400;font-style:italic}
 @media (max-width:700px){
   .wrap{padding:28px 16px 120px}
   .top{grid-template-columns:1fr;gap:18px}
-  .key{grid-column:1;margin-top:0}
   h1{font-size:34px}
   .board{margin-top:30px;gap:30px}
   .cal{grid-template-columns:28px repeat(var(--weeks),minmax(0,1fr));column-gap:4px;row-gap:4px}
@@ -101,7 +100,7 @@ h1 b{font-weight:400;font-style:italic}
 <main class="wrap">
   <header class="top">
     <div class="label" id="label"></div>
-    <div><h1 id="head"></h1><p class="key" id="key"></p></div>
+    <div><h1 id="head"></h1></div>
   </header>
   <section class="board" id="board">
     <div>
@@ -128,7 +127,6 @@ h1 b{font-weight:400;font-style:italic}
   document.title = sec.title || ''
   $('label').textContent = sec.title || ''
   if(L.about) $('label').appendChild(el('small', '', L.about))
-  $('key').textContent = L.key || ''
   $('hint').textContent = L.hint || ''
 
   var items = (sec.items || []).filter(function(i){ return i.lead })

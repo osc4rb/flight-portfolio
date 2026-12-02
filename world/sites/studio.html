@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../assets/favicon.svg">
 <title>Studio</title>
 <!-- Sources: Curt Teich's large-letter "Greetings from" linen postcards (Chicago, 1930s-1950s): a script greeting, the
      place name in huge block letters with a white rim and a deep extruded edge, each letter filled with a view of the
@@ -61,7 +62,6 @@ button{font:inherit;color:inherit}
 
 .intro{width:min(980px,100%);display:flex;flex-direction:column;gap:6px}
 .intro .about{margin:0;font:600 clamp(18px,2vw,22px)/1.35 "Libre Franklin",sans-serif;color:var(--cream)}
-.intro .key{margin:0;font-size:15px;line-height:1.5;color:var(--mute);max-width:70ch}
 /* on a wide screen the card shrinks so the words above it and the buttons under it fit on the first screen */
 @media (min-width:701px){ .card,.intro{width:min(980px,100%,max(640px,calc((100vh - 250px) * 1.56)))} }
 .ctl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -104,7 +104,7 @@ button{font:inherit;color:inherit}
 <body>
 <main>
 <section class="stage">
-  <div class="intro"><p class="about" id="about"></p><p class="key" id="key"></p></div>
+  <div class="intro"><p class="about" id="about"></p></div>
   <div class="card" id="card" tabindex="0" role="button" aria-pressed="false">
     <div class="inner">
       <div class="face front"><div class="view" id="view"><div class="words"><h1 class="greet" id="greet"></h1><div class="place" id="place" aria-hidden="true"></div></div></div></div>
@@ -130,8 +130,7 @@ button{font:inherit;color:inherit}
   var stills = W.stills || []
   var pic = function(i){ return stills.length ? stills[i % stills.length] : '' }
   document.title = D.title || ''
-  $('about').textContent = W.about || ''; $('key').textContent = W.key || ''
-
+  $('about').textContent = W.about || '';
   // front: the greeting, and the place in block letters, each filled with a render
   $('greet').textContent = W.greeting || ''
   var sr = el('span', '', ' ' + (W.place || '')); sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; $('greet').appendChild(sr)
@@ -170,13 +169,12 @@ button{font:inherit;color:inherit}
   $('fly').textContent = (W.fly || '') + ' →'
   $('fly').addEventListener('click', function(e){ if(framed && window.parent !== window){ e.preventDefault(); window.parent.postMessage({ type: 'portal-close' }, '*') } })
 
-  // the project, written out
+  // the project, written out (the features are on the card's back)
   var proj = ((S.home || {}).projects || []).filter(function(p){ return (D.projects || []).indexOf(p.title) >= 0 })[0]
   if(proj){
     var a = el('div'); a.appendChild(el('div', 'tag', proj.tag)); a.appendChild(el('h2', '', proj.title))
     var b = el('div'); b.appendChild(el('p', '', proj.text))
     if(proj.chips) b.appendChild(el('p', 'chips', proj.chips.join(' · ')))
-    var ul = el('ul'); (W.features || []).forEach(function(t){ ul.appendChild(el('li', '', t)) }); b.appendChild(ul)
     $('out').appendChild(a); $('out').appendChild(b)
   }
 })()
