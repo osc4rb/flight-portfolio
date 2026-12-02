@@ -1,7 +1,6 @@
 /* Stations.js — the résumé in the world. Each section of site.js `home.sections` gets a station: a person (Kenney
-   character, CC0) on a slab forecourt at the end of a path, his fence behind them (Stage.setStreet), who hands you that
-   part of the résumé when you press E. Their marker is an interactive point (InteractivePoints.js).
-   Also the coins: pick them all up for the "Island collector" note. */
+   character, CC0) standing on one of the road's stops (Layout.js STATION_SPOTS), like husam.world's locals on his
+   plazas, who greets you in a speech bubble and hands you that part of the résumé when you press E. Their marker is an interactive point (InteractivePoints.js). */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { STATION_SPOTS } from './Stage.js'
@@ -53,12 +52,11 @@ export class Stations
         this.stage = this.game.stage
         this.list = []
         this.near = null
-        this.coins = { got: 0, total: this.stage.coins.length }
 
         const sections = (this.game.site.home && this.game.site.home.sections) || []
         sections.slice(0, STATION_SPOTS.length).forEach((sec, i) =>
         {
-            const [ x, z ] = STATION_SPOTS[i], color = COLORS[i % COLORS.length], face = Math.atan2(- x, - z)  // face the square
+            const [ x, z, yaw ] = STATION_SPOTS[i], color = COLORS[i % COLORS.length], face = yaw ?? Math.atan2(- x, - z)  // on a stop's plaza, facing the road
             const npc = this.person(x, z, face, color)
             const st = { section: sec, x, z, color, npc, seen: false, face, voice: VOICES[i % VOICES.length], line: 0, talking: false }
             if(npc) this.game.juice.addTarget(npc.model, 'person', () => this.game.modes.interact())
@@ -182,30 +180,6 @@ export class Stations
             const cam = this.game.view.camera; cam.matrixWorldInverse.copy(cam.matrixWorld).invert()   // the renderer refreshes it only at draw time
             head.project(cam)
             this.game.hud.bubbleAt(head.z < 1 ? (head.x + 1) / 2 : null, (1 - head.y) / 2)
-        }
-
-        // coins
-        if(p) for(const c of this.stage.coins)
-        {
-            if(c.taken || Math.hypot(p.x - c.x, p.z - c.z) > (this.game.mode === 'drive' ? 2.6 : 1.6) || Math.abs(p.y - c.y) > 3.5) continue
-            c.taken = true; c.anim = 0; this.coins.got++
-            this.game.juice.sparkle(c.obj.position.clone(), 16); this.game.sound.coin()
-            this.game.hud.coins(this.coins.got, this.coins.total)
-            this.game.walker && this.game.walker.react('coin')
-            if(this.coins.got >= this.coins.total) this.game.achievements && this.game.achievements.unlock('coins')
-            if(this.coins.got === this.coins.total) { this.game.hud.toast('Island collector: every coin found!', true); this.game.sound.chime(); this.game.juice.confetti(c.obj.position.clone(), 60) }
-        }
-        // a taken coin jumps up, spins fast and shrinks away
-        for(const c of this.stage.coins)
-        {
-            if(c.anim === undefined || c.anim < 0) continue
-            c.anim += dt
-            const k = c.anim / 0.45
-            if(k >= 1) { c.obj.visible = false; c.anim = - 1; continue }
-            if(!c.scale0) c.scale0 = c.obj.scale.x
-            c.obj.position.y = c.y + Math.sin(k * Math.PI * 0.5) * 1.8
-            c.obj.rotation.y += dt * 30
-            c.obj.scale.setScalar(c.scale0 * (k < 0.3 ? 1 + k * 1.2 : 1.36 * (1 - (k - 0.3) / 0.7)))
         }
     }
 }

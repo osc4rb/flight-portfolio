@@ -8,7 +8,7 @@
      light baked into rooms/<id>/baked.webp, drawn unlit; its Screen_<key> quads get the real pictures in rooms/screens/
    Everything is drawn unlit and without tone mapping: the light is in the textures. */
 import * as THREE from 'three/webgpu'
-import { texture, uniform, uv, vec3, mix, max, Fn, float, sRGBTransferEOTF, mx_noise_float, vec2, positionLocal } from 'three/tsl'
+import { texture, uniform, uniformArray, attribute, uv, vec3, mix, max, Fn, float, sRGBTransferEOTF, mx_noise_float, vec2, positionLocal } from 'three/tsl'
 import { gltfLoader } from './Stage.js'
 
 const DIR = 'rooms/'
@@ -174,6 +174,32 @@ export async function cvRoom(renderer)
 }
 
 // ---------------------------------------------------------------- a project room (room_bake.py)
+// renders of the island (airfield, island, plaza and town are stills of the current world, world/sites/img/still-*), at
+// most two to a room: the extra ones show one of the world's pages instead, cropped to fit
+const ISLAND_SHOTS = [ 'airfield', 'island', 'plaza', 'town', 'site-studio' ]
+const SWAP = {
+    cs37: { airfield: 'site-honors', island: 'site-outside' },
+    studio: { 'site-studio': 'plaza' },                               // the studio page's old picture showed the old town
+    mission: { town: 'site-outside', plaza: 'site-building' },
+    garage: { town: 'site-hangar' },
+}
+
+// a picture laid on a quad without stretching it: cropped to the quad's shape (a copy of the texture, the cached one
+// keeps its own repeat)
+function cover(o, t)
+{
+    const img = t.image, P = o.geometry.attributes.position, U = o.geometry.attributes.uv; if(!img || !img.width || !U) return t
+    // the quad's width and height: the distances along its u and its v (its own 0..1 UVs)
+    const at = (u, v) => { let b = 0, d = Infinity; for(let i = 0; i < U.count; i++) { const e = Math.hypot(U.getX(i) - u, U.getY(i) - v); if(e < d) { d = e; b = i } } return new THREE.Vector3().fromBufferAttribute(P, b) }
+    const o0 = at(0, 0), quad = o0.distanceTo(at(1, 0)) / Math.max(1e-6, o0.distanceTo(at(0, 1))), pic = img.width / img.height
+    if(Math.abs(quad / pic - 1) < 0.03) return t
+    const c = t.clone()
+    if(pic > quad) { c.repeat.set(quad / pic, 1); c.offset.set((1 - quad / pic) / 2, 0) }
+    else { c.repeat.set(1, pic / quad); c.offset.set(0, (1 - pic / quad) / 2) }
+    c.needsUpdate = true
+    return c
+}
+
 export async function bakedRoom(renderer, id)
 {
     const [ g, atlas ] = await Promise.all([ model(renderer, DIR + id + '/room.glb'), picture(DIR + id + '/baked.webp') ])
@@ -187,10 +213,101 @@ export async function bakedRoom(renderer, id)
         if(key) screens.push([ o, key ]); else o.material = m
     })
     // each screen its real picture (a dark glass until it has loaded)
+    const swap = SWAP[id] || {}
     await Promise.all(screens.map(async ([ o, key ]) =>
     {
         o.material = flat({ color: '#0c0d10' })
-        try { const t = await screenPicture(key); o.material = flat({ map: t }) } catch(e) {}
+        const k = swap[key] || key
+        try { const t = await screenPicture(k); o.material = flat({ map: k === key ? t : cover(o, t) }) } catch(e) {}
     }))
+    g.scene.userData.atlas = atlas
     return g.scene
+}
+
+// ---------------------------------------------------------------- music: the neon sign and the piano's keys
+// the sign over the guitar in Oscar's room: one word as a bent glass tube (drawn as single strokes on a canvas), dim
+// glass when off; lit, the tube glows past the bloom's threshold and a soft pink wash spreads on the wall behind it.
+// set(k): 0 off .. 1 lit
+const NEON = { h: 0.25, color: '#ff4fa3', core: '#ffd6ea' }
+// single-stroke letters on a 100-high grid (cap height 18..86, x-height 47..86): [ width, draw(c, x) ]; the sign's word
+// is site.js → world.music.sign, so only its letters are drawn here
+const LETTERS = {
+    N: [ 52, (c, x) => { c.moveTo(x + 6, 86); c.lineTo(x + 6, 18); c.lineTo(x + 46, 86); c.lineTo(x + 46, 18) } ],
+    e: [ 50, (c, x) => { c.moveTo(x + 6, 66); c.lineTo(x + 44, 66); c.arc(x + 25, 66, 19, 0, Math.PI * 0.28, true) } ],
+    o: [ 48, (c, x) => { c.moveTo(x + 43, 66); c.arc(x + 24, 66, 19, 0, Math.PI * 2) } ],
+    n: [ 46, (c, x) => { c.moveTo(x + 6, 86); c.lineTo(x + 6, 64); c.arc(x + 23, 64, 17, Math.PI, 0); c.lineTo(x + 40, 86) } ],
+}
+const letter = ch => LETTERS[ch] || LETTERS[ch.toLowerCase()] || [ 30, () => {} ]
+function neonCanvas(word, lit)
+{
+    const H = 120, cv = document.createElement('canvas'), c = cv.getContext('2d')
+    let W = 24; for(const ch of word) W += letter(ch)[0] + 8
+    cv.width = Math.round(W * 2.5); cv.height = Math.round(H * 2.5)
+    c.scale(2.5, 2.5); c.translate(0, 8); c.lineCap = c.lineJoin = 'round'
+    const path = () => { c.beginPath(); let x = 12; for(const ch of word) { const [ w, draw ] = letter(ch); draw(c, x); x += w + 8 } }
+    if(lit)
+    {
+        c.shadowColor = NEON.color
+        for(const [ w, b, a ] of [ [ 12, 18, 0.5 ], [ 7, 8, 0.9 ] ]) { c.shadowBlur = b; c.strokeStyle = NEON.color; c.globalAlpha = a; c.lineWidth = w; path(); c.stroke() }
+        c.shadowBlur = 0; c.globalAlpha = 1; c.strokeStyle = NEON.core; c.lineWidth = 2.6; path(); c.stroke()
+    }
+    else { c.strokeStyle = 'rgba(232,196,214,0.55)'; c.lineWidth = 5; path(); c.stroke(); c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.4; path(); c.stroke() }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
+    return { t, aspect: cv.width / cv.height }
+}
+export function neonSign(word = 'Neon')
+{
+    const group = new THREE.Group(); group.name = 'NeonSign'
+    const off = neonCanvas(word, false), on = neonCanvas(word, true)
+    const h = NEON.h, w = h * on.aspect
+    // the clear acrylic back plate, the dim glass, the lit tube, the wash on the wall
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.04, h * 1.08), flat({ color: '#ffffff', transparent: true, opacity: 0.07, depthWrite: false }))
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), flat({ map: off.t, transparent: true, depthWrite: false }))
+    const lit = new THREE.Mesh(new THREE.PlaneGeometry(w, h), flat({ map: on.t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }))
+    const wc = document.createElement('canvas'); wc.width = wc.height = 128
+    const wx = wc.getContext('2d'), gr = wx.createRadialGradient(64, 64, 0, 64, 64, 64)
+    gr.addColorStop(0, 'rgba(255,79,163,0.9)'); gr.addColorStop(0.45, 'rgba(255,79,163,0.28)'); gr.addColorStop(1, 'rgba(255,79,163,0)')
+    wx.fillStyle = gr; wx.fillRect(0, 0, 128, 128)
+    const washT = new THREE.CanvasTexture(wc); washT.colorSpace = THREE.SRGBColorSpace
+    const wash = new THREE.Mesh(new THREE.PlaneGeometry(w * 2.3, h * 4.2), flat({ map: washT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }))
+    plate.position.z = - 0.004; wash.position.z = - 0.006; lit.position.z = 0.002
+    plate.renderOrder = wash.renderOrder = 3; glass.renderOrder = 4; lit.renderOrder = 5
+    for(const m of [ wash, plate, glass, lit ]) { keep(m); group.add(m) }
+    const base = new THREE.Color(1, 1, 1)
+    return { group, w, h, set(k)
+    {
+        lit.material.opacity = k; lit.material.color.copy(base).multiplyScalar(1 + k * 0.7)        // over 1: the bloom catches it
+        wash.material.opacity = k * 0.75
+        glass.material.opacity = 1 - k * 0.6
+    } }
+}
+
+// the piano's keys (rooms/studio: the 'PianoKeys' node, interior_studio.py): which key each vertex belongs to, from its
+// place on the keyboard (88 keys A0..C8, white pitch 23.5 mm, the low end at +z, the fronts at +x, the black keys
+// floating 0.8 mm over the white tops), and a material that dips each key by its own amount in the vertex shader.
+// press: 88 values 0..1, written every frame
+const PITCH = 0.0235, GAP = 0.00075
+const WHITE = [ 0, 2, 3, 5, 7, 8, 10 ]                               // A B C D E F G, semitones from A
+export function pianoKeys(mesh, atlas)
+{
+    const P = mesh.geometry.attributes.position, n = P.count
+    let ymin = Infinity, zmax = - Infinity, xmin = Infinity, xmax = - Infinity
+    for(let i = 0; i < n; i++) { ymin = Math.min(ymin, P.getY(i)); zmax = Math.max(zmax, P.getZ(i)); xmin = Math.min(xmin, P.getX(i)); xmax = Math.max(xmax, P.getX(i)) }
+    const top = ymin + 0.020, key = new Float32Array(n), along = new Float32Array(n)
+    const white = w => Math.floor(w / 7) * 12 + WHITE[w % 7]
+    for(let i = 0; i < n; i++)
+    {
+        const s = (zmax + GAP - P.getZ(i)) / PITCH
+        const k = P.getY(i) > top + 0.0004 ? white(Math.max(0, Math.round(s) - 1)) + 1 : white(Math.min(51, Math.max(0, Math.floor(s))))
+        key[i] = Math.min(87, k); along[i] = (P.getX(i) - xmin) / Math.max(1e-4, xmax - xmin)
+    }
+    mesh.geometry.setAttribute('pianoKey', new THREE.BufferAttribute(key, 1))
+    mesh.geometry.setAttribute('pianoAlong', new THREE.BufferAttribute(along, 1))
+    const press = uniformArray(new Array(88).fill(0), 'float'), glow = uniform(0)
+    const m = new THREE.MeshBasicNodeMaterial({ toneMapped: false }); m.fog = false; m.userData.glow = glow
+    const k = Fn(() => press.element(attribute('pianoKey', 'float').toInt()))
+    m.positionNode = positionLocal.sub(vec3(0, k().mul(attribute('pianoAlong', 'float')).mul(0.0085), 0))
+    m.colorNode = texture(atlas, uv()).rgb.mul(float(1).sub(k().mul(0.22))).mul(float(1).add(glow.mul(0.55)))
+    mesh.material = m; keep(mesh)
+    return { press: press.array, update() { press.needsUpdate = true } }
 }

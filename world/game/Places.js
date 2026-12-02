@@ -1,10 +1,10 @@
 /* Places.js — the island's places as data, and the quest arrow. Every place you can go to (the computer, the jet, the
    truck, the race, the mailbox, the blimp, the name, the five people, the cabin and every door) is in `list`: where it
    is, its colour, and where you stand after travelling there. Map.js and Minimap.js draw `list` as pins; the markers
-   in the world are folio-2025's interactive points (InteractivePoints.js, made here), and the signposts on the paths
-   name the places (Stage.setSigns). A door is found once you come close (remembered on this device); the map shows it
-   as a faint circle until then.
-   An arrow at the screen's edge points to the place the current quest needs (site.js → world.quests[i].at).
+   in the world are folio-2025's interactive points (InteractivePoints.js, made here). Every door stands on one of the
+   road's stops (Stops.js), so none is hidden now; `find` stays for places added later that should be.
+   An arrow at the screen's edge points to the place the current quest needs (site.js → world.quests[i].at), or, with
+   no place in the quest, to the next stop along the road you have not been to (husam.world's guide).
    The names are in site.js → world.places; the people use their section titles from `home`, the name the site's. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
@@ -39,9 +39,10 @@ export class Places
         add('circuit', P.circuit, { color: '#9fe0b7', lift: 7.5, at: (o = v()) => o.set(PODIUM.x, H(PODIUM.x, PODIUM.z), PODIUM.z),
             aim: (o = v()) => o.copy(g.course.gates[0].c), spot: () => v(PODIUM.x, H(PODIUM.x, PODIUM.z + 6) + 1.2, PODIUM.z + 6) })
         this.addName(add, P.name || g.site.name)
+        // every door stands on one of the road's stops (Layout.js): none is hidden, the road passes them all
         if(g.room) for(const d of g.room.doors)
-            add(d.room ? 'room' : 'door-' + d.id, d.label, { color: d.color || '#f2c94c', lift: d.lift || 1.2, at: (o = v()) => o.copy(d.top),
-                find: true, spot: () => d.front.clone().add(v(Math.sin(d.face), 0, Math.cos(d.face)).multiplyScalar(1.5)).setY(d.front.y + 1.2) })
+            add(d.room ? 'room' : 'door-' + d.id, d.label, { color: d.color || '#f2c94c', lift: d.lift || 1.2, at: (o = v()) => o.copy(d.top), door: d,
+                spot: () => d.front.clone().add(v(Math.sin(d.face), 0, Math.cos(d.face)).multiplyScalar(1.5)).setY(d.front.y + 1.2) })
         if(g.mailbox) add('mailbox', P.mailbox, { color: '#2f6fb0', lift: 2.4, at: (o = v()) => o.copy(g.mailbox.position),
             spot: () => g.mailbox.position.clone().add(v(1.6, 1.2, 1.6)) })
         add('blimp', P.blimp, { color: '#b9a6ff', lift: - 4, side: 'left', at: (o = v()) => o.copy(g.sky.blimp.position), spot: null })
@@ -118,12 +119,25 @@ export class Places
     target()
     {
         const q = this.game.quests, step = q && q.list && q.list[q.step]
-        if(!step || !step.at) return null
+        if(!step || !step.at) return this.nextStop()
         if(step.at !== 'people') { const p = this.get(step.at); return p && this.known(p) ? p : null }   // a hidden place is yours to find
         const me = this.here()
         let best = null, d = Infinity
         for(const p of this.list) if(p.station && !p.station.seen) { const k = p.at(T).distanceTo(me); if(k < d) { d = k; best = p } }
         return best
+    }
+
+    // husam.world's guide: the next stop along the road you have not been to, as a place (its door, its person, the mailbox)
+    nextStop()
+    {
+        const S = this.game.stops, st = S && S.next(); if(!st) return null
+        if(!this.stopPlaces) this.stopPlaces = new Map()
+        if(!this.stopPlaces.has(st.id))
+        {
+            const H = this.game.stage.height, v = new THREE.Vector3(st.site[0], H(st.site[0], st.site[1]), st.site[1])
+            this.stopPlaces.set(st.id, { id: 'stop-' + st.id, name: st.name, color: st.color, lift: 4, at: (o = new THREE.Vector3()) => o.copy(v) })
+        }
+        return this.stopPlaces.get(st.id)
     }
 
     // inHangar: the start hangar counts as busy for the quest arrow, not for the markers (its door, the jet, the truck, the desk)

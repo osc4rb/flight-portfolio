@@ -3,7 +3,7 @@
      drawn into the sun's own map (Stage.sun) only when that map has to move: the view has gone MARGIN m from where it
      was last drawn, the sun has turned, or something still has changed (Juice wobbles a tree or squashes a house,
      the hangar's roof stops casting). Its box is MARGIN larger on every side, so the view never reaches its edge.
-   - Everything else (the robot, the truck, the jet, the glider, people, crates, letters, coins, props) stays on layer 0
+   - Everything else (the robot, the truck, the jet, the glider, people, crates, letters, tokens, props) stays on layer 0
      and is drawn every frame into a second light's map, which follows the view as the single map used to.
    MeshDefaultMaterial multiplies every shadow it receives, so the two maps read as one. Both maps' boxes snap to their
    own texels, so a shadow's edge does not crawl when the box moves. */

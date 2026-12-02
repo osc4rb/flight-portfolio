@@ -8,19 +8,21 @@
      door: the white light holds until it is in), far under the island, with a fixed orbit camera you nudge with a
      drag or the wheel:
      - Oscar's room: Bruno Simon's My Room in 3D, its day and night bakes following the island's clock. The PC (the CV,
-       through Desk.js), the Mac (Building), the TV (Projects), the bookshelf (Papers), the plush row (Honors), the
-       window (the island), the speaker (a tune) and the game pad (Contact)
+       through Desk.js), the TV (Projects), the bookshelf (Papers), the guitar (his "Neon" cover, or one strummed chord
+       until the recording is there; the neon sign over it lights) and the game pad (Contact)
      - the computer room: Henry Heffernan's desk; the hangar's computer comes here and the camera goes into the
        monitor, where the CV page is live
      - the project rooms (rooms/<id>/, tools/blender-scripts/interior_<id>.py): their `Thing_<key>` nodes open the
-       project (site.js → world.interiors[id].things[key]) or its page; the `Exit` door, Esc or Back go out again
+       project (site.js → world.interiors[id].things[key]) or its page; the `Exit` door, Esc or Back go out again;
+       the studio's piano opens a card of the pieces Oscar is learning (site.js → world.music.piano), and its keys move
+       with the one playing (rooms/music/, SOURCES.md)
    - what you can use shows itself: a small diamond marker over each thing (after Bruno's interactive points), the
      pointer cursor, and the thing brightening under the pointer with its one-word name beside the marker
    Words: site.js → world.room, world.doors, world.houses and world.interiors. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { HIDDEN_SPOTS } from './Stage.js'
-import { myRoom, cvRoom, bakedRoom } from './RoomKit.js'
+import { myRoom, cvRoom, bakedRoom, neonSign, pianoKeys } from './RoomKit.js'
 
 const ROOM = new THREE.Vector3(- 91.5, - 400, - 107)                // far under the island: never in view from it
 const FOV = 30
@@ -55,28 +57,30 @@ const PLACES = {
     cs37:    { model: 'place-cs37', door: 0, face: 2.4, top: 6.5, body: [ 6.9, 6.0, 5.1 ], centre: [ 0, 3.0, 0 ],
                parts: [ [ [ 0.2, 7.2, 0.2 ], [ 4.2, 3.6, 3.0 ] ], [ [ 0.14, 2.4, 0.14 ], [ - 1.15, 1.4, 3.78 ] ], [ [ 0.14, 2.4, 0.14 ], [ 1.15, 1.4, 3.78 ] ] ] },
 }
-// Oscar's room (My Room in 3D, measured in our metres: his room turned and scaled by RoomKit.MYROOM, floor top at
-// 0.39): what you can use, the box its part of the baked mesh is cut out by [ x0, x1, y0, y1, z0, z1 ], the way the
-// camera looks at it and how much of it fills the view (m)
+// Oscar's room (My Room in 3D, measured in our metres: his room turned and scaled by RoomKit.MYROOM, the floor at 0):
+// what you can use, the box (or boxes) its part of the baked mesh is cut out by [ x0, x1, y0, y1, z0, z1 ], the way the
+// camera looks at it and how much of it fills the view (m). Five only: the CV, the projects, the papers, the
+// guitar and the contact; the laptop, the plush row, the speaker and the window stay as they are
 const MY_THINGS = [
     { id: 'computer', box: [ - 2.16, - 1.8, 1.05, 1.8, - 0.7, 0.45 ], screen: 'pc', normal: [ 1, 0.1, 0 ], fit: 1.1 },
-    { id: 'laptop', box: [ - 2.18, - 1.55, 0.95, 1.45, - 1.35, - 0.55 ], screen: 'mac', normal: [ 1, 0.45, 0.1 ], fit: 0.8 },
     { id: 'board', box: [ - 0.1, 1.76, 0.6, 1.7, - 1.97, - 1.72 ], normal: [ 0, 0.08, 1 ], fit: 1.95 },
-    { id: 'poster', box: [ - 1.3, - 0.36, 0.7, 2.22, - 2.4, - 1.84 ], normal: [ 0, 0.06, 1 ], fit: 1.6 },
     { id: 'shelf', box: [ - 2.3, - 1.62, 0.72, 2.17, 0.95, 2.12 ], normal: [ 1, 0.12, 0 ], fit: 1.6 },
-    { id: 'trophy', box: [ - 2.35, - 1.58, 2.17, 2.8, 0.95, 2.12 ], normal: [ 1, 0.35, 0 ], fit: 1.25 },
-    { id: 'radio', box: [ 0.26, 0.58, 0.4, 0.72, - 0.6, - 0.26 ] },
+    // the acoustic guitar leaning on the shelf (the headphones on the desk beside its neck stay put)
+    { id: 'guitar', music: 'guitar', boxes: [ [ - 1.68, - 1.1, 0.0, 0.72, 0.98, 1.66 ], [ - 1.68, - 1.1, 0.7, 1.45, 1.1, 1.5 ] ], foot: [ - 1.45, 0.0, 1.3 ] },
     { id: 'phone', box: [ 0.58, 0.94, 0.38, 0.54, 0, 0.32 ], normal: [ 0.4, 1, 0.5 ], fit: 0.6 },
 ]
 const MY_VIEW = { center: [ - 0.2, 1.1, - 0.15 ] }
 // the pictures in Oscar's room, our own (rooms/screens/): the TV shows the world's Projects page, the window looks out on the island
 const MY_PICTURES = [ { thing: 'board', key: 'site-projects', at: [ 0.825, 1.15, - 1.762 ], size: [ 1.6, 0.93 ] },
-                      { thing: 'poster', key: 'town', at: [ - 0.83, 1.45, - 2.31 ], size: [ 1.2, 1.6 ] } ]
+                      { thing: 'window', key: 'town', at: [ - 0.83, 1.45, - 2.31 ], size: [ 1.2, 1.6 ] } ]
+// the neon sign over the desk's end by the guitar, on the wall (x = -2.18), facing into the room
+const SIGN = { at: [ - 2.17, 2.24, 0.24 ], lit: 9 }                // lit: how long (s) one strum keeps it on
+// the project rooms' things that open the same as another thing in the room: no marker, they stay part of the room
+const QUIET = { bullets: [ 'board' ], matcher: [ 'phone' ], cs37: [ 'board' ], mission: [ 'board' ], hangar: [ 'receiver' ] }
+// the studio's piano (Thing_piano + PianoKeys): how the camera looks at the keyboard
+const PIANO = { normal: [ 1, 0.62, 0.42 ], fit: 1.25 }
 // the computer room (Henry's desk): the orbit's centre over the desk, and how far the camera stands
 const CV_VIEW = { center: [ 0.05, - 0.12, 0.1 ], dist: 4.9, half: 1.75 }
-// the speaker's tune: a slow pentatonic phrase (Hz, beats)
-const TUNE = [ [ 392, 1 ], [ 440, 1 ], [ 523, 2 ], [ 440, 1 ], [ 392, 1 ], [ 330, 2 ], [ 294, 1 ], [ 330, 1 ], [ 392, 2 ], [ 330, 1 ], [ 294, 1 ], [ 262, 2 ] ]
-const BEAT = 0.34
 const KEY_COLORS = [ '#af55cf', '#dbd85d', '#e86b24', '#b81b54' ]  // the Loupedeck's keys (his LoupedeckButtons.js)
 
 const Y = new THREE.Vector3(0, 1, 0), SPIN = new THREE.Quaternion()   // scratch for the places' animations, reused every frame
@@ -215,20 +219,43 @@ export class Room
         for(const P of MY_PICTURES)
         {
             const m = new THREE.Mesh(new THREE.PlaneGeometry(...P.size), new THREE.MeshBasicMaterial({ toneMapped: false, color: '#ffffff' }))
-            m.material.fog = false; m.material.name = P.thing === 'poster' ? 'window' : ''; m.position.set(...P.at); m.userData.keepMaterial = true; m.name = 'Picture_' + P.thing
-            new THREE.TextureLoader().load('rooms/screens/' + P.key + '.webp', t => { t.colorSpace = THREE.SRGBColorSpace; m.material.map = t; m.material.needsUpdate = true })
+            m.material.fog = false; m.position.set(...P.at); m.userData.keepMaterial = true; m.name = 'Picture_' + P.thing
+            new THREE.TextureLoader().load('rooms/screens/' + P.key + '.webp', t =>
+            {
+                t.colorSpace = THREE.SRGBColorSpace
+                // cropped to the picture's own shape (the window is tall, the render is wide)
+                const q = P.size[0] / P.size[1], a = t.image.width / t.image.height
+                if(a > q) { t.repeat.set(q / a, 1); t.offset.set((1 - q / a) / 2, 0) } else { t.repeat.set(1, a / q); t.offset.set(0, (1 - a / q) / 2) }
+                m.material.map = t; m.material.needsUpdate = true
+            })
             obj.add(m); pictures[P.thing] = m
         }
+        S.window = pictures.window
         obj.updateMatrixWorld(true)
-        const eye = this.eye(S)
+        const eye = this.eye(S), M = this.world.music || {}, ML = M.labels || {}
         for(const T of MY_THINGS)
         {
-            const part = baked && this.carve(baked, obj, T.box, K.baked())
-            const meshes = [ part, T.screen === 'pc' && K.pcScreen, T.screen === 'mac' && K.macScreen, pictures[T.id] ].filter(Boolean)
+            if(T.music && !this.world.music) continue
+            const parts = baked ? (T.boxes || [ T.box ]).map(b => this.carve(baked, obj, b, K.baked())).filter(Boolean) : []
+            const meshes = [ ...parts, T.screen === 'pc' && K.pcScreen, T.screen === 'mac' && K.macScreen, pictures[T.id] ].filter(Boolean)
             if(!meshes.length) continue
-            this.thing(S, { id: T.id, text: L[T.id] || '', normal: T.normal, fit: T.fit, tint: '#f2c94c' }, meshes, eye)
+            const t = this.thing(S, { id: T.id, music: T.music, text: (T.music ? ML[T.id] : L[T.id]) || '', normal: T.normal, fit: T.fit, tint: T.music ? '#ff4fa3' : '#f2c94c' }, meshes, eye)
+            // the guitar sways about its foot when it is strummed
+            if(t && T.foot)
+            {
+                const foot = new THREE.Group(); foot.position.set(...T.foot); obj.add(foot); obj.updateMatrixWorld(true)
+                for(const m of parts) foot.attach(m)
+                S.guitar = { foot, kick: 0 }
+            }
         }
-        this.radio = { on: false, next: 0, step: 0, pulse: 0 }
+        // the neon sign, off until the guitar is played
+        if(this.world.music)
+        {
+            const sign = neonSign(M.sign || 'Neon')
+            sign.group.position.set(...SIGN.at); sign.group.rotation.y = Math.PI / 2
+            obj.add(sign.group); sign.set(0)
+            S.sign = { ...sign, k: 0, want: 0, until: 0, flicker: 0 }
+        }
         // the PC: a face the CV page can be laid on (Desk.use), built from his screen's quad
         if(K.pcScreen) S.pc = this.face(K.pcScreen, center)
         return S
@@ -317,13 +344,22 @@ export class Room
         const S = this.makeSpace(id, obj, center, { dist: ROOM_VIEW.dist * s, half: ROOM_VIEW.half * s }, color, { title: I.title || door.name || '' })
         const eye = this.eye(S)
         const screens = []; obj.traverse(c => { if(/^Screen_/.test(c.name) && c.isMesh) screens.push(c) })
+        const quiet = QUIET[id] || []
         for(const key of Object.keys(T))
         {
-            const node = obj.getObjectByName('Thing_' + key); if(!node) continue
+            const node = obj.getObjectByName('Thing_' + key); if(!node || quiet.includes(key)) continue
             const box = new THREE.Box3().setFromObject(node).expandByScalar(0.06)
             const pinned = screens.filter(c => box.containsPoint(new THREE.Box3().setFromObject(c).getCenter(new THREE.Vector3())))
             const t = this.thing(S, { id: key, def: T[key] || {}, text: (T[key] || {}).label || '', tint: color }, [ node, ...pinned ], eye)
             if(t) t.mark = this.anchor([ node, ...pinned ])
+        }
+        // the piano (the studio): its keys dip as the piece plays
+        const piano = obj.getObjectByName('Thing_piano'), keys = obj.getObjectByName('PianoKeys'), M = this.world.music
+        if(piano && keys && keys.isMesh && M && (M.piano || []).length)
+        {
+            S.keys = pianoKeys(keys, scene.userData.atlas)
+            const t = this.thing(S, { id: 'piano', piano: true, text: (M.labels || {}).piano || '', tint: color, ...PIANO }, [ piano, keys ], eye)
+            if(t) t.mark = this.anchor([ piano ])
         }
         const exit = obj.getObjectByName('Exit')
         if(exit) this.thing(S, { id: 'exit', exit: true, text: I.exit || L.exit || '', tint: color }, [ exit ], eye)
@@ -530,6 +566,183 @@ export class Room
         this.back.innerHTML = `${esc(this.words.back)} <kbd>E</kbd>`; this.back.title = this.words.backTitle || ''
         this.back.addEventListener('click', () => this.close())
         hud.appendChild(this.back)
+        this.setPicker(esc)
+    }
+
+    // the piano's pieces (site.js → world.music.piano): a small card docked beside the piano; a piece plays from its
+    // start, the one playing shows its progress, Stop ends it. Nothing plays until a piece is picked.
+    setPicker(esc)
+    {
+        const M = this.world.music; if(!M || !(M.piano || []).length) return
+        const el = this.picker = document.createElement('div'); el.className = 'r-music'; el.hidden = true
+        el.innerHTML = `<div class="h-card r-mcard"><header><h2>${esc(M.title)}</h2><button type="button" class="h-x" data-close aria-label="${esc(M.close)}">×</button></header>`
+            + `<ol>${M.piano.map((p, i) => `<li><button type="button" data-i="${i}"><b>${esc(p.title)}</b><span>${esc(p.by)}</span><i></i></button></li>`).join('')}</ol>`
+            + `<footer><button type="button" class="h-btn r-stop" disabled>${esc(M.stop)}</button></footer></div>`
+        el.addEventListener('click', e =>
+        {
+            const b = e.target.closest('button'); if(!b) { if(e.target === el) this.closePicker(); return }
+            if(b.hasAttribute('data-close')) this.closePicker()
+            else if(b.classList.contains('r-stop')) this.stopMusic()
+            else if(b.dataset.i !== undefined) this.playPiece(+b.dataset.i)
+        })
+        addEventListener('keydown', e =>
+        {
+            if(this.picker.hidden || this.state !== 'panel') return
+            if(e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName))) { e.preventDefault(); this.closePicker() }
+        })
+        this.hud.appendChild(el)
+    }
+
+    showPicker()
+    {
+        if(!this.picker) { this.state = 'back'; this.t = 0; return }
+        this.picker.style.setProperty('--c', (this.space && this.space.color) || '#ff4fd8')
+        this.picker.hidden = false; this.picker.classList.remove('in'); void this.picker.offsetWidth; this.picker.classList.add('in')
+        this.markPlaying()
+        this.game.sound && this.game.sound.pop(true)
+        // a piece whose recording is not in rooms/music/ yet is left out of the list (asked once)
+        if(!this.checked)
+        {
+            this.checked = true
+            const items = this.picker.querySelectorAll('li')
+            ;((this.world.music || {}).piano || []).forEach((p, i) =>
+            {
+                fetch(p.file, { method: 'HEAD' }).then(r => { items[i].hidden = !(r.ok && !/text\/html/.test(r.headers.get('content-type') || '')) }).catch(() => {})
+            })
+        }
+    }
+
+    closePicker()
+    {
+        if(!this.picker || this.picker.hidden) return
+        this.picker.hidden = true
+        this.panelClosed()                       // the camera comes back out; the piece keeps playing
+    }
+
+    markPlaying()
+    {
+        if(!this.picker) return
+        const P = this.player, i = P && P.kind === 'piano' ? P.index : - 1
+        this.picker.querySelectorAll('li').forEach((li, k) => li.classList.toggle('on', k === i))
+        this.picker.querySelector('.r-stop').disabled = i < 0
+    }
+
+    // ---------------------------------------------------------------- music: the guitar and the piano
+    // through the world's sound (Sound.js `out`), so N mutes it too; a file is fetched only when it is first wanted
+    audio(url)
+    {
+        const s = this.game.sound; if(!s || !s.ctx) return Promise.reject(new Error('no sound'))
+        const cache = this.tracks || (this.tracks = new Map())
+        if(!cache.has(url)) cache.set(url, fetch(url).then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer() }).then(b => s.ctx.decodeAudioData(b))
+            .catch(e => { cache.delete(url); throw e }))
+        return cache.get(url)
+    }
+
+    // play a decoded buffer into the world's output; the one before it fades out
+    playBuffer(buf, info, volume = 0.9)
+    {
+        const s = this.game.sound, c = s.ctx
+        this.stopMusic(true)
+        const src = c.createBufferSource(), g = c.createGain()
+        src.buffer = buf; g.gain.value = volume
+        src.connect(g).connect(s.out)
+        const at = c.currentTime + 0.03
+        src.start(at)
+        const P = this.player = { ...info, src, gain: g, at, length: buf.duration }
+        src.onended = () => { if(this.player === P) { this.player = null; this.markPlaying(); this.release(P.kind) } }
+        return P
+    }
+
+    stopMusic(quick)
+    {
+        const P = this.player; if(!P) return
+        this.player = null
+        const c = this.game.sound && this.game.sound.ctx
+        try { if(c) { P.gain.gain.setTargetAtTime(0, c.currentTime, quick ? 0.03 : 0.12); P.src.stop(c.currentTime + (quick ? 0.15 : 0.5)) } else P.src.stop() } catch(e) {}
+        P.src.onended = null
+        this.markPlaying(); this.release(P.kind)
+    }
+
+    // a piece ended: every key up again; Oscar's recording ended: the sign goes out soon after
+    release(kind)
+    {
+        const K = this.space && this.space.keys; if(K) K.held = null
+        const S = this.space && this.space.sign; if(S && S.want && kind === 'neon') S.until = (this.game.ticker.elapsed || 0) + 1.2
+    }
+
+    // the guitar: Oscar's own recording when the file is there (a second click stops it), else one strummed chord;
+    // either way the sign flickers on
+    async guitar(t)
+    {
+        const M = this.world.music || {}, S = this.space, now = this.game.ticker.elapsed
+        if(this.player && this.player.kind === 'neon') { this.stopMusic(); return }
+        if(S && S.sign) { if(!S.sign.want) S.sign.flicker = 0.7; S.sign.want = 1; S.sign.until = now + SIGN.lit }
+        if(S && S.guitar) S.guitar.kick = 1
+        if(this.neonFile === undefined && M.neon)
+            this.neonFile = await fetch(M.neon, { method: 'HEAD' }).then(r => r.ok && !/text\/html/.test(r.headers.get('content-type') || '')).catch(() => false)
+        try
+        {
+            if(this.neonFile) { const buf = await this.audio(M.neon); if(this.space === S) { this.playBuffer(buf, { kind: 'neon' }); if(S.sign) S.sign.until = Infinity } }
+            else if(M.strum) { const buf = await this.audio(M.strum); if(this.space === S) this.playBuffer(buf, { kind: 'strum' }, 0.8) }
+        }
+        catch(e) {}
+    }
+
+    // a piece on the piano: the recording and its key motion (both fetched on the first pick)
+    async playPiece(i)
+    {
+        const M = this.world.music || {}, p = (M.piano || [])[i], S = this.space; if(!p || !S || !S.keys) return
+        const li = this.picker.querySelectorAll('li')[i]; li && li.classList.add('wait')
+        try
+        {
+            const notes = this.notes || (this.notes = new Map())
+            if(p.keys && !notes.has(p.keys)) notes.set(p.keys, fetch(p.keys).then(r => r.json()).then(j => j.notes || []).catch(() => []))
+            const [ buf, list ] = await Promise.all([ this.audio(p.file), p.keys ? notes.get(p.keys) : [] ])
+            if(this.space !== S) return
+            const P = this.playBuffer(buf, { kind: 'piano', index: i })
+            P.notes = list; P.next = 0; S.keys.held = []
+            this.markPlaying()
+        }
+        catch(e) { console.warn('piece', e) }
+        finally { li && li.classList.remove('wait') }
+    }
+
+    // each frame: the keys follow the notes under the playhead, the progress bar, the sign, the guitar's sway
+    updateMusic(dt, time)
+    {
+        const S = this.space || {}, P = this.player, c = this.game.sound && this.game.sound.ctx
+        const K = S.keys
+        if(K)
+        {
+            const want = this._want || (this._want = new Float32Array(88)); want.fill(0)
+            if(P && P.kind === 'piano' && c && P.notes)
+            {
+                const ms = (c.currentTime - P.at) * 1000, N = P.notes, held = K.held || (K.held = [])
+                while(P.next < N.length && N[P.next] <= ms) { held.push(N[P.next], N[P.next + 1], N[P.next + 2]); P.next += 3 }
+                for(let j = held.length - 3; j >= 0; j -= 3) if(held[j] + held[j + 2] < ms) held.splice(j, 3)
+                for(let j = 0; j < held.length; j += 3) want[held[j + 1]] = 1
+                const bar = this.picker && this.picker.querySelector('li.on i'); if(bar) bar.style.transform = `scaleX(${Math.min(1, ms / 1000 / P.length).toFixed(4)})`
+            }
+            const a = K.press, kd = Math.min(1, dt * 40), ku = Math.min(1, dt * 14)
+            for(let k = 0; k < 88; k++) a[k] += (want[k] - a[k]) * (want[k] > a[k] ? kd : ku)
+            K.update()
+        }
+        const G = S.sign
+        if(G)
+        {
+            if(G.want && time > G.until) G.want = 0
+            let k = G.k + ((G.want ? 1 : 0) - G.k) * Math.min(1, dt * (G.want ? 9 : 2.5))
+            G.k = k
+            if(G.flicker > 0) { G.flicker -= dt; if(Math.sin(time * 61) > 0.2 && G.flicker > 0.25) k *= 0.25 }
+            G.set(k)
+        }
+        const U = S.guitar
+        if(U && U.kick > 0.001)
+        {
+            U.kick *= Math.exp(- dt * 3.2)
+            U.foot.rotation.x = Math.sin(time * 19) * 0.012 * U.kick
+            U.foot.rotation.z = Math.sin(time * 15 + 1) * 0.008 * U.kick
+        }
     }
 
     // the markers of the room you are in, made once per room
@@ -730,10 +943,13 @@ export class Room
         this.hud.classList.remove('in-room')
         this.back.hidden = true
         this.marks.classList.remove('on')
-        this.music(false)
+        this.stopMusic(true)
+        if(this.picker) this.picker.hidden = true
         const S = this.space
         // nothing left glowing (the tick stops once you are out): back to the baked colours
         if(S) for(const t of S.things) { t.amount = 0; this.glow(t, 0) }
+        if(S && S.sign) { S.sign.want = S.sign.k = 0; S.sign.set(0) }
+        if(S && S.keys) { S.keys.press.fill(0); S.keys.update() }
         if(S) S.obj.visible = false
         this.space = null
     }
@@ -813,20 +1029,12 @@ export class Room
         this.setHover(null)
         if(t.exit) { this.close(); return }
         if(t.id === 'computer' && (S.pc || S.screen)) { this.useComputer(); return }
-        if(S.id === 'room' && t.id === 'radio') { this.music(!this.radio.on); return }
-        if(S.id !== 'room' && !this.action(t)) return
+        if(t.music === 'guitar') { this.guitar(t); return }
+        if(S.id !== 'room' && !t.piano && !this.action(t)) return
         this.current = t
         this.from = this.orbitPose(); this.to = this.pose(t)
         this.state = 'dive'; this.t = 0; this.back.hidden = true; this.marks.classList.remove('on')
         g.sound && g.sound.whoosh()
-    }
-
-    // the speaker on the table: a soft tune on and off, its four lights running with it
-    music(on)
-    {
-        const R = this.radio; if(!R || R.on === on) return
-        R.on = on; R.step = 0; R.next = 0
-        this.game.sound && (this.game.sound.tick(), this.game.sound.radio(on))
     }
 
     // a thing's site: a project room's thing from its `page`, Oscar's room's from site.js → world.room.pages
@@ -898,7 +1106,6 @@ export class Room
         if(this.space && this.space.id !== 'room') return this.projectPanel(t)
         const g = this.game, S = g.site, H = S.home || {}, L = this.words.labels || {}, back = this.words.panelBack
         const project = p => ({ when: p.tag, lead: p.title + '.', text: p.text, href: p.href ? (/^https?:/.test(p.href) ? p.href : '../' + p.href) : '' })
-        const section = id => (H.sections || []).find(s => s.id === id) || {}
         const show = (id, title, items, plain) => g.hud.panel({ id, title, plain, items }, '#f2c94c', back)
         if(t.id === 'board') { show('projects', L.board, (H.projects || []).map(project), true); return true }
         if(t.id === 'shelf')
@@ -906,9 +1113,6 @@ export class Room
             const want = this.words.papers || [], all = (H.sections || []).flatMap(s => s.items || [])
             show('research', L.shelf, want.map(w => all.find(i => i.lead === w)).filter(Boolean)); return true
         }
-        if(t.id === 'laptop') { const s = section('building'); show('building', L.laptop || s.title, s.items || []); return true }
-        if(t.id === 'trophy') { const s = section('honors'); show('honors', L.trophy || s.title, s.items || []); return true }
-        if(t.id === 'poster') { const want = this.words.poster || ''; show('projects', L.poster, (H.projects || []).filter(p => p.title === want).map(project), true); return true }
         if(t.id === 'phone')
         {
             const C = S.contact || {}, items = []
@@ -1002,11 +1206,10 @@ export class Room
         const pr = C ? C.progress : 0.75
         const night = K.uniforms.night.value = smooth(0.55, 0.68, pr) * (1 - smooth(0.86, 0.97, pr))
         // the view from the window is a daylight render: darker at night
-        const win = S.things.find(t => t.id === 'poster'), pic = win && win.glow.find(G => G.m && G.m.map !== undefined && G.m.name === 'window')
-        if(pic) { pic.base.setScalar(1 - night * 0.6); if(!win.amount) pic.m.color.copy(pic.base) }
+        if(S.window) S.window.material.color.setScalar(1 - night * 0.6)
         if(K.chair) K.chair.rotation.y = Math.sin(time * 0.5) * 0.5
         K.steam.userData.time.value = time
-        const R = this.radio, speed = R && R.on ? 6 : 2
+        const speed = this.player ? 6 : 2
         K.leds.forEach((o, i) => { o.material.opacity = Math.sin(time * speed - i * 0.5) * 0.5 + 0.5 })
         if(time > (this.keysAt || 0))
         {
@@ -1014,19 +1217,6 @@ export class Room
             for(const o of K.keys) { o.userData.to = Math.random() < 0.5 ? 1 : 0; o.material.color.set(KEY_COLORS[Math.floor(Math.random() * KEY_COLORS.length)]) }
         }
         for(const o of K.keys) o.material.opacity += ((o.userData.to || 0) - o.material.opacity) * Math.min(1, dt * 4)
-        this.updateRadio(dt)
-    }
-
-    // the tune, a note at a time
-    updateRadio(dt)
-    {
-        const R = this.radio; if(!R) return
-        const s = this.game.sound, now = this.game.ticker.elapsed
-        if(R.on && now >= R.next)
-        {
-            const [ , beats ] = TUNE[R.step % TUNE.length]          // the lights keep the beat; the music is Sound.radio
-            R.next = now + BEAT * beats; R.step++
-        }
     }
 
     // a thing brightened by k (0: its baked look)
@@ -1049,6 +1239,7 @@ export class Room
         const S = this.space || {}
         if(S.mine) this.updateMine(S, dt, time)
         if(S.kit) S.kit.steam.userData.time.value = time
+        this.updateMusic(dt, time)
         const D = this.drag, k = Math.min(1, dt * 6)
         D.x += (D.tx - D.x) * k; D.y += (D.ty - D.y) * k; D.zoom += (D.tz - D.zoom) * k
         if(this.state === 'dive' || this.state === 'back')
@@ -1059,7 +1250,8 @@ export class Room
                 if(this.state === 'dive')
                 {
                     const t = this.current
-                    if(S.id === 'room' && t.id === 'phone' && this.game.mailbox) { this.state = 'back'; this.t = 0; this.game.mailbox.open() }
+                    if(t.piano) { this.state = 'panel'; this.showPicker() }
+                    else if(S.id === 'room' && t.id === 'phone' && this.game.mailbox) { this.state = 'back'; this.t = 0; this.game.mailbox.open() }
                     else if(this.action(t) === 'page') { this.state = 'page'; this.page(t) }
                     else { this.state = 'panel'; if(this.panel(t) === false) { this.state = 'back'; this.t = 0 } }
                 }
@@ -1069,7 +1261,7 @@ export class Room
         // under the pointer (or the tune playing): the thing brightens, softly pulsing
         for(const t of this.things)
         {
-            const want = t === this.hover || (S.id === 'room' && t.id === 'radio' && this.radio && this.radio.on) ? 1 : 0
+            const want = t === this.hover ? 1 : 0
             if(t.amount === want && !want) continue
             t.amount += (want - t.amount) * Math.min(1, dt * 10)
             if(Math.abs(t.amount - want) < 0.005) t.amount = want

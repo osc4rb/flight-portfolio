@@ -5,7 +5,8 @@ then go to http://localhost:8766/world/. Add `?debug=1` to get `window.game`.
 
 ## What it is
 You start on foot. Walk to the yellow truck and press **E** to drive. At the airstrip, walk to the jet and press **E**
-to fly. Five people around the island hold the five parts of the résumé (`site.js` → `home.sections`); press **E**
+to fly. One road loops the island past ten stops; pull onto a stop's pad and press **E** to go in. Five people on the
+stops hold the five parts of the résumé (`site.js` → `home.sections`); press **E**
 next to one to read it. Coins are for fun. R respawns, Esc or E closes a panel.
 
 ## Engine: Bruno Simon's folio-2025 (MIT)
@@ -98,9 +99,42 @@ kept read-only in `../vendor/folio-2025/` for reference.
   race start and the blimp, hidden during the opening. An arrow at the screen's edge points to what the current quest
   needs (`site.js` → `world.quests[i].at`; "people" means the nearest one not met yet).
 - `Map.js` (class `IslandMap`): M or the Map button. The island is drawn once on a canvas from our own `height()`,
-  roads, runway, houses and the lap's gates, turned 45° so up on the map is up on screen. Each pin is a place, and a
-  click travels there (a wipe, then you stand beside it); in flight the pins are off. After his `Map.js` (a painted
+  roads, runway, houses and the lap's gates, turned 45° so up on the map is up on screen. The road's ten stops come
+  first, as husam.world's "The road" (`.a-road`: a row per stop, `.a-stop` with `.a-stop-tab`, `.a-stop-name`,
+  `.a-stop-line` from `site.js` → `world.stops.lines`, and `.a-stop-go` "Drive there"; pins `.a-pin-stop`); Drive there
+  puts you in the truck on the road just before it (`Stops.travel`). The others are `.a-more` / `.a-place` / `.a-pin-place`.
+  The drawing shows the road dark with its dashed centre line and the plazas pale. Then the jet, the truck, the computer, the race and the name;
+  their Go puts you beside them (a wipe); in flight the pins are off. After his `Map.js` (a painted
   map there). Sound moved from M to N.
+- `Layout.js` (1 Dec, after husam.world, measured in `.claude/shots/husam/SPEC.md`): the island's plan as plain data with
+  no imports (node can load it; `Stage.js` re-exports all of it). One closed Catmull-Rom road, 8 m wide and 742 m round
+  (`ROAD`, `roadAt(s)`, `nearestRoad(x, z)`): out of the start hangar's roll-up door, east along the airfield with a gentle
+  wave, then 35-45 m in from the shore up the east side and along the far shore, swinging in round the foot of the high
+  ground, and back down the west side. `Stage.setRoads` lays it as husam.world's road on Bruno's ground: dark asphalt
+  (Look's runway grain and tyre tracks) over a slab shoulder, and one vertex-coloured mesh of paint (red and white kerbs
+  on bends tighter than 48 m, a cream edge line on the straights, a yellow dashed centre line), with no paint across a
+  stop's mouth, the start's apron or a painted name. Each plaza is a rounded slab rectangle (Ground.js `rects`). Ten stops in a set order (`STOPS`), each a plaza
+  beside the road (his: `edge = 4.8 m`, pad at edge + 3.4, the place at edge + 0.66 × depth, facing the road) with a
+  spawn 9 m before its pad facing along the loop: Hangar (s 38), Garage (102, Research's person), RF lab (166),
+  Mission control (236), CS-37 site (304, Leadership), Falcon Bullets with the matcher beside it (372, Building),
+  Studio (440), the Square with the fountain at the hill's foot (508, Honors), My room, the cabin (578, Outside the
+  classroom), the Mailbox (650, last). `HIDDEN_SPOTS`, `STATION_SPOTS`, `PLAZA`, `MAILBOX_SPOT` and `OLD_HANGAR` all come from the stops.
+  The terrain: rolling ground with a soft floor at 1.2 m (no sea inland), a high ground inside the loop (`HILL`, 13 m),
+  a pond (`POND`), headlands out by the shore, the airfield levelled to 52–68 m north of the runway. The road's height
+  is the ground under it smoothed along it (max grade about 7 %); `RF` is a 3 m field of distance-to-road and road
+  height that `height()` blends the ground into within 17 m, and each plaza (`PADS`) is levelled at the road's height.
+  `SIDE` names the land between, where the tokens, the chest, crates and bricks are.
+- `Stops.js` (1 Dec, after husam.world's stops, his `index.html` 3318–3393, 3933–3948, 4140–4190): one merged draw of
+  the painted pads (a rounded box line and a diamond that breathe, `sin(t × 2.4)`) and one fill that grows under you;
+  one draw of the names painted on the road 14 m before each pad with an arrow to its side (Barlow Condensed, cream at
+  85 %). Within 3.2 m of a pad below 12 m/s (kept to 5 m, and 2.2 s after you roll off within 10 m), on foot or in the
+  truck, his exit sign springs up (`world/stops.css`: "Exit N", the name, "Go in" with its key; the mailbox reads
+  "Last stop"). Enter, E or F goes in: his 1.2 s power2.inOut camera move toward the place, at 480 ms a circle of the
+  place's colour from it over the screen with its name, at 1.25 s the room (`Room.enter`; the wipe holds up to 15 s for a
+  room still loading, then fades). Esc or Back in that room: a sky-coloured circle, then you (and the truck) on the road
+  9 m before the stop facing along the loop (it wraps `room.close`). The Square opens Honors, the Mailbox its letter.
+  `travel(stop, fade)` is the map's Go; `next()` the next stop ahead not visited (the quest arrow's fallback). Visiting
+  every stop unlocks Explorer. It wraps `modes.action` (the sign is the prompt). Words: `site.js` → `world.stops`.
 - `Stage.js`: the island built in code:
   - terrain mesh plus a Rapier heightfield on the same grid
   - sea, roads, runway and trees
@@ -117,13 +151,17 @@ kept read-only in `../vendor/folio-2025/` for reference.
   - The five people remember a crash or explosion within 80 m for a minute and mention it next time
     (`home.sections[i].heard`), and greet you once when you arrive in the truck.
   - After 1.2 s standing still, the robot turns to face the camera.
-- `CarVisual.js`: our Blender pickup on his `PhysicsVehicle` chassis, after his `World/VisualVehicle.js`. It starts in the
-  opening disc beside the jet (`Stage.js` → `START_TRUCK`, the first respawn).
-  - The wheels spin, steer and ride their own suspension; they hang down in the air.
-  - The blinkers blink while you steer, the stop lights light when you brake and the reverse lights when you back up.
-  - Boost draws two glowing trails from the back corners (his `Trails.js`).
-  - Ours: headlights with beams and a pool of light on the ground, and a roof light bar. All of them glow at night
-    (Look's `nightUniform`); the beams and the pool are not drawn by day.
+- `CarVisual.js` (V7, 1 Dec): Bruno's own car (`static/vehicle/default-compressed.glb`, MIT, copied to
+  `world/bruno/vehicle/vehicle.glb`) on his `PhysicsVehicle` chassis, a port of his `World/VisualVehicle.js`. Chosen over
+  husam.world's code-built wagon and our old Blender pickup by screenshots in the world (`.claude/shots/car-v7/`): it is made
+  in his palette and gradients, so it sits in his art. It starts in the start hangar (`Stage.js` → `START_TRUCK`).
+  - His four wheel containers ride the physics wheels with his easing; his struts stretch with the suspension; the
+    wheels lock while braking. His paint (`redGradient`) and his emissive radial gradients for the lamps.
+  - His blinkers (0.8 s on and off while you steer), stop lights and orange back lights on the brake, white back lights
+    in reverse. Boost: his energy cells drop in, the core turns purple, and two trails leave the back corners.
+  - Ours: night beams and a pool of light on the ground (Look's `nightUniform`, not drawn by day), running tail lights
+    by night. Handling is his tuning (steering 0.5, as husam.world keeps it).
+  - Game.js merges `carVisual.model` (the body); the cells and the wheels hang beside it, since they move.
 - `hangar.html`: the hangar's side door (Room.js `DOORS`, the fifth, at (−18, −89.4) on its back wall) opens a page of
   its own, after husam.world's stops: its own palette (hangar grey, safety yellow, a hazard stripe), the flight work
   picked by title from `home.projects` (`site.js` → `world.hangar`), and a link back to `index.html#from-hangar`.
@@ -142,8 +180,23 @@ kept read-only in `../vendor/folio-2025/` for reference.
   W dives, S flares, about 5:1. On land you are on foot where you touch down and the truck is parked beside you; on
   the sea or a rock you are put on the nearest beach. After a bail-out the empty jet noses over and crashes, then
   is parked at the airstrip again with no wipe.
-- `JetLights.js`: his vehicle graphics fitted to the jet. Red and green wingtip lights, a double-flash strobe on the fin
-  tips and a red beacon; a landing light with a beam and a pool on the ground while the gear is down (night only).
+- `JetVisual.js` (made by `JetLights.js`): the jet's moving parts, after his `World/VisualVehicle.js`. The model
+  (`bake_models.py` `jet()`) keeps each moving part as its own node pivoted on its hinge, with glTF extras `hinge` (axis
+  in the model's space), `swing`, `slide` and `radius`; they are read from the loaded GLB because his
+  `Object3D.copy` (`engine/threejs-override.js`) drops userData from clones. Rest pose: gear down, doors open, canopy
+  shut. Ailerons, stabilators (also as tailerons) and rudders follow the stick (or the bank and pitch while `JetTaxi`
+  flies); the doors open and the legs swing down over 1.6 s when Jet.js sets `gearDown`, legs first going up; struts
+  hang out in the air and squash on touchdown; wheels spin and the nose wheel steers; flaps with the gear, the spine
+  airbrake on the brake and the roll-out, nozzle petals with the throttle, an afterburner core from orange to his
+  boost pink. The canopy opens while the jet stands empty, the ladder hangs on the right sill, and the robot pilot
+  wears the walker's own Face.js screen. Paint is his gradient (warm white, his redGradient) times the baked AO.
+  Moving meshes get their own `onBeforeRender`, so `Batch.mergeStatic` leaves them unmerged. Rebuild: the Blender
+  command above with `-- tools/models-src jet`, then gltfpack `-cc -kn -km -ke -kv -noq` into `world/models/`
+  (`-ke` keeps the extras).
+- `JetLights.js`: his vehicle graphics fitted to the jet, on the model's lamp nodes (`nav*`, `strobe*`, `beacon*`,
+  `lampTail`, `formation*`, `lampLanding` on the nose leg) with his radial glow. Red and green wingtip lights, a
+  double-flash strobe on the fin tips, red beacons on the spine and the belly, formation strips that brighten at night;
+  a landing light with a beam and a pool on the ground while the gear is down (night only).
   White vapour trails from the wingtips when you pull hard above 45 m/s (his `Trails`). The main gear leaves tyre
   tracks (his `Tracks`), touchdown puffs smoke, and flying low and fast kicks up dust, or spray over the sea.
 - `Explosions.js`: his `Explosions.js`, `World/Fireballs.js` and `World/ExplosiveCrates.js`. Twenty crates in seven
@@ -285,7 +338,7 @@ kept read-only in `../vendor/folio-2025/` for reference.
   30 m away. Two InstancedMeshes. Tick 4.5.
 - `TabTitle.js`: his `Title.js`: the tab title scrolls as you move, the player by mode and a tree every 18 slots.
   Words and emoji: `site.js` → `world.title` (remove it to keep the page's own title). Tick 14.
-- `Stations.js`: the five résumé people, labels, rings, and coin pickup.
+- `Stations.js`: the five résumé people, each on a stop's plaza facing the road (`STATION_SPOTS`).
 - `Modes.js`: on foot, driving or flying. What E does, getting in and out, locking input while a panel is open.
 - `Hud.js`: "Just the CV" (top right, opens `../index.html`), sound toggle, controls, the E prompt, the speech bubble, résumé panels, toasts, flight
   readout, the lap readout, the back-from-the-desk button, diagonal wipe. All with springy CSS (overshoot easing) and respecting reduced motion.
@@ -335,8 +388,8 @@ kept read-only in `../vendor/folio-2025/` for reference.
   them. Hidden on the sea, wet sand, the start hangar's floor, and when the camera is 30 m or more off the ground.
 - Sound by surface: `Walker.surface()` gives grass, paved, floor or sand, and `Sound.step` changes with it. His truck
   `wheelsOnFloor` loops (pebbles, brake/slide rub), his spring squeaks on landing, a metal clink for lanterns.
-- `CarVisual.js` landing: on a real drop the body pitches and rolls on a `tilt` group (the wheels compensate so they
-  stay on the ground), with his camera roll kick and a leaf blast.
+- `CarVisual.js` landing: on a real drop the body pitches and rolls on a `tilt` group (the wheels hang off the chassis,
+  so they stay on the ground), with his camera roll kick and a leaf blast.
 - `Jet.js` (28 Nov): waits in the hangar at HANGAR + (−1, −3) on the runway centreline, rolls on the hangar floor
   height, stays in its bay on the ground (hz −7..−1), and its chase camera is held inside the hangar until past the
   mezzanine. Its words come from `site.js` → `world.jet`; crash reasons are lowercase ids. The runway respawn is at
@@ -379,10 +432,10 @@ multiplies it in.
   keys, a mouse, a mug, a lamp, a plant and a chair
 - `fountain.glb` (0.4 MB): a stone basin with two tiers of bowls
 - `crate.glb` (0.2 MB): the explosive crate for `Explosions.js`, one mesh named `Crate`
-- `truck.glb` (1.1 MB): a lifted pickup in metres, with nodes `wheel-front-left` and so on, `headlight`, `lightbar`,
-  `taillight`, `reverse`, `blinker-left` and `blinker-right` for `CarVisual`
-- `jet.glb` (0.7 MB): our jet, built in the jet's own metres on the `planes.js` airframe's envelope. It loads at
-  scale 1, so flight and the collider are unchanged; `planes.js` is the fallback.
+- `truck` (in `bake_models.py`, no longer exported): the old lifted pickup; Bruno's car replaced it (V7)
+- `jet.glb` (0.2 MB): our jet, built in the jet's own metres on the `planes.js` airframe's envelope. It loads at
+  scale 1, so flight and the collider are unchanged; `planes.js` is the fallback. V7 livery: warm white with the car's
+  red on the spine and fins, his palette's yellow fin tips.
 - `garage.glb` (1.3 MB): a ribbed Quonset hangar with half-open doors, hazard stripes, an office annex, crates and a
   workbench. It sits at 1:1, its doors at the runway's edge.
 - `room.glb` (2.1 MB, rebuilt 28 Nov from the measured room portfolios, notes `room-art.md` in the side-session folder):

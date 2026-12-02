@@ -1,19 +1,23 @@
 /* JetLights.js — folio-2025's vehicle graphics (Bruno Simon, MIT: World/VisualVehicle.js, Trails.js, Tracks.js) on our
-   jet, where they fit an aircraft:
-   - lights: the red and green wingtip lights, a white strobe that double-flashes on the fin tips, a red beacon on the
-     spine, and a landing light with a beam and a pool on the ground while the gear is down; all glow at night
+   jet, where they fit an aircraft. It first makes JetVisual.js (the moving parts), then finds its lamps on the model's
+   own lamp nodes (bake_models.py jet()); an airframe without them gets small lamps of our own:
+   - lights: the red and green wingtip lights (nav*), a white strobe that double-flashes on the fin tips (strobe*), red
+     beacons on the spine and the belly (beacon*), a white tail light (lampTail), pale green formation strips that
+     brighten at night (formation*), and a landing light on the nose leg (lampLanding) with a beam and a pool on the ground
+     while the gear is down; all glow at night, each with his radial gradient (bright in the middle)
    - trails: his glowing trails from the wingtips, as white vapour when you pull hard at speed
    - tracks: the main gear leaves tyre tracks on the ground while it rolls (his Tracks)
    - dust: a puff of tyre smoke on touchdown, and dust or spray kicked up under the jet when it flies low and fast */
 import * as THREE from 'three/webgpu'
-import { uniform, color, uv, float, normalView, positionViewDirection } from 'three/tsl'
+import { uniform, color, uv, float, mix, normalView, positionViewDirection } from 'three/tsl'
 import { Game } from '../engine/Game.js'
 import { Track, Trails } from './Tracks.js'
+import { JetVisual } from './JetVisual.js'
 
 const lamp = (hex) =>
 {
     const level = uniform(1), m = new THREE.MeshBasicNodeMaterial()
-    m.colorNode = color(hex).mul(level)
+    m.colorNode = color(hex).mul(mix(float(1), float(0.45), uv().sub(0.5).length().mul(2).clamp(0, 1))).mul(level)
     m.userData.level = level
     return m
 }
@@ -27,6 +31,7 @@ export class JetLights
         this.t = 0
         this.dustT = 0
         this.wasGround = true
+        this.visual = jet.visual = new JetVisual(jet)
         this.setLamps()
         this.setLandingLight()
         this.setTrails()
@@ -40,23 +45,29 @@ export class JetLights
         return this.jet.group.worldToLocal(new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3()))
     }
 
+    // the model's lamp meshes by name (a node is a mesh, or a group of meshes)
+    meshes(re)
+    {
+        const out = []
+        this.jet.model.traverse(c => { if(re.test(c.name)) c.traverse(m => { if(m.isMesh && !out.includes(m)) out.push(m) }) })
+        return out
+    }
+
     setLamps()
     {
-        const j = this.jet, navs = [], tips = []
-        j.model.traverse(c => { if(c.isMesh && /^nav/.test(c.name)) navs.push(c); if(c.isMesh && /^fintip/.test(c.name)) tips.push(c) })
+        const j = this.jet, navs = this.meshes(/^nav/), tips = this.meshes(/^fintip/)
+        const light = (m, mat) => { m.material = mat; m.userData.keepMaterial = true; m.castShadow = false }
         this.red = lamp('#ff2a2a'); this.green = lamp('#22ff55')
-        for(const n of navs)
-        {
-            const p = this.local(n)
-            n.material = p.z < 0 ? this.red : this.green                       // left wingtip red, right green
-            n.userData.keepMaterial = true; n.castShadow = false
-        }
-        // strobes on the fin tips and a beacon on the spine: small lamps of our own
+        for(const n of navs) light(n, this.local(n).z < 0 ? this.red : this.green)          // left wingtip red, right green
+        this.strobe = lamp('#ffffff'); this.beacon = lamp('#ff3a2a'); this.tail = lamp('#fff6e8'); this.formation = lamp('#c8ffd2')
+        const strobes = this.meshes(/^strobe/), beacons = this.meshes(/^beacon/)
+        strobes.forEach(m => light(m, this.strobe)); beacons.forEach(m => light(m, this.beacon))
+        this.meshes(/^lampTail/).forEach(m => light(m, this.tail))
+        this.meshes(/^formation/).forEach(m => light(m, this.formation))
+        // an airframe without them: small lamps of our own on the fin tips and the spine
         const bulb = new THREE.SphereGeometry(0.09, 10, 6)
-        this.strobe = lamp('#ffffff'); this.beacon = lamp('#ff3a2a')
-        for(const t of tips) { const m = new THREE.Mesh(bulb, this.strobe); m.position.copy(this.local(t)).add(new THREE.Vector3(- 0.6, 0.1, 0)); m.userData.keepMaterial = true; m.castShadow = false; j.group.add(m) }
-        const b = new THREE.Mesh(bulb, this.beacon); b.position.set(0.4, j.gearH + 1.25, 0); b.scale.setScalar(1.3); b.userData.keepMaterial = true; b.castShadow = false
-        j.group.add(b)
+        if(!strobes.length) for(const t of tips) { const m = new THREE.Mesh(bulb, this.strobe); m.position.copy(this.local(t)).add(new THREE.Vector3(- 0.6, 0.1, 0)); m.userData.keepMaterial = true; m.castShadow = false; j.group.add(m) }
+        if(!beacons.length) { const b = new THREE.Mesh(bulb, this.beacon); b.position.set(0.4, j.gearH + 1.25, 0); b.scale.setScalar(1.3); b.userData.keepMaterial = true; b.castShadow = false; j.group.add(b) }
         this.navWing = navs.map(n => this.local(n))
     }
 
@@ -65,9 +76,16 @@ export class JetLights
     {
         const j = this.jet
         this.landing = lamp('#fff3d6')
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 6), this.landing)
-        head.position.set(3.55, 0.75, 0); head.userData.keepMaterial = true; head.castShadow = false
-        j.gear.add(head)
+        // the model's lamp on the nose leg (it folds with the gear), else one of our own on Jet.js's gear
+        let head = this.meshes(/^lampLanding/)[0], at = new THREE.Vector3(3.55, 0.75, 0)
+        if(head) { head.material = this.landing; head.userData.keepMaterial = true; head.castShadow = false; at = this.local(head) }
+        else
+        {
+            head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 6), this.landing)
+            head.position.copy(at); head.userData.keepMaterial = true; head.castShadow = false
+            j.gear.add(head)
+        }
+        const holder = head.parent === j.gear ? j.gear : j.group          // the beam and the pool are drawn only while the gear is down
         const opacity = this.beamOpacity = uniform(0)
         const beam = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })
         beam.colorNode = color('#ffe7b0')
@@ -75,16 +93,16 @@ export class JetLights
         const length = 16, cone = new THREE.ConeGeometry(2.6, length, 24, 1, true)
         cone.translate(0, - length / 2, 0); cone.rotateZ(Math.PI / 2)
         const m = new THREE.Mesh(cone, beam)
-        m.position.copy(head.position); m.rotation.z = - 0.05
+        m.position.copy(at); m.rotation.z = - 0.05
         m.renderOrder = 2; m.frustumCulled = false; m.castShadow = false; m.userData.keepMaterial = true; m.userData.noReveal = true
-        j.gear.add(m)
+        holder.add(m)
         const pool = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
         pool.colorNode = color('#ffdca0')
         pool.opacityNode = float(1).sub(uv().sub(0.5).mul(2).length()).clamp(0, 1).pow(1.5).mul(opacity).mul(0.3)
         const plane = new THREE.Mesh(new THREE.PlaneGeometry(16, 7), pool)
         plane.rotation.x = - Math.PI / 2; plane.position.set(13, 0.05, 0)
         plane.renderOrder = 2; plane.castShadow = false; plane.userData.keepMaterial = true; plane.userData.noReveal = true
-        j.gear.add(plane)
+        holder.add(plane)
     }
 
     setTrails()
@@ -94,11 +112,15 @@ export class JetLights
         this.trailRefs = this.navWing.map(p => { const o = new THREE.Object3D(); o.position.copy(p).add(new THREE.Vector3(- 0.3, 0, 0)); this.jet.group.add(o); return { ref: o, item: this.trails.create() } })
     }
 
-    // the two main wheels (Jet.js gear legs at x -1.2, z +-1.5)
+    // the two main wheels: the model's (wheelMain*), else Jet.js's gear legs at x -1.2, z +-1.5
     setTracks()
     {
-        const t = this.game.tracks
-        this.wheels = [ - 1.5, 1.5 ].map(z => ({ local: new THREE.Vector3(- 1.2, 0, z), track: t ? t.add(new Track(0.14, 'r')) : null }))
+        const t = this.game.tracks, j = this.jet
+        const own = [ 'wheelMainL', 'wheelMainR' ].map(n => j.model.getObjectByName(n)).filter(Boolean)
+        j.group.updateMatrixWorld(true)
+        const at = own.length === 2 ? own.map(w => j.group.worldToLocal(w.getWorldPosition(new THREE.Vector3())).setY(0))
+            : [ - 1.5, 1.5 ].map(z => new THREE.Vector3(- 1.2, 0, z))
+        this.wheels = at.map(local => ({ local, track: t ? t.add(new Track(0.14, 'r')) : null }))
     }
 
     update()
@@ -114,8 +136,10 @@ export class JetLights
         const c = this.t % 1.2
         this.strobe.userData.level.value = (c < 0.05 || (c > 0.15 && c < 0.2)) ? 8 : 0.5
         this.beacon.userData.level.value = (this.t % 1.6) < 0.25 ? 6 : 0.6
-        const gearDown = j.gear.visible !== false
+        const gearDown = this.visual.active ? this.visual.gearK > 0.97 : j.gear.visible !== false
         this.landing.userData.level.value = gearDown ? 1.2 + night * 5 : 0.5
+        this.tail.userData.level.value = 1.5 + night * 3
+        this.formation.userData.level.value = 0.35 + night * 2.2
         this.beamOpacity.value = gearDown && s.pilot ? night : 0
 
         // vapour from the wingtips when you pull hard at speed

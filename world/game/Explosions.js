@@ -17,13 +17,13 @@ const remapClamp = (v, a, b, c, d) => { const t = Math.min(1, Math.max(0, (v - a
 
 // clusters of crates: [ x, z, layout ] — a pyramid of 3 + 1, a row of 3, or a single crate
 const SPOTS = [
-    [ - 76, - 98.5, 'pyramid' ],          // beside the runway, past the name (Letters.js, x -92); 13.5 m off its centreline, so the jet (4 m reach) sets it off only off the strip
-    [ 0, - 80, 'row' ],
-    [ - 80, 10, 'pyramid' ],
-    [ 20, 70, 'row' ],
-    [ 60, - 80, 'pyramid' ],
-    [ - 50, - 80, 'single' ],
-    [ 100, - 80, 'single' ],
+    [ - 50, - 100.5, 'pyramid' ],         // beside the runway, past the name (Letters.js, x -92) and the old hangar; 11.5 m off its centreline, so the jet (4 m reach) sets it off only off the strip
+    [ - 40, - 57, 'row' ],                // on the road's verges, where it runs past
+    [ 132, - 22, 'pyramid' ],
+    [ 40, 130, 'row' ],
+    [ - 111, - 40, 'single' ],
+    [ - 6, 30, 'pyramid' ],               // on the hill
+    [ 100, 110, 'single' ],               // in the dunes
 ]
 const LAYOUTS = {
     pyramid: [ [ - 0.55, 0, 0 ], [ 0.55, 0, 0 ], [ 0, 0, 0.95 ], [ 0, 1, 0.45 ] ],      // x, layer, z

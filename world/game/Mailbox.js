@@ -5,8 +5,9 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { faceURL } from './Face.js'
+import { MAILBOX_SPOT } from './Stage.js'
 
-export const MAILBOX = { x: - 88, z: - 95, yaw: Math.PI / 4 }      // in sight of the start disc
+export const MAILBOX = MAILBOX_SPOT                                 // the road's last stop, before the start hangar (Layout.js)
 const NEAR = 2.8                                                    // m: on foot, E opens it
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 

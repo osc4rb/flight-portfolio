@@ -305,6 +305,16 @@ export class Sound
         this.play('splash', { volume: 0.25 + k * 0.3, rate: rand(0.9, 1.05) })
         this.play('splash-small', { volume: 0.2 * k, rate: rand(0.85, 1), delay: 0.35 })
     }
+    // J: the jet is called (JetTaxi.js)
+    call() { if(!this.gate('call', 600)) return; this.play('ping', { volume: 0.2, rate: 1.2 }); this.play('message', { volume: 0.14, delay: 0.12 }) }
+    // the jet's rope: paid out, caught, let go of, climbed up into the cockpit
+    rope(what = 'grab')
+    {
+        if(what === 'drop') this.play('swoosh-in', { volume: 0.2, rate: 0.7 })
+        else if(what === 'grab') { this.play('sail', { volume: 0.25, rate: 1.3 }); this.play('clunk', { volume: 0.12, rate: 1.2, delay: 0.05 }) }
+        else if(what === 'go') this.play('swoosh-out', { volume: 0.3 })
+        else if(what === 'in') this.play('canopy', { volume: 0.3, rate: 0.9 })
+    }
     // the gear going down (a hiss and a lock) or coming up
     gear(down = true)
     {
@@ -433,7 +443,9 @@ export class Sound
         // ---- the jet: the engine with the throttle, the afterburner, the air, the wheels on the runway
         const s = g.jet && g.jet.state, jv = fly && s ? s.v || 0 : 0
         const thr = fly && s ? s.thr || 0 : 0, burn = fly && s && !s.ground && act && act.get('boost') && act.get('boost').active
-        this.loop('jet', fly ? 0.06 + thr * 0.16 + (burn ? 0.03 : 0) : 0, 0.72 + thr * 0.38 + Math.min(1, jv / 100) * 0.12, 0.25, 0.5)
+        // the empty jet flying itself (JetTaxi.js: on its way to you, or home), by its distance
+        const away = !fly && g.jet && g.jet.auto && focus ? Math.pow(remap(g.jet.position.distanceTo(focus), 12, 180, 1, 0), 2) : 0
+        this.loop('jet', fly ? 0.06 + thr * 0.16 + (burn ? 0.03 : 0) : away * 0.2, fly ? 0.72 + thr * 0.38 + Math.min(1, jv / 100) * 0.12 : 0.85, 0.25, 0.5)
         this.loop('burner-loop', burn ? 0.12 : 0, 1, 0.1, 0.35)
         if(fly && s && s.ground && !g.jet.floating) pebbles = Math.max(pebbles, Math.min(1, jv * 0.06) * 0.22)
         this.loop('pebbles', pebbles, 1, 0.1, 0.25)
@@ -441,7 +453,7 @@ export class Sound
         // ---- the glider: the air and the sail
         const gs = glide && g.glider ? g.glider.s : null, gv = gs ? gs.v || 0 : 0
         this.loop('cloth', glide ? 0.25 + Math.min(1, gv / 25) * 0.3 : 0, 0.9 + Math.min(1, gv / 40) * 0.3, 0.2, 0.5)
-        const air = fly ? Math.pow(Math.min(1, jv / 90), 2) * 0.35 : glide ? Math.pow(Math.min(1, gv / 30), 2) * 0.3 : 0
+        const air = fly ? Math.pow(Math.min(1, jv / 90), 2) * 0.35 : glide ? Math.pow(Math.min(1, gv / 30), 2) * 0.3 : away * 0.25
         this.loop('rush', air, 0.75 + Math.min(1, (fly ? jv / 90 : gv / 30)) * 0.6, 0.3, 0.6)
 
         // ---- the island (his Audio.js ambiants), quiet indoors

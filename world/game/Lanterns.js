@@ -8,6 +8,7 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { PropSet, baseParts, glassMaterial } from './Props.js'
+import { PLAZA, STOPS } from './Stage.js'
 
 const HALF = { x: 0.35, y: 0.5, z: 0.35 }     // his collider: 0.7 x 1 x 0.7
 const BACK = 40                               // s still before it stands up again
@@ -50,13 +51,13 @@ export class Lanterns
         for(const s of (g.stations && g.stations.list) || [])
         {
             // toward the square and to one side, the side away from the lamp (x + 3.2, z + 3.2)
-            const l = Math.hypot(s.x, s.z) || 1, fx = - s.x / l, fz = - s.z / l, sx = fz, sz = - fx
+            const fx = - Math.sin(s.face), fz = - Math.cos(s.face), sx = fz, sz = - fx      // behind them (away from the road and its pad), to one side
             const pick = [ 1, - 1 ].map(k => ({ x: s.x + fx * 2.6 + sx * 2.6 * k, z: s.z + fz * 2.6 + sz * 2.6 * k }))
                 .sort((a, b) => Math.min(Math.hypot(b.x - s.x - 4, b.z - s.z - 1), Math.hypot(b.x - s.x - 3.2, b.z - s.z - 3.2)) - Math.min(Math.hypot(a.x - s.x - 4, a.z - s.z - 1), Math.hypot(a.x - s.x - 3.2, a.z - s.z - 3.2)))[0]
             if(free(pick.x, pick.z)) out.push({ ...pick, yaw: Math.atan2(fx, fz) })
         }
         // between the plaza's benches (Stage.setStreet puts them at k / 6 turns + 0.26 rad, 13.5 m out)
-        for(let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.26 + Math.PI / 6; out.push({ x: Math.cos(a) * 15.2, z: Math.sin(a) * 15.2, yaw: - a }) }
+        for(let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.26 + Math.PI / 6, x = PLAZA.x + Math.cos(a) * 12, z = PLAZA.z + Math.sin(a) * 12; if(!st.nearRoad(x, z, 6)) out.push({ x, z, yaw: - a }) }
         return out
     }
 
@@ -66,7 +67,7 @@ export class Lanterns
         const g = this.game, st = g.stage, gltf = st.models.poleLights; if(!gltf) return
         const out = []
         const free = (x, z) => out.every(o => Math.hypot(o.x - x, o.z - z) > 14) && !st.nearRoad(x, z, 2.2)
-        for(let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + 0.2; out.push({ x: Math.cos(a) * 19.4, z: Math.sin(a) * 19.4, yaw: - a }) }
+        for(let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + 0.2, x = PLAZA.x + Math.cos(a) * 17, z = PLAZA.z + Math.sin(a) * 17; if(!st.nearRoad(x, z, 4)) out.push({ x, z, yaw: - a }) }
         // along the paths out of the square (Stage.planRoads), every 22 m on alternate sides, inside the town's ground
         for(const r of st.roads || [])
         {
@@ -78,7 +79,7 @@ export class Lanterns
                 if(run < 22) continue
                 run = 0; side = - side
                 const nx = - (bz - az) / l, nz = (bx - ax) / l, o = r.width / 2 + 1.1, x = bx + nx * o * side, z = bz + nz * o * side
-                if(Math.hypot(x, z) < 26 || Math.abs(x) > 70 || Math.abs(z) > 70 || !free(x, z)) continue
+                if(Math.hypot(x - PLAZA.x, z - PLAZA.z) < 24 || STOPS.some(s => Math.hypot(x - s.road[0], z - s.road[1]) < 15) || !free(x, z)) continue     // the whole loop, clear of the stops
                 out.push({ x, z, yaw: Math.atan2(nx * side, nz * side) })
             }
         }

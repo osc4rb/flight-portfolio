@@ -124,7 +124,7 @@ export class Jet
         fx.wasBoost = flying && boost
 
         // flame: a lick at idle, long on afterburner
-        const len = s.pilot ? 0.25 + s.thr * 0.5 + fx.boost * 1.3 : 0
+        const len = s.pilot || this.auto ? 0.25 + s.thr * 0.5 + fx.boost * 1.3 : 0
         this.flame.visible = len > 0.05
         this.flame.scale.set(len * (0.9 + Math.random() * 0.2), 1 + fx.boost * 0.25, 1 + fx.boost * 0.25)
 
@@ -274,6 +274,22 @@ export class Jet
     update()
     {
         const s = this.state, dt = this.game.ticker.deltaScaled * 0.5      // the engine runs at 2x; flight feels better at 1x
+        // JetTaxi.js flying it (a landing beside a place, a call, the way home): it sets the pose, the speed and the gear
+        if(this.auto)
+        {
+            // climbing in on the ground (a stop beside a place, or backing into the hangar): the controls are yours again
+            if(s.pilot && s.ground && !this.carry && this.game.taxi && this.game.taxi.canBoard()) this.game.taxi.run([], null)
+            else
+            {
+                this.auto(dt)
+                this.setGear(this.gearK + ((this.gearDown ? 1 : 0) - this.gearK) * Math.min(1, dt * 4))
+                this.updateFx(false)
+                this.landing = true
+                this.applyPose()
+                if(s.pilot) this.game.view.focusPoint.trackedPosition.copy(this.position)
+                return
+            }
+        }
         const inp = s.pilot && !(this.game.modes && this.game.modes.locked) ? this.input() : { pitch: 0, roll: 0, boost: false, brake: !s.ground ? false : true }
 
         // throttle: up while W on the ground or flying, back with brake; afterburner on Shift
@@ -413,7 +429,9 @@ export class Jet
         if(this.crashing) return
         this.crashing = true
         reason = String(reason).toLowerCase()
-        const glide = s.pilot && reason !== 'respawn' && this.game.glider, from = this.position.clone(), yaw = s.yaw
+        const carried = this.carry ? this.carry.clone().add(new THREE.Vector3(0, 2.75, 0)) : null     // hanging on the rope: the glider opens where you are
+        if(this.onCrash) this.onCrash(reason)                                // JetTaxi lets go of the jet and the rope
+        const glide = s.pilot && reason !== 'respawn' && this.game.glider, from = carried || this.position.clone(), yaw = s.yaw
         if(s.pilot)
         {
             const W = ((this.game.site || {}).world || {}).jet || {}, why = (W.crash || {})[reason]
@@ -461,8 +479,10 @@ export class Jet
         const fovWant = 46 + Math.min(1, Math.max(0, (s.v - 25) / 55)) * 10 + fx.boost * 12
         fx.fov += (fovWant - fx.fov) * Math.min(1, dt * (fovWant > fx.fov ? 5 : 2))
         this.setFov(fx.fov)
-        const back = 17 + Math.min(1, s.v / 80) * 4 + fx.boost * 2
-        const want = this.position.clone().addScaledVector(this.forward, - back).addScaledVector(UP, 4.6)
+        // hanging on the rope (JetTaxi), the camera stands farther back and higher and looks down toward you
+        const carry = this.carry
+        const back = 17 + Math.min(1, s.v / 80) * 4 + fx.boost * 2 + (carry ? 14 : 0)
+        const want = this.position.clone().addScaledVector(this.forward, - back).addScaledVector(UP, carry ? 5 : 4.6)
         let ahead = 30
         // rolling out of the start hangar there is no room 17 m behind the jet (the back wall is 10 m behind where it
         // waits): the camera stays inside, over the mezzanine's walkway in front of the back wall and clear of the
@@ -482,6 +502,7 @@ export class Jet
             }
         }
         const look = this.position.clone().addScaledVector(this.forward, ahead)
+        if(carry) look.lerp(carry, 0.7)
         const k = this.chase.init ? Math.min(1, dt * 8) : 1
         this.chase.pos.lerp(want, k); this.chase.look.lerp(look, k); this.chase.init = true
         // never under the runway, the ground or the sea (rolling out of the hangar the camera eased down through the strip)

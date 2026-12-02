@@ -36,6 +36,8 @@ import { Letters } from '../game/Letters.js'
 import { Sky } from '../game/Sky.js'
 import { Quests } from '../game/Quests.js'
 import { Stations } from '../game/Stations.js'
+import { Tokens } from '../game/Tokens.js'
+import { Stops } from '../game/Stops.js'
 import { Modes } from '../game/Modes.js'
 import { Chase } from '../game/Chase.js'
 import { loadDetail } from '../game/Detail.js'
@@ -177,15 +179,17 @@ export class Game
         this.lanterns = new Lanterns()             // knock-over lanterns by the doors, the people and the plaza (his Lanterns.js)
         this.modes = new Modes()
         this.cars = new Cars()                     // every parked car can be driven (wraps modes.action and modes.leave)
+        this.tokens = new Tokens()                 // the 24 tokens and the last one (wraps modes.close for its card)
         this.chase = new Chase()                   // the camera low and behind you on foot and in the truck
         this.quests = new Quests()                 // messages from Oscar: one thing to do at a time
         this.places = new Places()                 // labels over the places, and an arrow toward the current quest
+        this.stops = new Stops()                   // the road's ten stops: pads, names on the road, the exit sign and the way in (wraps modes.action, room.close)
         this.summon = new Summon()                 // T brings the truck, or points at a vehicle already within reach
         this.map = new IslandMap()                 // M: the island from above; click a place to go there
         this.minimap = new Minimap()               // the round map in the corner: found places, and the closeness cue
         this.perf = new Perf()                     // fewer pixels if the frame rate is low
         this.tabTitle = new TabTitle()             // the scrolling tab title (his Title.js)
-        this.physicalVehicle.steeringAmplitude = 0.62   // his 0.5: the truck turns a little sharper
+        this.physicalVehicle.steeringAmplitude = 0.5    // his own (husam.world keeps it too): his car on his tuning
 
         // the buildings: one draw per material instead of one per part (before Modes.start gives each door its own materials)
         const built = new Set([ ...this.room.doors.map(d => d.obj), ...this.stage.houses.map(h => h.obj) ].filter(Boolean))
@@ -219,9 +223,23 @@ export class Game
         const every = this.view.camera.clone(); every.layers.enableAll()           // the camera only sees the ring while loading
         // the compile takes seconds on a slow GPU; the opening needs only the office, so wait two seconds at most and let the rest finish behind it
         // the water reads a copy of the screen. The compile has no screen to copy (it would copy the bgra8 canvas into the
-        // half-float copy, which three reports as an error), so a copy asked for outside a frame (Rendering.drawing) is skipped
+        // half-float copy, which three reports as an error), so a copy asked for outside a frame (Rendering.drawing) is skipped.
+        // The copy is one texture shared by every target (viewportSharedTexture). A compile still binds it, and after a
+        // resize that bind rebuilds it in the canvas's format (bgra8); the frames then copy the half-float scene pass at the
+        // same size, so three never rebuilt it and refused every copy. So a copy whose formats differ rebuilds it first.
         const r = this.rendering.renderer, copy = r.copyFramebufferToTexture, rendering = this.rendering
-        r.copyFramebufferToTexture = function(texture, rect) { if(!rendering.drawing) return; return copy.call(this, texture, rect) }
+        r.copyFramebufferToTexture = function(texture, rect)
+        {
+            if(!rendering.drawing) return
+            const b = this.backend, context = this._currentRenderContext, gpu = b.isWebGPUBackend && b.get(texture).texture
+            if(gpu && context)
+            {
+                const source = context.renderTarget ? b.get(context.textures[0]).texture : null
+                const format = source ? source.format : b.utils.getPreferredCanvasFormat()
+                if(format && gpu.format !== format) texture.needsUpdate = true      // three rebuilds it in the source's format, then copies
+            }
+            return copy.call(this, texture, rect)
+        }
         try { await Promise.race([ r.compileAsync(this.scene, every), new Promise(r => setTimeout(r, 2000)) ]) } catch(e) { console.warn('compile', e) }
         this.compileMs = Math.round(performance.now() - t)
         mark('compile')

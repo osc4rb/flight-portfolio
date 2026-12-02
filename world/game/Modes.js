@@ -60,7 +60,7 @@ export class Modes
     activePosition()
     {
         if(this.game.mode === 'drive') return this.game.physicalVehicle.position
-        if(this.game.mode === 'fly') return this.game.jet.position
+        if(this.game.mode === 'fly') return this.game.jet.carry || this.game.jet.position      // on the rope: where you hang
         if(this.game.mode === 'glide' && this.game.glider) return this.game.glider.position
         return this.game.walker.position
     }
@@ -76,6 +76,8 @@ export class Modes
         if(this.locked) return null
         if(g.mode === 'foot')
         {
+            const rope = g.taxi && g.taxi.grabAction()                          // the called jet's rope, over you
+            if(rope) return rope
             if(st) return { label: about(W.talk), run: () => g.stations.open(st) }
             const p = g.walker.position
             if(g.hangar && g.hangar.nearDoor(p)) return { label: ((g.site.world || {}).hangar || {}).open, run: () => g.hangar.openDoor() }
@@ -88,9 +90,12 @@ export class Modes
         }
         if(g.mode === 'drive')
         {
+            const rope = g.taxi && g.physicalVehicle.speed < 3 && g.taxi.grabAction(true)
+            if(rope) return rope
             if(st && g.physicalVehicle.speed < 3) return { label: about(W.read), run: () => g.stations.open(st) }
             if(g.physicalVehicle.speed < 3) return { label: W.getOut, run: () => this.leave('drive') }
         }
+        if(g.mode === 'fly' && g.jet.carry) return { label: ((g.site.world || {}).jet || {}).letGo, run: () => g.taxi.letGo() }
         if(g.mode === 'fly')
             return g.jet.state.ground && g.jet.state.v < 3 ? { label: W.climbOut, run: () => this.leave('fly') } : { label: W.bailOut, run: () => this.leave('fly', false, true) }
         return null

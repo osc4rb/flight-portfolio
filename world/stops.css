@@ -1,0 +1,29 @@
+/* stops.css — the road's stops (game/Stops.js), after husam.world's exit sign and circle wipe (measured: his index.html
+   CSS lines 143-154 and 213-216). The sign: a green highway sign with a white inset rule and a hard ink edge, a cream
+   tab above it, a yellow key-capped button; it springs up from below in .55 s. The wipe: a circle of the place's colour
+   from the place's spot on screen to the whole screen in .75 s, its name rising .28 s in. */
+.st-exit{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:24;width:min(460px,calc(100vw - 32px));
+  transform:translate(-50%,calc(100% + 70px));visibility:hidden;pointer-events:none;
+  transition:transform .55s cubic-bezier(.4,1.6,.65,1),visibility 0s .55s}
+.st-exit.show{transform:translate(-50%,0);visibility:visible;transition:transform .55s cubic-bezier(.4,1.6,.65,1),visibility 0s}
+.st-sign{position:relative;display:flex;align-items:center;gap:14px;background:#0f6b45;color:#fff;padding:14px 14px 13px 18px;
+  box-shadow:0 0 0 2.5px #23262e,0 5px 0 2.5px #23262e,inset 0 0 0 3px #0f6b45,inset 0 0 0 5px #fff}
+.st-tab{position:absolute;left:14px;bottom:calc(100% + 2px);background:#f5f0e1;color:#23262e;font:800 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.04em;text-transform:uppercase;padding:6px 9px 5px;box-shadow:0 0 0 2.5px #23262e}
+.st-name{flex:1;min-width:0;font:800 24px/1.05 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-go{flex:none;display:flex;align-items:center;gap:8px;border:0;cursor:pointer;pointer-events:auto;background:#f2c94c;color:#23262e;
+  font:800 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:13px 14px 12px;
+  box-shadow:0 0 0 2.5px #23262e,0 4px 0 2.5px #23262e}
+.st-go:active{transform:translateY(3px);box-shadow:0 0 0 2.5px #23262e,0 1px 0 2.5px #23262e}
+.st-go kbd{font:700 11px/1 ui-monospace,monospace;background:#fff8;border-radius:3px;padding:3px 5px}
+@media (hover:none){.st-go kbd{display:none}}
+@media (max-width:520px){.st-name{font-size:19px}.st-sign{gap:10px;padding:12px 10px 11px 14px}.st-go{padding:12px 10px 11px;font-size:13px}}
+
+.st-wipe{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;pointer-events:none;visibility:hidden;
+  background:var(--c,#f4f1ea);color:var(--ink,#151515);clip-path:circle(0px at var(--wx,50%) var(--wy,50%))}
+.st-wipe.go{visibility:visible;clip-path:circle(150vmax at var(--wx,50%) var(--wy,50%));transition:clip-path .75s cubic-bezier(.7,0,.2,1)}
+.st-wipe.out{visibility:visible;clip-path:circle(150vmax at var(--wx,50%) var(--wy,50%));opacity:0;transition:opacity .5s ease-out}
+.st-wipe-name{font:800 clamp(40px,9vw,120px)/.9 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.03em;text-align:center;padding:0 16px;
+  transform:translateY(20px);opacity:0;transition:transform .5s .28s cubic-bezier(.4,1.6,.65,1),opacity .3s .28s}
+.st-wipe.go .st-wipe-name,.st-wipe.out .st-wipe-name{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.st-exit,.st-exit.show{transition:none}.st-wipe.go{transition:none}.st-wipe-name{transition:none}}

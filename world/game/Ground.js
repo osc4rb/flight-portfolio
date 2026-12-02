@@ -30,7 +30,7 @@ export function curve(pts, step = 2.5)
     return out
 }
 
-// the map: roads = [{ points, width }], discs = [{ x, z, r }] (the plaza), height(x, z), coastR(x, z), grassMask(x, z) (0 sand to 1
+// the map: roads = [{ points, width }], discs = [{ x, z, r }] (the plaza), rects = [{ x, z, w, d, a, r }] (the stops' plazas), height(x, z), coastR(x, z), grassMask(x, z) (0 sand to 1
 // grass, Stage.grassMask: his grass islands on sand); `terrain` (Stage.terrainSource) is the same three functions as source
 // text, so workers can run them
 export function buildGround(options)
@@ -122,7 +122,7 @@ function rowsInWorkers({ terrain, TE, grassMask })
 }
 
 // the paths painted white on black with a little blur, read back as the R channel (RES x RES RGBA)
-function drawPaths(ctx, { roads, discs = [], TE })
+function drawPaths(ctx, { roads, discs = [], rects = [], TE })
 {
     const RES = GROUND_RES, k = RES / (2 * TE)
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, RES, RES)
@@ -136,6 +136,8 @@ function drawPaths(ctx, { roads, discs = [], TE })
         ctx.stroke()
     }
     for(const d of discs) { ctx.beginPath(); ctx.arc((d.x + TE) * k, (d.z + TE) * k, d.r * k, 0, Math.PI * 2); ctx.fill() }
+    // rounded slabs (the stops' plazas, after husam.world's): { x, z, w along a, d across, a (rad, from +x toward +z), r }
+    for(const q of rects) { ctx.save(); ctx.translate((q.x + TE) * k, (q.z + TE) * k); ctx.rotate(q.a); ctx.beginPath(); ctx.roundRect(- q.w / 2 * k, - q.d / 2 * k, q.w * k, q.d * k, q.r * k); ctx.fill(); ctx.restore() }
     return ctx.getImageData(0, 0, RES, RES).data
 }
 function paintPaths(options)
@@ -145,7 +147,7 @@ function paintPaths(options)
 }
 // the same drawing on an OffscreenCanvas in a worker (the same bytes): the blur and the read-back take most of a second
 // on the main thread
-function paintInWorker({ roads, discs = [], TE })
+function paintInWorker({ roads, discs = [], rects = [], TE })
 {
     if(typeof OffscreenCanvas === 'undefined' || typeof Worker === 'undefined') return Promise.reject(new Error('no worker canvas'))
     const source = `const GROUND_RES = ${GROUND_RES}; ${drawPaths.toString()}
@@ -158,7 +160,7 @@ function paintInWorker({ roads, discs = [], TE })
     {
         worker.onmessage = (e) => resolve(e.data)
         worker.onerror = (e) => reject(e)
-        worker.postMessage({ roads: roads.map(r => ({ points: r.points, width: r.width })), discs, TE })
+        worker.postMessage({ roads: roads.map(r => ({ points: r.points, width: r.width })), discs, rects, TE })
     })
 }
 // workers that drew on a canvas are left idle, not terminated: ending one waits for its canvas to be torn down on the

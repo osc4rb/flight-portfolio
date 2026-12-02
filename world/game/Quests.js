@@ -1,5 +1,6 @@
-/* Quests.js — a short chain of things to do, told as messages from Oscar in a Messenger-style thread at the top
-   left: the robot's face (Face.js) and his name, a typing indicator, then the message; a tick when it is done, then the next one.
+/* Quests.js — a short chain of things to do, told as messages from Oscar in a thread under the left tabs (Hud.js), in
+   husam.world's speech-bubble slab: the robot's face (Face.js) and his name on a cream tab, a typing indicator, then the
+   message on white; a tick when it is done, then the next one.
    The words are in site.js → world; each step ends when its `goal` achievement unlocks (Achievements.js), or, for a
    goal that is not an achievement (e.g. "door": a project's door opened, Room.js), when a module calls mark(goal);
    those are kept in localStorage `oscar-world-steps`. */
@@ -23,8 +24,8 @@ export class Quests
         const face = faceURL('happy', 64)
 
         this.el = document.createElement('div'); this.el.className = 'h-msgs'
-        this.el.innerHTML = `<button type="button" class="h-msghead" aria-expanded="true">${face ? `<img src="${esc(face)}" alt="" width="22" height="22">` : ''}<b>${esc(this.from)}</b><i class="h-unread" hidden></i></button><ol class="h-thread" aria-live="polite"></ol>`
-        document.getElementById('hud').appendChild(this.el)
+        this.el.innerHTML = `<button type="button" class="h-msghead" aria-expanded="true">${face ? `<img src="${esc(face)}" alt="" width="24" height="24">` : ''}<b>${esc(this.from)}</b><i class="h-unread" hidden></i></button><ol class="h-thread" aria-live="polite"></ol>`
+        ;(document.getElementById('h-left') || document.getElementById('hud')).appendChild(this.el)
         this.thread = this.el.querySelector('.h-thread')
         this.toggle(false)                                  // folded at the start: a dot says a message is waiting
         this.el.querySelector('.h-msghead').addEventListener('click', () => this.toggle())

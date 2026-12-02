@@ -1,74 +1,153 @@
-/* Hud.js — the 2D layer over the world: back link, coin count, controls, the E prompt (only for what has no
-   interactive point: getting out, bailing out), résumé panels, toasts,
-   the flight readout and a diagonal wipe for respawns. Words come from site.js; the panel shows a section's items
-   the same way the résumé page does. */
+/* Hud.js — the 2D layer over the world, in husam.world's UI (measured: .claude/shots/husam/SPEC.md §4, his index.html
+   CSS lines 20-470): one "slab" material, flat cream with a 2.5 px ink edge and a hard ink drop, Bungee for labels and
+   Barlow for sentences (self-hosted in world/fonts/). Tabs pinned to the screen's edges slide in once the island is up:
+   Back and the token count on the left; Menu, Map (yellow) and the jet's call button (JetTaxi.js) on the right. Menu (O)
+   holds the controls, the achievements and sound. The next stop rides the screen's edge as his ink pill with a diamond
+   and the stop's name, an arrow turning round it; it points to the jet only at the very start, then to the next stop
+   along the road you have not been to (Stops.js). Also: the E prompt (only for what has no interactive point), résumé
+   panels, toasts, the achievement card, speech bubbles, the flight readout and the sky fade for respawns.
+   Words come from site.js → world (nav, help); the panel shows a section's items the way the résumé page does. */
+import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+const typing = e => { const t = e.target && e.target.tagName; return t === 'INPUT' || t === 'TEXTAREA' || (e.target && e.target.isContentEditable) }
+
+// his tab icons (index.html lines 775-777), the token cube, and the sheet's close cross
+const ICON = {
+    back: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg>',
+    menu: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 4h20M0 10h20M0 16h20"/></svg>',
+    map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s-6.5-6.2-6.5-11.3a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10.2" r="2.4"/><path d="M4 21.5h16"/></svg>',
+    token: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 17.8 6v8L10 18.5 2.2 14V6z" fill="currentColor" opacity=".3"/><path d="M10 1.5 17.8 6 10 10.5 2.2 6z" fill="currentColor"/><path d="M10 1.5 17.8 6v8L10 18.5 2.2 14V6zM10 10.5v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+    x: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16"/></svg>',
+}
+
+// the pointer (his updatePointer, line 4118): screen margins, the pill's half height, the ease
+const GD = { top: 70, topNarrow: 76, bottom: 96, bottomTouch: 150, side: 16, half: 20, ease: 6, show: 6 }
+const START_R = 30                  // m from where you began: past this the jet is no longer the pointer's target
+const P = new THREE.Vector3()       // scratch
 
 export class Hud
 {
     constructor()
     {
         this.game = Game.getInstance()
-        const S = this.game.site, nav = (S.world && S.world.nav) || {}, coarse = matchMedia('(pointer: coarse)').matches
+        const S = this.game.site, W = S.world || {}, nav = W.nav || {}
+        this.coarse = matchMedia('(pointer: coarse)').matches
+        this.nav = nav
         this.el = document.getElementById('hud')
+        this.el.classList.toggle('coarse', this.coarse)
         this.el.innerHTML = `
-          <div class="h-top">
-            <span class="h-chip h-coins" id="h-coins" hidden>● 0</span>
-            <button type="button" class="h-btn h-right" id="h-ach" aria-expanded="false" title="Achievements">★ 0</button>
-            <button type="button" class="h-btn h-ico" id="h-sound" aria-pressed="true" title="Sound (N)" aria-label="Sound"><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 9v6h4l5 4V5L8 9z'/><path class='w' d='M16.5 8.5a5 5 0 0 1 0 7'/><path class='x' d='M16 9l5 6M21 9l-5 6'/></svg></button>
-            <button type="button" class="h-btn h-ico" id="h-help" aria-expanded="false" title="Controls" aria-label="Controls">?</button>
-            <button type="button" class="h-btn h-mapbtn" id="h-map" title="${esc(nav.mapTitle)}"><kbd>M</kbd>${esc(nav.map)}</button>
-            <a class="h-btn h-cv" href="../index.html" title="${esc(nav.backTitle)}">${esc(nav.back)}</a>
+          <div class="h-tabs h-tabs-l" id="h-left">
+            <a class="h-tab h-back" href="../index.html" title="${esc(nav.backTitle)}">${ICON.back}<span class="h-w">${esc(nav.back)}</span></a>
+            <button type="button" class="h-tab h-tokens" id="h-tokens" hidden title="${esc((W.tokens || {}).title)}"></button>
           </div>
-          <div class="h-help" id="h-helpbox" hidden>
-            ${coarse ? `<p><b>Drag</b> the ring under you to move or drive. <b>Tap E</b> to get in, out, or talk.</p>`
-                     : `<p><b>WASD</b> move · <b>Shift</b> run or boost · <b>Space</b> jump</p>
-                        <p><b>E</b> get in or out, talk to people · <b>R</b> respawn · <b>H</b> honk · <b>M</b> map · <b>N</b> sound · <b>wheel</b> zoom · <b>drag</b> look around</p>
-                        <p><b>Click</b> a person, the truck or the jet to walk over to it</p>
-                        <p>In the jet: <b>W</b> roll and pull up · <b>S</b> push down · <b>A/D</b> bank · <b>Shift</b> afterburner · <b>B</b> brake</p>`}
-            <p class="h-mute">Find the five people around the island: they hold the résumé. Coins are for fun.</p>
-          </div>
-          <div class="h-achbox" id="h-achbox" hidden></div>
-          <div class="h-unlock" id="h-unlock" role="status" aria-live="polite"></div>
+          <nav class="h-tabs h-tabs-r" id="h-right" aria-label="${esc(nav.world)}">
+            <button type="button" class="h-tab" id="h-menu" aria-expanded="false" aria-controls="h-sheet" title="${esc(nav.menuTitle)}">${ICON.menu}<span class="h-w">${esc(nav.menu)}</span><kbd class="h-w" aria-hidden="true">O</kbd></button>
+            <button type="button" class="h-tab h-mapbtn" id="h-map" title="${esc(nav.mapTitle)}">${ICON.map}<span class="h-w">${esc(nav.map)}</span><kbd class="h-w" aria-hidden="true">M</kbd></button>
+          </nav>
+          <section class="h-sheet" id="h-sheet" role="dialog" aria-modal="false" aria-labelledby="h-sheet-h">
+            <div class="hs-head">
+              <h2 class="hs-h" id="h-sheet-h">${esc(nav.menu)}</h2>
+              <button type="button" class="hs-sound" id="h-sound" aria-pressed="true" title="${esc(nav.soundTitle)}">${ICON.sound}<span>${esc(nav.sound)}</span><b></b></button>
+              <button type="button" class="hs-x" data-sheet-close aria-label="${esc(nav.close)}">${ICON.x}</button>
+              <div class="hs-tabs" role="tablist">
+                <button type="button" role="tab" class="hs-tab" data-page="keys" aria-selected="true">${esc(nav.controls)}</button>
+                <button type="button" role="tab" class="hs-tab" data-page="ach" aria-selected="false">${esc(nav.achievements)} <span id="h-achn"></span></button>
+              </div>
+            </div>
+            <div class="hs-body">
+              <div class="h-help" id="h-helpbox" data-page="keys" hidden>${this.helpHtml(W.help || {})}</div>
+              <div class="h-achbox" id="h-achbox" data-page="ach" hidden></div>
+            </div>
+          </section>
+          <div class="h-award" id="h-award" role="status" aria-live="polite"><span class="ha-badge" aria-hidden="true">★</span><span><small class="ha-k">${esc(nav.achievement)}</small><b class="ha-t"></b><span class="ha-d"></span></span></div>
           <div class="h-bubble" id="h-bubble" aria-live="polite"><span id="h-btext"></span></div>
           <div class="h-bubble h-me" id="h-mbubble" aria-live="polite"><span id="h-mbtext"></span></div>
-          <div class="h-prompt" id="h-prompt" hidden></div>
+          <button type="button" class="h-guide" id="h-guide"><span class="gd-ar" aria-hidden="true"></span><span class="gd-dia" aria-hidden="true"></span><span class="gd-w"></span></button>
+          <button type="button" class="h-prompt" id="h-prompt" hidden></button>
           <div class="h-flight" id="h-flight" hidden></div>
           <div class="h-race" id="h-race" hidden></div>
           <div class="h-toast" id="h-toast" role="status" aria-live="polite"></div>
           <div class="h-panel" id="h-panel" hidden role="dialog" aria-modal="true" aria-labelledby="h-ptitle"></div>
-          <button type="button" class="h-btn h-deskback" id="h-deskback" hidden>← Back to the island <kbd>E</kbd></button>
+          <button type="button" class="h-btn h-deskback" id="h-deskback" hidden>${esc(nav.deskBack)} <kbd>E</kbd></button>
           <div class="h-links" id="h-links" hidden></div>
           <div class="h-wipe" id="h-wipe"></div>`
         this.$ = id => document.getElementById(id)
-        // a monitor, a room screen or a panel is the page: the top bar steps aside
+        this.sheetPage = 'keys'
+
+        // a monitor, a room screen or a panel is the page: the tabs step aside; so do they while the map is open
         this.game.ticker.events.on('tick', () =>
         {
             const g = this.game, on = (g.desk && g.desk.state !== 'idle') || !this.$('h-panel').hidden
-            if(on !== this.covered) { this.covered = on; this.el.classList.toggle('covered', on); if(on) { this.help(false); this.$('h-achbox').hidden = true; this.$('h-ach').setAttribute('aria-expanded', 'false') } }
+            if(on !== this.covered) { this.covered = on; this.el.classList.toggle('covered', on); if(on) this.sheet(false) }
+            const map = !!(g.map && g.map.open)
+            if(map !== this.mapOpen) { this.mapOpen = map; this.el.classList.toggle('map-open', map); if(map) this.sheet(false) }
+            this.guide()
         }, 11)
-        this.$('h-help').addEventListener('click', () => this.help(this.$('h-helpbox').hidden))
-        this.$('h-ach').addEventListener('click', () => { const b = this.$('h-achbox'); b.hidden = !b.hidden; this.$('h-ach').setAttribute('aria-expanded', !b.hidden); if(!b.hidden) this.help(false) })
+        this.$('h-menu').addEventListener('click', () => this.sheet(!this.sheetOpen))
+        this.$('h-sheet').addEventListener('click', e =>
+        {
+            if(e.target.closest('[data-sheet-close]')) return this.sheet(false)
+            const tab = e.target.closest('.hs-tab'); if(tab) this.page(tab.dataset.page)
+        })
         this.$('h-map').addEventListener('click', () => this.game.map && (this.game.map.open ? this.game.map.close() : this.game.map.show()))
         this.$('h-sound').addEventListener('click', () => { this.game.sound.start(); this.game.sound.toggle() })
         this.sound(this.game.sound ? this.game.sound.muted : false)
         this.$('h-prompt').addEventListener('click', () => this.game.modes.interact())
         this.$('h-deskback').addEventListener('click', () => this.game.desk.leave())
+        this.$('h-guide').addEventListener('click', () => { const t = this.gd.target; if(t && t.go) { this.gd.on = false; this.$('h-guide').classList.remove('show'); t.go() } })
         this.$('h-panel').addEventListener('click', e => { if(e.target.closest('[data-close]') || e.target.id === 'h-panel') this.closePanel() })
-        addEventListener('keydown', e => { if((e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName))) && !this.$('h-panel').hidden) this.closePanel() })
+        addEventListener('keydown', e =>
+        {
+            if(typing(e)) return
+            if(e.code === 'KeyO' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !this.covered && !this.mapOpen && !this.el.classList.contains('in-room')) this.sheet(!this.sheetOpen)
+            if(e.code === 'Escape' && this.sheetOpen) this.sheet(false)
+            if((e.key === 'Escape' || e.code === 'KeyE') && !this.$('h-panel').hidden) this.closePanel()
+        })
+        this.gd = { on: false, x: - 1, y: - 1, w: 0, key: null, target: null, ct: 0, cols: [], colsAt: 0 }
     }
 
-    // nothing pops open at the start: the controls wait behind the ? button
-    ready() {}
-
-    help(on)
+    // the controls page: his key list, one row per key (site.js → world.help)
+    helpHtml(H)
     {
-        this.$('h-helpbox').hidden = !on
-        this.$('h-help').setAttribute('aria-expanded', on)
+        const rows = list => `<ul class="hs-keys">${(list || []).map(([ k, t ]) => `<li><span>${String(k).split(' / ').map(x => `<kbd>${esc(x)}</kbd>`).join(' ')}</span><span>${esc(t)}</span></li>`).join('')}</ul>`
+        if(this.coarse) return rows(H.touch)
+        return (H.groups || []).map(gr => `<h3 class="hs-t">${esc(gr.title)}</h3>${rows(gr.keys)}`).join('')
     }
+
+    // the tabs slide in from the screen's edges once the island is revealed (Modes.js calls this)
+    ready()
+    {
+        this.el.classList.add('live')
+        this.readyAt = performance.now()
+    }
+
+    // the menu sheet (his .setp): Controls and Achievements; the pages are [hidden] while it is shut (Minimap.js reads that)
+    sheet(on)
+    {
+        on = !!on
+        if(on === !!this.sheetOpen) return
+        this.sheetOpen = on
+        this.el.classList.toggle('sheet-open', on)
+        this.$('h-menu').setAttribute('aria-expanded', on)
+        this.page(this.sheetPage)
+        this.game.sound && this.game.sound.pop && this.game.sound.pop(on)
+        if(on) { const t = this.$('h-sheet').querySelector('.hs-tab[aria-selected="true"]'); t && t.focus({ preventScroll: true }) }
+        else this.game.canvasElement && this.game.canvasElement.focus && this.game.canvasElement.focus()
+    }
+
+    page(id)
+    {
+        this.sheetPage = id
+        for(const t of this.el.querySelectorAll('.hs-tab')) t.setAttribute('aria-selected', t.dataset.page === id)
+        for(const p of this.el.querySelectorAll('.hs-body > [data-page]')) p.hidden = !this.sheetOpen || p.dataset.page !== id
+    }
+
+    // the old ? button's job is the sheet's Controls page now
+    help(on) { if(on) this.page('keys'); this.sheet(on) }
 
     prompt(text)
     {
@@ -77,7 +156,7 @@ export class Hud
         if(!text) { p.hidden = true; this.promptText = null; return }
         if(text === this.promptText && !p.hidden) return
         this.promptText = text
-        p.innerHTML = `<kbd>E</kbd>${esc(text)}`; p.hidden = false
+        p.innerHTML = `<kbd>E</kbd><span>${esc(text)}</span>`; p.hidden = false
         p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop')
         this.game.sound && this.game.sound.tick()
     }
@@ -86,6 +165,7 @@ export class Hud
     {
         const b = this.$('h-sound'); if(!b) return
         b.setAttribute('aria-pressed', !muted); b.classList.toggle('off', muted)
+        b.querySelector('b').textContent = muted ? this.nav.off || '' : this.nav.on || ''
     }
 
     // a speech bubble over a person, typed out a letter at a time with their voice
@@ -94,7 +174,7 @@ export class Hud
         const b = this.$('h-bubble'), t = this.$('h-btext')
         clearInterval(this.typeT)
         if(!text) { b.classList.remove('on'); return }
-        b.style.setProperty('--c', color || 'var(--ac)')
+        b.style.setProperty('--c', color || 'var(--yellow)')
         t.textContent = ''; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on')
         this.game.sound && this.game.sound.pop(true)
         let i = 0
@@ -112,7 +192,7 @@ export class Hud
     {
         const b = this.$('h-mbubble'), t = this.$('h-mbtext')
         clearInterval(this.meT); clearTimeout(this.meHide)
-        b.style.setProperty('--c', color || 'var(--ac)')
+        b.style.setProperty('--c', color || 'var(--yellow)')
         t.textContent = ''; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on')
         let i = 0
         this.meT = setInterval(() =>
@@ -138,25 +218,32 @@ export class Hud
         b.style.left = px.toFixed(1) + 'px'; b.style.top = (Math.max(0.12, y) * 100).toFixed(2) + '%'
     }
 
+    // his toast: a cream slab dropping in at the top centre (yellow for a good one), leaving wound up and shrunk
     toast(text, gold)
     {
-        const t = this.$('h-toast'); t.textContent = text; t.classList.toggle('gold', !!gold); t.classList.add('on')
-        clearTimeout(this.toastT); this.toastT = setTimeout(() => t.classList.remove('on'), 3600)
+        const t = this.$('h-toast')
+        if(!text) return
+        clearTimeout(this.toastT); clearTimeout(this.toastOut)
+        t.textContent = text; t.classList.toggle('gold', !!gold); t.classList.remove('leaving'); t.classList.add('on')
+        this.toastT = setTimeout(() => { t.classList.add('leaving'); this.toastOut = setTimeout(() => t.classList.remove('on', 'leaving'), 450) }, 3600)
     }
 
-    coins(got, total)
+    // the tokens found (Tokens.js): the cube and n/24 on a left tab, shown from the first one; blue once the last is found
+    tokens(got, total, done, pop)
     {
-        const c = this.$('h-coins'); c.hidden = false; c.textContent = `● ${got} / ${total}`
-        c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop')
+        const c = this.$('h-tokens'); c.hidden = got === 0 && !done
+        c.innerHTML = `${ICON.token}<span>${got}/${total}</span>`
+        c.classList.toggle('done', !!done)
+        if(pop) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop') }
     }
 
     panel(section, color, back)
     {
-        const p = this.$('h-panel'), ext = h => /^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ''
+        const p = this.$('h-panel'), ext = h => /^https?:/.test(h) ? ' target="_blank" rel="noopener"' : '', N = this.nav
         const items = (section.items || []).map(it => it.sub ? `<li class="sub">${esc(it.sub)}</li>`
             : `<li><span class="when">${esc(it.when || '')}</span><p>${it.href && !/^\?/.test(it.href) ? `<a href="${esc(it.href)}"${ext(it.href)}><b>${esc(it.lead)}</b></a>` : `<b>${esc(it.lead || '')}</b>`} ${md(it.text || '')}</p></li>`).join('')
-        p.innerHTML = `<div class="h-card" style="--c:${color}"><header><h2 id="h-ptitle">${esc(section.title)}</h2><button type="button" class="h-x" data-close aria-label="Close">×</button></header>
-          <ul${section.plain ? ' class="plain"' : ''}>${items}</ul><footer><a href="../index.html#${esc(section.id)}">Open on the résumé page</a><button type="button" class="h-btn" data-close>${esc(back || 'Back to the island')} <kbd>E</kbd></button></footer></div>`
+        p.innerHTML = `<div class="h-card" style="--c:${color}"><header><h2 id="h-ptitle">${esc(section.title)}</h2><button type="button" class="h-x" data-close aria-label="${esc(N.close)}">${ICON.x}</button></header>
+          <ul${section.plain ? ' class="plain"' : ''}>${items}</ul><footer><a href="../index.html#${esc(section.id)}">${esc(N.onPage)}</a><button type="button" class="h-btn" data-close>${esc(back || N.panelBack)} <kbd>E</kbd></button></footer></div>`
         p.hidden = false
         p.classList.remove('in'); void p.offsetWidth; p.classList.add('in')
         this.game.sound && (this.game.sound.pop(true), this.game.sound.whoosh())
@@ -179,20 +266,22 @@ export class Hud
     flight(s, agl)
     {
         const f = this.$('h-flight'); f.hidden = this.game.mode !== 'fly'
-        f.innerHTML = `<span><b>${Math.round(s.v * 1.944 * 2)}</b> kt</span><span><b>${Math.max(0, Math.round(agl * 3.28 * 2))}</b> ft</span><span>THR <b>${Math.round(s.thr * 100)}</b>%</span>`
+        f.innerHTML = `<span><b>${Math.round(s.v * 1.944 * 2)}</b> kt</span><span><b>${Math.max(0, Math.round(agl * 3.28 * 2))}</b> ft</span><span>thr <b>${Math.round(s.thr * 100)}</b>%</span>`
     }
 
-    // the achievements count, the list, and a slide-in when one unlocks
+    // the achievements: the count on the sheet's tab, his sticker cards on its page, and his award card when one unlocks
     achievements(list, unlocked)
     {
         const n = list.filter(a => a.done).length
-        this.$('h-ach').textContent = `★ ${n}/${list.length}`
-        this.$('h-achbox').innerHTML = `<ul>${list.map(a => `<li class="${a.done ? 'done' : ''}"><span>${a.done ? '★' : '☆'}</span><p><b>${esc(a.title)}</b>${esc(a.how)}</p></li>`).join('')}</ul>`
+        this.$('h-achn').textContent = `${n}/${list.length}`
+        this.$('h-achbox').innerHTML = `<ul class="hs-stk">${list.map((a, i) => `<li class="${a.done ? 'got' : ''}" style="--r:${a.done ? ((i * 37) % 7 - 3) * 0.6 : 0}deg"><b>${esc(a.title)}</b><span>${esc(a.how)}</span></li>`).join('')}</ul>`
         if(!unlocked) return
-        const u = this.$('h-unlock'); u.innerHTML = `<span>★</span><p><small>Achievement</small><b>${esc(unlocked)}</b></p>`
-        u.classList.remove('on'); void u.offsetWidth; u.classList.add('on')
-        clearTimeout(this.unlockT); this.unlockT = setTimeout(() => u.classList.remove('on'), 3200)
-        const c = this.$('h-ach'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop')
+        const a = list.find(x => x.title === unlocked) || {}, u = this.$('h-award')
+        u.querySelector('.ha-t').textContent = unlocked
+        u.querySelector('.ha-d').textContent = a.how || ''
+        clearTimeout(this.unlockT); clearTimeout(this.unlockOut)
+        u.classList.remove('on', 'leaving'); void u.offsetWidth; u.classList.add('on'); this.el.classList.add('award-on')
+        this.unlockT = setTimeout(() => { u.classList.add('leaving'); this.unlockOut = setTimeout(() => { u.classList.remove('on', 'leaving'); this.el.classList.remove('award-on') }, 450) }, 4000)
     }
 
     // the contact links from site.js, shown for a while (the blimp)
@@ -212,17 +301,18 @@ export class Hud
         b.hidden = !on
     }
 
-    // the lap readout while flying: next gate, lap time, best time on this device
+    // the lap readout while flying, his green time-trial strip: next gate, lap time, best time on this device
     race(r)
     {
         const el = this.$('h-race'); if(!el) return
         el.hidden = !r || r.time === undefined || this.game.mode !== 'fly'
+        this.el.classList.toggle('racing', !el.hidden)
         if(el.hidden) return
-        const best = r.best ? ` · best <b>${r.best.toFixed(1)}</b> s` : ''
-        el.innerHTML = `Gate <b>${r.gate === 0 ? r.n : r.gate}</b>/${r.n} · <b>${r.time.toFixed(1)}</b> s${best}`
+        const N = this.nav, best = r.best ? `<small>${esc(N.best)} ${r.best.toFixed(1)}</small>` : ''
+        el.innerHTML = `<span class="hr-l">${esc(N.gate)} ${r.gate === 0 ? r.n : r.gate}/${r.n}${best}</span><span class="hr-t">${r.time.toFixed(1)}</span>`
     }
 
-    // diagonal wipe in, run the callback while the screen is covered, wipe out
+    // his respawn fade: the sky closes over the view, the callback runs while it is covered, the view opens again
     wipe(callback)
     {
         const w = this.$('h-wipe')
@@ -230,5 +320,79 @@ export class Hud
         w.classList.add('in')
         setTimeout(() => { try { callback && callback() } finally { setTimeout(() => w.classList.remove('in'), 120) } }, 380)
         return true
+    }
+
+    // ---------------------------------------------------------------- the next stop, pinned to the screen's edge (his .gd)
+    // At the very start it points to the jet, until you get into something, take off, reach a stop or walk away from where
+    // you began; after that, to the next stop along the road you have not been to. Hidden while the target is on screen,
+    // over panels, the map, the menu, rooms, a lap, and while a stop's exit sign is up; a click travels there (the map's Go).
+    target()
+    {
+        const g = this.game, G = this.gd
+        if(!G.left)
+        {
+            const p = g.modes && g.modes.activePosition && g.modes.activePosition()
+            if(p && !G.home) G.home = p.clone()
+            const ach = g.achievements && g.achievements.done
+            if(g.mode !== 'foot' || (ach && ach.has('takeoff')) || (g.stops && g.stops.list.some(s => s.visited)) || (p && G.home && Math.hypot(p.x - G.home.x, p.z - G.home.z) > START_R)) G.left = true
+            else if(g.jet && g.places && g.places.get('jet'))
+            {
+                if(!G.jet) { const pl = g.places.get('jet'); G.jet = { key: 'jet', name: pl.name, at: o => o.copy(g.jet.position).setY(g.jet.position.y + 2), near: () => [ g.jet.position ], go: () => g.map && g.map.go(pl) } }
+                return G.jet
+            }
+        }
+        const st = g.stops && g.stops.next && g.stops.next(); if(!st) return null
+        if(!G.stops) G.stops = new Map()
+        if(!G.stops.has(st.id))
+        {
+            const site = new THREE.Vector3(st.site[0], st.y + 1, st.site[1]), pad = new THREE.Vector3(st.pad[0], st.y, st.pad[1])
+            G.stops.set(st.id, { key: 'stop-' + st.id, name: st.name, at: o => o.set(st.site[0], st.y + 6, st.site[1]), near: () => [ site, pad ], go: () => g.map && g.map.goStop(st) })
+        }
+        return G.stops.get(st.id)
+    }
+
+    guide()
+    {
+        const g = this.game, G = this.gd, el = this.$('h-guide'), now = performance.now(), dt = Math.min(0.1, g.ticker.delta || 0.016)
+        const busy = !this.readyAt || this.covered || this.mapOpen || this.sheetOpen || this.el.classList.contains('in-room')
+            || (g.places && g.places.busy && g.places.busy(true)) || (g.course && g.course.running) || (g.stops && (g.stops.shown || g.stops.busy || g.stops.inside))
+        let t = busy ? null : this.target()
+        // shown after the first move, or after a few idle seconds (his: drove || 6 s)
+        if(t && !this.moved) { const p = g.modes.activePosition(); if(!G.p0) G.p0 = p.clone(); this.moved = g.mode !== 'foot' || p.distanceTo(G.p0) > 1.5; if(!this.moved && now - this.readyAt < GD.show * 1000) t = null }
+        let want = !!t
+        const W = innerWidth, H = innerHeight, cam = g.view.camera
+        let x = 0, y = 0, ang = 0
+        if(want && G.key !== t.key) { G.key = t.key; el.querySelector('.gd-w').textContent = t.name; el.setAttribute('aria-label', t.name); G.w = 0 }
+        if(want && !G.w) G.w = el.offsetWidth || 120
+        if(want)
+        {
+            const p = t.at(P).project(cam)
+            let px = p.x, py = p.y
+            if(p.z > 1) { px = - px; py = - py; const m = Math.max(Math.abs(px), Math.abs(py)) || 1; px /= m; py /= m }
+            const e = G.on ? 0.9 : 1
+            const onView = v => { const q = P.copy(v).project(cam); return q.z <= 1 && Math.abs(q.x) < 0.85 && q.y < 0.8 && q.y > - 0.75 }
+            if((p.z <= 1 && Math.abs(px) < 0.92 * e && Math.abs(py) < 0.9 * e) || t.near().some(onView)) want = false
+            else
+            {
+                const narrow = W < 760, sx = px * W / 2, sy = - py * H / 2
+                const top = narrow ? GD.topNarrow : GD.top, bot = this.coarse ? GD.bottomTouch : GD.bottom
+                const hw = W / 2 - GD.side - G.w / 2 - 14, hh0 = H / 2 - top - 26, hh1 = H / 2 - bot - 26
+                const k = Math.min(Math.abs(sx) > 1e-3 ? hw / Math.abs(sx) : 1e9, Math.abs(sy) > 1e-3 ? (sy < 0 ? hh0 : hh1) / Math.abs(sy) : 1e9)
+                x = W / 2 + sx * k; y = H / 2 + sy * k
+                // clear of the tab columns at the left and right edges
+                if(now - G.colsAt > 300) { G.colsAt = now; G.cols = [ '#h-left', '#h-right', '.h-mini' ].map(s => document.querySelector(s)).filter(n => n && !n.hidden && n.offsetParent !== null).map(n => n.getBoundingClientRect()).filter(r => r.height > 0) }
+                let moved = false
+                for(const r of G.cols) if(x + G.w / 2 > r.left - 10 && x - G.w / 2 < r.right + 10 && y - GD.half < r.bottom + 10 && y + GD.half > r.top - 10) { y = r.bottom + 10 + GD.half; moved = true }
+                ang = moved ? Math.atan2(H / 2 + sy - y, W / 2 + sx - x) : Math.atan2(sy, sx)
+            }
+        }
+        if(want !== G.on && want && now - G.ct < 500) want = false
+        if(want !== G.on) { G.on = want; G.ct = now; el.classList.toggle('show', want); if(want) G.x = - 1 }
+        G.target = want ? t : null
+        if(!want) return
+        if(G.x < 0) { G.x = x; G.y = y } else { const k = Math.min(1, dt * GD.ease); G.x += (x - G.x) * k; G.y += (y - G.y) * k }
+        el.style.transform = `translate(${(G.x - G.w / 2).toFixed(1)}px,${(G.y - GD.half).toFixed(1)}px)`
+        const ca = Math.abs(Math.cos(ang)), sa = Math.abs(Math.sin(ang)), rr = Math.min(ca > 0.01 ? G.w / 2 / ca : 1e4, sa > 0.01 ? 22 / sa : 1e4)
+        el.firstElementChild.style.transform = `rotate(${ang.toFixed(3)}rad) translateX(${(rr + 2).toFixed(1)}px)`
     }
 }

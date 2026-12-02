@@ -3,6 +3,7 @@
    { near, far, blocked }. A parked car that is driveable can list itself in game.cars.list (items with .position). */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
+import { JetTaxi } from './JetTaxi.js'
 
 const NEAR_R = 40          // m: closer than this and the truck is "right there"
 const COOLDOWN = 10000     // ms between summons
@@ -48,6 +49,7 @@ export class Summon
             this.press()
         })
         this.game.ticker.events.on('tick', () => this.update(), 9)
+        this.game.taxi = new JetTaxi()          // J calls the jet (it drops a rope); L lands it beside a place
     }
 
     words() { return ((this.game.site || {}).world || {}).summon || {} }

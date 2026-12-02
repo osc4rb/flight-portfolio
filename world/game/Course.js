@@ -76,7 +76,8 @@ function archGeometry(R, tube, seed)
         v.copy(c).addScaledVector(out, 1 + legs(v.y, R) + n * 0.6)
         p.setXYZ(i, v.x, v.y, v.z)
     }
-    g = g.toNonIndexed(); g.computeVertexNormals()
+    if(g.index) g = g.toNonIndexed()
+    g.computeVertexNormals()
     paint(g, 999)
     return g
 }
@@ -102,7 +103,8 @@ function tunnelGeometry(seed)
         const n = fbm(x * 0.07 + seed, y * 0.07, z * 0.07) - 0.5, k = Math.min(1, (bore - TUN.hr) / 8)
         p.setXYZ(i, x + n * 7 * k, y + n * 9 * k, z + (Math.abs(z) > TUN.L / 2 - 0.1 ? n * 3 * k : 0))
     }
-    g = g.toNonIndexed(); g.computeVertexNormals()
+    if(g.index) g = g.toNonIndexed()
+    g.computeVertexNormals()
     paint(g, 999)
     return g
 }

@@ -10,7 +10,7 @@ import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { makeBushes } from './Props.js'
 
-export const CHEST = { x: 87, z: 50 }                       // off the roads and the places, found by looking
+export const CHEST = { x: 138, z: 40 }                      // in the woods on the east headland, off the road, found by looking
 const NEAR = 3.3                                            // m from the chest: E opens it
 const OPEN_ANGLE = 1.95                                     // rad the lid turns back
 const BUSH_COLORS = [ '#b4b536', '#d8cf3b' ]                // as Stage.js

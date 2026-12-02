@@ -173,6 +173,7 @@ export class Cars
         const cv = this.game.carVisual
         if(!this.truckVisual) this.truckVisual = { holder: cv.holder, model: cv.model, wheels: cv.wheels }
         cv.holder.visible = false
+        if(cv.cellGroup) cv.cellGroup.visible = !d                    // the truck's boost cells go with its body
         if(d) { d.holder.visible = true; cv.tilt.add(d.holder); cv.holder = d.holder; cv.model = d.model; cv.wheels = d.wheels }
         else { const t = this.truckVisual; cv.holder = t.holder; cv.model = t.model; cv.wheels = t.wheels; cv.holder.visible = true }
         cv.holder.scale.set(1, 1, 1)
@@ -186,7 +187,7 @@ export class Cars
             if(!this.truckCopy)
             {
                 this.truckCopy = new THREE.Group()
-                this.truckCopy.add(cv.holder.clone(true))
+                this.truckCopy.add(cv.parkedCopy ? cv.parkedCopy() : cv.holder.clone(true))
                 g.scene.add(this.truckCopy)
                 this.truckBody = g.objects.add(null, { type: 'fixed', friction: 0.5, colliders: [ { shape: 'cuboid', parameters: [ 1.3, 0.55, 0.85 ], position: { x: 0, y: 0, z: 0 } } ] }).physical.body
             }

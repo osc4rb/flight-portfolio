@@ -56,14 +56,14 @@ export class Glider
         this.group.add(rod(top, bl, 0.035), rod(top, br, 0.035), rod(bl, br, 0.035))
     }
 
-    // how: 'bail' (out of a flying jet) or 'crash' (the seat fires as the jet goes up)
+    // how: 'bail' (out of a flying jet), 'crash' (the seat fires as the jet goes up) or 'drop' (letting go of the jet's rope)
     start(from, yaw, how)
     {
         const g = this.game, s = this.s
         const floor = Math.max(g.stage.height(from.x, from.z), - 0.3)
         this.position.copy(from)
         if(how === 'crash') this.position.y = Math.max(from.y, floor) + 3
-        Object.assign(s, { yaw, bank: 0, pitch: 0, v: 13, vy: how === 'crash' ? 24 : 7, open: 0 })
+        Object.assign(s, { yaw, bank: 0, pitch: 0, v: 13, vy: how === 'crash' ? 24 : how === 'drop' ? 0 : 7, open: 0 })
         this.active = true
         this.group.visible = true
         this.chase.init = false

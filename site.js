@@ -224,13 +224,45 @@ window.FLIGHT_SITE = {
     summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },
     // the opening disc (world/game/Reveal.js): the label beside it
     intro: { start: "Click to start", tap: "Tap to start", sound: "Sound" },
-    // the buttons at the top right (world/game/Hud.js): back to the home page, and the map
-    nav: { back: "← Back", backTitle: "Back to the home page", map: "Map", mapTitle: "Map of the island (M)" },
+    // the tabs at the screen's edges (world/game/Hud.js): Back (to the home page) on the left; Menu (O: the controls,
+    // the achievements, sound) and the map on the right; the résumé panel's links; the desk's way back
+    nav: { back: "Back", backTitle: "Back to the home page", map: "Map", mapTitle: "Map of the island (M)",
+      menu: "Menu", menuTitle: "Menu (O)", controls: "Controls", achievements: "Achievements", achievement: "Achievement",
+      sound: "Sound", soundTitle: "Sound (N)", on: "On", off: "Off", close: "Close", world: "World",
+      onPage: "Open on the résumé page", panelBack: "Back to the island", deskBack: "Back to the island", gate: "Gate", best: "Best" },
+    // the Menu's Controls page (world/game/Hud.js): [key, what it does]; keys joined by " / " show as separate caps
+    help: {
+      groups: [
+        { title: "On foot and driving", keys: [ [ "W / A / S / D", "Move or drive" ], [ "Shift", "Run or boost" ], [ "Space", "Jump" ],
+          [ "E", "Get in or out, talk, go in" ], [ "R", "Respawn" ], [ "H", "Honk" ], [ "T", "Bring the truck" ], [ "J", "Call the jet" ],
+          [ "M", "Map" ], [ "N", "Sound" ], [ "Wheel", "Zoom" ], [ "Drag", "Look around" ], [ "Click", "Walk to a person, the truck or the jet" ] ] },
+        { title: "In the jet", keys: [ [ "W", "Roll and pull up" ], [ "S", "Push down" ], [ "A / D", "Bank" ], [ "Shift", "Afterburner" ],
+          [ "B", "Brake" ], [ "L", "Land at a place" ], [ "E", "Bail out" ] ] },
+        { title: "On the rope", keys: [ [ "E", "Let go" ], [ "C", "Climb in" ] ] },
+      ],
+      touch: [ [ "Drag", "The ring under you moves or drives" ], [ "E", "Get in or out, talk, go in" ] ],
+    },
     // the map (world/game/Map.js): click a place to go there
-    map: { title: "The island", hint: "", flying: "Land first, then pick a place to go.", close: "Close", you: "You", go: "Go" },
+    map: { title: "The island", hint: "", flying: "Land first, then pick a place to go.", close: "Close", you: "You", go: "Go", road: "The road", drive: "Drive there" },
     // the signposts where the paths meet (world/game/Stage.js setSigns): names that differ from the door labels and the
     // people's section titles
     signs: { square: "Square", life: "Outside" },
+    // the road's stops (world/game/Stops.js): the exit sign's tab ("Exit 3", the last one's own), its button for a door,
+    // a person and the mailbox, and the names of the stops that are not doors (the doors use their names below)
+    stops: { exit: "Exit", last: "Last stop", go: "Go in", read: "Read", open: "Open", names: { square: "Square", mailbox: "Mailbox" },
+      // one line per stop under its name in the map's list (world/game/Map.js)
+      lines: {
+        hangar: "The flight work, all in one hangar",
+        garage: "NASA ULI drone flight-data logger",
+        lab: "ADS-B paper, accepted at AICAP 2027; GPS-free navigation",
+        mission: "NASA SUITS spacesuit display; Azimuth",
+        cs37: "One site for my squadron",
+        bullets: "Falcon Bullets and the honors coaching matcher",
+        studio: "This island, modelled in Blender",
+        square: "Dean's List and national debate champions",
+        room: "Piano, guitar, debate and life outside class",
+        mailbox: "Email and links",
+      } },
     // the markers by what you can use, and pins on the map (world/game/InteractivePoints.js, Places.js); the five people use their titles from `home`
     places: { computer: "CV", jet: "Jet", truck: "Truck", circuit: "Race", blimp: "Links", mailbox: "Mail", office: "Door", chest: "Chest" },
     mail: { prompt: "Write to me", title: "Write to me", copy: "Copy", copied: "Copied", close: "Close" },
@@ -573,6 +605,25 @@ window.FLIGHT_SITE = {
         "Journal of Student Research.",
       ],
     },
+    // music in the rooms (world/game/Room.js). neon: Oscar's recording of the "Neon" intro on the guitar in his room;
+    // until that file exists the guitar plays `strum` and lights the sign. piano: the pieces on the studio's piano
+    // (file = the excerpt, keys = its key motion; a piece whose file is not there yet stays out of the list). Paths are
+    // relative to world/index.html; sources and licences are in world/rooms/music/SOURCES.md
+    music: {
+      neon: "rooms/music/neon.mp3",
+      strum: "rooms/music/strum.mp3",
+      sign: "Neon",
+      labels: { guitar: "Neon", piano: "Piano" },
+      title: "Learning now",
+      stop: "Stop",
+      close: "Close",
+      piano: [
+        { title: "Piano Concerto No. 12, K. 414", by: "Mozart · I. Allegro, piano part", file: "rooms/music/mozart-k414.mp3", keys: "rooms/music/mozart-k414.keys.json" },
+        { title: "Scherzo No. 1, Op. 20", by: "Chopin", file: "rooms/music/chopin-scherzo-1.mp3", keys: "rooms/music/chopin-scherzo-1.keys.json" },
+        { title: "Liebestraum No. 3", by: "Liszt", file: "rooms/music/liszt-liebestraum-3.mp3", keys: "rooms/music/liszt-liebestraum-3.keys.json" },
+        { title: "Sonata Op. 2 No. 2", by: "Beethoven · I. Allegro vivace", file: "rooms/music/beethoven-op2-no2.mp3", keys: "rooms/music/beethoven-op2-no2.keys.json" },
+      ],
+    },
     // what the robot says when something happens (world/game/Walker.js react): a few short lines each, picked at
     // random, never the same twice in a row
     robot: {
@@ -601,10 +652,10 @@ window.FLIGHT_SITE = {
       { goal: "lap",      at: "circuit",  text: "Nice. See the yellow ring over the runway? Fly through it to start a lap, then follow the gates round the mountains." },
       { goal: "land",                    text: "Good flying! Now bring it down on the runway: throttle back with B and keep the wings level." },
       { goal: "computer", at: "computer", text: "The computer where you started has my résumé on its screen. Walk up to it and press E." },
-      { goal: "room",     at: "room",     text: "My room is the cabin past the studio. Follow the signs and go in." },
-      { goal: "people",   at: "people",  text: "Five people at the ends of the paths each hold one part of what I do. Go and say hi to all of them." },
+      { goal: "room",     at: "room",     text: "My room is the cabin on the west shore. Follow the road, stop on its pad and go in." },
+      { goal: "people",   at: "people",  text: "Five people wait at stops along the road, each with one part of what I do. Go and say hi to all of them." },
       { goal: "blimp",    at: "blimp",    text: "The blimp circling the island carries my links. Fly close and they pop up." },
-      { goal: "explorer",                text: "Each of my projects has a building of its own: the cadet tools round the square, the flight work along the airfield. Find them all." },
+      { goal: "explorer",                text: "The road loops the island past every project in order. Drive it and pull in at each stop." },
       { goal: "secret",                  text: "Last one, if you like a challenge: a gold ring is hidden high above the island." },
     ],
     done: "That's everything. Thanks for flying by!",

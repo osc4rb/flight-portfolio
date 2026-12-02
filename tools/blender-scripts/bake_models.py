@@ -9,7 +9,7 @@ so the AO shows up under folio-2025's lighting the way Henry Heffernan's baked r
 Blender is Z up; the glTF exporter turns it into Y up (Blender -Y becomes glTF +Z, the side that faces the camera).
 """
 import bpy, bmesh, math, os, sys
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 
 OUT = os.path.abspath(sys.argv[sys.argv.index('--') + 1]) if '--' in sys.argv else os.path.abspath('world/models')
 os.makedirs(OUT, exist_ok=True)
@@ -133,12 +133,12 @@ def bake_ao(distance, floor=0.45, paint=None):
             d.color = (c[0] * k, c[1] * k, c[2] * k, 1)
 
 
-def export(name):
+def export(name, extras=False):
     for o in list(bpy.context.scene.objects):
         if o.name.startswith('__'):
             bpy.data.objects.remove(o, do_unlink=True)
     path = os.path.join(OUT, name + '.glb')
-    kw = dict(filepath=path, export_format='GLB', export_yup=True, export_apply=True, export_normals=True)
+    kw = dict(filepath=path, export_format='GLB', export_yup=True, export_apply=True, export_normals=True, export_extras=extras)
     try:
         bpy.ops.export_scene.gltf(**kw, export_vertex_color='ACTIVE')
     except TypeError:
@@ -361,39 +361,467 @@ def slab(name, pts, thick, color):
     return finish(o, color, name, 0.03, 2)
 
 
-# ------------------------------------------------------------------------------------------------ jet (Jet.js)
+# ------------------------------------------------------------------------------------------------ jet (Jet.js, JetVisual.js)
+# Built to the standard of Bruno Simon's car (folio-2025 static/vehicle/default.glb): chunky chamfered parts in his
+# palette's colours, his gradient paint on the named paint materials, emissive lamps, and every part that moves is its
+# own named node with its origin on its hinge. Each moving node carries glTF extras: `hinge` (its axis in the glTF
+# model's space: Blender x, z, -y), `swing` (how far it turns, rad), `slide` (a strut's axis) and `radius` (a wheel's).
+# The rest pose is the gear down with its doors open, the canopy shut, the surfaces neutral, the nozzle closed.
+def _jm(name, hexstr, rough=0.8):
+    """A material by name (JetVisual.js and JetLights.js swap some by name: paintWhite, paintRed, glass, screen,
+    burner, face)."""
+    key = '=' + name
+    if key not in _mats:
+        m = bpy.data.materials.new(name); m.use_nodes = True
+        b = m.node_tree.nodes['Principled BSDF']
+        b.inputs['Base Color'].default_value = lin(hexstr); b.inputs['Roughness'].default_value = rough
+        _mats[key] = m
+    return _mats[key]
+
+
+def _jset(o, M):
+    o.data.materials.clear(); o.data.materials.append(M)
+    return o
+
+
+def _jbox(name, size, loc, M, bevel=0.02, segs=1, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.active_object; o.scale = size
+    return _jset(finish(o, '#ffffff', name, bevel, segs), M)
+
+
+def _jcyl(name, r, depth, loc, M, rot=(0, 0, 0), verts=16, bevel=0.01, r2=None, smooth=0.6):
+    if r2 is None:
+        bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, vertices=verts, location=loc, rotation=rot)
+    else:
+        bpy.ops.mesh.primitive_cone_add(radius1=r, radius2=r2, depth=depth, vertices=verts, location=loc, rotation=rot)
+    return _jset(finish(bpy.context.active_object, '#ffffff', name, bevel, 1, smooth), M)
+
+
+def _jx(name, r, depth, loc, M, verts=16, bevel=0.01):
+    """A cylinder along X (wheels, axles, roundels)."""
+    return _jcyl(name, r, depth, loc, M, rot=(0, math.pi / 2, 0), verts=verts, bevel=bevel)
+
+
+def _jrod(name, a, b, r, M, verts=8):
+    a, b = Vector(a), Vector(b); d = b - a
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=d.length, vertices=verts, location=(a + b) / 2)
+    o = bpy.context.active_object
+    o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
+    return _jset(finish(o, '#ffffff', name, 0.0, 1), M)
+
+
+def _jball(name, r, loc, M, scale=(1, 1, 1), segs=12, rings=6, smooth=0.6):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=segs, ring_count=rings)
+    o = bpy.context.active_object; o.scale = scale
+    return _jset(finish(o, '#ffffff', name, 0, smooth=smooth), M)
+
+
+def _jslab(name, pts, thick, M, bevel=0.025):
+    """A flat polygon (list of (x, y, z)) given thickness along its normal: wings, fins, doors."""
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new(p) for p in pts])
+    r = bmesh.ops.extrude_face_region(bm, geom=[f])
+    nv = [e for e in r['geom'] if isinstance(e, bmesh.types.BMVert)]
+    n = f.normal.copy()
+    bmesh.ops.translate(bm, vec=n * thick, verts=nv)
+    bmesh.ops.translate(bm, vec=n * (-thick / 2), verts=list(bm.verts))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    return _jset(finish(o, '#ffffff', name, bevel, 1), M)
+
+
+def _jsec(w, zb, zt, xc=0.0, kind='body'):
+    """A cross-section (x, z): 'body' is a ten-sided chamfered oval, 'box' a chamfered box."""
+    h = zt - zb
+    if kind == 'box':
+        c = min(0.12, 0.3 * w, 0.2 * h)
+        pts = [(w - c, zt), (w, zt - c), (w, zb + c), (w - c, zb), (-w + c, zb), (-w, zb + c), (-w, zt - c), (-w + c, zt)]
+    else:
+        pts = [(0.55 * w, zt), (0.93 * w, zt - 0.2 * h), (w, zb + 0.58 * h), (w, zb + 0.28 * h), (0.72 * w, zb),
+               (-0.72 * w, zb), (-w, zb + 0.28 * h), (-w, zb + 0.58 * h), (-0.93 * w, zt - 0.2 * h), (-0.55 * w, zt)]
+    return [(xc + x, z) for x, z in pts]
+
+
+def _jloft(name, stations, M, kind='body', smooth=0.5):
+    """Sections (y, half-width, bottom z, top z[, centre x]) joined along Y, capped at both ends."""
+    bm = bmesh.new(); rings = []
+    for st in stations:
+        y, w, zb, zt = st[:4]
+        rings.append([bm.verts.new((x, y, z)) for x, z in _jsec(w, zb, zt, st[4] if len(st) > 4 else 0.0, kind)])
+    n = len(rings[0])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n):
+            bm.faces.new([a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]])
+    bm.faces.new(rings[0]); bm.faces.new(list(reversed(rings[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    return _jset(finish(o, '#ffffff', name, 0.0, 1, smooth), M)
+
+
+def _jat(S, y):
+    """The fuselage section at y, between two stations."""
+    for a, b in zip(S, S[1:]):
+        if a[0] >= y >= b[0]:
+            t = (a[0] - y) / (a[0] - b[0])
+            return (y,) + tuple(a[i] + (b[i] - a[i]) * t for i in (1, 2, 3))
+    raise ValueError(y)
+
+
+def _jcut(o, axis, lo=None, hi=None):
+    """Keep the part of a mesh between lo and hi along a local axis."""
+    n = Vector({'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}[axis])
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    if lo is not None:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=n * lo, plane_no=n, clear_inner=True)
+    if hi is not None:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=n * hi, plane_no=n, clear_outer=True)
+    bm.to_mesh(o.data); bm.free()
+    return o
+
+
+def _jshell(name, centre, scale, M, cuts, thick=0.0, segs=16, rings=10):
+    """A slice of an ellipsoid (the canopy's glass, its sill and bows): cuts is [(axis, lo, hi)]; flat shaded;
+    thick > 0 makes it a solid band."""
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=centre, segments=segs, ring_count=rings)
+    o = bpy.context.active_object; o.name = name; o.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    for axis, lo, hi in cuts:
+        _jcut(o, axis, lo, hi)
+    if thick:
+        md = o.modifiers.new('solid', 'SOLIDIFY'); md.thickness = thick; md.offset = 1.0
+        bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier=md.name)
+    o.select_set(False)
+    return _jset(o, M)
+
+
+def _jpivot(o, p):
+    """Put the object's origin on its hinge."""
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+    bpy.context.scene.cursor.location = p
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR'); o.select_set(False)
+    bpy.context.view_layer.update()
+    return o
+
+
+def _jhinge(o, axis, swing=0.0, **extra):
+    a = Vector(axis).normalized()
+    o['hinge'] = [round(a.x, 5), round(a.z, 5), round(-a.y, 5)]       # Blender (x, y, z) -> glTF (x, z, -y)
+    if swing:
+        o['swing'] = round(swing, 4)
+    for k, v in extra.items():
+        o[k] = v
+    return o
+
+
+def _jparent(child, par):
+    bpy.context.view_layer.update()
+    child.parent = par; child.matrix_parent_inverse = par.matrix_world.inverted()
+
+
+def _jxf(o, m):
+    """Move a part's mesh by a matrix (its own placement included) and leave the object at the origin."""
+    o.data.transform(m @ o.matrix_basis); o.matrix_basis = Matrix.Identity(4); o.data.update()
+    return o
+
+
+def _jswing(o, pivot, axis, angle):
+    """Turn a part's mesh about a hinge (used to build a part in its rest pose from a simpler one)."""
+    p = Vector(pivot)
+    return _jxf(o, Matrix.Translation(p) @ Matrix.Rotation(angle, 4, Vector(axis).normalized()) @ Matrix.Translation(-p))
+
+
+def _juvz(o, z0=None, z1=None):
+    """UV v = height (z0 at 0, z1 at 1), for the gradient paint: glTF flips v, so his mix(top, bottom, uv.y) reads the
+    top at 0. Without z0/z1 the part's own height is used."""
+    me = o.data; mw = o.matrix_world
+    zs = [(mw @ v.co).z for v in me.vertices]
+    if z0 is None:
+        z0, z1 = min(zs), max(zs)
+    uv = me.uv_layers.get('UVMap') or me.uv_layers.new(name='UVMap')
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            uv.data[li].uv = (0.5, max(0.0, min(1.0, (zs[me.loops[li].vertex_index] - z0) / max(1e-6, z1 - z0))))
+    return o
+
+
+def _juvp(o):
+    """UV across the part's two widest extents, centred at 0.5, for a lamp's radial glow."""
+    me = o.data; vs = [v.co for v in me.vertices]
+    lo = [min(v[i] for v in vs) for i in range(3)]; hi = [max(v[i] for v in vs) for i in range(3)]
+    ext = [max(1e-6, hi[i] - lo[i]) for i in range(3)]; a, b = sorted(range(3), key=lambda i: -ext[i])[:2]
+    uv = me.uv_layers.get('UVMap') or me.uv_layers.new(name='UVMap')
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            co = vs[me.loops[li].vertex_index]
+            uv.data[li].uv = ((co[a] - lo[a]) / ext[a], (co[b] - lo[b]) / ext[b])
+    return o
+
+
 def jet():
-    """Our jet, in the jet's own metres: Blender +Y is the jet's forward (+x in Jet.js), X its right side (+z), Z up
-    from the bottom of the fuselage (Jet.js lifts the model by the gear height). Same envelope as the planes.js
-    airframe it replaces (nose at +6, nozzle at -4.8, span 7.5, fin tips near 2.15), so flight and collision are
-    unchanged. Jet.js adds its own gear and afterburner flame."""
+    """Our jet, in the jet's own metres: Blender +Y is the jet's forward (+x in Jet.js), X its right side (+z), Z up;
+    the ground is at Z -1.6 (Jet.js lifts the model by its gear height, 1.6). Same envelope as before (nose at +6,
+    nozzle near -4.9, span 7.5, fin tips near 2.2), so flight and collision are unchanged. JetVisual.js moves the named
+    parts; JetLights.js lights nav*, fintip*, strobe*, beacon*, lampLanding, lampTail and formation*."""
     reset()
-    grey, dark, glass, metal, yellow = '#8a9097', '#4e545b', '#2a3b4a', '#3a3d42', '#f2c94c'
-    box('body', (2.0, 7.4, 0.95), (0, -0.6, 0.58), grey, 0.32, 4)
-    nose = cyl('nose', 0.62, 2.95, (0, 4.5, 0.6), grey, rot=(-math.pi / 2, 0, 0), verts=24, r2=0.06, bevel=0.0)
-    nose.scale = (1.15, 1, 0.85)
-    box('spine', (0.85, 3.4, 0.4), (0, 0.4, 1.0), grey, 0.18, 4)
-    sphere('canopy', 1, (0, 3.75, 1.0), glass, (0.34, 1.1, 0.3))
+    # his palette (folio-2025 palette.png swatches) and his gradient paints (JetVisual: warm white, his redGradient)
+    W, R = _jm('paintWhite', '#fff2e8'), _jm('paintRed', '#ec3f1c')
+    D, K, G = _jm('dark', '#4a413c'), _jm('black', '#1e0603'), _jm('grey', '#c8c2c1')
+    M, Y, C = _jm('metal', '#575a5e'), _jm('yellow', '#e4a90c'), _jm('chrome', '#fde6e1')
+    GL, SCR, BURN, FACE = _jm('glass', '#3dbbe7'), _jm('screen', '#8ff5e4'), _jm('burner', '#ff8641'), _jm('face', '#121619')
+    LAMP = _jm('lamp', '#ffffff')
+    WZ = (-0.2, 1.4)                         # the white paint's gradient: belly to spine
+    static, named = [], []                   # static parts are joined into 'airframe'; lamps keep their own nodes
+
+    def st(o, uvz=None):
+        if uvz == 'own':
+            _juvz(o)
+        elif uvz:
+            _juvz(o, *uvz)
+        static.append(o); return o
+
+    def lamp(o):
+        _juvp(o); named.append(o); return o
+
+    # ---- fuselage: radome, a red band, the white body with panel lines (vertex-colour bands, 'pline')
+    S = [(6.00, 0.05, 0.58, 0.66), (5.70, 0.20, 0.50, 0.78), (5.25, 0.34, 0.40, 0.88), (4.60, 0.52, 0.22, 0.99),
+         (3.90, 0.66, -0.06, 1.04), (3.00, 0.76, -0.12, 1.04), (1.80, 0.84, -0.12, 1.04), (1.20, 0.88, -0.12, 1.22),
+         (0.60, 0.90, -0.12, 1.30), (-0.80, 0.92, -0.12, 1.30), (-2.00, 0.88, -0.10, 1.22), (-3.20, 0.74, 0.02, 1.12),
+         (-4.10, 0.58, 0.14, 1.02), (-4.45, 0.52, 0.18, 0.98)]
+    PL = [4.75, 3.95, 1.15, -0.85, -2.05, -3.35]
+    body_st = [_jat(S, 5.0)] + [s for s in S if s[0] < 5.0]
+    for p in PL:
+        body_st += [_jat(S, p + 0.016), _jat(S, p), _jat(S, p - 0.016)]
+    body_st.sort(key=lambda s: -s[0])
+    body = st(_jloft('body', body_st, W), WZ)
+    pl = body.data.attributes.new('pline', 'FLOAT', 'POINT')
+    for i, v in enumerate(body.data.vertices):
+        pl.data[i].value = 1.0 if any(abs(v.co.y - p) < 1e-4 for p in PL) else 0.0
+    st(_jloft('radome', [s for s in S if s[0] >= 5.25], D))
+    st(_jloft('band', [_jat(S, 5.25), _jat(S, 5.0)], R), 'own')
+    # spine stripe (red), broken by the airbrake, which is red too
+    sp = [(1.15, 0.20, 1.17, 1.25), (0.60, 0.30, 1.27, 1.345), (-0.80, 0.30, 1.27, 1.345)]
+    st(_jloft('spine', sp, R, 'box'), (1.15, 1.36))
+    sp2 = [(-2.0, 0.28, 1.19, 1.265), (-3.2, 0.22, 1.09, 1.165), (-3.7, 0.16, 1.05, 1.11)]
+    st(_jloft('spine2', sp2, R, 'box'), (1.05, 1.36))
+
+    # ---- intakes: trunks along the sides with a raked mouth: a red lip, a dark duct with the fan in it, a splitter
+    # plate; a roundel on each side
+    RAKE = 0.35; RA = math.atan(RAKE)
     for s in (-1, 1):
-        box('intake', (0.55, 2.4, 0.8), (s * 0.85, 2.15, 0.5), grey, 0.14, 3)
-        box('intake-mouth', (0.42, 0.06, 0.62), (s * 0.85, 3.36, 0.5), dark, 0.02)
-        slab('wing', [(s * 0.7, 1.27, 0.55), (s * 3.7, -0.32, 0.55), (s * 3.7, -1.95, 0.55), (s * 0.7, -2.74, 0.55)], 0.14, grey)
-        slab('elevator', [(s * 0.55, -2.95, 0.62), (s * 2.31, -3.3, 0.62), (s * 2.31, -4.4, 0.62), (s * 0.55, -4.85, 0.62)], 0.1, grey)
-        fin = slab('fin', [(0, -2.0, 0.0), (0, -2.95, 1.4), (0, -4.2, 1.4), (0, -4.0, 0.0)], 0.1, grey)
-        fin.location = (s * 0.78, 0, 0.75); fin.rotation_euler.y = s * 0.35
-        tip = box('fintip', (0.12, 1.28, 0.16), (s * 1.27, -3.57, 2.12), yellow, 0.03)
-        tip.rotation_euler.y = s * 0.35
-        sphere('nav', 0.07, (s * 3.72, -0.87, 0.58), '#22ff55' if s > 0 else '#ff2a2a')
-    cyl('nozzle', 0.45, 0.75, (0, -4.42, 0.55), metal, rot=(math.pi / 2, 0, 0), verts=24, r2=0.4, bevel=0.03)
-    cyl('nozzle-hot', 0.32, 0.05, (0, -4.8, 0.55), '#5a2208', rot=(math.pi / 2, 0, 0), verts=24, bevel=0)
+        TR = [(3.30, 0.34, -0.12, 0.80, 1.10), (2.60, 0.36, -0.12, 0.82, 1.12), (0.60, 0.36, -0.12, 0.80, 1.12),
+              (-1.00, 0.36, -0.12, 0.72, 1.10), (-1.70, 0.32, -0.11, 0.62, 1.04), (-2.60, 0.22, -0.06, 0.48, 0.86)]
+        trunk = _jloft('trunk', [(y, w, zb, zt, s * xc) for y, w, zb, zt, xc in TR], W, 'box')
+        for v in trunk.data.vertices:                     # the mouth is raked: its top leans forward
+            if abs(v.co.y - 3.30) < 1e-4:
+                v.co.y += (v.co.z - 0.34) * RAKE
+        st(trunk, WZ)
+        mouth = lambda name, size, x, z, M_, b=0.0, dy=0.0: _jbox(name, size, (x, 3.30 + dy + (z - 0.34) * RAKE, z), M_, b, rot=(-RA, 0, 0))
+        st(mouth('mouth', (0.62, 0.03, 0.88), s * 1.10, 0.34, D, 0.0, 0.012))
+        st(mouth('duct', (0.5, 0.03, 0.74), s * 1.10, 0.34, K, 0.0, 0.02))
+        st(_jcyl('fan', 0.2, 0.02, (s * 1.10, 3.30 + 0.028, 0.34), M, rot=(math.pi / 2 - RA, 0, 0), verts=16, bevel=0.0))
+        st(_jcyl('fanhub', 0.06, 0.03, (s * 1.10, 3.30 + 0.035, 0.34), G, rot=(math.pi / 2 - RA, 0, 0), verts=10, bevel=0.0))
+        st(mouth('lip', (0.80, 0.08, 0.07), s * 1.10, 0.80, R, 0.015, 0.02), 'own')
+        st(mouth('lip', (0.80, 0.08, 0.07), s * 1.10, -0.12, R, 0.015, 0.02), 'own')
+        st(mouth('lip', (0.07, 0.08, 0.99), s * 1.10 + 0.365, 0.34, R, 0.015, 0.02), 'own')
+        st(mouth('lip', (0.07, 0.08, 0.99), s * 1.10 - 0.365, 0.34, R, 0.015, 0.02), 'own')
+        st(_jslab('splitter', [(s * 0.71, 3.55, -0.04), (s * 0.71, 3.55, 0.74), (s * 0.71, 2.6, 0.74), (s * 0.71, 2.6, -0.04)], 0.035, G, 0.01))
+        st(_jx('roundel', 0.21, 0.02, (s * 1.476, 1.4, 0.34), D, 24, 0.0))
+        st(_jx('roundel', 0.165, 0.02, (s * 1.484, 1.4, 0.34), Y, 24, 0.0))
+        st(_jx('roundel', 0.085, 0.02, (s * 1.492, 1.4, 0.34), R, 24, 0.0), 'own')
+
+    # ---- wings: fixed panel, flap and aileron on a hinge line parallel to the trailing edge, a pod with the nav light
+    TE = lambda x: -2.75 + (x - 0.9) * 0.4074
+    H = lambda x: TE(x) + 0.42
+    WZC = 0.62
+    for s in (-1, 1):
+        S_ = 'R' if s > 0 else 'L'
+        st(_jslab('wing', [(s * 0.9, 1.0, WZC), (s * 3.6, -0.45, WZC), (s * 3.6, H(3.6), WZC), (s * 0.9, H(0.9), WZC)], 0.12, W, 0.03), WZ)
+        for part, x0, x1 in (('flap', 0.95, 2.18), ('aileron', 2.22, 3.56)):
+            o = _jslab(part + S_, [(s * x0, H(x0) - 0.02, WZC), (s * x1, H(x1) - 0.02, WZC), (s * x1, TE(x1), WZC), (s * x0, TE(x0), WZC)], 0.085, W, 0.02)
+            _juvz(o, *WZ)
+            a, b = Vector((s * x0, H(x0), WZC)), Vector((s * x1, H(x1), WZC))
+            _jpivot(o, (a + b) / 2)
+            d = (b - a) * s                    # hinge axes point to +x on both sides: a positive turn puts the trailing edge down
+            _jhinge(o, d)
+        st(_jbox('pod', (0.16, 1.9, 0.14), (s * 3.68, -0.75, WZC), W, 0.035), WZ)
+        st(_jcyl('podnose', 0.07, 0.18, (s * 3.68, 0.27, WZC), D, rot=(-math.pi / 2, 0, 0), verts=10, r2=0.04))
+        lamp(_jball('nav' + S_, 0.055, (s * 3.68, 0.38, WZC), LAMP))
+        lamp(_jbox('formationWing' + S_, (0.015, 0.5, 0.04), (s * 3.765, -0.9, WZC), LAMP, 0.0))
+
+    # ---- tail: all-moving stabilators, twin canted fins with rudders, ventral fins, the hook
+    for s in (-1, 1):
+        S_ = 'R' if s > 0 else 'L'
+        o = _jslab('stab' + S_, [(s * 0.42, -3.0, 0.58), (s * 2.3, -3.72, 0.58), (s * 2.3, -4.38, 0.58), (s * 0.42, -4.62, 0.58)], 0.08, W, 0.025)
+        _juvz(o, *WZ)
+        tip = _jbox('stabtip', (0.07, 0.68, 0.095), (s * 2.31, -4.05, 0.58), R, 0.015); _juvz(tip)
+        o = join([o, tip], 'stab' + S_)
+        _jpivot(o, (0, -3.85, 0.58)); _jhinge(o, (1, 0, 0))
+        # fin, built flat in its own plane (y, z), then canted outward and set on the shoulder
+        rot, at = s * 0.35, Vector((s * 0.52, 0, 0.98))
+        Mx = Matrix.Translation(at) @ Matrix.Rotation(rot, 4, 'Y')
+        placed = lambda o, Mx=Mx: _jxf(o, Mx)
+        fin = placed(_jslab('fin', [(0, -1.9, 0), (0, -3.05, 1.22), (0, -4.2, 1.22), (0, -4.2, 1.08), (0, -3.74, 1.08), (0, -3.74, 0.10), (0, -4.2, 0.10), (0, -4.2, 0)], 0.1, R, 0.025))
+        st(_juvz(fin, 0.98, 2.2))
+        named.append(_juvz(placed(_jbox('fintip' + S_, (0.13, 1.2, 0.11), (0, -3.62, 1.27), Y, 0.025)), 0.98, 2.4))
+        rud = placed(_jslab('rudder' + S_, [(0, -3.77, 0.12), (0, -3.77, 1.06), (0, -4.19, 1.06), (0, -4.19, 0.12)], 0.07, R, 0.02))
+        _juvz(rud, 0.98, 2.2)
+        _jpivot(rud, Mx @ Vector((0, -3.76, 0.59))); _jhinge(rud, Matrix.Rotation(rot, 3, 'Y') @ Vector((0, 0, 1)))
+        lamp(placed(_jball('strobe' + S_, 0.05, (0, -4.25, 1.27), LAMP)))
+        lamp(placed(_jbox('formationFin' + S_, (0.012, 0.5, 0.04), (0.055, -2.75, 0.75), LAMP, 0.0)))
+        vf = _jslab('ventral', [(0, -2.8, 0), (0, -3.1, -0.38), (0, -3.75, -0.38), (0, -3.82, 0)], 0.05, W, 0.015)
+        _jxf(vf, Matrix.Translation((s * 0.42, 0, 0.08)) @ Matrix.Rotation(- s * 0.45, 4, 'Y'))
+        st(vf, WZ)
+    st(_jrod('hook', (0, -3.45, 0.14), (0, -4.25, -0.2), 0.035, D))
+    st(_jbox('hooktip', (0.1, 0.16, 0.08), (0, -4.3, -0.22), Y, 0.015))
+
+    # ---- nozzle: shroud, turbine face, the afterburner core and its flame holder, twelve petals that open with throttle
+    NZ, NY = 0.6, -4.58
+    st(_jcyl('shroud', 0.53, 0.3, (0, -4.43, NZ), M, rot=(math.pi / 2, 0, 0), verts=24, r2=0.49))
+    st(_jcyl('turbine', 0.42, 0.04, (0, -4.5, NZ), K, rot=(math.pi / 2, 0, 0), verts=24, bevel=0.0))
+    burner = _jcyl('burner', 0.33, 0.02, (0, -4.53, NZ), BURN, rot=(math.pi / 2, 0, 0), verts=24, bevel=0.0)
+    lamp(burner)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.025, major_segments=16, minor_segments=6, location=(0, -4.56, NZ), rotation=(math.pi / 2, 0, 0))
+    st(_jset(finish(bpy.context.active_object, '#ffffff', 'holder', 0, 1), D))
+    for k in range(6):
+        a = k * math.pi / 3
+        st(_jbox('spoke', (0.025, 0.02, 0.36), (0, -4.555, NZ), D, 0.0, rot=(0, a, 0)))
+    C_ = Vector((0, NY, NZ))
+    for k in range(12):
+        al = k * math.tau / 12
+        o = _jbox('petal%02d' % k, (0.25, 0.36, 0.03), (0, -0.18, 0), M, 0.01)
+        mw = Matrix.Translation(C_) @ Matrix.Rotation(al, 4, 'Y') @ Matrix.Translation((0, 0, 0.47)) @ Matrix.Rotation(-0.2, 4, Vector((-1, 0, 0)))
+        _jxf(o, mw)
+        hinge = C_ + Matrix.Rotation(al, 3, 'Y') @ Vector((0, 0, 0.47))
+        _jpivot(o, hinge); _jhinge(o, Matrix.Rotation(al, 3, 'Y') @ Vector((-1, 0, 0)), 0.3)
+
+    # ---- details: pitot, vanes, antennas, gun port, beacons, tail light, formation lights on the nose
+    st(_jrod('pitot', (0, 5.9, 0.62), (0, 6.55, 0.62), 0.022, G, 8))
+    st(_jcyl('pitotband', 0.03, 0.08, (0, 6.3, 0.62), Y, rot=(math.pi / 2, 0, 0), verts=8, bevel=0.0))
+    for s in (-1, 1):
+        st(_jbox('vane', (0.02, 0.12, 0.05), (s * 0.31, 5.25, 0.66), D, 0.005))
+    st(_jslab('antenna', [(0, -2.3, 1.18), (0, -2.42, 1.4), (0, -2.6, 1.4), (0, -2.7, 1.18)], 0.03, D, 0.008))
+    st(_jslab('antenna', [(0, 0.95, -0.1), (0, 0.85, -0.3), (0, 0.7, -0.3), (0, 0.62, -0.1)], 0.03, D, 0.008))
+    st(_jbox('gunport', (0.05, 0.32, 0.07), (-0.62, 2.9, 0.88), K, 0.01))
+    for s in (-1, 1):
+        lamp(_jbox('formationNose' + ('R' if s > 0 else 'L'), (0.015, 0.45, 0.05), (s * 0.57, 4.35, 0.5), LAMP, 0.0))
+    st(_jcyl('beaconbase', 0.085, 0.03, (0, 0.0, 1.345), D, verts=12, bevel=0.0))
+    lamp(_jball('beacon', 0.065, (0, 0.0, 1.37), LAMP, (1, 1, 0.8)))
+    st(_jcyl('beaconbase', 0.085, 0.03, (0, -0.4, -0.13), D, verts=12, bevel=0.0))
+    lamp(_jball('beaconBelly', 0.065, (0, -0.4, -0.155), LAMP, (1, 1, 0.8)))
+    lamp(_jball('lampTail', 0.05, (0, -4.43, 1.0), LAMP))
+
+    # ---- cockpit: a dark tub, seat, coaming with two screens and the HUD glass (the pilot is added after the bake)
+    st(_jslab('tub', [(-0.44, 1.6, 1.045), (0.44, 1.6, 1.045), (0.36, 3.95, 1.045), (-0.36, 3.95, 1.045)], 0.02, K, 0.0))
+    st(_jbox('seat', (0.4, 0.16, 0.36), (0, 2.12, 1.24), D, 0.02))
+    st(_jbox('seatpan', (0.4, 0.36, 0.08), (0, 2.3, 1.09), D, 0.02))
+    st(_jbox('handle', (0.18, 0.03, 0.04), (0, 2.2, 1.43), Y, 0.008))
+    st(_jbox('coaming', (0.62, 0.3, 0.14), (0, 3.55, 1.11), D, 0.02))
+    for s in (-1, 1):
+        named.append(_juvp(_jbox('screen' + ('R' if s > 0 else 'L'), (0.17, 0.012, 0.1), (s * 0.14, 3.395, 1.12), SCR, 0.0)))
+    named.append(_jbox('hud', (0.2, 0.01, 0.14), (0, 3.64, 1.25), GL, 0.0, rot=(-0.3, 0, 0)))
+
+    # ---- canopy: faceted glass on a dark sill with two bows; hinged at the back, its front lifts
+    CC, CS = (0, 2.75, 1.04), (0.43, 1.25, 0.5)
+    FS = (0.445, 1.27, 0.515)
+    glass = _jshell('canopyGlass', CC, CS, GL, [('z', 0.0, None)])
+    frame = [_jshell('sill', CC, FS, D, [('z', 0.0, 0.055)], 0.025),
+             _jshell('bow', CC, FS, D, [('z', 0.0, None), ('y', 1.0, 1.06)], 0.025),
+             _jshell('bow', CC, FS, D, [('z', 0.0, None), ('y', 0.42, 0.48)], 0.025)]
+    canopy = join(frame, 'canopy')
+    _jpivot(canopy, (0, 1.58, 1.1)); _jhinge(canopy, (1, 0, 0), 0.7)
+    _jpivot(glass, (0, 1.58, 1.1)); _jparent(glass, canopy)
+
+    # ---- airbrake on the spine, hinged at its front; a dark well under it
+    ab_rot = (0.059, 0, 0)
+    st(_jbox('well', (0.46, 1.04, 0.02), (0, -1.4, 1.265), K, 0.0, rot=ab_rot))
+    ab = _jbox('airbrake', (0.5, 1.1, 0.045), (0, -1.4, 1.305), R, 0.012, rot=ab_rot)
+    _juvz(ab, 1.05, 1.36)
+    _jpivot(ab, (0, -0.85, 1.33)); _jhinge(ab, (-1, 0, 0), 1.0)
+
+    # ---- landing gear: legs on pivots, struts that slide, wheels that spin, doors on hinges, dark bays
+    # nose: retracts backward into the bay under the cockpit; its landing light rides on the leg
+    P, A = Vector((0, 3.05, 0.15)), Vector((0, 3.45, -1.3))
+    u = (A - P).normalized()
+    leg = _jrod('gearNose', P, P + u * 0.86, 0.065, G, 10)
+    lt = _jcyl('lamphousing', 0.07, 0.1, P + u * 0.5 + Vector((0, 0.08, 0)), G, rot=(-math.pi / 2, 0, 0), verts=10)
+    leg = join([leg, lt], 'gearNose')
+    _jpivot(leg, P); _jhinge(leg, (-1, 0, 0), math.radians(108))
+    ll = lamp(_jball('lampLanding', 0.055, P + u * 0.5 + Vector((0, 0.14, 0)), LAMP, (1, 0.6, 1)))
+    named.remove(ll); _jparent(ll, leg)
+    ole = [_jrod('piston', P + u * 0.78, A - u * 0.3, 0.045, C, 10),
+           _jbox('fork', (0.32, 0.12, 0.06), A - u * 0.36, D, 0.01),
+           _jbox('forkL', (0.035, 0.12, 0.4), A + Vector((-0.135, 0, 0.17)), D, 0.008),
+           _jbox('forkR', (0.035, 0.12, 0.4), A + Vector((0.135, 0, 0.17)), D, 0.008),
+           _jbox('torque', (0.04, 0.16, 0.2), P + u * 0.95 + Vector((0, 0.09, 0)), G, 0.008)]
+    ole = join(ole, 'oleoNose'); _jpivot(ole, P + u * 0.8); _jhinge(ole, -u, slide=[round(-u.x, 5), round(-u.z, 5), round(u.y, 5)])
+    _jparent(ole, leg)
+    hub = _juvz(_jx('hub', 0.17, 0.2, A, R, 16, 0.01))
+    whl = join([_jx('tyre', 0.3, 0.18, A, D, 16, 0.03), hub, _jx('cap', 0.06, 0.21, A, Y, 10, 0.0)], 'wheelNose')
+    _jpivot(whl, A); _jhinge(whl, (1, 0, 0), radius=0.3); _jparent(whl, ole)
+    st(_jbox('baynose', (0.5, 2.0, 0.01), (0, 2.1, -0.122), K, 0.0))
+    for s in (-1, 1):
+        S_ = 'R' if s > 0 else 'L'
+        d = _jbox('doorNose' + S_, (0.25, 2.0, 0.02), (s * 0.135, 2.1, -0.136), W, 0.006); _juvz(d, *WZ)
+        hinge, close = (s * 0.26, 2.1, -0.13), (0, s, 0)
+        _jswing(d, hinge, close, -1.5)
+        _jpivot(d, hinge); _jhinge(d, close, 1.5)
+    # mains: retract forward into the intake trunks; doors hinged on their inner edge
+    for s in (-1, 1):
+        S_ = 'R' if s > 0 else 'L'
+        P, A, Wc = Vector((s * 1.08, -1.2, 0.05)), Vector((s * 1.08, -1.2, -1.22)), Vector((s * 1.24, -1.2, -1.22))
+        leg = join([_jrod('leg', P, P + Vector((0, 0, -0.72)), 0.08, G, 10),
+                    _jrod('brace', P + Vector((0, 0, -0.45)), Vector((s * 1.08, -0.62, 0.05)), 0.03, G, 8)], 'gearMain' + S_)
+        _jpivot(leg, P); _jhinge(leg, (1, 0, 0), math.radians(100))
+        ole = join([_jrod('piston', P + Vector((0, 0, -0.62)), A, 0.06, C, 10),
+                    _jx('axle', 0.05, 0.2, A + Vector((s * 0.08, 0, 0)), G, 10, 0.0),
+                    _jbox('torque', (0.05, 0.18, 0.22), A + Vector((0, -0.12, 0.3)), G, 0.008)], 'oleoMain' + S_)
+        _jpivot(ole, P + Vector((0, 0, -0.62))); _jhinge(ole, (0, 0, 1), slide=[0, 1, 0]); _jparent(ole, leg)
+        hub = _juvz(_jx('hub', 0.22, 0.28, Wc, R, 18, 0.012))
+        whl = join([_jx('tyre', 0.38, 0.26, Wc, D, 18, 0.04), hub, _jx('cap', 0.08, 0.29, Wc, Y, 10, 0.0)], 'wheelMain' + S_)
+        _jpivot(whl, Wc); _jhinge(whl, (1, 0, 0), radius=0.38); _jparent(whl, ole)
+        st(_jbox('baymain', (0.4, 2.0, 0.01), (s * 1.155, -0.53, -0.122), K, 0.0))
+        d = _jbox('doorMain' + S_, (0.41, 2.05, 0.02), (s * 1.155, -0.53, -0.136), W, 0.006); _juvz(d, *WZ)
+        hinge, close = (s * 0.95, -0.53, -0.13), (0, -s, 0)
+        _jswing(d, hinge, close, -1.6)
+        _jpivot(d, hinge); _jhinge(d, close, 1.6)
+
+    # ---- bake: join the still parts, densify, AO into vertex colours, darken the panel lines
+    air = join(static, 'airframe')
     for o in bpy.context.scene.objects:
         if o.type == 'MESH':
-            o.select_set(True); bpy.context.view_layer.objects.active = o
-            bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
             densify(o, 0.3)
     ground(-1.6)
     bake_ao(0.6, 0.55)
-    export('jet')
+    col, pl = air.data.color_attributes['Col'], air.data.attributes['pline']
+    for i, d in enumerate(col.data):
+        if pl.data[i].value > 0.5:
+            c = d.color; d.color = (c[0] * 0.45, c[1] * 0.45, c[2] * 0.48, 1)
+    air.data.attributes.remove(air.data.attributes['pline'])
+
+    # ---- after the bake (they would leave AO marks on the airframe): the robot pilot and the boarding ladder
+    # the pilot: the walker robot's box torso with its screen face (JetVisual puts the walker's own Face.js texture on it)
+    pil = join([_jbox('torso', (0.4, 0.3, 0.34), (0, 2.42, 1.23), _jm('robot', '#fff2e8'), 0.04, 2),
+                _jbox('arm', (0.08, 0.26, 0.08), (-0.25, 2.55, 1.15), D, 0.02),
+                _jbox('arm', (0.08, 0.26, 0.08), (0.25, 2.55, 1.15), D, 0.02),
+                _jrod('aerial', (0.1, 2.42, 1.4), (0.1, 2.42, 1.46), 0.01, D, 6),
+                _jball('aerialtip', 0.022, (0.1, 2.42, 1.47), Y)], 'pilot')
+    _jpivot(pil, (0, 2.42, 1.06)); _jhinge(pil, (0, 0, 1))
+    face = _jbox('pilotFace', (0.27, 0.012, 0.25), (0, 2.574, 1.245), FACE, 0.0)
+    _jparent(face, pil)
+    # the ladder hooks over the right sill ahead of the intake (the walker climbs in on the right, Jet.door)
+    top, foot = Vector((0.42, 3.75, 1.08)), Vector((1.42, 3.75, -1.6))
+    lad = [_jrod('rail', top + Vector((0, 0.15, 0)), foot + Vector((0, 0.15, 0)), 0.025, Y, 8),
+           _jrod('rail', top + Vector((0, -0.15, 0)), foot + Vector((0, -0.15, 0)), 0.025, Y, 8),
+           _jbox('hook', (0.2, 0.36, 0.04), top + Vector((-0.06, 0, 0.02)), D, 0.01)]
+    for k in range(1, 7):
+        p = top + (foot - top) * (k / 7)
+        lad.append(_jbox('rung', (0.06, 0.3, 0.035), p, D, 0.008))
+    lad = join(lad, 'ladder')
+    _jpivot(lad, top); _jhinge(lad, (0, -1, 0), 1.25)
+    export('jet', extras=True)
 
 
 def half(o, z=0.0, keep_above=True):
@@ -1971,7 +2399,44 @@ def starthangar():
         _sh_preview(os.environ['SH_PREVIEW'])
 
 
+# ------------------------------------------------------------------------------------------------ island token (Tokens.js)
+def tokencube():
+    """The island's collectible (Tokens.js), after Fez's cube bits: a 0.6 m cube with its edges cut into facets (one
+    flat bevel, kept sharp) and each face sunk 2.5 cm into a square panel. Two nodes: Frame (the gold body, AO in its
+    vertex colours) and Glyph (the six panels, UV 0..1 upright on every side face), which Tokens.js lights with the
+    token's glyph. Origin at the centre. Not the pirate doubloon (token.glb, chest())."""
+    reset()
+    bpy.ops.mesh.primitive_cube_add(size=0.6)
+    o = bpy.context.active_object; o.name = 'Frame'
+    md = o.modifiers.new('bevel', 'BEVEL'); md.width = 0.06; md.segments = 1; md.limit_method = 'NONE'
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier=md.name)
+    o.data.materials.append(mat('#f2b632', 0.35))
+    o.data.materials.append(mat('#1b1430', 0.6))
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    big = [f for f in bm.faces if max(abs(c) for c in f.normal) > 0.99]
+    bmesh.ops.inset_individual(bm, faces=big, thickness=0.035, depth=-0.025)
+    uv = bm.loops.layers.uv.active or bm.loops.layers.uv.new('UVMap')     # the cube's own map, rewritten on the panels
+    half = 0.3 - 0.06 - 0.035                            # the panel's half side
+    for f in big:
+        f.material_index = 1
+        n = f.normal
+        up = Vector((0, 0, 1)) if abs(n.z) < 0.9 else Vector((0, 1, 0))
+        right = up.cross(n)
+        for l in f.loops:
+            p = l.vert.co
+            l[uv].uv = (p.dot(right) / (2 * half) + 0.5, p.dot(up) / (2 * half) + 0.5)
+    bm.to_mesh(o.data); bm.free()
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.separate(type='MATERIAL'); bpy.ops.object.mode_set(mode='OBJECT')
+    for p in bpy.context.scene.objects:
+        if p.type == 'MESH':
+            p.name = 'Glyph' if p.data.materials[p.data.polygons[0].material_index].name == 'm1b1430' else 'Frame'
+    bake_ao(0.25, 0.55)
+    export('tokencube')
+
+
 only = sys.argv[sys.argv.index('--') + 2:] if '--' in sys.argv else []
-for fn in (desk, fountain, arch, truck, jet, garage, room, cabin, doorway, crate, chest, token, starthangar):
+for fn in (desk, fountain, arch, truck, jet, garage, room, cabin, doorway, crate, chest, token, tokencube, starthangar):
     if not only or fn.__name__ in only:
         fn()

@@ -4,7 +4,7 @@
     bash tools/blender-scripts/room_run.sh interior_studio.py           (final)
 
 Writes world/rooms/studio/room.glb + baked.webp. Things: Thing_screen (ultrawide showing the island), Thing_board
-(cork board with real renders of the world), Exit (door in the left wall).
+(cork board with site pages), Thing_piano + PianoKeys (upright piano, 88 keys), Exit (door in the left wall).
 Room 5.0 x 4.5 m, floor top Z 0, walls on +Y (back) and -X (left).
 """
 import bpy, math, os, sys, random
@@ -198,13 +198,13 @@ R.turn(ch, 0.9, (cmx, cmy, 0))
 
 # ------------------------------------------------------------------------------------------------ left wall: board, sofa
 board_c = (-0.0, 0.0)
-by0, by1, bz0, bz1 = -0.55, 1.15, 1.2, 2.3
+by0, by1, bz0, bz1 = -0.55, 1.15, 1.45, 2.45
 bcy, bcz = (by0 + by1) / 2, (bz0 + bz1) / 2
 bd = []
 bd.append(box('b_frame', (0.05, by1 - by0 + 0.08, bz1 - bz0 + 0.08), (X0 + 0.025, bcy, bcz), M('#2b2b31', 0.4, 0.5, kind='metal'), bevel=0.01))
 bd.append(box('b_cork', (0.03, by1 - by0, bz1 - bz0), (X0 + 0.05, bcy, bcz), M('#8a6240', 0.9, kind='concrete', scale=3.0), bevel=0.004, segs=1))
-prints = [('plaza', 0.5, 0.28, -0.34, 1.9, 0.07), ('airfield', 0.5, 0.28, 0.12, 1.84, -0.05),
-          ('town', 0.5, 0.28, -0.3, 1.52, -0.03), ('site-studio', 0.4, 0.25, 0.3, 1.5, 0.1)]
+prints = [('site-studio', 0.62, 0.3875, -0.2, 2.12, 0.04), ('site-outside', 0.5, 0.3125, 0.45, 2.16, -0.05),
+          ('site-building', 0.5, 0.3125, 0.12, 1.7, 0.03)]
 pin_m = M('#ff4fd8', 0.3)
 for key, w, h, py, pz, a in prints:
     pb = box('pp_' + key, (0.006, w + 0.03, h + 0.04), (X0 + 0.068, py, pz), M('#f1ede4', 0.7, kind='paper'), bevel=0.002, segs=1)
@@ -215,47 +215,122 @@ for key, w, h, py, pz, a in prints:
         pc = Vector((dy, dz_)); ca, sa = math.cos(a), math.sin(a)
         bd.append(R.ball('pin', 0.011, (X0 + 0.08, py + pc.x * ca - pc.y * sa, pz + pc.x * sa + pc.y * ca), pin_m, segs=8, rings=6))
 # string of paper notes between
-for i, (c, py, pz) in enumerate([('#f5d24a', 0.88, 2.05), ('#37c0e0', 0.9, 1.7), ('#ff4fd8', 0.72, 1.45)]):
+for i, (c, py, pz) in enumerate([('#f5d24a', -0.4, 1.72), ('#37c0e0', 0.7, 1.74), ('#ff4fd8', 0.86, 2.22)]):
     nb = box('note%d' % i, (0.006, 0.1, 0.1), (X0 + 0.07, py, pz), M(c, 0.7, kind='paper'), rot=(rnd.uniform(-0.2, 0.2), 0, 0), bevel=0.002, segs=1)
     bd.append(nb)
 bd.append(box('b_led', (0.014, by1 - by0 + 0.1, 0.014), (X0 + 0.03, bcy, bz0 - 0.07), led, bevel=0.002, segs=1))
 R.group(bd, 'Thing_board')
-# board ledge with a figure and a rolled drawing
-box('b_ledge', (0.1, by1 - by0, 0.03), (X0 + 0.05, bcy, bz0 - 0.18), oak, bevel=0.006)
-fig_m = M('#37c0e0', 0.5)
-R.ball('fig_body', 0.05, (X0 + 0.1, 0.2, bz0 - 0.1), fig_m, scale=(1, 1, 1.25), segs=14, rings=8)
-R.ball('fig_head', 0.035, (X0 + 0.1, 0.2, bz0 - 0.03), fig_m, segs=12, rings=8)
-R.cyl('roll', 0.025, 0.3, (X0 + 0.1, 0.7, bz0 - 0.14), M('#e9e1cf', 0.7, kind='paper'), rot=(math.pi / 2, 0, 0.1), verts=14)
-
-# sofa (low, along the left wall, facing +X), dark teal
-sf = M('#2c3a5a', 0.9, kind='fabric', scale=1.2)
-sfy0, sfy1 = -0.7, 1.05
-scy = (sfy0 + sfy1) / 2
-box('sofa_base', (0.9, sfy1 - sfy0, 0.22), (X0 + 0.5, scy, 0.2), sf, bevel=0.03, segs=3)
-box('sofa_back', (0.2, sfy1 - sfy0, 0.5), (X0 + 0.16, scy, 0.55), sf, rot=(0, 0.1, 0), bevel=0.05, segs=3)
-for i in range(2):
-    yy = sfy0 + (sfy1 - sfy0) * (0.25 + 0.5 * i)
-    box('sofa_c%d' % i, (0.62, (sfy1 - sfy0) / 2 - 0.08, 0.14), (X0 + 0.58, yy, 0.38), sf, bevel=0.05, segs=3)
-    box('sofa_bk%d' % i, (0.14, (sfy1 - sfy0) / 2 - 0.1, 0.4), (X0 + 0.28, yy, 0.62), sf, rot=(0, 0.2, 0), bevel=0.05, segs=3)
-for sy in (sfy0 + 0.07, sfy1 - 0.07):
-    box('sofa_arm', (0.8, 0.14, 0.2), (X0 + 0.5, sy, 0.46), sf, bevel=0.05, segs=3)
-for i, (c, yy) in enumerate([('#ff4fd8', -0.35), ('#f5d24a', 0.55)]):
-    box('pillow%d' % i, (0.1, 0.34, 0.34), (X0 + 0.42, yy, 0.55), M(c, 0.85, kind='fabric', scale=2), rot=(0.15 * (i - 0.5), 0.35, 0.2 * (i - 0.5)), bevel=0.05, segs=3)
-box('throw', (0.5, 0.5, 0.025), (X0 + 0.55, 0.45, 0.405), M('#e8c9a0', 0.95, kind='fabric', scale=1.5), rot=(0, 0, 0.5), bevel=0.01)
-for k in range(4):
-    R.rod('sofa_l%d' % k, (X0 + 0.1 + 0.7 * (k % 2), sfy0 + 0.08 + (sfy1 - sfy0 - 0.16) * (k // 2), 0.09), (X0 + 0.1 + 0.7 * (k % 2), sfy0 + 0.08 + (sfy1 - sfy0 - 0.16) * (k // 2), 0.0), 0.02, black)
-
-for k in range(2):
-    yy = sfy0 + (sfy1 - sfy0) * (0.25 + 0.5 * k)
-    R.rod('sofa_seam%d' % k, (X0 + 0.89, yy - 0.2, 0.455), (X0 + 0.89, yy + 0.2, 0.455), 0.006, M('#1c2640', 0.9, kind='fabric'))
-R.rod('sofa_seam_m', (X0 + 0.89, scy, 0.3), (X0 + 0.89, scy, 0.45), 0.005, M('#1c2640', 0.9, kind='fabric'))
-for sy in (sfy0 + 0.07, sfy1 - 0.07):
-    R.rod('sofa_pipe', (X0 + 0.1, sy, 0.57), (X0 + 0.9, sy, 0.57), 0.008, M('#1c2640', 0.9, kind='fabric'))
-# floor lamp next to the sofa (warm)
+# floor lamp (warm)
 R.cyl('fl_base', 0.12, 0.02, (-1.45, -0.95, 0.01), lampm)
 R.rod('fl_pole', (-1.45, -0.95, 0.02), (-1.45, -0.95, 1.55), 0.012, lampm)
 R.cyl('fl_shade', 0.17, 0.26, (-1.45, -0.95, 1.55), M('#e6dcc8', 0.7, emit=1.2, emit_color='#ffcf90'), r2=0.11, verts=24)
 R.light('POINT', 'floorlamp', (-1.45, -0.95, 1.45), '#ffb06a', 45.0, shadow_soft_size=0.12)
+
+# ------------------------------------------------------------------------------------------------ upright piano (left wall, faces +X)
+def tiltp(objs, axis, ang, pivot):
+    Mx = Matrix.Translation(pivot) @ Matrix.Rotation(ang, 4, axis) @ Matrix.Translation(-Vector(pivot))
+    for o in objs:
+        o.matrix_world = Mx @ o.matrix_world
+
+
+walnut = M('#3a2418', 0.42, kind='wood', scale=1.3)
+walnut_d = M('#1f130c', 0.5, kind='wood', scale=1.3)
+brassm = M('#d9a63c', 0.3)
+paperm = M('#efe9da', 0.8, kind='paper')
+inkm = M('#1a1a22', 0.6)
+PIANO = []
+
+
+def pb(o):
+    PIANO.append(o)
+    return o
+
+
+PYC = 0.3
+# plinth, toe blocks, cheeks, back core
+pb(box('pn_base', (0.58, 1.40, 0.09), (-2.195, PYC, 0.045), walnut_d, bevel=0.004, segs=1))
+for yy in (-0.40, 1.00):
+    pb(box('pn_toe', (0.65, 0.10, 0.12), (-2.165, yy, 0.06), walnut, bevel=0.008))
+    pb(box('pn_cheek', (0.60, 0.06, 1.045), (-2.19, yy + (0.02 if yy < 0 else -0.02), 0.6425), walnut, bevel=0.008))
+pb(box('pn_core', (0.59, 1.38, 1.045), (-2.195, PYC, 0.6425), walnut_d, bevel=0.003, segs=1))
+# lower knee panel with a raised frame, upper front panel, name board with brass plate
+pb(box('pn_knee', (0.03, 1.38, 0.53), (-1.885, PYC, 0.355), walnut, bevel=0.006))
+pb(box('pn_knee_in', (0.008, 1.0, 0.38), (-1.866, PYC, 0.355), walnut_d, bevel=0.003, segs=1))
+pb(box('pn_upper', (0.02, 1.38, 0.385), (-1.89, PYC, 0.9725), walnut, bevel=0.005))
+pb(box('pn_name', (0.022, 1.23, 0.06), (-1.889, PYC, 0.75), walnut, bevel=0.004))
+pb(box('pn_plate', (0.004, 0.16, 0.022), (-1.876, PYC, 0.75), brassm, bevel=0.001, segs=1))
+# keybed, key slip, arms
+pb(box('pn_bed', (0.175, 1.38, 0.08), (-1.8125, PYC, 0.659), walnut_d, bevel=0.003, segs=1))
+pb(box('pn_slip', (0.046, 1.38, 0.112), (-1.703, PYC, 0.656), walnut, bevel=0.004))
+for yy in (-0.3825, 0.9825):
+    pb(box('pn_arm', (0.22, 0.135, 0.625), (-1.79, yy, 0.4325), walnut, bevel=0.01))
+# lid
+pb(box('pn_lid', (0.63, 1.52, 0.035), (-2.18, PYC, 1.1825), walnut, bevel=0.01))
+# music desk: ledge, board, open score with staff lines (built upright, then leaned back)
+pb(box('pn_ledge', (0.12, 1.0, 0.018), (-1.82, PYC, 0.92), walnut, bevel=0.004))
+md = [box('pn_md', (0.012, 1.0, 0.30), (-1.775, PYC, 1.079), walnut, bevel=0.004)]
+for sgn in (-1, 1):
+    py_ = PYC + sgn * 0.222
+    md.append(box('score_pg', (0.003, 0.44, 0.26), (-1.7665, py_, 1.08), paperm, bevel=0.0005, segs=1))
+    for s in range(3):
+        for ln in range(5):
+            md.append(box('staff', (0.001, 0.38, 0.0007), (-1.7645, py_, 1.17 - 0.08 * s - 0.006 * ln), inkm, bevel=0, segs=1))
+tiltp(md, 'Y', -0.22, Vector((-1.775, PYC, 0.929)))
+PIANO.extend(md)
+# pedals
+for yy in (0.18, 0.30, 0.42):
+    pb(R.rod('pedal_r', (-1.865, yy, 0.30), (-1.84, yy, 0.07), 0.005, brassm, verts=8))
+    pb(box('pedal', (0.09, 0.045, 0.012), (-1.80, yy, 0.062), brassm, bevel=0.003))
+# bench, a little pulled out
+bn = []
+bcx, bcy = -1.24, 0.34
+bn.append(box('bn_seat', (0.36, 0.75, 0.07), (bcx, bcy, 0.445), M('#2a1c18', 0.5, kind='fabric', scale=2.0), bevel=0.03, segs=3))
+bn.append(box('bn_apron', (0.34, 0.73, 0.05), (bcx, bcy, 0.385), walnut, bevel=0.004))
+for sx in (-0.15, 0.15):
+    for sy in (-0.33, 0.33):
+        bn.append(box('bn_leg', (0.04, 0.04, 0.38), (bcx + sx, bcy + sy, 0.19), walnut, bevel=0.006))
+R.turn(bn, 0.07, (bcx, bcy, 0))
+PIANO.extend(bn)
+# brass lamp on the lid, warm light on the keys and the score
+LX, LY = -1.90, 0.62
+pb(R.cyl('pl_base', 0.06, 0.02, (-2.2, 0.95, 1.21), brassm, verts=20))
+pb(R.rod('pl_pole', (-2.2, 0.95, 1.2), (-2.2, 0.95, 1.34), 0.008, brassm))
+pb(R.rod('pl_boom', (-2.2, 0.95, 1.34), (LX, LY, 1.35), 0.007, brassm))
+pb(R.cyl('pl_shade', 0.075, 0.09, (LX, LY, 1.305), M('#1f6a50', 0.35), r2=0.03, verts=24))
+pb(R.ball('pl_bulb', 0.02, (LX, LY, 1.26), M('#ffd9a0', 0.3, emit=40.0, emit_color='#ffcf90'), segs=10, rings=6))
+R.light('POINT', 'pianolamp', (LX, LY, 1.23), '#ffb870', 38.0, shadow_soft_size=0.04)
+# metronome and a short stack of scores
+mx_, my_ = -2.12, -0.2
+pb(R.cyl('met', 0.06, 0.17, (mx_, my_, 1.2 + 0.085), walnut, r2=0.02, verts=4, rot=(0, 0, math.pi / 4)))
+pb(R.rod('met_rod', (mx_ + 0.036, my_, 1.215), (mx_ + 0.03, my_ + 0.02, 1.34), 0.003, brassm, verts=6))
+pb(box('met_wt', (0.014, 0.014, 0.02), (mx_ + 0.032, my_ + 0.012, 1.3), brassm, bevel=0.002, segs=1))
+zz = 1.2
+for i, c in enumerate(['#e9e1cf', '#c24d6b', '#3f6fb5']):
+    pb(box('sc%d' % i, (0.23, 0.31, 0.011), (-2.2, 0.38, zz + 0.0055), M(c, 0.7, kind='paper'), rot=(0, 0, 0.12 * (i - 1) + 0.05), bevel=0.002, segs=1))
+    zz += 0.011
+R.group(PIANO, 'Thing_piano')
+R.light('AREA', 'pianofill', (-0.9, 0.3, 1.9), '#ffc9a0', 55.0, aim=(-1, 0, -0.55), size=1.3, size_y=0.5, shape='RECTANGLE')
+
+# keyboard: 88 keys A0..C8, low end at -Y (contract with the browser: pitch 0.0235, white 0.022 x 0.150 x 0.020)
+KT = 0.72
+KP = 0.0235
+KXR = -1.875
+KS = PYC - 52 * KP / 2
+kw_m = M('#ece6da', 0.4)
+kb_m = M('#141317', 0.3)
+KEYS = []
+wi = 0
+for n in range(88):
+    if (n % 12) in (1, 4, 6, 9, 11):
+        yc = KS + KP * wi
+        KEYS.append(box('kb%d' % n, (0.095, 0.0135, 0.011), (KXR + 0.0475, yc, KT + 0.0008 + 0.0055), kb_m, bevel=0, segs=1))
+    else:
+        KEYS.append(box('kw%d' % n, (0.150, 0.0220, 0.020), (KXR + 0.075, KS + KP * (wi + 0.5), KT - 0.010), kw_m, bevel=0, segs=1))
+        wi += 1
+assert wi == 52 and len(KEYS) == 88
+R.group(KEYS, 'PianoKeys')
+
+
 
 # ------------------------------------------------------------------------------------------------ corner shelf (back-left)
 sh = M('#7d5a3d', 0.5, kind='wood', scale=1.3)
@@ -339,23 +414,11 @@ for i in range(7):
     a = i * 0.9
     R.ball('dleaf%d' % i, 0.03, (0.62 + math.cos(a) * 0.03, 2.1 + math.sin(a) * 0.03, DZ + 0.12 + 0.02 * (i % 3)), lf2, scale=(0.6, 0.6, 2.4), rot=(0.4 * math.cos(a), 0.4 * math.sin(a), 0), segs=8, rings=5)
 
-# ------------------------------------------------------------------------------------------------ rug, table, beanbag, clutter
+# ------------------------------------------------------------------------------------------------ rug, beanbag, clutter
 rug = M('#4a1c50', 1.0, kind='carpet', scale=1.0)
 rg = box('rug', (2.5, 1.9, 0.015), (0.3, -0.05, 0.008), rug, rot=(0, 0, 0.12), bevel=0.006, segs=1)
 box('rug_in', (2.0, 1.4, 0.004), (0.3, -0.05, 0.017), M('#2a1a30', 1.0, kind='carpet'), rot=(0, 0, 0.12), bevel=0.002, segs=1)
 box('rug_in2', (1.4, 0.8, 0.004), (0.3, -0.05, 0.02), M('#ff4fd8', 1.0, kind='carpet'), rot=(0, 0, 0.12), bevel=0.002, segs=1)
-# low table
-tb = M('#c9a374', 0.45, kind='wood', scale=1.2)
-box('tb_top', (0.85, 0.55, 0.035), (-0.55, 0.1, 0.38), tb, rot=(0, 0, 0.1), bevel=0.01)
-box('tb_shelf', (0.78, 0.5, 0.02), (-0.55, 0.1, 0.12), tb, rot=(0, 0, 0.1), bevel=0.006, segs=1)
-for lx, ly in ((-0.9, -0.12), (-0.18, -0.02), (-0.9, 0.22), (-0.2, 0.32)):
-    R.rod('tb_leg', (lx, ly, 0), (lx, ly, 0.38), 0.02, M('#1c1c20', 0.4, 0.5))
-R.cyl('cup', 0.035, 0.08, (-0.35, 0.18, 0.43), M('#37c0e0', 0.35), verts=18)
-box('papers', (0.3, 0.22, 0.02), (-0.75, 0.0, 0.41), M('#f1ede4', 0.7, kind='paper'), rot=(0, 0, 0.5), bevel=0.003, segs=1)
-box('paper2', (0.3, 0.22, 0.004), (-0.74, 0.01, 0.428), M('#f5d24a', 0.7, kind='paper'), rot=(0, 0, 0.1), bevel=0.001, segs=1)
-box('sketch', (0.34, 0.44, 0.012), (-0.5, 0.24, 0.41), M('#e9e1cf', 0.7, kind='paper'), rot=(0, 0, -0.15), bevel=0.003, segs=1)
-box('ctrl', (0.15, 0.06, 0.03), (-0.62, -0.1, 0.418), M('#23232a', 0.4, kind='plastic'), rot=(0, 0, 0.4), bevel=0.012)
-box('shoe_a', (0.3, 0.12, 0.1), (-0.9, -1.0, 0.05), M('#e9e4de', 0.7, kind='fabric'), rot=(0, 0, 0.3), bevel=0.04)
 # beanbag
 bb = M('#34457a', 0.95, kind='fabric', scale=1.5)
 R.ball('bean', 0.42, (1.0, 0.3, 0.26), bb, scale=(1.0, 1.0, 0.62), rot=(0, 0, 0.5), segs=24, rings=12)
@@ -387,7 +450,7 @@ R.tube('neon', [(-0.9, Y1 - 0.02, 2.2), (-0.65, Y1 - 0.02, 2.4), (-0.4, Y1 - 0.0
 # ------------------------------------------------------------------------------------------------ light
 R.light('AREA', 'win', (cx, Y1 + 0.6, cz), '#5f86ff', 900.0, aim=(0.05, -1, -0.15), size=wx1 - wx0, size_y=wz1 - wz0, shape='RECTANGLE')
 R.light('AREA', 'magenta_wall', (-1.0, 2.05, 2.55), ACC, 260.0, aim=(0, -0.2, -1), size=1.8, size_y=0.12, shape='RECTANGLE')
-R.light('AREA', 'magenta_board', (X0 + 0.15, 0.3, 1.1), ACC, 55.0, aim=(1, 0, 0.05), size=1.7, size_y=0.05, shape='RECTANGLE')
+R.light('AREA', 'magenta_board', (X0 + 0.24, 0.3, 1.41), ACC, 45.0, aim=(-1, 0, 0.5), size=1.7, size_y=0.05, shape='RECTANGLE')
 R.light('POINT', 'fill', (1.6, -1.4, 2.5), '#6a62b0', 10.0, shadow_soft_size=0.4)
 
 R.light('AREA', 'ceilfill', (0, 0.2, 2.7), '#7a70b8', 5.0, aim=(0, 0, -1), size=3.5, size_y=3.0, shape='RECTANGLE')

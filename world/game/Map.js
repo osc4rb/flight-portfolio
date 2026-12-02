@@ -1,8 +1,10 @@
 /* Map.js — the island from above, after folio-2025's Map.js (Bruno Simon, MIT) and husam.world's atlas: M or the Map
    button opens it. The island is drawn once from our own terrain function, roads, runway, houses and the lap's gates,
-   turned 45° so "up" on the map is "up" on your screen (the camera looks from the +x +z corner). Every place found is a
-   named pin and a numbered slab in the paper panel (the doors as "Door N"); a hidden place not found yet is only a faint
-   circle and a dimmed slab. A pin or a slab's Go takes you there: a wipe, then you stand beside it. Hovering or focusing
+   turned 45° so "up" on the map is "up" on your screen (the camera looks from the +x +z corner). The road's ten stops come
+   first, as husam.world's "The road" (.a-road): a pin (.a-pin-stop) and a row each (.a-stop: .a-stop-tab, .a-stop-name,
+   .a-stop-line from site.js → world.stops.lines, .a-stop-go "Drive there"), in the order you pass them; Drive there puts
+   you in the truck on the road just before it. Then the jet, the truck, the computer, the race and the name (.a-more,
+   .a-place, .a-pin-place), where Go puts you beside it. Each travel is a sky-coloured fade. Hovering or focusing
    a pin lights its slab and the other way round; arrows move between the Go buttons.
    The words are in site.js → world.map; the places come from Places.js; the style is in world/map.css.
    `canvas`, `drawn`, `toMap` and `draw()` are read by Minimap.js. */
@@ -33,13 +35,15 @@ export class IslandMap
         this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'true'); this.el.setAttribute('aria-labelledby', 'h-maptitle')
         this.el.innerHTML = `<div class="a-stage"><div class="a-box"><canvas width="${N}" height="${N}"></canvas><div class="a-pins"></div><i class="a-you" title="${esc(this.words.you)}"></i></div></div>
             <aside class="a-panel"><header><h2 id="h-maptitle">${esc(this.words.title)}</h2><p class="a-hint"></p>
-            <button type="button" class="a-x" data-close aria-label="${esc(this.words.close)}">×</button></header><ol class="a-list"></ol></aside>`
+            <button type="button" class="a-x" data-close aria-label="${esc(this.words.close)}">×</button></header>
+            <h3 class="a-road-title">${esc(this.words.road)}</h3><ol class="a-list a-road"></ol><ul class="a-more"></ul></aside>`
         document.getElementById('hud').appendChild(this.el)
         this.canvas = this.el.querySelector('canvas')
         this.pins = this.el.querySelector('.a-pins')
         this.you = this.el.querySelector('.a-you')
         this.hint = this.el.querySelector('.a-hint')
-        this.list = this.el.querySelector('.a-list')
+        this.list = this.el.querySelector('.a-road')                // the stops, in road order
+        this.more = this.el.querySelector('.a-more')                // the other places you can go to
         addEventListener('resize', () => { if(this.open) this.spread() })
         this.el.addEventListener('click', e => { if(e.target.closest('[data-close]') || e.target.classList.contains('a-stage')) this.close() })
         // Enter and E close modals everywhere else (Modes.js); here they must reach the focused Go button first
@@ -48,7 +52,7 @@ export class IslandMap
             if(e.code === 'Enter' || e.code === 'KeyE') e.stopPropagation()
             if(e.code === 'ArrowDown' || e.code === 'ArrowUp')
             {
-                const rows = [ ...this.list.querySelectorAll('.a-go:not(:disabled)') ]
+                const rows = [ ...this.el.querySelectorAll('.a-road .a-go:not(:disabled), .a-more .a-go:not(:disabled)') ]
                 if(!rows.length) return
                 const i = rows.indexOf(document.activeElement), n = rows.length
                 rows[i < 0 ? 0 : (i + (e.code === 'ArrowDown' ? 1 : n - 1)) % n].focus()
@@ -104,60 +108,54 @@ export class IslandMap
         node.addEventListener('focusin', () => this.hot(key, true)); node.addEventListener('focusout', () => this.hot(key, false))
     }
 
+    // the pins on the view, and the panel: "The road" (each stop in the order you pass it: its exit, its name, a line about
+    // it from site.js → world.stops.lines and Drive there), then the other places you can go to (Go)
     setPins()
     {
-        const g = this.game, fly = g.mode === 'fly' || g.mode === 'glide', W = this.words
+        const g = this.game, fly = g.mode === 'fly' || g.mode === 'glide', W = this.words, SW = (g.site.world || {}).stops || {}, lines = SW.lines || {}
         this.hint.textContent = g.mode === 'fly' ? W.flying : W.hint
-        this.pins.innerHTML = ''; this.list.innerHTML = ''
-        const doors = (g.room && g.room.doors) || []
-        const doorOf = p => doors.find(d => p.id === 'room' ? d.room : p.id === 'door-' + d.id)
-        const rows = [], placed = []
-        for(const p of g.places.list)
+        this.pins.innerHTML = ''; this.list.innerHTML = ''; this.more.innerHTML = ''
+        const placed = []
+        const pin = (key, x, z, name, color, go, left, cls) =>
         {
-            const door = doorOf(p), at = p.at(), known = !p.find || p.found, key = p.id + (p.station ? '-' + p.name : '')
-            let m
-            if(known) m = this.toMap(at.x, at.z)
-            else { const j = g.minimap ? g.minimap.jitter(p) : { x: 0, z: 0 }; m = this.toMap(at.x + j.x, at.z + j.z) }   // the same offset as on the minimap
-            if(known)                                                 // pins that would stack step down a row
-            {
-                let guard = 0
-                while(guard++ < 6 && placed.some(q => Math.abs(q.u - m.u) < 0.16 && Math.abs(q.v - m.v) < 0.04)) m = { u: m.u, v: m.v + 0.042 }
-                placed.push(m)
-            }
-            const left = (m.u * 100).toFixed(2) + '%', top = (m.v * 100).toFixed(2) + '%'
-            if(known)
-            {
-                const b = document.createElement('button'); b.type = 'button'; b.className = 'a-pin' + ((p.side === 'left' || m.u > 0.68) && m.u > 0.3 ? ' left' : '')   // near the right edge, the name goes left
-                b.style.left = left; b.style.top = top; b.style.setProperty('--c', p.color); b.style.zIndex = Math.round(m.v * 1000)
-                b.innerHTML = `<i></i><span>${esc(p.name)}</span>`
-                b.tabIndex = - 1                                      // the keyboard walks the slabs
-                b.disabled = fly || !p.spot
-                b.addEventListener('click', () => this.go(p))
-                this.bind(b, key)
-                this.pins.appendChild(b)
-            }
-            else
-            {
-                const o = document.createElement('i'); o.className = 'a-area'
-                o.style.left = left; o.style.top = top; o.style.setProperty('--r', (28 / (2 * E) * 100).toFixed(2) + '%')
-                o.dataset.key = key
-                this.pins.appendChild(o)
-            }
-            if(known && !p.spot) continue                             // the blimp has a pin but nowhere to stand
-            rows.push({ p, key, known, door })
+            let m = this.toMap(x, z), guard = 0
+            while(guard++ < 6 && placed.some(q => Math.abs(q.u - m.u) < 0.16 && Math.abs(q.v - m.v) < 0.04)) m = { u: m.u, v: m.v + 0.042 }   // pins that would stack step down a row
+            placed.push(m)
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'a-pin ' + cls + ((left || m.u > 0.68) && m.u > 0.3 ? ' left' : '')   // near the right edge, the name goes left
+            b.style.left = (m.u * 100).toFixed(2) + '%'; b.style.top = (m.v * 100).toFixed(2) + '%'; b.style.setProperty('--c', color); b.style.zIndex = Math.round(m.v * 1000)
+            b.innerHTML = `<i></i><span>${esc(name)}</span>`
+            b.tabIndex = - 1                                      // the keyboard walks the panel's buttons
+            b.disabled = fly || !go
+            if(go) b.addEventListener('click', go)
+            this.bind(b, key)
+            this.pins.appendChild(b)
         }
-
-        // the places first, then the numbered doors in site.js order
-        rows.sort((a, b) => (a.door ? 1 : 0) - (b.door ? 1 : 0))
-        for(const { p, key, known, door } of rows)
+        const colours = li => (color) => { li.style.setProperty('--c', color); li.style.setProperty('--t', lum(color) > 0.62 ? '#1e1b16' : '#fff') }
+        for(const st of (g.stops && g.stops.list) || [])
         {
-            const li = document.createElement('li'); li.className = 'a-slab' + (known ? '' : ' dim')
-            li.style.setProperty('--c', p.color); li.style.setProperty('--t', lum(p.color) > 0.62 ? '#1e1b16' : '#fff')
-            li.innerHTML = `<span class="a-tab">${esc(door ? door.tab : '')}</span><span class="a-name">${esc(known ? (door && door.name) || p.name : '?')}</span>`
-                + `<button type="button" class="a-go"${known && !fly ? '' : ' disabled'}>${esc(W.go || 'Go')}</button>`
-            li.querySelector('.a-go').addEventListener('click', () => this.go(p))
+            const key = 'stop-' + st.id, go = () => this.goStop(st), tab = st.kind === 'mail' ? SW.last : [ SW.exit, st.index + 1 ].filter(Boolean).join(' ')
+            pin(key, st.site[0], st.site[1], st.name, st.color, go, false, 'a-pin-stop')
+            const li = document.createElement('li'); li.className = 'a-slab a-stop'; colours(li)(st.color)
+            li.innerHTML = `<span class="a-tab a-stop-tab">${esc(tab || '')}</span><span class="a-stop-text"><span class="a-name a-stop-name">${esc(st.name)}</span>`
+                + (lines[st.id] ? `<span class="a-stop-line">${esc(lines[st.id])}</span>` : '') + `</span>`
+                + `<button type="button" class="a-go a-stop-go"${fly ? ' disabled' : ''}>${esc(W.drive || W.go || '')}</button>`
+            li.querySelector('.a-go').addEventListener('click', go)
             this.bind(li, key)
             this.list.appendChild(li)
+        }
+        // everything else you can go to: the jet, the truck, the computer, the race, the name (the doors, the people and the
+        // mailbox are on the stops)
+        for(const p of g.places.list)
+        {
+            if(p.door || p.station || p.id === 'mailbox' || (p.find && !p.found)) continue
+            const at = p.at(), key = p.id, go = p.spot ? () => this.go(p) : null
+            pin(key, at.x, at.z, p.name, p.color, go, p.side === 'left', 'a-pin-place')
+            if(!go) continue
+            const li = document.createElement('li'); li.className = 'a-place'; colours(li)(p.color)
+            li.innerHTML = `<span class="a-place-name">${esc(p.name)}</span><button type="button" class="a-go a-place-go"${fly ? ' disabled' : ''}>${esc(W.go || '')}</button>`
+            li.querySelector('.a-go').addEventListener('click', go)
+            this.bind(li, key)
+            this.more.appendChild(li)
         }
     }
 
@@ -204,6 +202,15 @@ export class IslandMap
                 b.style.setProperty('--lw', Math.hypot(dx, pick.dy).toFixed(1) + 'px'); b.style.setProperty('--la', Math.atan2(pick.dy, dx) + 'rad')
             }
         }
+    }
+
+    // Drive there: close the map, cover the screen, then you in the truck on the road just before the stop
+    goStop(st)
+    {
+        const g = this.game
+        if(g.mode === 'fly' || g.mode === 'glide' || !g.stops) return
+        this.close()
+        g.stops.travel(st, cb => this.fade(cb))
     }
 
     // travel: close the map, cover the screen, get out of the truck if you are in it, stand beside the place
@@ -306,7 +313,19 @@ export class IslandMap
         const s = N / (2 * E), k = N / 360                         // px per metre; drawing scale against the 360 px the sizes were set for
         const line = (pts, w, style) => { c.beginPath(); pts.forEach(([ x, z ], i) => c[i ? 'lineTo' : 'moveTo'](...P(x, z))); c.lineWidth = w * s; c.strokeStyle = style; c.lineCap = c.lineJoin = 'round'; c.stroke() }
 
+        // the slabs (the start's apron, the shoulders), the plazas, then the road itself: dark, with its dashed yellow centre line
         for(const r of g.stage.roads || []) line(r.points, r.width, '#d9c8a6')
+        for(const q of g.stage.rects || [])
+        {
+            const ca = Math.cos(q.a), sa = Math.sin(q.a), pts = [ [ - 1, - 1 ], [ 1, - 1 ], [ 1, 1 ], [ - 1, 1 ] ].map(([ u, v ]) => P(q.x + ca * u * q.w / 2 - sa * v * q.d / 2, q.z + sa * u * q.w / 2 + ca * v * q.d / 2))
+            c.beginPath(); pts.forEach(([ x, y ], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); c.fillStyle = '#e6d8bb'; c.fill()
+        }
+        const loop = g.stage.loop
+        if(loop)
+        {
+            line(loop.points, 8.6, '#3c3d4a')
+            c.setLineDash([ 2.5 * s, 2.5 * s ]); line(loop.points, 0.6, '#f2c94c'); c.setLineDash([])
+        }
         const rw = g.stage.runway
         line([ [ rw.x0, rw.z ], [ rw.x1, rw.z ] ], 18, '#4c4f55')
         c.setLineDash([ 6 * s, 6 * s ]); line([ [ rw.x0 + 8, rw.z ], [ rw.x1 - 8, rw.z ] ], 0.8, '#f3eede'); c.setLineDash([])

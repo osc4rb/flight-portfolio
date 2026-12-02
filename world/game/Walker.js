@@ -25,6 +25,10 @@ const REACT = {
     treasure: { face: 'grin', hold: 3.5, urgent: true, cooldown: 5 },   // the pirate chest
     lap:   { face: 'grin',  hold: 3,   urgent: true, cooldown: 5 },
     fastLap: { face: 'grin', hold: 3.5, urgent: true, cooldown: 5 },
+    call:  { face: 'happy', hold: 1.8, cooldown: 10 },                  // J: the jet is on its way (JetTaxi.js)
+    rope:  { face: 'grin',  hold: 2.6, urgent: true, cooldown: 5 },     // hanging from the jet's rope
+    letgo: { face: 'shock', hold: 2,   urgent: true, cooldown: 4 },     // letting go of it in the air
+    dropoff: { face: 'happy', hold: 2.4, cooldown: 8 },                 // set down beside a place
 }
 
 export class Walker

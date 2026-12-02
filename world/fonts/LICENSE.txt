@@ -1,0 +1,5 @@
+Bungee: Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
+Barlow and Barlow Condensed: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+These fonts are licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+The files here are the Latin subsets served by Google Fonts, unchanged.
