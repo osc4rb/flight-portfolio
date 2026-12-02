@@ -8,14 +8,14 @@
      door: the white light holds until it is in), far under the island, with a fixed orbit camera you nudge with a
      drag or the wheel:
      - Oscar's room: Bruno Simon's My Room in 3D, its day and night bakes following the island's clock. The PC (the CV,
-       through Desk.js), the TV (Projects), the bookshelf (Papers), the guitar (his "Neon" cover, or one strummed chord
-       until the recording is there; the neon sign over it lights) and the game pad (Contact)
+       through Desk.js), the TV (Projects), the bookshelf (Papers), the guitar (plays "Neon" to listen to while you
+       explore; the osc4rb neon sign over it lights) and the game pad (Contact)
      - the computer room: Henry Heffernan's desk; the hangar's computer comes here and the camera goes into the
        monitor, where the CV page is live
      - the project rooms (rooms/<id>/, tools/blender-scripts/interior_<id>.py): their `Thing_<key>` nodes open the
        project (site.js → world.interiors[id].things[key]) or its page; the `Exit` door, Esc or Back go out again;
-       the studio's piano opens a card of the pieces Oscar is learning (site.js → world.music.piano), and its keys move
-       with the one playing (rooms/music/, SOURCES.md)
+       the studio's piano plays its pieces one after another (site.js → world.music.piano), its keys moving with
+       the notes; a second click stops it (rooms/music/, SOURCES.md). Both keep playing after you leave the room
    - what you can use shows itself: a small diamond marker over each thing (after Bruno's interactive points), the
      pointer cursor, and the thing brightening under the pointer with its one-word name beside the marker
    Words: site.js → world.room, world.doors, world.houses and world.interiors. */
@@ -566,65 +566,6 @@ export class Room
         this.back.innerHTML = `${esc(this.words.back)} <kbd>E</kbd>`; this.back.title = this.words.backTitle || ''
         this.back.addEventListener('click', () => this.close())
         hud.appendChild(this.back)
-        this.setPicker(esc)
-    }
-
-    // the piano's pieces (site.js → world.music.piano): a small card docked beside the piano; a piece plays from its
-    // start, the one playing shows its progress, Stop ends it. Nothing plays until a piece is picked.
-    setPicker(esc)
-    {
-        const M = this.world.music; if(!M || !(M.piano || []).length) return
-        const el = this.picker = document.createElement('div'); el.className = 'r-music'; el.hidden = true
-        el.innerHTML = `<div class="h-card r-mcard"><header><h2>${esc(M.title)}</h2><button type="button" class="h-x" data-close aria-label="${esc(M.close)}">×</button></header>`
-            + `<ol>${M.piano.map((p, i) => `<li><button type="button" data-i="${i}"><b>${esc(p.title)}</b><span>${esc(p.by)}</span><i></i></button></li>`).join('')}</ol>`
-            + `<footer><button type="button" class="h-btn r-stop" disabled>${esc(M.stop)}</button></footer></div>`
-        el.addEventListener('click', e =>
-        {
-            const b = e.target.closest('button'); if(!b) { if(e.target === el) this.closePicker(); return }
-            if(b.hasAttribute('data-close')) this.closePicker()
-            else if(b.classList.contains('r-stop')) this.stopMusic()
-            else if(b.dataset.i !== undefined) this.playPiece(+b.dataset.i)
-        })
-        addEventListener('keydown', e =>
-        {
-            if(this.picker.hidden || this.state !== 'panel') return
-            if(e.key === 'Escape' || (e.code === 'KeyE' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName))) { e.preventDefault(); this.closePicker() }
-        })
-        this.hud.appendChild(el)
-    }
-
-    showPicker()
-    {
-        if(!this.picker) { this.state = 'back'; this.t = 0; return }
-        this.picker.style.setProperty('--c', (this.space && this.space.color) || '#ff4fd8')
-        this.picker.hidden = false; this.picker.classList.remove('in'); void this.picker.offsetWidth; this.picker.classList.add('in')
-        this.markPlaying()
-        this.game.sound && this.game.sound.pop(true)
-        // a piece whose recording is not in rooms/music/ yet is left out of the list (asked once)
-        if(!this.checked)
-        {
-            this.checked = true
-            const items = this.picker.querySelectorAll('li')
-            ;((this.world.music || {}).piano || []).forEach((p, i) =>
-            {
-                fetch(p.file, { method: 'HEAD' }).then(r => { items[i].hidden = !(r.ok && !/text\/html/.test(r.headers.get('content-type') || '')) }).catch(() => {})
-            })
-        }
-    }
-
-    closePicker()
-    {
-        if(!this.picker || this.picker.hidden) return
-        this.picker.hidden = true
-        this.panelClosed()                       // the camera comes back out; the piece keeps playing
-    }
-
-    markPlaying()
-    {
-        if(!this.picker) return
-        const P = this.player, i = P && P.kind === 'piano' ? P.index : - 1
-        this.picker.querySelectorAll('li').forEach((li, k) => li.classList.toggle('on', k === i))
-        this.picker.querySelector('.r-stop').disabled = i < 0
     }
 
     // ---------------------------------------------------------------- music: the guitar and the piano
@@ -649,7 +590,12 @@ export class Room
         const at = c.currentTime + 0.03
         src.start(at)
         const P = this.player = { ...info, src, gain: g, at, length: buf.duration }
-        src.onended = () => { if(this.player === P) { this.player = null; this.markPlaying(); this.release(P.kind) } }
+        src.onended = () =>
+        {
+            if(this.player !== P) return
+            this.player = null; this.release(P.kind)
+            if(P.kind === 'piano') this.playPiece((P.index + 1) % ((this.world.music || {}).piano || [ 0 ]).length)
+        }
         return P
     }
 
@@ -660,7 +606,7 @@ export class Room
         const c = this.game.sound && this.game.sound.ctx
         try { if(c) { P.gain.gain.setTargetAtTime(0, c.currentTime, quick ? 0.03 : 0.12); P.src.stop(c.currentTime + (quick ? 0.15 : 0.5)) } else P.src.stop() } catch(e) {}
         P.src.onended = null
-        this.markPlaying(); this.release(P.kind)
+        this.release(P.kind)
     }
 
     // a piece ended: every key up again; Oscar's recording ended: the sign goes out soon after
@@ -670,13 +616,14 @@ export class Room
         const S = this.space && this.space.sign; if(S && S.want && kind === 'neon') S.until = (this.game.ticker.elapsed || 0) + 1.2
     }
 
-    // the guitar: Oscar's own recording when the file is there (a second click stops it), else one strummed chord;
-    // either way the sign flickers on
+    // the guitar: Oscar's own recording when the file is there, else the official video; a second click stops it.
+    // Either way the sign flickers on
     async guitar(t)
     {
         const M = this.world.music || {}, S = this.space, now = this.game.ticker.elapsed
         if(this.player && this.player.kind === 'neon') { this.stopMusic(); return }
         if(this.video) { this.closeVideo(); return }
+        if(this.player) this.stopMusic(true)
         if(S && S.sign) { if(!S.sign.want) S.sign.flicker = 0.7; S.sign.want = 1; S.sign.until = now + SIGN.lit }
         if(S && S.guitar) S.guitar.kick = 1
         if(this.neonFile === undefined && M.neon)
@@ -690,17 +637,16 @@ export class Room
         catch(e) {}
     }
 
-    // the official live video as the guitar's fallback: nothing loads from YouTube until the click; closing removes the iframe
+    // the official live video, for listening: a small player in the corner that keeps playing after you leave the room;
+    // nothing loads from YouTube until the click, and × removes the iframe
     openVideo(M, S)
     {
         if(this.video) return
         const q = `start=${M.neonStart || 0}` + (M.neonEnd ? `&end=${M.neonEnd}` : '') + '&autoplay=1&rel=0&modestbranding=1&playsinline=1'
         const el = this.video = document.createElement('div'); el.className = 'r-video'
-        el.innerHTML = `<div class="h-card r-vcard"><header><h2>${(M.labels && M.labels.guitar) || M.sign || ''}</h2><button type="button" class="h-x" data-close aria-label="${M.close || ''}">×</button></header>`
-            + `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(M.neonVideo)}?${q}" title="${(M.labels && M.labels.guitar) || ''}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`
-        el.addEventListener('click', e => { if(e.target.closest('[data-close]') || e.target === el) this.closeVideo() })
-        this.videoKey = e => { if(e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); this.closeVideo() } }
-        addEventListener('keydown', this.videoKey, true)
+        el.innerHTML = `<button type="button" class="h-x" data-close aria-label="${M.close || ''}">×</button>`
+            + `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(M.neonVideo)}?${q}" title="${(M.labels && M.labels.guitar) || ''}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+        el.querySelector('[data-close]').addEventListener('click', () => this.closeVideo())
         this.hud.appendChild(el)
     }
 
@@ -708,29 +654,36 @@ export class Room
     {
         const el = this.video; if(!el) return
         this.video = null
-        removeEventListener('keydown', this.videoKey, true)
         el.remove()
         const S = this.space && this.space.sign
         if(S && S.want) S.until = (this.game.ticker.elapsed || 0) + 1.2
     }
 
-    // a piece on the piano: the recording and its key motion (both fetched on the first pick)
+    // the piano: a click plays the pieces in turn (each runs into the next), a second click stops
+    piano()
+    {
+        if(this.player && this.player.kind === 'piano') { this.stopMusic(); this.pieceAsk = null; return }
+        this.closeVideo()
+        this.playPiece(this.pieceNext || 0)
+    }
+
+    // a piece on the piano: the recording and its key motion (both fetched on the first play)
     async playPiece(i)
     {
-        const M = this.world.music || {}, p = (M.piano || [])[i], S = this.space; if(!p || !S || !S.keys) return
-        const li = this.picker.querySelectorAll('li')[i]; li && li.classList.add('wait')
+        const M = this.world.music || {}, p = (M.piano || [])[i]; if(!p) return
+        const ask = this.pieceAsk = {}
         try
         {
             const notes = this.notes || (this.notes = new Map())
             if(p.keys && !notes.has(p.keys)) notes.set(p.keys, fetch(p.keys).then(r => r.json()).then(j => j.notes || []).catch(() => []))
             const [ buf, list ] = await Promise.all([ this.audio(p.file), p.keys ? notes.get(p.keys) : [] ])
-            if(this.space !== S) return
+            if(this.pieceAsk !== ask || this.video || (this.player && this.player.kind !== 'piano')) return
             const P = this.playBuffer(buf, { kind: 'piano', index: i })
-            P.notes = list; P.next = 0; S.keys.held = []
-            this.markPlaying()
+            P.notes = list; P.next = 0
+            const K = this.space && this.space.keys; if(K) K.held = []
+            this.pieceNext = (i + 1) % M.piano.length
         }
         catch(e) { console.warn('piece', e) }
-        finally { li && li.classList.remove('wait') }
     }
 
     // each frame: the keys follow the notes under the playhead, the progress bar, the sign, the guitar's sway
@@ -747,7 +700,6 @@ export class Room
                 while(P.next < N.length && N[P.next] <= ms) { held.push(N[P.next], N[P.next + 1], N[P.next + 2]); P.next += 3 }
                 for(let j = held.length - 3; j >= 0; j -= 3) if(held[j] + held[j + 2] < ms) held.splice(j, 3)
                 for(let j = 0; j < held.length; j += 3) want[held[j + 1]] = 1
-                const bar = this.picker && this.picker.querySelector('li.on i'); if(bar) bar.style.transform = `scaleX(${Math.min(1, ms / 1000 / P.length).toFixed(4)})`
             }
             const a = K.press, kd = Math.min(1, dt * 40), ku = Math.min(1, dt * 14)
             for(let k = 0; k < 88; k++) a[k] += (want[k] - a[k]) * (want[k] > a[k] ? kd : ku)
@@ -756,6 +708,7 @@ export class Room
         const G = S.sign
         if(G)
         {
+            if(this.video || (P && P.kind === 'neon')) { G.want = 1; G.until = Infinity }   // lit while Neon plays, also when you come back in
             if(G.want && time > G.until) G.want = 0
             let k = G.k + ((G.want ? 1 : 0) - G.k) * Math.min(1, dt * (G.want ? 9 : 2.5))
             G.k = k
@@ -969,9 +922,8 @@ export class Room
         this.hud.classList.remove('in-room')
         this.back.hidden = true
         this.marks.classList.remove('on')
-        this.stopMusic(true)
-        this.closeVideo()
-        if(this.picker) this.picker.hidden = true
+        // the music keeps playing outside; only the strum stops
+        if(this.player && this.player.kind === 'strum') this.stopMusic(true)
         const S = this.space
         // nothing left glowing (the tick stops once you are out): back to the baked colours
         if(S) for(const t of S.things) { t.amount = 0; this.glow(t, 0) }
@@ -1057,7 +1009,8 @@ export class Room
         if(t.exit) { this.close(); return }
         if(t.id === 'computer' && (S.pc || S.screen)) { this.useComputer(); return }
         if(t.music === 'guitar') { this.guitar(t); return }
-        if(S.id !== 'room' && !t.piano && !this.action(t)) return
+        if(t.piano) { this.piano(); return }
+        if(S.id !== 'room' && !this.action(t)) return
         this.current = t
         this.from = this.orbitPose(); this.to = this.pose(t)
         this.state = 'dive'; this.t = 0; this.back.hidden = true; this.marks.classList.remove('on')
@@ -1283,8 +1236,7 @@ export class Room
                 if(this.state === 'dive')
                 {
                     const t = this.current
-                    if(t.piano) { this.state = 'panel'; this.showPicker() }
-                    else if(S.id === 'room' && t.id === 'phone' && this.game.mailbox) { this.state = 'back'; this.t = 0; this.game.mailbox.open() }
+                    if(S.id === 'room' && t.id === 'phone' && this.game.mailbox) { this.state = 'back'; this.t = 0; this.game.mailbox.open() }
                     else if(this.action(t) === 'page') { this.state = 'page'; this.page(t) }
                     else { this.state = 'panel'; if(this.panel(t) === false) { this.state = 'back'; this.t = 0 } }
                 }

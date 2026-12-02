@@ -612,20 +612,17 @@ window.FLIGHT_SITE = {
         "Journal of Student Research.",
       ],
     },
-    // music in the rooms (world/game/Room.js). neon: Oscar's recording of the "Neon" intro on the guitar in his room;
-    // until that file exists the guitar plays `strum` and lights the sign. piano: the pieces on the studio's piano
-    // (file = the excerpt, keys = its key motion; a piece whose file is not there yet stays out of the list). Paths are
+    // music in the rooms (world/game/Room.js), there to listen to while exploring. The guitar in Oscar's room plays
+    // "Neon" (his own recording at `neon` once it exists, else the official video in a small corner player) and lights
+    // the sign; the studio's piano plays its pieces in turn (file = the excerpt, keys = its key motion). Paths are
     // relative to world/index.html; sources and licences are in world/rooms/music/SOURCES.md
     music: {
       neon: "",                     // set to "rooms/music/neon.mp3" once Oscar adds his own recording
       neonVideo: "p7p72OchGV0",
       neonStart: 0,
-      neonEnd: 32,
       strum: "rooms/music/strum.mp3",
-      sign: "Neon",
+      sign: "osc4rb",
       labels: { guitar: "Neon", piano: "Piano" },
-      title: "Learning now",
-      stop: "Stop",
       close: "Close",
       piano: [
         { title: "Scherzo No. 1, Op. 20", by: "Chopin", file: "rooms/music/chopin-scherzo-1.mp3", keys: "rooms/music/chopin-scherzo-1.keys.json" },
