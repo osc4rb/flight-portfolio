@@ -562,8 +562,10 @@ window.FLIGHT_SITE = {
       reward: {
         eyebrow: "Early access",
         // a placeholder until the owner names the product; a code shows only when set
-        title: "Stealth",
-        text: "You found all 25. I'm building something in stealth. Email me and you're first in when it opens.",
+        title: "Something I'm building",
+        // the company line as on a LinkedIn profile for a stealth startup: a black logo square, the name, the status
+        org: { logo: "STEALTH", name: "Stealth Startup", sub: "Building now" },
+        text: "You found all 25. I'm building something I can't show yet. Email me and you're first in when it opens.",
         code: "",
         cta: "Get on the list",
         href: "mailto:obasaula@gmail.com?subject=Early%20access",

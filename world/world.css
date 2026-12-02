@@ -330,6 +330,11 @@ body .st-wipe .st-wipe-name{font:400 clamp(40px,9vw,120px)/.9 var(--display);let
 #hud .tk-row canvas{border-radius:0;box-shadow:0 0 0 1.5px var(--ink)}
 #hud .tk-card small{color:var(--blue);font:400 13px/1 var(--display);letter-spacing:0;text-transform:none}
 #hud .tk-card h2{margin:8px 0 10px;font:400 30px/.95 var(--display);color:var(--ink)}
+#hud .tk-org{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
+#hud .tk-org i{flex:none;display:grid;place-items:center;width:48px;height:48px;background:#000;color:#fff;font:800 8.5px/1 var(--text);font-style:normal;letter-spacing:.14em;box-shadow:0 0 0 2px var(--ink)}
+#hud .tk-org span{display:flex;flex-direction:column;gap:3px}
+#hud .tk-org b{font:700 15px/1.2 var(--text);color:var(--ink)}
+#hud .tk-org em{font:400 13px/1.2 var(--text);font-style:normal;color:var(--ink-2)}
 #hud .tk-card p{color:var(--ink);font:500 16px/1.45 var(--text)}
 #hud .tk-code{margin-top:14px;padding:7px 10px 6px;border-radius:0;background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--ink);font:700 16px/1 var(--cond);letter-spacing:.08em}
 #hud .tk-act a{height:46px;padding:0 16px;border-radius:0;background:var(--yellow);color:var(--ink);box-shadow:var(--slab);font:400 15px var(--display)}
