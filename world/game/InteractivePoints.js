@@ -228,8 +228,9 @@ export class InteractivePoints
         return null
     }
 
-    // Hud.prompt asks: is the thing E acts on already shown by an open point?
-    covers() { return !this.touch && this.revealed && this.items.length > 0 && !!this.current() }
+    // Hud.prompt asks: is the thing E acts on already shown by an open point? A person's point sits behind their
+    // speech bubble, so for a person the prompt shows instead
+    covers() { const c = !this.touch && this.revealed && this.items.length > 0 && this.current(); return !!c && !c.station }
 
     update()
     {

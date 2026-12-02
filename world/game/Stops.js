@@ -5,8 +5,8 @@
    kept until 5 m away) and his exit sign slides up: Enter, E or F, or its button, goes in. Going in is his: the camera
    moves 1.2 s (power2.inOut) toward the place, at 480 ms a circle of the place's colour opens from it over the screen
    with its name, and at full cover the place's room comes in (Room.js); a person's stop opens that section, the mailbox
-   its letter. Leaving the room puts you (and the truck, if you came in it) back on the road just before the stop,
-   facing along the loop. The map travels to a stop the same way (`travel`). Words: site.js → world.stops and the doors'
+   its letter. Leaving the room puts you back in front of its door on foot, or in the truck, if you came in it, on the
+   road just before the stop, facing along the loop. The map travels to a stop the same way (`travel`). Words: site.js → world.stops and the doors'
    names (world.doors). */
 import * as THREE from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -196,7 +196,7 @@ export class Stops
             return action()
         }
         m.refreshPrompt = () => { refresh(); if(this.doorNow() && !m.locked) g.hud.prompt(null) }
-        // out of a room you came into from a stop: back on the road before it, not at the door
+        // out of a room you came into from a stop: at its door on foot, on the road before it in the truck
         const R = g.room
         if(R)
         {
@@ -268,7 +268,7 @@ export class Stops
         else if(d.href) { history.replaceState(null, '', '#from-' + d.id); location.href = d.href }
     }
 
-    // ---------------------------------------------------------------- out: the sky's colour over the screen, then the road before the stop
+    // ---------------------------------------------------------------- out: the sky's colour over the screen, then the door (or the road)
     async comeOut()
     {
         const g = this.game, R = g.room, st = this.inside
@@ -281,18 +281,24 @@ export class Stops
         await wait(reduced() ? 60 : 760)
         R.leave()
         this.inside = null
-        this.place(st)
+        this.place(st, g.mode === 'drive' ? null : R.came)
         g.modes.lock(false)
         this.uncover()
         this.busy = false
     }
 
-    // you (and the truck, if you are driving) on the road 9 m before the stop, facing along the loop; the camera with you
-    place(st)
+    // you (and the truck, if you are driving) on the road 9 m before the stop, facing along the loop, or, on foot out of a
+    // room, in front of its door (`door`); the camera with you
+    place(st, door = null)
     {
         const g = this.game, s = st.spawn, y = g.stage.height(s.x, s.z), f = g.view.focusPoint
         let at
         if(g.mode === 'drive') { at = new THREE.Vector3(s.x, y + 1.4, s.z); g.physicalVehicle.moveTo(at, s.yaw) }
+        else if(door && door.front)
+        {
+            at = door.front.clone().add(new THREE.Vector3(Math.sin(door.face), 0, Math.cos(door.face)).multiplyScalar(1.2)).setY(door.front.y + 1.2)
+            g.walker.setActive(true); g.walker.moveTo(at, door.face)
+        }
         else { at = new THREE.Vector3(s.x, y + 1.2, s.z); g.walker.setActive(true); g.walker.moveTo(at, s.yaw) }
         f.trackedPosition.copy(at); f.smoothedPosition.copy(at); f.position && f.position.copy(at)
         g.chase && g.chase.reset()

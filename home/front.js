@@ -50,7 +50,8 @@
     return top && n[top] * 2 > (s.items || []).filter(i => !i.sub).length ? top : '';      // only a room most of the section's rows share
   };
   const row = (it, sec) => {
-    const lead = it.lead ? (it.href ? `<a class="lead" href="${esc(it.href)}"${tgt(it.href)}>${esc(it.lead)}</a>` : `<b>${esc(it.lead)}</b>`) : '';
+    const href = plain && /^world\//.test(it.href || '') ? '' : it.href;      // the computer inside the world does not open the world again
+    const lead = it.lead ? (href ? `<a class="lead" href="${esc(href)}"${tgt(href)}>${esc(it.lead)}</a>` : `<b>${esc(it.lead)}</b>`) : '';
     const own = it.room && it.room !== roomOf(sec) ? go(it.room, 'visit') : '';
     return `<li><span class="when">${esc(it.when || '')}</span><div>${lead}${lead && it.text ? ' ' : ''}${esc(it.text || '')}${own ? ' ' + own : ''}</div></li>`;
   };

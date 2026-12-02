@@ -78,7 +78,7 @@ export class Modes
         {
             const rope = g.taxi && g.taxi.grabAction()                          // the called jet's rope, over you
             if(rope) return rope
-            if(st) return { label: about(W.talk), run: () => g.stations.open(st) }
+            if(st) return { label: about(W.read), run: () => g.stations.open(st) }
             const p = g.walker.position
             if(g.hangar && g.hangar.nearDoor(p)) return { label: ((g.site.world || {}).hangar || {}).open, run: () => g.hangar.openDoor() }
             const door = g.room && g.room.near(p)

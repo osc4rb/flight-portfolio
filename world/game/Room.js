@@ -1090,8 +1090,14 @@ export class Room
         items.push({ lead: '', text: p.text || '' })
         if(p.chips && p.chips.length) items.push({ sub: p.chips.join(' · ') })
         const all = (H.sections || []).flatMap(s => s.items || [])
-        for(const lead of [].concat(d.record || [])) { const it = all.find(i => i.lead === lead); if(it) items.push(it) }
-        if(p.href)
+        for(const lead of [].concat(d.record || []))
+        {
+            const it = all.find(i => i.lead === lead); if(!it) continue
+            const h = it.href || '', rel = h && !/^(https?:|mailto:)/.test(h)
+            // CV links are relative to the site root: one into the world itself is dropped, the rest climb out of world/
+            items.push(rel ? { ...it, href: /^world\//.test(h) ? '' : '../' + h } : it)
+        }
+        if(p.href && !/^world\//.test(p.href))      // the island's own link would open the world inside itself
         {
             const out = /^https?:/.test(p.href)
             items.push({ lead: p.href.replace(/^https?:\/\//, '').replace(/\/$/, ''), href: out ? p.href : '../' + p.href })
