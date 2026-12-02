@@ -84,6 +84,7 @@ export class Circuit
         this.cps.forEach((c, i) => { c.i = i; c.f = new THREE.Vector2(- Math.sin(c.yaw), - Math.cos(c.yaw)); c.lat = new THREE.Vector2(Math.cos(c.yaw), - Math.sin(c.yaw)) })
         this.setRoad(rects)
         this.setStart(rects)
+        this.setRamps()
         this.setBoard()
         this.setDoors()
         // his rails stand only for a lap
@@ -132,6 +133,27 @@ export class Circuit
         road.userData.asphalt = true
         this.paving = new THREE.Group(); this.paving.add(kerb, road); this.group.add(this.paving)
         this.rects = rects
+    }
+
+    // two kicker ramps on the long straights (owner, 2 Dec: "a jump or two"), besides his own jump on the x -68 straight:
+    // one down the west straight heading south, one on the diagonal back to the line (the south straight has his moving bars). Each is a wedge, 7 m long,
+    // 5 m wide and 1.6 m tall at the lip, one hull collider and the same shape as a mesh. Places in world metres at S 0.55.
+    setRamps()
+    {
+        const g = this.game, L = 7, W = 5, H = 1.6, y0 = TRACK.y + 0.06
+        const red = new THREE.MeshLambertMaterial({ color: '#c8553d' })
+        for(const [ cx, cz, fx, fz ] of [ [ - 88.4, - 30.5, 0, - 1 ], [ - 59.5, 17, 0.574, - 0.819 ] ])
+        {
+            const lx = - fz, lz = fx, P = (a, b, h) => [ cx + fx * a * L / 2 + lx * b * W / 2, y0 + h, cz + fz * a * L / 2 + lz * b * W / 2 ]
+            // 0,1 the low edge; 2,3 the foot of the lip; 4,5 the lip
+            const v = [ P(- 1, - 1, 0), P(- 1, 1, 0), P(1, - 1, 0), P(1, 1, 0), P(1, - 1, H), P(1, 1, H) ]
+            g.objects.add(null, { type: 'fixed', colliders: [ { shape: 'hull', parameters: [ new Float32Array(v.flat()) ] } ] })
+            // faces wound outward: the slope, the back, the two sides, the base
+            const tri = [ 0, 4, 1, 1, 4, 5, 2, 3, 4, 4, 3, 5, 0, 2, 4, 1, 5, 3, 0, 1, 2, 1, 3, 2 ]
+            const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(tri.flatMap(i => v[i]), 3))
+            geo.computeVertexNormals()
+            const m = new THREE.Mesh(geo, red); m.castShadow = m.receiveShadow = true; this.stat.add(m)
+        }
     }
 
     // the start: a chequered line, a gantry with three lamps over it (as the jet's lap has), his lit door at each checkpoint

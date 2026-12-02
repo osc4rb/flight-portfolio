@@ -170,11 +170,15 @@ export const SIDE = {
 }
 
 // ---------------------------------------------------------------- the truck circuit (Circuit.js)
-// his CircuitArea (folio-2025's areas.glb) at half size, in the west meadow inside the loop: world = (x, y, z) + S * the glb's circuit
-// coordinates. Chosen by search: clear of the road, the plazas, the pond and (just) the foot of the high ground. Its ground is one
-// level pad (PADS) that cuts the hill's west flank; nine overlapping circles keep the trees and the grass blades off it
-export const TRACK = { x: - 58, z: - 2, y: 2, S: 0.5, rect: { x0: - 92.6, x1: - 16.5, z0: - 50.5, z1: 33 } }
-const TRACK_AREAS = [ - 28, 0, 28 ].flatMap(dx => [ - 30, 0, 30 ].map(dz => ({ x: - 54.5 + dx, z: - 8.5 + dz, r: 22 })))
+// his CircuitArea (folio-2025's areas.glb) at 0.55 of his size (half size until 2 Dec; the owner asked for it a little bigger), in the
+// west meadow inside the loop: world = (x, y, z) + S * the glb's circuit coordinates, scaled about the track's own centre (glb
+// x 6.9, z -13.5; box x -69.2..83, z -97..70). First placed by search: clear of the road, the plazas, the pond and the foot of the
+// high ground; 0.55 still clears the road and the square's plaza. Its ground is one level pad (PADS) that cuts the hill's west
+// flank; nine overlapping circles keep the trees and the grass blades off it
+const TS = 0.55, TC = { x: - 54.55, z: - 8.75 }
+export const TRACK = { x: TC.x - TS * 6.9, z: TC.z + TS * 13.5, y: 2, S: TS,
+    rect: { x0: TC.x - TS * 76.1, x1: TC.x + TS * 76.1, z0: TC.z - TS * 83.5, z1: TC.z + TS * 83.5 } }
+const TRACK_AREAS = [ - 1, 0, 1 ].flatMap(i => [ - 1, 0, 1 ].map(j => ({ x: TC.x + i * TS * 56, z: TC.z + j * TS * 60, r: TS * 44 })))
 
 // ---------------------------------------------------------------- terrain
 // flat zones: the runway (x, z, half-width, half-depth)
@@ -296,7 +300,7 @@ export const PADS = [
     ...STOPS.map(st => { const c = st.off(0, (ROAD_W / 2 + EDGE + st.depth) / 2); return { x: c[0], z: c[1], w: st.w / 2 + 1, d: (EDGE + st.depth - ROAD_W / 2) / 2 + 1.5, tx: st.t[0], tz: st.t[1], y: roadY(st.s) } }),
     { x: PLAZA.x, z: PLAZA.z, r: PLAZA.r + 2, y: roadY(STOP.square.s), round: true },
     // the circuit's level ground: flat out to `a` of its half size, then down to the hills by `b`
-    { x: - 54.5, z: - 8.5, w: 40, d: 44, tx: 1, tz: 0, y: TRACK.y, a: 0.97, b: 1.25 },
+    { x: TC.x, z: TC.z, w: TS * 80, d: TS * 88, tx: 1, tz: 0, y: TRACK.y, a: 0.97, b: 1.25 },
 ]
 
 export function height(x, z)

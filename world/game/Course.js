@@ -1,7 +1,8 @@
 /* Course.js — the flight race: sea rock round the island (peaks, three arches, a ridge with a lit tunnel) and one timed
-   lap that weaves through it and across the island: out through an arch and the tunnel, a climb to a gate high over
-   the two tallest summits, down over the pond and the high ground to the road by the cabin, through the tall arch and
-   the needles, low past the start hangar and back along the runway.
+   lap of fourteen rings round the whole island and through its middle: the east airfield, an arch and the tunnel, the
+   saddle between the two tallest summits, in over the north shore, the pond, the high ground, the truck circuit, the road
+   by the cabin, the tall arch and the needles, the south-west beach and low past the start hangar, home along the runway.
+   The jet never stops, so a ring counts a little past its edge and the next ring draws the nose in (Jet.js aim).
    Our flight take on folio-2025's CircuitArea (checkpoints in order, a timer, a best time kept on this device), built
    from code: no models. Rock is collision-checked with simple distance functions, so the jet crashes on it and a
    close pass gives a whoosh. During a lap only: boost rings (a burst of speed) and balloons (+2 s and a bump); a gate
@@ -18,7 +19,7 @@ const BEST = 'world-race-best', TOP = 'world-race-top'     // this lap's own tim
 const PENALTY = { hit: 2, miss: 5 }                       // s: a balloon, a gate flown past
 const SURGE = { dv: 16, time: 1.2 }                       // a boost ring: m/s added, s it lasts (Jet.surge)
 const HIT = 5.2                                           // m: a balloon (1.7 m) and the jet's half-span
-const FAST = 25                                           // s: the 'fast' goal (Achievements.js: under 25 s), penalties included
+const FAST = 30                                           // s: the 'fast' goal (site.js: under 30 s), penalties included; the 14-ring lap (1.4 km) is about 25 s clean
 const WHITE = new THREE.Color('#ffffff'), YELLOW = new THREE.Color('#ffd34d'), DIM = new THREE.Color('#7d8790')
 const BALLOON = [ '#e8453c', '#f2c94c', '#ff8a2a', '#f2f0e5' ]
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3()
@@ -213,8 +214,9 @@ export class Course
                 this.obstacles.push({ kind: 'tunnel', inv: m.matrixWorld.clone().invert() })
                 this.addPeak(g.x, g.z, 26, 38, R() * 50, 38)                                         // a summit on the ridge, its skirt clear of the bore
                 this.tunnelLights(m)
-                // the gate sits at the mouth you fly into
-                g.x -= g.t.x * (TUN.L / 2 + 3); g.z -= g.t.z * (TUN.L / 2 + 3); g.y = TUN.hc; g.r = TUN.hr - 2.5
+                // the gate sits at the far mouth: you see it through the bore, and the next ring (46 m up) only takes over
+                // once you are out, so nobody pulls up into the roof
+                g.x += g.t.x * (TUN.L / 2 + 3); g.z += g.t.z * (TUN.L / 2 + 3); g.y = TUN.hc; g.r = TUN.hr - 2.5
             }
             if(g.flank) for(const s of [ - 1, 1 ]) this.addPeak(g.x + side.x * s * g.flank, g.z + side.z * s * g.flank, g.flank * 0.62, g.y * 1.9 + 20, R() * 50)
             if(g.needles) for(const [ s, f ] of [ [ - 1, 24 ], [ 1, 22 ], [ 1, - 30 ] ]) this.addPeak(g.x + side.x * s * f + g.t.x * f * 0.6, g.z + side.z * s * f + g.t.z * f * 0.6, 13, 55 + R() * 25, R() * 50)
@@ -236,10 +238,9 @@ export class Course
         m.add(lights)
     }
 
-    // ---------------------------------------------------------------- the lap (1 Dec): from the runway out through the first
-    // arch and the tunnel, a climb over the sea to a gate high over the two tallest summits, down across the island (the
-    // pond by Falcon Bullets, over the high ground to the road by the cabin), out through the tall arch and the needles, low past
-    // the start hangar and back along the runway. n: the way you fly through (a feature keeps its rock's axis);
+    // ---------------------------------------------------------------- the lap (2 Dec): round the whole island and through its
+    // middle, a ring every 60-150 m (see the header). The climb to a ring 120 m up over the two summits is gone: the saddle
+    // between them is flown at 46 m. n: the way you fly through (a feature keeps its rock's axis);
     // via: points the line bends through before the gate (the filler peaks keep clear of them)
     setLap()
     {
@@ -248,16 +249,20 @@ export class Course
         const v = (x, z) => new THREE.Vector3(x, 0, z).normalize()
         const feat = (g, more) => ({ k: g.k, x: g.x, y: g.y, z: g.z, r: g.r, n: g.t.clone(), ...more })
         const list = [
-            feat(S[0]),                                                                        // start and finish
+            feat(S[0], { r: 12 }),                                                             // start and finish
+            { k: 'ring', x: 128, z: - 96, y: over(128, - 96, 16), r: 15 },                    // the east end of the airfield
             feat(S[1]),                                                                        // the first arch
             feat(S[2]),                                                                        // the tunnel
-            { k: 'ring', x: 228, z: 200, y: 50, r: 13, n: v(0, 1) },                           // out over the sea, climbing
-            { k: 'ring', x: 133, z: 183, y: 120, r: 14, n: v(- 0.2, - 1), via: [ [ 222, 250 ], [ 178, 268 ] ] },   // high over the two summits
-            { k: 'ring', x: 52, z: 34, y: over(52, 34, 13), r: 12 },                           // the pond, past Falcon Bullets
-            { k: 'ring', x: - 100, z: 60, y: over(- 100, 60, 12), r: 12 },                     // the road by the cabin (a boost ring over the high ground on the way)
+            feat(S[3], { r: 13 }),                                                             // the saddle between the two tallest summits
+            { k: 'ring', x: 46, z: 120, y: over(46, 120, 15), r: 15 },                         // in over the north shore, by the studio
+            { k: 'ring', x: 52, z: 34, y: over(52, 34, 11), r: 15 },                           // low over the pond
+            { k: 'ring', x: 10, z: - 2, y: over(10, - 2, 13), r: 15 },                         // the high ground's south-east flank, the middle of the island
+            { k: 'ring', x: - 55, z: 5, y: over(- 55, 5, 15), r: 15 },                         // over the truck circuit
+            { k: 'ring', x: - 100, z: 60, y: over(- 100, 60, 13), r: 15 },                     // the road by the cabin
             feat(S[6], { via: [ [ - 188, 132 ] ] }),                                           // the tall arch
-            feat(S[7], { via: [ [ - 258, 45 ], [ - 256, 5 ] ] }),                            // the needles (the line swings out west from the arch)
-            { k: 'ring', x: - 112, z: - 133, y: over(- 112, - 133, 9), r: 10 },                // low past the start hangar
+            feat(S[7], { r: 12, via: [ [ - 258, 45 ], [ - 256, 5 ] ] }),                       // the needles (the line swings out west from the arch)
+            { k: 'ring', x: - 158, z: - 108, y: over(- 158, - 108, 12), r: 15 },               // the south-west beach
+            { k: 'ring', x: - 112, z: - 133, y: over(- 112, - 133, 10), r: 13 },               // low past the start hangar
         ]
         list.forEach((g, i) =>
         {
@@ -557,15 +562,16 @@ export class Course
         this.gateMesh.userData.keepMaterial = true
 
         // boost rings on the line a lap is flown on (measured from test laps), each facing the next gate so the burst lands
-        // on a line you can hold (only on the longer legs: at boost speed the jet turns too wide for the arch, the tunnel and the climb).
+        // on a line you can hold (only on the longer legs: at boost speed the jet turns too wide for the arches and the tunnel).
         // His boost pink, a ring with eight blades that spin: [ x, y, z, nx, nz ]
         const v = (a, b, f, dy = 0) => new THREE.Vector3().lerpVectors(G[a].c, G[b].c, f).add(new THREE.Vector3(0, dy, 0))
+        const toward = (c, b) => [ c.x, c.y, c.z, G[b].c.x - c.x, G[b].c.z - c.z ]
         this.boosts = [
-            [ 5, 19, 22, - 0.94, 0.34 ],         // over the high ground, toward the cabin
+            toward(v(1, 2, 0.42), 2),            // the east airfield, toward the first arch
             [ - 262, 25, 15, 0.52, - 0.85 ],     // out of the tall arch, toward the needles
             [ - 30, 13, - 133, 1, 0.05 ],        // the runway home
         ].map(([ x, y, z, nx, nz ]) => ({ c: new THREE.Vector3(x, y, z), n: new THREE.Vector3(nx, 0, nz).normalize() }))
-            .map(b => ({ ...b, r: 6, yaw: Math.atan2(b.n.x, b.n.z) }))
+            .map(b => ({ ...b, r: 7, yaw: Math.atan2(b.n.x, b.n.z) }))
         const parts = [ new THREE.TorusGeometry(1, 0.07, 6, 40) ]
         for(let k = 0; k < 8; k++) parts.push(new THREE.BoxGeometry(0.16, 0.5, 0.08).translate(0, 0.78, 0).rotateZ(k * Math.PI / 4))
         const boostGeo = mergeGeometries(parts.map(g => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g }))
@@ -573,14 +579,20 @@ export class Course
         this.boostMesh.userData.keepMaterial = true
         this.boostUsed = new Uint8Array(this.boosts.length)
 
-        // balloons on strings in the way into four gates: two in the gaps, then three across, so the straight line hits one
+        // balloons on strings either side of the line into four gates: a wide line hits one, the clean line does not. The
+        // clean line leaves a ring along its axis and comes into the next along that one's (Jet.js aim), so they sit off
+        // that curve (a cubic through both axes), not off the straight chord
         this.balloons = []
-        for(const [ a, b ] of [ [ 4, 5 ], [ 5, 6 ], [ 8, 9 ], [ 9, 0 ] ])
+        const P = [ new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3() ]
+        for(const [ a, b ] of [ [ 5, 6 ], [ 7, 8 ], [ 8, 9 ], [ 11, 12 ] ])      // not the pond turn (too tight) nor the last leg (its boost ring fires you along the south side)
         {
-            const u = new THREE.Vector3().subVectors(G[b].c, G[a].c).normalize(), side = new THREE.Vector3(u.z, 0, - u.x).normalize()
-            for(const [ f, lat, dy ] of [ [ 0.55, - 8, 1 ], [ 0.55, 8, - 1 ], [ 0.78, 0, 0 ], [ 0.78, - 16, 2 ], [ 0.78, 16, - 2 ] ])
+            const L = G[a].c.distanceTo(G[b].c) / 3
+            P[0].copy(G[a].c); P[1].copy(G[a].c).addScaledVector(G[a].n, L); P[2].copy(G[b].c).addScaledVector(G[b].n, - L); P[3].copy(G[b].c)
+            const at = t => P[0].clone().multiplyScalar((1 - t) ** 3).addScaledVector(P[1], 3 * (1 - t) ** 2 * t).addScaledVector(P[2], 3 * (1 - t) * t * t).addScaledVector(P[3], t ** 3)
+            for(const [ f, lat, dy ] of [ [ 0.55, - 14, 1 ], [ 0.55, 14, - 1 ], [ 0.78, - 22, 2 ], [ 0.78, 22, - 2 ] ])
             {
-                const c = v(a, b, f, dy).addScaledVector(side, lat)
+                const u = at(f + 0.01).sub(at(f - 0.01)).setY(0).normalize(), side = new THREE.Vector3(u.z, 0, - u.x)
+                const c = at(f).add(new THREE.Vector3(0, dy, 0)).addScaledVector(side, lat)
                 c.y = Math.max(c.y, Math.max(H(c.x, c.z), 0) + 8)
                 this.balloons.push({ c, color: BALLOON[this.balloons.length % BALLOON.length] })
             }
@@ -697,13 +709,14 @@ export class Course
     }
 
     // ---------------------------------------------------------------- race
-    // through a gate between two positions: 1 through the ring, 0 past it (its plane crossed within four radii), -1 neither
+    // through a gate between two positions: 1 through the ring (or just outside it: the jet never stops, so a near miss counts),
+    // 0 past it (its plane crossed within four radii), -1 neither
     cross(gate, a, b)
     {
         const sa = V1.copy(a).sub(gate.c).dot(gate.n), sb = V1.copy(b).sub(gate.c).dot(gate.n)
         if(!(sa < 0 && sb >= 0)) return - 1
         const d = V1.copy(a).lerp(b, sa / (sa - sb)).distanceTo(gate.c)
-        return d < gate.r + 2.5 ? 1 : d < gate.r * 4 ? 0 : - 1
+        return d < gate.r * 1.4 + 5 ? 1 : d < gate.r * 4 ? 0 : - 1
     }
 
     setLamps(lit, green)
@@ -734,7 +747,7 @@ export class Course
         this.running = false; this.next = 0; this.pen = 0; this.count = 0
         this.race.visible = false
         if(this.trailItems) for(const t of this.trailItems) t.alpha = 0
-        if(this.game.jet) this.game.jet.racing = false
+        if(this.game.jet) { this.game.jet.racing = false; this.game.jet.aim = null }
         this.game.hud.race(null)
         this.paintGates()
     }
@@ -892,6 +905,7 @@ export class Course
         if(this.trailItems) this.trailItems.forEach((it, k) => { this.trailRefs[k].getWorldPosition(it.position); it.alpha = on })
         if(this.mark.hidden === !j.state.ground) this.mark.hidden = j.state.ground
         if(!j.state.ground) this.placeMarker(this.gates[this.next].c)
+        j.aim = this.gates[this.next].c; j.aimN = this.gates[this.next].n                    // Jet.js steers gently toward it
         const h = this.hudState
         h.count = 0; h.gate = this.next; h.time = (now - this.t0) / 1000 + this.pen; h.best = this.best; h.pen = this.pen
         g.hud.race(h)

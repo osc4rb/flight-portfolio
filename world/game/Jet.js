@@ -8,13 +8,14 @@ import { HANGAR } from './Stage.js'
 
 const UP = new THREE.Vector3(0, 1, 0)
 const NAME_X = - 92                        // the name standing across the runway (Letters.js WALL.x): a westbound roll-out stops short of it
-// Landing (owner, 1 Dec): the gear is the cue. It comes down once you are low and levelled out inside these limits, goes
-// back up when you leave them or climb away, and a touchdown with the gear down always lands (on the runway, grass, sand,
-// or the sea as a splashdown). With the gear up it is a crash. One set of numbers serves both, so the cue never lies.
+// Landing (owner, 1 Dec; widened 2 Dec: "landing without pressing the land button is very difficult"): the gear is the
+// cue. It comes down once you are low and levelled out inside these limits and goes back up when you leave them or climb
+// away. A touchdown inside the same limits lands (on the runway, grass, sand, or the sea as a splashdown) even if the gear
+// is still swinging down; outside them it is a crash. One set of numbers serves both, so the cue never lies.
 //   sink: descent rate (m/s), bank: |roll| (rad, 0.6 = 34 deg), pitch: the nose no lower than this (rad, -0.2 = 11 deg
 //   down), low: height over the ground or the sea (m), fast: faster than this (m/s) it stays up (a belly pass),
 //   climb: climbing faster than this (m/s) it goes up, steep: ground steeper than this (rise over run) is no place to land
-const LAND = { sink: 8, bank: 0.6, pitch: - 0.2, low: 30, fast: 75, climb: 3, steep: 0.35 }
+const LAND = { sink: 14, bank: 0.8, pitch: - 0.35, low: 40, fast: 95, climb: 3, steep: 0.35 }
 const SLACK = 1.15                         // the gear goes back up only once a limit is passed by 15%, so it does not flicker
 
 export class Jet
@@ -242,9 +243,7 @@ export class Jet
         if(!s.ground)
         {
             const gy = this.groundAt(p.x, p.z), wet = gy < this.sea(), agl = p.y - Math.max(gy, this.sea())
-            const k = this.gearDown ? SLACK : 1, sink = - Math.sin(s.pitch) * s.v
-            want = s.pilot && !this.racing && agl < LAND.low * k && s.v < LAND.fast * k && sink < LAND.sink * k && - sink < LAND.climb * k
-                && Math.abs(s.bank) < LAND.bank * k && s.pitch > LAND.pitch * k && (wet || this.slope(p.x, p.z) < LAND.steep * k)
+            want = agl < LAND.low * (this.gearDown ? SLACK : 1) && this.canLand(this.gearDown ? SLACK : 1, wet)
         }
         else if(this.floating) want = false
         if(want !== this.gearDown)
@@ -254,6 +253,14 @@ export class Jet
             if(snd && snd.ok && s.pilot) snd.gear(want)
         }
         this.setGear(this.gearK + ((want ? 1 : 0) - this.gearK) * Math.min(1, dt * (want ? 5 : 9)))
+    }
+
+    // inside the LAND limits (k widens them), height aside: the gear cue and the touchdown both ask this
+    canLand(k, wet)
+    {
+        const s = this.state, p = this.position, sink = - Math.sin(s.pitch) * s.v
+        return s.pilot && !this.racing && s.v < LAND.fast * k && sink < LAND.sink * k && - sink < LAND.climb * k
+            && Math.abs(s.bank) < LAND.bank * k && s.pitch > LAND.pitch * k && (wet || this.slope(p.x, p.z) < LAND.steep * k)
     }
 
     // the legs fold up into the body (at gearH) as k goes to 0
@@ -349,7 +356,26 @@ export class Jet
         else
         {
             // bank up to 77° and get there quickly; the turn follows the bank, capped so it stays flyable
-            const wantBank = inp.roll * 1.35
+            // in a lap the next ring draws the nose in when it is roughly ahead (Course.js sets aim): the jet never stops,
+            // so a line that is nearly right is finished for you; steer away and it lets go
+            let aimRoll = 0
+            const A = this.aim
+            if(A && s.pilot)
+            {
+                // toward a point back along the ring's axis while far off, so the line comes in square (the arches, the tunnel)
+                const N = this.aimN, along = N ? (A.x - this.position.x) * N.x + (A.z - this.position.z) * N.z : 0, lead = Math.max(0, Math.min(70, along * 0.45))
+                const dx = A.x - (N ? N.x * lead : 0) - this.position.x, dy = A.y - this.position.y, dz = A.z - (N ? N.z * lead : 0) - this.position.z, flat = Math.hypot(dx, dz)
+                let dyaw = Math.atan2(- dz, dx) - s.yaw; dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw))
+                const dpitch = Math.atan2(dy, flat) - s.pitch, off = Math.hypot(dyaw, dpitch * 0.7), d = Math.hypot(flat, dy)
+                const k = d > 14 && d < 320 ? Math.min(1, Math.max(0, (0.75 - off) / 0.25)) : 0      // full within 29 deg, none past 43
+                if(k > 0)
+                {
+                    aimRoll = - Math.max(- 0.8, Math.min(0.8, dyaw * 2.4)) * k
+                    s.yaw += Math.max(- 0.45, Math.min(0.45, dyaw * 1.6)) * k * dt
+                    s.pitch += Math.max(- 0.5, Math.min(0.5, dpitch * 1.8)) * k * dt
+                }
+            }
+            const wantBank = Math.max(- 1.35, Math.min(1.35, inp.roll * 1.35 + aimRoll))
             s.bank += (wantBank - s.bank) * Math.min(1, dt * 6)
             s.pitch = Math.max(- 1.1, Math.min(1.1, s.pitch + inp.pitch * 1.2 * dt))
             // gentle self-levelling; low down with the nose below a shallow glide it comes up to that glide (-0.06) more
@@ -357,7 +383,15 @@ export class Jet
             if(Math.abs(inp.pitch) < 0.05)
             {
                 const low = this.position.y - Math.max(this.groundAt(this.position.x, this.position.z), this.sea()) < LAND.low
-                if(low && s.pitch < - 0.06) s.pitch += (- 0.06 - s.pitch) * Math.min(1, dt * 1.5)
+                const agl = this.position.y - Math.max(this.groundAt(this.position.x, this.position.z), this.sea())
+                // the approach: gear down and nose below level, it holds 3.5 m/s down and flares to 1.2 m/s for the last 3 m,
+                // so letting go on final puts it on the runway instead of floating the whole strip a few metres up
+                if(this.gearDown && agl < LAND.low && s.pitch < - 0.02)
+                {
+                    const want = - Math.asin(Math.min(0.3, (agl > 3 ? 3.5 : 1.2) / Math.max(s.v, 18)))
+                    s.pitch += (want - s.pitch) * Math.min(1, dt * 2)
+                }
+                else if(low && s.pitch < - 0.06) s.pitch += (- 0.06 - s.pitch) * Math.min(1, dt * 1.5)
                 else s.pitch -= s.pitch * 0.4 * dt
             }
             s.yaw -= Math.max(- 1.1, Math.min(1.1, 9.81 * Math.tan(s.bank) / Math.max(s.v, 18) * 2.2)) * dt
@@ -365,7 +399,7 @@ export class Jet
             if(!s.pilot) s.pitch = Math.max(- 0.7, s.pitch - 0.5 * dt)                          // nobody aboard: it noses over and comes down
             // a boost ring (Course.js → surge) lifts the cap to 115 m/s for a moment; after it the speed eases back to 90
             const surging = (this.surgeT = Math.max(0, (this.surgeT || 0) - dt)) > 0
-            s.v = Math.min(surging ? 115 : Math.max(90, s.v - 25 * dt), Math.max(10, s.v + (thrust + (surging ? 16 : 0) - 0.0035 * s.v * s.v - 9.81 * Math.sin(s.pitch)) * dt))
+            s.v = Math.min(surging ? 115 : Math.max(90, s.v - 25 * dt), Math.max(10, s.v + (thrust + (surging ? 16 : 0) - (0.0035 + 0.004 * this.gearK * Math.min(1, Math.max(0, - s.pitch * 20))) * s.v * s.v - 9.81 * Math.sin(s.pitch)) * dt))     // the lowered gear's drag slows a descending approach to about 35 m/s
             const cp = Math.cos(s.pitch)
             this.position.x += Math.cos(s.yaw) * cp * s.v * dt; this.position.z -= Math.sin(s.yaw) * cp * s.v * dt; this.position.y += Math.sin(s.pitch) * s.v * dt
             // stay over the area: turn back gently
@@ -379,7 +413,9 @@ export class Jet
             {
                 const sink = - Math.sin(s.pitch) * s.v, p = this.position, j = this.game.juice
                 this.touch = { x: p.x, z: p.z, v: s.v, sink, pitch: s.pitch, bank: s.bank, gear: this.gearDown, wet, pilot: s.pilot }
-                if(!s.pilot || !this.gearDown) this.crash(wet ? 'splash' : 'crashed')
+                const ok = this.canLand(SLACK, wet)
+                if(ok && (!this.gearDown || this.gearK < 1)) { this.gearDown = true; this.setGear(1) }   // a late cue: the legs snap down
+                if(!ok) this.crash(wet ? 'splash' : 'crashed')
                 else if(wet)
                 {
                     // a splashdown: it skims, throws spray and settles afloat; E gets you out (swim()), or bail to the glider

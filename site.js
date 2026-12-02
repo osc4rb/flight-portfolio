@@ -229,7 +229,7 @@ window.FLIGHT_SITE = {
     // the achievements (world/game/Achievements.js): id → [ title, how ]; readAll is the toast once all five people are read
     goals: {
       takeoff: [ "Wheels up", "Take off in the jet" ], lap: [ "Full lap", "Fly a whole lap of the gates" ],
-      fast: [ "Under 25 s", "Fly a lap in under 25 seconds" ], tunnel: [ "Through the mountain", "Fly the tunnel" ],
+      fast: [ "Under 30 s", "Fly a lap in under 30 seconds" ], tunnel: [ "Through the mountain", "Fly the tunnel" ],
       arches: [ "Threading", "Fly through all three arches" ], near: [ "Close call", "Pass within a few metres of rock" ],
       land: [ "Greaser", "Land back on the runway" ], splash: [ "Splashdown", "Land the jet gently on the sea" ],
       computer: [ "Screen in a screen", "Read the résumé at the desk" ], room: [ "House call", "Go into the cabin" ],
@@ -652,7 +652,7 @@ window.FLIGHT_SITE = {
       fast: ["Wheee!", "Hang on!", "Faster!", "Who needs brakes?"],
       door: ["Let's look inside.", "Knock knock.", "Wipe your feet."],
       lap: ["Lap done!", "Clean lap.", "Again?"],
-      fastLap: ["Under 25 seconds!", "That's a fast one.", "Podium time."],
+      fastLap: ["Under 30 seconds!", "That's a fast one.", "Podium time."],
       treasure: ["Arr!", "Arr! Pirate gold!", "Yo ho ho!", "Shiver me bolts!", "X marks the spot."],
     },
     from: "Oscar",
