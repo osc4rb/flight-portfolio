@@ -6,7 +6,7 @@
      and the radio's music only when the radio is switched on (streamed).
    - The context starts on the first key or tap (browsers require a gesture). N toggles mute; the choice is kept in
      localStorage ('world-sound', also written by the front page).
-   - Loops (truck, jet, glider, wind, sea, crickets, the room's air) live in update(), after his Player.js and Audio.js
+   - Loops (truck, jet, glider, wind, sea, crickets, the island's ambience, muffled indoors) live in update(), after his Player.js and Audio.js
      onPlaying formulas; one-shots are the public methods below, called by the rest of the world. */
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
@@ -25,7 +25,7 @@ const REST = [
     'trigger', 'explosion-1', 'explosion-2', 'rumble', ...n('bird', 6), 'crickets', 'owl', 'rooster', 'waves', 'wind', 'gulls',
     ...STEPS.grass, ...STEPS.paved, ...STEPS.floor, ...STEPS.sand, 'jump', 'land-1', 'land-2', 'voice', 'coin',
     'ping', 'found', 'message', 'latch', 'car-door', 'canopy', 'roll-door', 'roll-stop', 'clunk', 'rise', 'flash', 'page',
-    'flap', 'room-tone', 'rush', 'flyby', 'jet', 'burner', 'burner-loop', 'tyres', 'splash', 'splash-small', 'creak',
+    'flap', 'rush', 'flyby', 'jet', 'burner', 'burner-loop', 'tyres', 'splash', 'splash-small', 'creak',
     'bush-1', 'bush-2', 'sail', 'cloth', 'propeller'
 ]
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -76,6 +76,9 @@ export class Sound
         this.limiter.attack.value = 0.004; this.limiter.release.value = 0.25
         this.master = c.createGain(); this.master.gain.value = 0
         this.out = c.createGain()                        // one-shots and anything else that plays into the world
+        // the island's ambience (wind, crickets, birds, owl, gulls) goes through this bus: open outside, muffled indoors
+        this.amb = c.createGain(); this.ambLP = c.createBiquadFilter(); this.ambLP.type = 'lowpass'; this.ambLP.frequency.value = 20000; this.ambLP.Q.value = 0.5
+        this.amb.connect(this.ambLP).connect(this.out)
         this.out.connect(this.limiter); this.limiter.connect(this.master).connect(c.destination)
         this.level()
         for(const name in this.bytes) this.decode(name)
@@ -161,7 +164,7 @@ export class Sound
         return { pan: clamp(p.x / len, - 0.8, 0.8), gain: fade ? remap(d, 0, fade, 1, 0) : 1 }
     }
 
-    play(list, { volume = 0.5, rate = 1, delay = 0, at = null, fade = 0, pan = 0 } = {})
+    play(list, { volume = 0.5, rate = 1, delay = 0, at = null, fade = 0, pan = 0, bus = null } = {})
     {
         if(!this.ok) return null
         const name = this.pick(list)
@@ -170,7 +173,7 @@ export class Sound
         {
             // not loaded yet: ask for it, and play it if it arrives in time to still belong to the moment
             const t0 = performance.now(), p = this.decode(name) || this.fetchBytes(name)
-            p && p.then(() => { if(this.buffers[name] && performance.now() - t0 < 300) this.play(name, { volume, rate, delay, at, fade, pan }) })
+            p && p.then(() => { if(this.buffers[name] && performance.now() - t0 < 300) this.play(name, { volume, rate, delay, at, fade, pan, bus }) })
             return null
         }
         const where = at ? this.place(at, fade) : { pan, gain: 1 }
@@ -182,7 +185,7 @@ export class Sound
         g.gain.value = gain
         let node = src.connect(g)
         if(where.pan && c.createStereoPanner) { const sp = c.createStereoPanner(); sp.pan.value = where.pan; node = node.connect(sp) }
-        node.connect(this.out)
+        node.connect(bus === 'amb' && this.amb ? this.amb : this.out)
         src.start(c.currentTime + delay)
         return src
     }
@@ -362,7 +365,7 @@ export class Sound
 
     // ---------------------------------------------------------------- loops
     // a loop's gain and rate move toward their targets; it starts the first time it is wanted
-    loop(name, volume, rate = 1, up = 0.1, down = 0.4)
+    loop(name, volume, rate = 1, up = 0.1, down = 0.4, bus = null)
     {
         let L = this.loops[name]
         if(!L)
@@ -371,7 +374,7 @@ export class Sound
             const buf = this.buffers[name]; if(!buf) { this.decode(name); return }
             const c = this.ctx, src = c.createBufferSource(), g = c.createGain()
             src.buffer = buf; src.loop = true; g.gain.value = 0
-            src.connect(g).connect(this.out); src.start(c.currentTime, Math.random() * buf.duration)
+            src.connect(g).connect(bus === 'amb' ? this.amb : this.out); src.start(c.currentTime, Math.random() * buf.duration)
             L = this.loops[name] = { src, gain: g, v: 0 }
         }
         const t = this.ctx.currentTime
@@ -457,16 +460,17 @@ export class Sound
         this.loop('rush', air, 0.75 + Math.min(1, (fly ? jv / 90 : gv / 30)) * 0.6, 0.3, 0.6)
 
         // ---- the island (his Audio.js ambiants), quiet indoors
-        const night = !room && g.look && g.look.nightUniform ? g.look.nightUniform.value : 0
+        const night = g.look && g.look.nightUniform ? g.look.nightUniform.value : 0
         const outside = !room
-        this.loop('wind', outside ? (fly || glide ? 0.05 : 0.1) : 0, 1, 1.5, 1.5)
-        this.loop('crickets', outside ? night * 0.55 : 0, 1, 4, 4)
+        // indoors the same ambience is heard through the walls: low-passed near 1 kHz and about 10 dB down, over 0.6 s
+        { const t = this.ctx.currentTime; this.ambLP.frequency.setTargetAtTime(room ? 1000 : 20000, t, 0.2); this.amb.gain.setTargetAtTime(room ? 0.316 : 1, t, 0.2) }
+        this.loop('wind', fly || glide ? 0.05 : 0.1, 1, 1.5, 1.5, 'amb')
+        this.loop('crickets', night * 0.55, 1, 4, 4, 'amb')
         this.shoreT -= g.ticker.delta
         if(this.shoreT <= 0 && focus) { this.shoreT = 0.4; this.shore = fly || glide ? 60 : this.shoreDistance(focus) }
         let waves = outside ? Math.pow(remap(this.shore, 0, 40, 1, 0.1), 2) * 0.7 * (this.shore >= 60 ? 0 : 1) : 0
         if(fly && g.jet && g.jet.floating) waves = 0.6
         this.loop('waves', waves, 1, 1, 1.5)
-        this.loop('room-tone', room ? 0.3 : 0, 1, 0.8, 0.5)
         if(this.radioEl) { const want = this.radioOn && room && !this.muted; if(want && this.radioEl.paused) this.radioEl.play().catch(() => {}); else if(!want && !this.radioEl.paused) this.radioEl.pause() }
 
         // the blimp's engines, when it passes near
@@ -480,16 +484,16 @@ export class Sound
         // birds by day, an owl at night, the rooster when night ends, gulls near the shore (his timings)
         const dt = g.ticker.delta, A = this.ambient, isNight = night > 0.5
         const around = () => ({ pan: (Math.random() < 0.5 ? - 1 : 1) * rand(0.3, 0.7) })
-        if(outside && !fly && !glide && this.rest)
+        if(!fly && !glide && this.rest)
         {
             if((A.bird -= dt) <= 0)
             {
                 A.bird = rand(0.5, 5.5)
-                if(!isNight && Math.random() < 0.5) this.play(n('bird', 6), { volume: rand(0.2, 0.5) * (night < 0.2 ? 1 : 0.5), rate: rand(1, 1.7), ...around() })
+                if(!isNight && Math.random() < 0.5) this.play(n('bird', 6), { volume: rand(0.2, 0.5) * (night < 0.2 ? 1 : 0.5), rate: rand(1, 1.7), bus: 'amb', ...around() })
             }
-            if((A.owl -= dt) <= 0) { A.owl = rand(30, 90); if(isNight && Math.random() < 0.5) this.play('owl', { volume: rand(0.2, 0.45), rate: rand(1, 1.3), ...around() }) }
-            if((A.gulls -= dt) <= 0) { A.gulls = rand(20, 50); if(!isNight && this.shore < 25 && Math.random() < 0.4) this.play('gulls', { volume: rand(0.12, 0.25), rate: rand(0.95, 1.1), ...around() }) }
-            if(A.wasNight && !isNight) this.play('rooster', { volume: rand(0.1, 0.3), ...around() })
+            if((A.owl -= dt) <= 0) { A.owl = rand(30, 90); if(isNight && Math.random() < 0.5) this.play('owl', { volume: rand(0.2, 0.45), rate: rand(1, 1.3), bus: 'amb', ...around() }) }
+            if((A.gulls -= dt) <= 0) { A.gulls = rand(20, 50); if(!isNight && this.shore < 25 && Math.random() < 0.4) this.play('gulls', { volume: rand(0.12, 0.25), rate: rand(0.95, 1.1), bus: 'amb', ...around() }) }
+            if(A.wasNight && !isNight) this.play('rooster', { volume: rand(0.1, 0.3), bus: 'amb', ...around() })
         }
         A.wasNight = isNight
     }
