@@ -338,7 +338,8 @@ export class Hud
     // ---------------------------------------------------------------- the next stop, pinned to the screen's edge (his .gd)
     // At the very start it points to the jet, until you get into something, take off, reach a stop or walk away from where
     // you began; after that, to the next stop along the road you have not been to. Hidden while the target is on screen,
-    // over panels, the map, the menu, rooms, a lap, and while a stop's exit sign is up; a click travels there (the map's Go).
+    // over panels, the map, the menu, rooms, a lap or truck race, in the jet or glider, and while a stop's exit sign is up;
+    // a click travels there (the map's Go).
     target()
     {
         const g = this.game, G = this.gd
@@ -368,7 +369,8 @@ export class Hud
     {
         const g = this.game, G = this.gd, el = this.$('h-guide'), now = performance.now(), dt = Math.min(0.1, g.ticker.delta || 0.016)
         const busy = !this.readyAt || this.covered || this.mapOpen || this.sheetOpen || this.el.classList.contains('in-room')
-            || (g.places && g.places.busy && g.places.busy(true)) || (g.course && g.course.running) || (g.stops && (g.stops.shown || g.stops.busy || g.stops.inside))
+            || (g.places && g.places.busy && g.places.busy(true)) || (g.course && g.course.running) || (g.circuit && g.circuit.running)
+            || g.mode === 'fly' || g.mode === 'glide' || (g.stops && (g.stops.shown || g.stops.busy || g.stops.inside))
         let t = busy ? null : this.target()
         // shown after the first move, or after a few idle seconds (his: drove || 6 s)
         if(t && !this.moved) { const p = g.modes.activePosition(); if(!G.p0) G.p0 = p.clone(); this.moved = g.mode !== 'foot' || p.distanceTo(G.p0) > 1.5; if(!this.moved && now - this.readyAt < GD.show * 1000) t = null }

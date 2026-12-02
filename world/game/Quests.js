@@ -31,7 +31,9 @@ export class Quests
         this.el.querySelector('.h-msghead').addEventListener('click', () => this.toggle())
         this.step = this.list.findIndex(q => !this.isDone(q.goal))
         // the first message once the world is up; nothing if every step is already done on this device
-        if(this.step >= 0) this.game.reveal.then(() => setTimeout(() => this.say(this.list[this.step].text), 1500))
+        // started away from the jet (?go=, #from-, ?skip=1): a step's `away` line instead of its text
+        const first = q => (this.game.reveal.skip && q.away) || q.text
+        if(this.step >= 0) this.game.reveal.then(() => setTimeout(() => this.say(first(this.list[this.step])), 1500))
         else this.el.hidden = true
     }
 

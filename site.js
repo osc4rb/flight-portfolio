@@ -222,7 +222,8 @@ window.FLIGHT_SITE = {
   },
 
   // the 3D world's quests: messages from Oscar in the corner of the screen, one step at a time. Each step ends when
-  // its `goal` achievement unlocks (the ids are in world/game/Achievements.js).
+  // its `goal` achievement unlocks (the ids are in world/game/Achievements.js). `away`: the first step's line when you
+  // start away from the jet (?go=, #from-).
   world: {
     // T on foot (world/game/Summon.js)
     summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },
@@ -261,20 +262,7 @@ window.FLIGHT_SITE = {
     signs: { square: "Square", life: "Outside" },
     // the road's stops (world/game/Stops.js): the exit sign's tab ("Exit 3", the last one's own), its button for a door,
     // a person and the mailbox, and the names of the stops that are not doors (the doors use their names below)
-    stops: { exit: "Exit", last: "Last stop", go: "Go in", read: "Read", open: "Open", names: { square: "Square", mailbox: "Mailbox" },
-      // one line per stop under its name in the map's list (world/game/Map.js)
-      lines: {
-        hangar: "The flight work, all in one hangar",
-        garage: "NASA ULI drone flight-data logger",
-        lab: "ADS-B paper, accepted at AICAP 2027; GPS-free navigation",
-        mission: "NASA SUITS spacesuit display; Azimuth",
-        cs37: "One site for my squadron",
-        bullets: "Falcon Bullets and the honors coaching matcher",
-        studio: "This island, modelled in Blender",
-        square: "Dean's List and national debate champions",
-        room: "Piano, guitar, debate and life outside class",
-        mailbox: "Email and links",
-      } },
+    stops: { exit: "Exit", last: "Last stop", go: "Go in", read: "Read", open: "Open", names: { square: "Square", mailbox: "Mailbox" } },
     // the markers by what you can use, and pins on the map (world/game/InteractivePoints.js, Places.js); the five people use their titles from `home`
     places: { computer: "CV", jet: "Jet", truck: "Truck", circuit: "Race", track: "Track", blimp: "Links", mailbox: "Mail", office: "Door", chest: "Chest" },
     mail: { prompt: "Write to me", title: "Write to me", copy: "Copy", copied: "Copied", close: "Close" },
@@ -309,7 +297,7 @@ window.FLIGHT_SITE = {
     // project = a home.projects title (its panel), page = a page in the world's frame (relative to world/index.html),
     // record = home.sections item leads added to the project panel; the way out uses room.labels.exit
     // every town house has a door into one of the rooms' models, without the project things (world/game/Room.js)
-    houses: { tab: "House", name: "House", go: "Go in", color: "#c98b4a" },
+    houses: { tab: "", name: "House", go: "Go in", color: "#c98b4a" },
     interiors: {
       bullets: { title: "Falcon Bullets", things: {
         monitor: { label: "Tracker",    page: "https://osc4rb.github.io/squad-tools/bullets/" },
@@ -391,17 +379,18 @@ window.FLIGHT_SITE = {
           { at: 100000, name: "Kármán line" },
           { at: 780000, name: "Iridium orbit", items: [ "Satellite navigation without GPS." ] },
           { at: 384400000, name: "The Moon", items: [ "NASA SUITS, team." ] } ] },
-      // the papers on the room's shelf (world.room.papers) as first pages in a pile; kind = how each is set: paper
+      // the papers on the room's shelf (world.room.papers) as sheets in a pile; body = the sheet's text ("" for none), or
+      // project = the home.projects title whose text it shows; kind = how each is set: paper
       // (a two-column conference paper), abstract (a conference submission), poster, journal. JSR's title, authors and
       // date are its Crossref record (doi 10.47611/jsrhs.v13i2.6746); the firearm study's authors are the WRHC item's
-      papers: { affiliation: "U.S. Air Force Academy", abstract: "Abstract", submitted: "Submitted", accepted: "Accepted", presented: "Poster and talk",
-        about: "Oscar Basaula's papers and conference work, each shown as its first page.",
+      papers: { affiliation: "U.S. Air Force Academy", submitted: "Submitted", accepted: "Accepted", presented: "Poster and talk",
+        about: "Oscar Basaula's papers and conference work.",
         key: "A conference paper, a conference abstract, a poster and a journal article. The one in front is open; the rest are underneath.",
         pages: [
-          { lead: "ADS-B position verification, solo paper.", kind: "paper", status: "accepted", title: "ADS-B position verification", authors: [ "Oscar Basaula" ], venue: "AICAP 2027, Singapore" },
-          { lead: "National Collegiate Research Conference 2027, Harvard.", kind: "abstract", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "National Collegiate Research Conference 2027 · Harvard" },
-          { lead: "Western Regional Honors Conference, UNLV.", kind: "poster", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "Western Regional Honors Conference · UNLV" },
-          { lead: "Journal of Student Research.", kind: "journal", title: "Hydrocephalus: Current State of Diagnostics and Treatment", authors: [ "Oscar Basaula" ], venue: "Journal of Student Research", issue: "Volume 13, Issue 2 · May 2024", doi: "10.47611/jsrhs.v13i2.6746" } ] },
+          { lead: "ADS-B position verification, solo paper.", kind: "paper", status: "accepted", title: "Verifying ADS-B Position Claims with Learned Signal-Strength Maps", authors: [ "Oscar Basaula" ], venue: "AICAP 2027, Singapore", project: "ADS-B position verification" },
+          { lead: "National Collegiate Research Conference 2027, Harvard.", kind: "abstract", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "National Collegiate Research Conference 2027 · Harvard · 22–24 January 2027", body: "" },
+          { lead: "Western Regional Honors Conference, UNLV.", kind: "poster", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "Western Regional Honors Conference · UNLV", body: "Learned its quasi-experimental methods, built the poster, and defended the findings." },
+          { lead: "Journal of Student Research.", kind: "journal", title: "Hydrocephalus: Current State of Diagnostics and Treatment", authors: [ "Oscar Basaula" ], venue: "Journal of Student Research", issue: "Volume 13, Issue 2 · May 2024", doi: "10.47611/jsrhs.v13i2.6746", body: "Hydrocephalus and cranial nerve dysfunction, and their socio-economic impact worldwide." } ] },
       // in home.sections → building order: each tool's picture (a real screenshot) and its repo for the commit days (tools/commit_days.py)
       building: { images: [ "img/bullets.jpg", "img/matcher.jpg", "img/cs37.jpg", "../../assets/world-hero-800.webp" ],
         repos: [ "squad-tools/bullets", "martinson-coaching-match", "squad-tools", "flight-portfolio" ], from: "from:", commits: "commits", commit: "commit",
@@ -662,8 +651,9 @@ window.FLIGHT_SITE = {
     },
     from: "Oscar",
     quests: [
-      { goal: "takeoff",  at: "jet",      text: "Hey! The jet is right beside you: press E to get in, then hold W to roll out and take off." },
-      { goal: "lap",      at: "circuit",  text: "Nice. See the yellow ring over the runway? Fly through it to start a lap, then follow the gates round the mountains." },
+      { goal: "takeoff",  at: "jet",      text: "Hey! The jet is right beside you: press E to get in, then hold W to roll out, and let go once the wheels leave the ground.",
+        away: "Hey! Press J and the jet comes to you: grab its rope with E, then press C to climb in." },
+      { goal: "lap",      at: "circuit",  text: "Nice. See the yellow ring low over the runway? Nose down with S and fly through it to start a lap, then follow the gates round the mountains." },
       { goal: "land",                    text: "Good flying! Now bring it down on the runway: throttle back with B and keep the wings level." },
       { goal: "computer", at: "computer", text: "The computer where you started has my résumé on its screen. Walk up to it and press E." },
       { goal: "room",     at: "room",     text: "My room is the cabin on the west shore. Follow the road, stop on its pad and go in." },

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Papers</title>
-<!-- Sources: the first pages themselves, each set in its venue's own convention: an IEEE conference paper (Times, the
-     centred title and author block, two columns, the bold "Abstract—" run-in), a conference abstract submission, a
+<!-- Sources: each sheet set in its venue's own convention: an IEEE conference paper (Times, the
+     centred title and author block, two columns), a conference abstract submission, a
      research poster (a title band across the top, large text in columns) and a journal article (the running head with
      volume and issue, the title, the author line, the DOI). They lie in a pile on a desk blotter, after husam.world's
      "The Bridge" (pages on a flat field). Pick one and it comes to the front.
@@ -53,7 +53,7 @@ a{color:inherit}
 .k-abstract h2{font:700 30px/1.15 "Source Serif 4",Georgia,serif;font-variation-settings:"opsz" 48;margin:28px 0 10px;letter-spacing:-.01em}
 .k-abstract .au{font-size:16px;font-style:italic}
 .k-abstract .lbl{font:600 12.5px/1 Archivo,Arial,sans-serif;font-stretch:87%;text-transform:uppercase;letter-spacing:.1em;margin:30px 0 10px}
-.k-abstract .body{font-size:17px;line-height:1.6;max-width:60ch}
+.k-abstract .body{margin-top:30px;font-size:17px;line-height:1.6;max-width:60ch}
 
 /* poster: a research poster, landscape */
 .k-poster{padding:0 0 30px;font-family:Archivo,Arial,sans-serif}
@@ -104,6 +104,7 @@ a{color:inherit}
   var all = []; ((S.home || {}).sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ if(i.lead) all.push(i) }) })
   function item(lead){ return all.filter(function(i){ return i.lead === lead })[0] }
   var pages = (W.pages || []).filter(function(p){ return (R.papers || []).indexOf(p.lead) >= 0 && item(p.lead) })
+  function body(p, it){ if(p.body != null) return p.body; var pr = ((S.home || {}).projects || []).filter(function(x){ return x.title === p.project })[0]; return pr ? pr.text : it.text }
   function authors(a){ return a.length > 2 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join(' and ') }
 
   var build = {
@@ -111,22 +112,22 @@ a{color:inherit}
       var s = el('article', 'sheet k-paper')
       s.appendChild(el('h2', '', p.title))
       var au = el('p', 'au', authors(p.authors)); au.appendChild(el('i', '', W.affiliation || '')); s.appendChild(au)
-      var c = el('div', 'cols'), para = el('p'); para.appendChild(el('b', '', (W.abstract || '') + '—')); para.appendChild(document.createTextNode(it.text)); c.appendChild(para); s.appendChild(c)
+      var c = el('div', 'cols'); c.appendChild(el('p', '', body(p, it))); s.appendChild(c)
       s.appendChild(el('p', 'foot', [p.venue, W[p.status] || W.submitted, it.when].filter(Boolean).join(' · ')))
       return s
     },
     abstract: function(p, it){
       var s = el('article', 'sheet k-abstract'), c = el('div', 'conf')
       c.appendChild(el('span', '', p.venue)); c.appendChild(el('span', '', [W.submitted, it.when].filter(Boolean).join(' · '))); s.appendChild(c)
-      s.appendChild(el('h2', '', p.title)); s.appendChild(el('p', 'au', authors(p.authors)))
-      s.appendChild(el('p', 'lbl', W.abstract)); s.appendChild(el('p', 'body', it.text))
+      s.appendChild(el('h2', '', p.title)); if(p.authors.length) s.appendChild(el('p', 'au', authors(p.authors)))
+      if(body(p, it)) s.appendChild(el('p', 'body', body(p, it)))
       return s
     },
     poster: function(p, it){
       var s = el('article', 'sheet k-poster'), b = el('div', 'band')
-      b.appendChild(el('h2', '', p.title)); b.appendChild(el('p', 'au', authors(p.authors))); b.appendChild(el('p', 'ven', p.venue)); s.appendChild(b)
+      b.appendChild(el('h2', '', p.title)); if(p.authors.length) b.appendChild(el('p', 'au', authors(p.authors))); b.appendChild(el('p', 'ven', p.venue)); s.appendChild(b)
       var g = el('div', 'grid'), a = el('div'), z = el('div')
-      a.appendChild(el('h3', '', W.presented)); a.appendChild(el('p', '', it.text))
+      a.appendChild(el('h3', '', W.presented)); a.appendChild(el('p', '', body(p, it)))
       z.appendChild(el('p', 'when', it.when))
       g.appendChild(a); g.appendChild(z); s.appendChild(g)
       return s
@@ -137,7 +138,7 @@ a{color:inherit}
       s.appendChild(el('h2', '', p.title)); s.appendChild(el('p', 'au', authors(p.authors)))
       var href = it.href || (p.doi ? 'https://doi.org/' + p.doi : '')
       if(href){ var k = el('a', 'doi', p.doi ? 'doi:' + p.doi : href); k.href = href; k.target = '_blank'; k.rel = 'noopener'; s.appendChild(k) }
-      var ab = el('section', 'abs'); ab.appendChild(el('h3', '', W.abstract)); ab.appendChild(el('p', '', it.text)); s.appendChild(ab)
+      if(body(p, it)){ var ab = el('section', 'abs'); ab.appendChild(el('p', '', body(p, it))); s.appendChild(ab) }
       return s
     }
   }

@@ -452,9 +452,10 @@ export class Room
         if(!H) return
         const g = this.game
         const P = new THREE.Vector3()
-        // the ring houses, the old runway hangar (its door faces the runway, -z) and the five people's houses
+        // the ring houses and the five people's houses; the old runway hangar has no door (a house's room behind a hangar
+        // door read as a mistake)
         const S = g.stage, n = S.ringCount, k = S.hangarIndex
-        const list = [ ...S.houses.slice(0, n).map((h, i) => [ h, i, false ]), [ S.houses[k], k, true ], ...S.houses.slice(k + 1, k + 6).map((h, i) => [ h, k + 1 + i, false ]) ]
+        const list = [ ...S.houses.slice(0, n).map((h, i) => [ h, i, false ]), ...S.houses.slice(k + 1, k + 6).map((h, i) => [ h, k + 1 + i, false ]) ]
         list.forEach(([ h, i, back ]) =>
         {
             if(!h) return
