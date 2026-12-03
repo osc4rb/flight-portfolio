@@ -57,6 +57,12 @@ The CC0 library copies come from https://github.com/Arakuma-Studio/JasperEngine/
 | `rooster.mp3` | Bruno Simon, folio-2025 `static/sounds/rooster/rooster-crowing.mp3` | https://github.com/brunosimon/folio-2025 | MIT (folio-2025 repo licence) |
 | `waves.mp3` | Bruno Simon, folio-2025 `static/sounds/waves/lake-waves.mp3` | https://github.com/brunosimon/folio-2025 | MIT (folio-2025 repo licence) |
 | `wind.mp3` | Bruno Simon, folio-2025 `static/sounds/wind/13582-wind-in-forest-loop.mp3` | https://github.com/brunosimon/folio-2025 | MIT (folio-2025 repo licence) |
+| `rain.mp3` | Bruno Simon, folio-2025 `static/sounds/rain/soundjay_rain-on-leaves_main-01.mp3` | https://github.com/brunosimon/folio-2025 | MIT (folio-2025 repo licence) |
+| `thunder-1.mp3` | Bruno Simon, folio-2025 `static/sounds/thunder/near/THUNDER_GEN-HDF-23300.mp3` | https://github.com/brunosimon/folio-2025 | MIT (folio-2025 repo licence) |
+| `thunder-2.mp3` | Bruno Simon, folio-2025 `static/sounds/thunder/near/Lightning-Streak-with-Thunder-Crash_TTX028903.mp3` | https://github.com/brunosimon/folio-2025 | MIT (folio-2025 repo licence) |
+| `thunder-3.mp3` | Bruno Simon, folio-2025 `static/sounds/thunder/near/ThunderSharpStrikingRumblingCrackling_JMDKp_04.mp3` | https://github.com/brunosimon/folio-2025 | MIT (folio-2025 repo licence) |
+| `thunder-far-1.mp3` | Bruno Simon, folio-2025 `static/sounds/thunder/distant/Thunder32GentleCr SIG014001.mp3` | https://github.com/brunosimon/folio-2025 | MIT (folio-2025 repo licence) |
+| `thunder-far-2.mp3` | Bruno Simon, folio-2025 `static/sounds/thunder/distant/Thunder44LowRippl SIG015201.mp3` | https://github.com/brunosimon/folio-2025 | MIT (folio-2025 repo licence) |
 | `cloth.mp3` | Bruno Simon, folio-2025 `static/sounds/fire/Cloth_Movement_Hung_Clothes_Blowing_in_Wind_ODY-1520-031.mp3` | https://github.com/brunosimon/folio-2025 | MIT (folio-2025 repo licence) |
 | `music.mp3` | Bruno Simon, folio-2025 `static/sounds/musics/Sudo.mp3` | https://github.com/brunosimon/folio-2025 | MIT (repo licence; the music is CC0 per its own licence.md) |
 | `step-grass-1.mp3` | Kenney, impact-sounds `Audio/footstep_grass_002.ogg` (copy: JasperEngine sound library `footstep/kenney_grass_002`) | https://kenney.nl/assets/impact-sounds | CC0 1.0 |

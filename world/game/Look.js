@@ -291,7 +291,18 @@ export class Look
     update()
     {
         const g = this.game
-        if(this.pinned === null) this.progress = this.clock ? this.clock() : (0.08 + (performance.now() - this.start) / 1000 / DAY) % 1     // clock: Weather.js (?sky=local)
+        // the hour: pinned (?time= or the Weather page), the clock (Weather.js), or the 8-minute cycle. A change made on
+        // the page plays forward to it (day to night through dusk, night to day through dawn) in about 4 s; a small step
+        // back is taken back; a snap (load, Weather.js arriving) jumps there
+        const goal = this.pinned ?? (this.clock ? this.clock() : (0.08 + (performance.now() - this.start) / 1000 / DAY) % 1)
+        if(this.snap !== false) { this.progress = goal; this.snap = false }
+        else
+        {
+            let d = (goal - this.progress + 1) % 1
+            if(d > 0.9) d -= 1
+            const dt = Math.min(g.ticker.delta || 0, 0.1)
+            this.progress = Math.abs(d) < 1e-4 ? goal : (this.progress + d * (1 - Math.exp(- dt * 1.2)) + 1) % 1
+        }
         let a = KEYS[0], b = KEYS[1]
         for(let i = 0; i < KEYS.length - 1; i++) if(this.progress >= KEYS[i][1] && this.progress <= KEYS[i + 1][1]) { a = KEYS[i]; b = KEYS[i + 1]; break }
         const t = b[1] > a[1] ? THREE.MathUtils.smoothstep(this.progress, a[1], b[1]) : 0, pa = PRESETS[a[0]], pb = PRESETS[b[0]]

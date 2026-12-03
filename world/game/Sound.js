@@ -22,7 +22,7 @@ const REST = [
     'paper-in', 'paper-out', 'swoosh-in', 'swoosh-out', 'achieve', 'count-1', 'count-2', 'checkpoint', 'finish', 'applause',
     'engine', 'spin', 'energy', 'pebbles', 'rub', 'honk', 'spring-1', 'spring-2', 'piston',
     'hit-1', 'hit-2', 'hit-3', 'soft-1', 'soft-2', 'soft-3', 'soft-4', ...n('brick', 4), ...n('metal', 3),
-    'trigger', 'explosion-1', 'explosion-2', 'rumble', ...n('bird', 6), 'crickets', 'owl', 'rooster', 'waves', 'wind', 'gulls',
+    'trigger', 'explosion-1', 'explosion-2', 'rumble', ...n('bird', 6), 'crickets', 'owl', 'rooster', 'waves', 'wind', 'gulls', 'rain', ...n('thunder', 3), ...n('thunder-far', 2),
     ...STEPS.grass, ...STEPS.paved, ...STEPS.floor, ...STEPS.sand, 'jump', 'land-1', 'land-2', 'voice', 'coin',
     'ping', 'found', 'message', 'latch', 'car-door', 'canopy', 'roll-door', 'roll-stop', 'clunk', 'rise', 'flash', 'page',
     'flap', 'rush', 'flyby', 'jet', 'burner', 'burner-loop', 'tyres', 'splash', 'splash-small', 'creak',
@@ -196,6 +196,17 @@ export class Sound
     {
         const k = Math.min(1, speed / 5.2)
         this.play(STEPS[surface] || STEPS.grass, { volume: (surface === 'floor' ? 0.16 : 0.13) + k * 0.12, rate: (0.92 + k * 0.08) * rand(0.94, 1.06) })
+    }
+    // thunder from a flash km away (Weather.js): sound takes about 3 s a km, a near one cracks higher and louder (his
+    // Lightnings.js rates), a far one rolls low; heard through the walls indoors
+    thunder(km, seen = true)
+    {
+        const near = km < 1.5
+        this.play(near ? n('thunder', 3) : n('thunder-far', 2), {
+            volume: near ? rand(0.4, 0.55) : rand(0.35, 0.5),
+            rate: near ? 1.3 + rand(0, 0.1) - remap(km, 0.3, 1.5, 0, 0.3) : rand(1, 1.3),
+            delay: seen ? Math.min(km / 0.343, 12) : 0, pan: rand(- 0.5, 0.5), bus: 'amb'
+        })
     }
     jump() { this.play('jump', { volume: 0.1, rate: rand(1.1, 1.3) }) }
     // a landing: the robot's feet, the truck's tyres, the jet's wheels on the runway (or the sea), the glider's seat
@@ -465,8 +476,13 @@ export class Sound
         const outside = !room
         // indoors the same ambience is heard through the walls: low-passed near 1 kHz and about 10 dB down, over 0.6 s
         { const t = this.ctx.currentTime; this.ambLP.frequency.setTargetAtTime(room ? 1000 : 20000, t, 0.2); this.amb.gain.setTargetAtTime(room ? 0.316 : 1, t, 0.2) }
-        this.loop('wind', fly || glide ? 0.05 : 0.1, 1, 1.5, 1.5, 'amb')
-        this.loop('crickets', night * 0.55, 1, 4, 4, 'amb')
+        // the weather (Weather.js): his rain loop, fading in from a drizzle and giving way to snow, and his wind, rising
+        // with the weather's own; birds, gulls and crickets keep quiet while it pours
+        const W = g.weather && g.weather.now || {}, wr = W.rain || 0, ws = W.snow || 0, wst = W.storm || 0
+        const hush = 1 - clamp(remap(wr, 0.2, 0.8, 0, 1) + wst, 0, 1)
+        this.loop('rain', remap(wr, 0.1, 0.6, 0, 1) * remap(ws, 0, 0.6, 1, 0), 1, 2, 3, 'amb')
+        this.loop('wind', Math.max(fly || glide ? 0.05 : 0.1, Math.pow(remap(W.wind || 0, 0.3, 1, 0, 1), 3) * 0.7), 1, 1.5, 1.5, 'amb')
+        this.loop('crickets', night * 0.55 * hush, 1, 4, 4, 'amb')
         this.shoreT -= g.ticker.delta
         if(this.shoreT <= 0 && focus) { this.shoreT = 0.4; this.shore = fly || glide ? 60 : this.shoreDistance(focus) }
         let waves = outside ? Math.pow(remap(this.shore, 0, 40, 1, 0.1), 2) * 0.7 * (this.shore >= 60 ? 0 : 1) : 0
@@ -485,15 +501,17 @@ export class Sound
         // birds by day, an owl at night, the rooster when night ends, gulls near the shore (his timings)
         const dt = g.ticker.delta, A = this.ambient, isNight = night > 0.5
         const around = () => ({ pan: (Math.random() < 0.5 ? - 1 : 1) * rand(0.3, 0.7) })
+        // a storm's far rumbles between the flashes (his Lightnings.js plays distant thunder on its own too)
+        if(wst > 0.5 && (A.rumble = (A.rumble ?? rand(8, 20)) - dt) <= 0) { A.rumble = rand(14, 34); this.thunder(rand(5, 9), false) }
         if(!fly && !glide && this.rest)
         {
             if((A.bird -= dt) <= 0)
             {
                 A.bird = rand(0.5, 5.5)
-                if(!isNight && Math.random() < 0.5) this.play(n('bird', 6), { volume: rand(0.2, 0.5) * (night < 0.2 ? 1 : 0.5), rate: rand(1, 1.7), bus: 'amb', ...around() })
+                if(!isNight && Math.random() < 0.5 * hush) this.play(n('bird', 6), { volume: rand(0.2, 0.5) * (night < 0.2 ? 1 : 0.5), rate: rand(1, 1.7), bus: 'amb', ...around() })
             }
             if((A.owl -= dt) <= 0) { A.owl = rand(30, 90); if(isNight && Math.random() < 0.5) this.play('owl', { volume: rand(0.2, 0.45), rate: rand(1, 1.3), bus: 'amb', ...around() }) }
-            if((A.gulls -= dt) <= 0) { A.gulls = rand(20, 50); if(!isNight && this.shore < 25 && Math.random() < 0.4) this.play('gulls', { volume: rand(0.12, 0.25), rate: rand(0.95, 1.1), bus: 'amb', ...around() }) }
+            if((A.gulls -= dt) <= 0) { A.gulls = rand(20, 50); if(!isNight && this.shore < 25 && Math.random() < 0.4 * hush) this.play('gulls', { volume: rand(0.12, 0.25), rate: rand(0.95, 1.1), bus: 'amb', ...around() }) }
             if(A.wasNight && !isNight) this.play('rooster', { volume: rand(0.1, 0.3), bus: 'amb', ...around() })
         }
         A.wasNight = isNight

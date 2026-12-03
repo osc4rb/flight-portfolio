@@ -96,7 +96,7 @@ export class Weather
         this.fixedSun = param('sunrise') !== null || param('sunset') !== null
         this.place = null                                          // { name, coords, offset, rise, set }: this visit only
         this.live = {}
-        this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0 }
+        this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ground: 0 }
         this.now = { ...this.target }
         this.flash = 0; this.nextFlash = 4; this.cover = 0
 
@@ -122,6 +122,7 @@ export class Weather
         if(user) { this.urlPinned = false; this.save() }
         if(!this.urlPinned)
         {
+            if(!user) look.snap = true
             look.pinned = PIN[t] ?? null
             look.clock = t === 'auto' ? () => this.progress() : null
             if(t === 'cycle') look.start = performance.now() - (look.progress - 0.08 + 1) % 1 * 8 * 60 * 1000    // the cycle carries on from the hour shown
@@ -134,7 +135,7 @@ export class Weather
         this.kind = k
         if(user) this.save()
         if(k === 'auto' && (this.place || this.gps || this.guessCity)) this.goLive()
-        this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ...(k === 'auto' ? this.live : FORCED[k] || {}) }
+        this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ground: 0, ...(k === 'auto' ? this.live : FORCED[k] || {}) }
         this.mark()
     }
 
@@ -213,7 +214,7 @@ export class Weather
         if(this.page) this.page.querySelector('input').value = ''
         if(!this.timer) this.timer = setInterval(() => this.refresh(), REFRESH)
         await this.refresh()
-        this.setKind('auto')                                       // a city brings its own weather
+        this.setTime('auto'); this.setKind('auto')                 // a city brings its own hour and weather
     }
 
     // no match: say so, then show the place in use again
@@ -230,7 +231,7 @@ export class Weather
     {
         const P = this.place, coords = P ? P.coords : this.guessed
         if(!coords || (!P && this.kind !== 'auto')) return
-        const url = `${API}?latitude=${coords[0]}&longitude=${coords[1]}&current=weather_code,cloud_cover,visibility,wind_speed_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1`
+        const url = `${API}?latitude=${coords[0]}&longitude=${coords[1]}&current=weather_code,cloud_cover,visibility,wind_speed_10m,snow_depth&daily=sunrise,sunset&timezone=auto&forecast_days=1`
         try
         {
             const r = await fetch(url).then(r => r.json()), c = r.current || {}
@@ -240,9 +241,10 @@ export class Weather
                 fog: Math.max(w.fog || 0, c.visibility != null ? remap(c.visibility, 5000, 500, 0, 1) : 0),
                 rain: w.rain || 0, snow: w.snow || 0, storm: w.storm || 0,
                 wind: remap(c.wind_speed_10m ?? 0, 5, 50, 0, 1),
+                ground: remap(c.snow_depth ?? 0, 0.02, 0.1, 0, 1),      // snow lying there (m): white from 2 cm, full by 10 cm
             }
             this.code = c.weather_code
-            if(this.kind === 'auto') this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ...this.live }
+            if(this.kind === 'auto') this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ground: 0, ...this.live }
             const d = r.daily || {}, mins = (iso) => iso ? hhmm(iso.slice(11, 16)) : null
             const rise = d.sunrise && mins(d.sunrise[0]), set = d.sunset && mins(d.sunset[0]), offset = (r.utc_offset_seconds ?? 0) / 60
             if(P && this.place === P)
@@ -312,7 +314,14 @@ export class Weather
     mark()
     {
         if(!this.page) return
-        for(const s of this.page.querySelectorAll('select')) s.value = s.dataset.k === 'time' ? this.time : this.kind
+        const W = this.words
+        for(const s of this.page.querySelectorAll('select'))
+        {
+            const time = s.dataset.k === 'time'
+            // with a city, Auto follows it: the option says so
+            s.options[0].textContent = this.place && W.synced ? W.synced : (time ? W.times : W.kinds).auto
+            s.value = time ? this.time : this.kind
+        }
         this.say(this.place ? this.place.name : '')
     }
 
@@ -402,7 +411,8 @@ export class Weather
             R.localTime.value += dt * R.speed
         }
         // snow settles on the grass and sand over about half a minute and melts over a minute and a half once it stops
-        this.cover = clamp01(this.cover + (snow > 0.2 ? dt / 30 * snow : - dt / 90))
+        // falling snow settles over about 30 s; with none falling it melts over about 90 s, down to the snow lying there
+        this.cover = clamp01(snow > 0.2 ? this.cover + dt / 30 * snow : Math.max(this.now.ground, this.cover - dt / 90))
         if(this.cover > 0 || this.covered)
         {
             const T = look.terrain, white = new THREE.Color('#eef3f8'), c = this.cover * this.cover * (3 - 2 * this.cover)
@@ -440,8 +450,14 @@ export class Weather
         if(storm > 0.5)
         {
             this.nextFlash -= dt
-            if(this.nextFlash <= 0) { this.flash = 1; this.second = 0.12; this.nextFlash = 5 + Math.random() * 13 }
-            if(this.second > 0 && (this.second -= dt) <= 0) this.flash = Math.max(this.flash, 0.8)
+            if(this.nextFlash <= 0)
+            {
+                // how far the strike is: a near one lights the island fully and its thunder follows within a few seconds
+                const km = Math.random() < 0.4 ? 0.3 + Math.random() * 1.1 : 2 + Math.random() * 3
+                this.flash = this.peak = km < 1.5 ? 1 : 0.55; this.second = 0.12; this.nextFlash = 5 + Math.random() * 13
+                g.sound && g.sound.thunder(km)
+            }
+            if(this.second > 0 && (this.second -= dt) <= 0) this.flash = Math.max(this.flash, this.peak * 0.8)
         }
         if(this.flash > 0.001)
         {

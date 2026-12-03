@@ -261,7 +261,7 @@ window.FLIGHT_SITE = {
     weather: { tab: "Weather", place: "City", time: "Time of day", weather: "Weather",
       times: { auto: "Auto", day: "Day", dusk: "Dusk", night: "Night" },
       kinds: { auto: "Auto", clear: "Clear", cloud: "Cloud", fog: "Fog", rain: "Rain", storm: "Storm", snow: "Snow" },
-      city: "Any city or town", set: "Set", clear: "Remove city", none: "Not found", busy: "Searching…" },
+      city: "Sync weather to any city or town", synced: "Synced", set: "Set", clear: "Remove city", none: "Not found", busy: "Searching…" },
     // the Menu's Controls page (world/game/Hud.js): [key, what it does]; keys joined by " / " show as separate caps
     help: {
       groups: [
