@@ -26,6 +26,17 @@ export class Modes
             if(this.game.mode === 'glide') { const p = this.game.glider.position; this.game.glider.land(this.game.stage.height(p.x, p.z) < - 0.3) }
         })
         this.game.ticker.events.on('tick', () => this.update(), 7.5)
+        // Esc gets out of the truck, as E does (it is not a page to leave)
+        addEventListener('keydown', e => { if(e.code === 'Escape' && !e.repeat && !this.locked && this.game.mode === 'drive' && this.game.hud.$('h-panel').hidden && !(this.game.map && this.game.map.open)) this.out() })
+    }
+
+    // the HUD's Back while in a vehicle: out of the truck, or out of the jet (climb out on the ground, bail out in the air)
+    out()
+    {
+        const g = this.game
+        if(g.mode === 'drive') { this.leave('drive'); return true }
+        if(g.mode === 'fly') { if(g.jet.carry && g.taxi) g.taxi.letGo(); this.leave('fly', false, !(g.jet.state.ground && g.jet.state.v < 3)); return true }
+        return false
     }
 
     start()

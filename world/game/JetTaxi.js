@@ -68,12 +68,12 @@ export class JetTaxi
     setDom()
     {
         const css = document.createElement('style')
-        css.textContent = `.jt-keys{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);display:flex;gap:8px}
+        css.textContent = `.jt-keys{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;gap:8px}
 .jt-keys[hidden]{display:none}
 .jt-keys .h-prompt{position:static;transform:none;height:40px;font-size:14px}
 .jt-keys .h-prompt:hover{transform:scale(1.05)}
 .jt-keys .h-prompt:active{transform:scale(.95)}
-@media (max-width:560px){.jt-keys{bottom:166px}}`
+@media (max-width:560px){.jt-keys{bottom:174px}}`
         document.head.appendChild(css)
         const hud = document.getElementById('hud') || document.body
         this.keysEl = document.createElement('div')

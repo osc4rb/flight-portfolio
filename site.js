@@ -399,7 +399,6 @@ window.FLIGHT_SITE = {
       // (a two-column conference paper), abstract (a conference submission), poster, journal. JSR's title, authors and
       // date are its Crossref record (doi 10.47611/jsrhs.v13i2.6746); the firearm study's authors are the WRHC item's
       papers: { affiliation: "U.S. Air Force Academy", submitted: "Submitted", accepted: "Accepted", presented: "Poster and talk",
-        about: "Oscar Basaula's papers and conference work.",
         pages: [
           { lead: "ADS-B position verification, solo paper.", kind: "paper", status: "accepted", title: "Verifying ADS-B Position Claims with Learned Signal-Strength Maps", authors: [ "Oscar Basaula" ], venue: "AICAP 2027, Singapore", project: "ADS-B position verification" },
           { lead: "National Collegiate Research Conference 2027, Harvard.", kind: "abstract", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "National Collegiate Research Conference 2027 · Harvard · 22–24 January 2027", body: "" },
@@ -419,7 +418,6 @@ window.FLIGHT_SITE = {
       // the room's board as a lobby directory letter board: every home.projects title and the door it lives behind
       // (world.doors id; the hangar's things repeat the flight work, so each project is listed at its own room)
       projects: { cols: [ "Project", "Door" ], open: "Open",
-        about: "Oscar Basaula's projects, and the door on the island each one is behind.",
         where: { "ADS-B position verification": "lab", "Satellite navigation without GPS": "lab", "Drone flight-data logger": "garage",
           "Spacesuit AR display": "mission", "Falcon Bullets": "bullets", "Honors coaching matcher": "matcher", "CS-37 squadron site": "cs37", "The island": "studio" } },
       // outside the classroom as a player-piano roll: one lane per home.sections life item, perforated where it ran
@@ -465,7 +463,6 @@ window.FLIGHT_SITE = {
       // mission control as an EVA cuff checklist: a page per item (record = its home.sections lead), its steps taken
       // from that item's own text; done = it has happened
       mission: { cover: "Cuff checklist", note: "Note", contents: "Contents",
-        about: "Oscar Basaula's space work: NASA SUITS, the Space Force's Azimuth program and the Astronaut Scholarship.",
         pages: [
           { tab: "SUITS", record: "NASA SUITS, team.", steps: [
             { t: "Proposal submitted", when: "2026", done: true },
@@ -482,7 +479,6 @@ window.FLIGHT_SITE = {
       // features as the message and the site's address
       studio: { greeting: "Greetings from the", place: "Island", turn: "Turn over", front: "Front", postcard: "Post card",
         address: [ "osc4rb.github.io", "/flight-portfolio" ], fly: "Fly in",
-        about: "The island: this portfolio as a 3D world Oscar Basaula built.",
         stills: [ "img/still-town.webp", "img/still-plaza.webp", "img/still-airfield.webp", "../../assets/world-hero-1200.webp" ],
         featuresLabel: "Features",
         features: [ "Walk, drive the truck and fly the jet anywhere on the island.", "A timed flight course through sea arches and gates, with a lap leaderboard.",
@@ -493,13 +489,11 @@ window.FLIGHT_SITE = {
       // description; repo = its commit days in data/commits.json
       matcher: { partners: [ "Coach", "Coachee" ], day: "Match day", play: "Run match day", again: "Run again", open: "GitHub",
         steps: [ "The form responses are read", "Every answer is weighed", "Each coachee is paired with a coach, within each coach's cap", "The group chats open" ],
-        repo: "martinson-coaching-match", commits: "commits", commit: "commit",
-        about: "Oscar Basaula's tool for the honors program." },
+        repo: "martinson-coaching-match", commits: "commits", commit: "commit" },
       // the hangar as an airfield sign array (FAA AC 150/5340-18): the location sign is the hangar, and each flight project
       // (world.hangar.projects) gets a direction sign with its world.interiors.hangar label, pointing to the room page it
       // lives in (that thing's page; the room's name from world.doors). arrows: the sign's arrow for each project, in order
-      hangar: { arrows: [ "left", "up-left", "up-right", "right" ],
-        about: "Oscar Basaula's flight projects, as airfield signs." },
+      hangar: { arrows: [ "left", "up-left", "up-right", "right" ] },
       // leadership as a crowd that regroups (after The Pudding): one mark per person, only the counts in the items' own
       // text (home.sections leadership); the Forensics role has no count, so its marks are its five duties
       leadership: { pick: "Roles", you: "Oscar", plus: "+",

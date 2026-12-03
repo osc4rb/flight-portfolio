@@ -96,6 +96,7 @@ export class Hud
         this.$('h-map').addEventListener('click', () => this.game.map && (this.game.map.open ? this.game.map.close() : this.game.map.show()))
         this.$('h-sound').addEventListener('click', () => { this.game.sound.start(); this.game.sound.toggle() })
         this.sound(this.game.sound ? this.game.sound.muted : false)
+        this.el.querySelector('.h-back').addEventListener('click', e => { if(this.game.modes && this.game.modes.out()) e.preventDefault() })
         this.$('h-prompt').addEventListener('click', () => this.game.modes.interact())
         this.$('h-deskback').addEventListener('click', () => this.game.desk.leave())
         this.$('h-guide').addEventListener('click', () => { const t = this.gd.target; if(t && t.go) { this.gd.on = false; this.$('h-guide').classList.remove('show'); t.go() } })

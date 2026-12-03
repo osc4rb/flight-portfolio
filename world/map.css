@@ -78,8 +78,8 @@
 @media (min-width:821px) and (max-width:1100px){.a-panel{width:420px}}
 @media (max-width:820px){
   .atlas{flex-direction:column}
-  .a-stage{flex:1;min-height:0;padding:72px 14px 14px}
-  .a-box{width:auto;height:100%;max-width:100%}
+  .a-stage{flex:1;min-height:0;padding:72px 14px 30px;container-type:size}
+  .a-box{width:min(100cqw,100cqh);height:auto}
   .a-panel{order:0;width:100%;max-height:48vh;padding:0 14px 24px;box-shadow:0 -2.5px 0 var(--ink,#23262e)}
   .a-panel header{padding:12px 0 12px}
   .a-road-title{font-size:20px;margin-bottom:10px}
