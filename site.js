@@ -7,6 +7,7 @@
 // =====================================================================
 window.FLIGHT_SITE = {
   name: "Oscar Basaula",
+  tab: "Osc4rb's Portfolio",            // the browser tab's title on every page
   callsign: "FALCON 29",
   aircraft: "f35",                 // starting jet: "f35" (F-35A) or "f47" (F-47 concept); visitors can switch
   avatar: "https://github.com/osc4rb.png?size=460",
@@ -585,7 +586,7 @@ window.FLIGHT_SITE = {
       drive: "",
     },
     // the browser tab's scrolling title (world/game/TabTitle.js, after Bruno's Title.js); remove it to keep the page title
-    title: { name: "Oscar", foot: "🚶", drive: "🛻", fly: "✈️", glide: "🪂", tree: "🌳" },
+    title: { foot: "🚶", drive: "🛻", fly: "✈️", glide: "🪂", tree: "🌳" },
     // the room: hover labels and panel titles for the things in the room; the shelf holds the items of
     // `home` whose lead is in `papers`
     room: {
