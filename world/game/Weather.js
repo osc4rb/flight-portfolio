@@ -19,12 +19,15 @@ import * as THREE from 'three/webgpu'
 import { attribute, Fn, mod, step, fract, uniform, vec2, vec3, color } from 'three/tsl'
 import { Game } from '../engine/Game.js'
 import { MeshDefaultMaterial } from '../engine/Materials/MeshDefaultMaterial.js'
+import { WIND } from './Wind.js'
+import { HANGAR } from './Stage.js'
 
 const API = 'https://api.open-meteo.com/v1/forecast'
 const GEO = 'https://geocoding-api.open-meteo.com/v1/search'
 const KEY = 'world-sky'
 const REFRESH = 15 * 60 * 1000
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
+const UP = new THREE.Vector3(0, 1, 0)
 const remap = (v, a, b, c, d) => c + (d - c) * clamp01((v - a) / (b - a))
 // snow lying there (m) as a level for Look.setTerrain: none under 5 mm, a dusting in patches at 1 to 3 cm (0.15 to 0.4),
 // the whole ground by about 6 cm (0.55), roofs, rocks and crowns from about 7 cm, white all over by about 25 cm (0.85)
@@ -421,6 +424,9 @@ export class Weather
         look.terrain.snow.value = inRoom ? 0 : this.cover
         look.terrain.wet.value = inRoom ? 0 : this.wet * (1 - this.cover)
         if(g.grass && g.grass.bury) g.grass.bury.value = inRoom ? 0 : remap(this.cover, 0.5, 0.85, 0, 0.85)
+        WIND.value = inRoom ? 0 : wind                            // the grass and the tree crowns (Wind.js)
+        // the bolt of a strike on you flickers for a moment (strike below)
+        if(this.boltT > 0) { this.boltT -= dt; this.boltGroup.visible = this.boltT > 0 && (this.boltT > 0.3 || this.boltT % 0.1 > 0.05) }
         if(inRoom) return
 
         // cloud: the light dims and loses its colour, shadows go soft, the sky greys
@@ -456,7 +462,8 @@ export class Weather
                 // how far the strike is: a near one lights the island fully and its thunder follows within a few seconds
                 const km = Math.random() < 0.4 ? 0.3 + Math.random() * 1.1 : 2 + Math.random() * 3
                 this.flash = this.peak = km < 1.5 ? 1 : 0.55; this.second = 0.12; this.nextFlash = 5 + Math.random() * 13
-                g.sound && g.sound.thunder(km)
+                // a near strike now and then hits you instead (about one flash in eight)
+                if(!(km < 1.5 && Math.random() < 0.3 && this.strike())) g.sound && g.sound.thunder(km)
             }
             if(this.second > 0 && (this.second -= dt) <= 0) this.flash = Math.max(this.flash, this.peak * 0.8)
         }
@@ -466,5 +473,71 @@ export class Weather
             F.colorA.value.lerp(new THREE.Color('#e8ecff'), this.flash * 0.6); F.colorB.value.lerp(new THREE.Color('#c8d0ff'), this.flash * 0.5)
             this.flash *= Math.exp(- dt * 9)
         }
+    }
+
+    // ---------------------------------------------------------------- lightning hits you
+    // On foot (or under the glider), in the truck or in the jet: a bolt comes down onto you with a zap and a crack, the
+    // screen flashes negative, then jitters in black and white as it settles (world.css .zap), and the robot reacts. The
+    // truck or the jet loses power for a moment and boots back up. Each is a hidden achievement (Achievements.js).
+    // game.weather.strike() forces one in any weather (?debug=1 exposes game).
+    strike()
+    {
+        const g = this.game, mode = g.mode
+        const who = mode === 'drive' ? 'zapTruck' : mode === 'fly' ? 'zapJet' : mode === 'foot' || mode === 'glide' ? 'zapFoot' : null
+        if(!who || (g.room && g.room.bg) || (g.modes && g.modes.locked)) return false
+        const at = (g.modes ? g.modes.activePosition() : g.walker.position).clone()
+        if(at.x - HANGAR.x > - 12 && at.x - HANGAR.x < 11.5 && Math.abs(at.z - HANGAR.z) < 12.5 && at.y < HANGAR.y + 12) return false   // under the start hangar's roof
+        this.bolt(at)
+        this.flash = this.peak = 1.3; this.second = 0.09
+        g.sound && g.sound.zap()
+        if(g.juice) { g.juice.shake(0.9); g.juice.sparkle(at, 40, '#dfe8ff') }
+        const c = g.canvasElement
+        if(c) { c.classList.remove('zap'); void c.offsetWidth; c.classList.add('zap'); clearTimeout(this.zapT); this.zapT = setTimeout(() => c.classList.remove('zap'), 1100) }
+        g.walker && g.walker.react && g.walker.react('zap')
+        if(who === 'zapTruck' && g.player)
+        {
+            // folio-2025's Player reads no controls while locked, so the truck rolls on without power
+            const p = g.player, P = p.constructor
+            if(p.state === P.STATE_DEFAULT)
+            {
+                p.state = P.STATE_LOCKED
+                setTimeout(() => { if(p.state === P.STATE_LOCKED) p.state = P.STATE_DEFAULT; g.sound && g.sound.boot(); g.carVisual && g.carVisual.squash && g.carVisual.squash.kick(- 4) }, 1600)
+            }
+        }
+        if(who === 'zapJet' && g.jet && g.jet.stall) g.jet.stall(1.6)
+        g.achievements && g.achievements.unlock(who)
+        return true
+    }
+
+    // a jagged bolt from about 80 m up down to `at`, with two short forks
+    bolt(at)
+    {
+        const g = this.game
+        if(!this.boltGroup)
+        {
+            this.boltGroup = new THREE.Group()
+            this.boltGroup.userData.noReveal = true; this.boltGroup.userData.noSnow = true
+            this.boltMat = new THREE.MeshBasicNodeMaterial({ color: '#f2f5ff', fog: false })
+            this.boltGeo = new THREE.CylinderGeometry(1, 1, 1, 5, 1, true).translate(0, 0.5, 0)
+            g.scene.add(this.boltGroup)
+        }
+        const G = this.boltGroup, N = 14
+        while(G.children.length) G.remove(G.children[0])
+        const top = new THREE.Vector3(at.x + (Math.random() - 0.5) * 16, at.y + 80, at.z + (Math.random() - 0.5) * 16), pts = []
+        for(let i = 0; i <= N; i++)
+        {
+            const t = i / N, p = top.clone().lerp(at, t), w = 5 * (1 - t * 0.7)
+            if(i > 0 && i < N) { p.x += (Math.random() - 0.5) * w; p.z += (Math.random() - 0.5) * w }
+            pts.push(p)
+        }
+        const seg = (a, b, r) =>
+        {
+            const m = new THREE.Mesh(this.boltGeo, this.boltMat), d = b.clone().sub(a)
+            m.position.copy(a); m.scale.set(r, d.length(), r); m.quaternion.setFromUnitVectors(UP, d.normalize())
+            m.frustumCulled = false; G.add(m)
+        }
+        for(let i = 0; i < N; i++) seg(pts[i], pts[i + 1], 0.24)
+        for(const i of [ 4, 8 ]) seg(pts[i], pts[i].clone().add(new THREE.Vector3((Math.random() - 0.5) * 14, - 9 - Math.random() * 6, (Math.random() - 0.5) * 14)), 0.12)
+        G.visible = true; this.boltT = 0.45
     }
 }

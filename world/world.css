@@ -387,3 +387,29 @@ body .st-wipe .st-wipe-name{font:400 clamp(40px,9vw,120px)/.9 var(--display);let
 #hud.coarse .h-tabs kbd,#hud.coarse .h-prompt kbd,#hud.coarse .h-btn kbd{display:none}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* struck by lightning (Weather.strike): a negative flash, then black and white that jitters and settles */
+.js-canvas.zap{animation:zap-tone 1.05s steps(1,end) both,zap-jit 1.05s linear both}
+@keyframes zap-tone{
+  0%{filter:invert(1) grayscale(1) contrast(2.2)}
+  7%{filter:grayscale(1) contrast(2.4) brightness(1.9)}
+  14%{filter:invert(1) grayscale(1) contrast(1.8)}
+  20%{filter:grayscale(1) contrast(1.9) brightness(1.2)}
+  60%{filter:grayscale(1) contrast(1.4)}
+  80%{filter:grayscale(.6) contrast(1.15)}
+  100%{filter:none}
+}
+@keyframes zap-jit{
+  0%{transform:translate(0,0)}
+  5%{transform:translate(-9px,4px) rotate(-.6deg)}
+  10%{transform:translate(8px,-5px) rotate(.5deg)}
+  15%{transform:translate(-7px,-3px)}
+  20%{transform:translate(6px,5px) rotate(-.4deg)}
+  27%{transform:translate(-5px,2px)}
+  34%{transform:translate(4px,-3px) rotate(.3deg)}
+  42%{transform:translate(-3px,2px)}
+  52%{transform:translate(2px,-1px)}
+  64%{transform:translate(-1px,1px)}
+  100%{transform:translate(0,0)}
+}
+@media (prefers-reduced-motion:reduce){.js-canvas.zap{animation:zap-tone 1.05s steps(1,end) both}}

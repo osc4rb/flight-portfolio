@@ -208,6 +208,30 @@ export class Sound
             delay: seen ? Math.min(km / 0.343, 12) : 0, pan: rand(- 0.5, 0.5), bus: 'amb'
         })
     }
+    // lightning hitting you (Weather.strike): an electric crackle made here (noise chopped into short bursts through a
+    // bandpass, over a buzz that falls in pitch), with a near thunder crack at once
+    zap()
+    {
+        if(!this.ok) return
+        const c = this.ctx, t = c.currentTime, len = 0.9
+        const buf = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0)
+        let on = 1, hold = 0
+        for(let i = 0; i < d.length; i++)
+        {
+            if(--hold <= 0) { on = Math.random() < 0.6 ? 1 : 0.08; hold = Math.floor(c.sampleRate * (0.004 + Math.random() * 0.03)) }
+            d[i] = (Math.random() * 2 - 1) * on * Math.pow(1 - i / d.length, 1.5)
+        }
+        const src = c.createBufferSource(), bp = c.createBiquadFilter(), gn = c.createGain()
+        src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.8; gn.gain.value = 0.45
+        src.connect(bp).connect(gn).connect(this.out); src.start(t)
+        const osc = c.createOscillator(), og = c.createGain()
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, t); osc.frequency.exponentialRampToValueAtTime(40, t + 0.7)
+        og.gain.setValueAtTime(0.16, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.75)
+        osc.connect(og).connect(this.out); osc.start(t); osc.stop(t + 0.8)
+        this.thunder(0.3, false)
+    }
+    // the truck or the jet coming back on after a strike: a rising whine and a clunk
+    boot() { this.play('rise', { volume: 0.25, rate: 1.6 }); this.play('clunk', { volume: 0.2, delay: 0.35 }) }
     jump() { this.play('jump', { volume: 0.1, rate: rand(1.1, 1.3) }) }
     // a landing: the robot's feet, the truck's tyres, the jet's wheels on the runway (or the sea), the glider's seat
     land(k = 0.5)

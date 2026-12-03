@@ -5,12 +5,13 @@ import { Game } from '../engine/Game.js'
 
 const KEY = 'world-achievements'
 const COUNTS = 'world-counts'                           // running counts behind the tiered goals
+const HIDDEN = new Set([ 'zapFoot', 'zapTruck', 'zapJet' ])   // shown as site.js world.hidden until found
 const TIERS = { explosions: [ [ 10, 'boom10' ], [ 50, 'boom50' ], [ 100, 'boom100' ] ] }
 // the ids in the order the list shows them; their titles and how-tos are in site.js → world.goals
 const GOALS = ((window.FLIGHT_SITE || {}).world || {}).goals || {}
 export const ACHIEVEMENTS = [ 'takeoff', 'lap', 'fast', 'tunnel', 'arches', 'near', 'land', 'splash', 'computer', 'room', 'mail',
     'explorer', 'glide', 'people', 'tokens', 'final', 'letters', 'crates', 'podium', 'blimp', 'secret', 'flip', 'treasure', 'honk',
-    'boom10', 'boom50', 'boom100' ]
+    'boom10', 'boom50', 'boom100', 'zapFoot', 'zapTruck', 'zapJet' ]
     .filter(id => GOALS[id]).map(id => [ id, GOALS[id][0], GOALS[id][1] ])
 const APPLY = ((window.FLIGHT_SITE || {}).world || {}).application
 if(APPLY) ACHIEVEMENTS.push([ 'hired', APPLY.badge, APPLY.badgeHow ])     // Application.js; its words are in site.js
@@ -26,7 +27,11 @@ export class Achievements
         this.game.hud.achievements(this.list())
     }
 
-    list() { return ACHIEVEMENTS.map(([ id, title, how ]) => ({ id, title, how, done: this.done.has(id) })) }
+    list()
+    {
+        const H = ((window.FLIGHT_SITE || {}).world || {}).hidden || ''
+        return ACHIEVEMENTS.map(([ id, title, how ]) => ({ id, ...(HIDDEN.has(id) && !this.done.has(id) ? { title: H, how: '' } : { title, how }), done: this.done.has(id) }))
+    }
 
     unlock(id)
     {

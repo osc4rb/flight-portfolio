@@ -138,6 +138,7 @@ export class JetLights
         this.beacon.userData.level.value = (this.t % 1.6) < 0.25 ? 6 : 0.6
         const gearDown = this.visual.active ? this.visual.gearK > 0.97 : j.gear.visible !== false
         this.landing.userData.level.value = gearDown ? 1.2 + night * 5 : 0.5
+        if(j.stallT > 0) for(const l of [ this.red, this.green, this.strobe, this.beacon, this.landing ]) l.userData.level.value = 0   // struck by lightning: dark
         this.tail.userData.level.value = 1.5 + night * 3
         this.formation.userData.level.value = 0.35 + night * 2.2
         this.beamOpacity.value = gearDown && s.pilot ? night : 0

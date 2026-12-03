@@ -23,6 +23,7 @@ const REACT = {
     fast:  { face: 'grin',  hold: 3,   cooldown: 30 },                  // the truck flat out
     door:  { face: 'happy', hold: 2,   cooldown: 20 },                  // going in at a door
     treasure: { face: 'grin', hold: 3.5, urgent: true, cooldown: 5 },   // the pirate chest
+    zap:   { face: 'dizzy', hold: 3,   urgent: true, cooldown: 3 },     // struck by lightning (Weather.strike)
     lap:   { face: 'grin',  hold: 3,   urgent: true, cooldown: 5 },
     fastLap: { face: 'grin', hold: 3.5, urgent: true, cooldown: 5 },
     call:  { face: 'happy', hold: 1.8, cooldown: 10 },                  // J: the jet is on its way (JetTaxi.js)

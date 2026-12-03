@@ -240,7 +240,11 @@ window.FLIGHT_SITE = {
       secret: [ "Crowned", "Find the secret ring" ], flip: [ "Stunt driver", "Flip the truck" ],
       treasure: [ "Arr!", "Find the pirate chest hidden in the bushes" ], honk: [ "Beep beep", "Honk the truck horn (H)" ],
       boom10: [ "Pyro", "Set off 10 explosions" ], boom50: [ "Demolition crew", "Set off 50 explosions" ],
-      boom100: [ "Walking disaster", "Set off 100 explosions" ] },
+      boom100: [ "Walking disaster", "Set off 100 explosions" ],
+      zapFoot: [ "Grounded", "Get struck by lightning on foot" ], zapTruck: [ "Jump start", "Get struck by lightning in the truck" ],
+      zapJet: [ "Static discharge", "Get struck by lightning in the jet" ] },
+    // a hidden achievement's title in the list until it is found
+    hidden: "Hidden",
     readAll: "You read the whole résumé.",
     // T on foot (world/game/Summon.js)
     summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },
@@ -628,7 +632,8 @@ window.FLIGHT_SITE = {
     robot: {
       ouch: ["Ow!", "Ow. Hot.", "That stung.", "My paint!", "Ears. Ringing."],
       boom: ["Whoa.", "What was that?", "Someone found the crates.", "Loud."],
-      crash: ["I meant to do that.", "The seat works, at least.", "Note: the ground is hard.", "Ow. Sorry, jet."],
+      zap: ["Bzzt.", "Rebooting.", "Fully charged.", "That tickled.", "Every circuit, all at once."],
+      crash: ["I meant to do that.", "Back to the hangar, then.", "Note: the ground is hard.", "Ow. Sorry, jet."],
       splash: ["Wet. Very wet.", "Robots and salt water. Great.", "Not the landing I planned."],
       bail: ["Eject!", "Bye, jet.", "See you down there."],
       call: ["Taxi!", "Over here!"],

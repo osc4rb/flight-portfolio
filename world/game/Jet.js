@@ -125,7 +125,7 @@ export class Jet
         fx.wasBoost = flying && boost
 
         // flame: a lick at idle, long on afterburner
-        const len = s.pilot || this.auto ? 0.25 + s.thr * 0.5 + fx.boost * 1.3 : 0
+        const len = (s.pilot || this.auto) && !(this.stallT > 0) ? 0.25 + s.thr * 0.5 + fx.boost * 1.3 : 0
         this.flame.visible = len > 0.05
         this.flame.scale.set(len * (0.9 + Math.random() * 0.2), 1 + fx.boost * 0.25, 1 + fx.boost * 0.25)
 
@@ -300,7 +300,9 @@ export class Jet
                 return
             }
         }
-        const inp = s.pilot && !(this.game.modes && this.game.modes.locked) ? this.input() : { pitch: 0, roll: 0, boost: false, brake: !s.ground ? false : true }
+        // struck by lightning (Weather.strike): no power and no controls for a moment, then it boots back up
+        if(this.stallT > 0) { this.stallT -= dt * 2; s.thr = 0; if(this.stallT <= 0) { s.thr = this.stallThr; this.game.sound.boot() } }
+        const inp = s.pilot && !(this.game.modes && this.game.modes.locked) && !(this.stallT > 0) ? this.input() : { pitch: 0, roll: 0, boost: false, brake: !s.ground ? false : true }
 
         // throttle: up while W on the ground or flying, back with brake; afterburner on Shift
         if(s.pilot) s.thr = Math.min(1, Math.max(0, s.thr + ((inp.brake ? - 0.8 : 0) + (s.ground && inp.pitch > 0 ? 0.6 : 0) + (!s.ground ? (this.gearDown && !inp.boost ? (s.thr > 0.55 ? - 0.25 : 0) : 0.15) : 0)) * dt))     // gear down: back to approach power
@@ -462,6 +464,9 @@ export class Jet
         const room = Math.max(6, (stop - x) / dir)
         return Math.min(24, Math.max(4, s.v * s.v / (2 * room) + 0.5))
     }
+
+    // lightning (Weather.strike): the engine and the lights cut out for `sec` seconds
+    stall(sec) { this.stallT = sec; this.stallThr = Math.max(this.state.thr, 0.4) }
 
     crash(reason)
     {
