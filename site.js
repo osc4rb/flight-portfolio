@@ -629,6 +629,7 @@ window.FLIGHT_SITE = {
       splash: ["Wet. Very wet.", "Robots and salt water. Great.", "Not the landing I planned."],
       bail: ["Eject!", "Bye, jet.", "See you down there."],
       call: ["Taxi!", "Over here!"],
+      wreck: ["What a terrible driver.", "That hurt. I heard it from here.", "It hit everything on the way.", "Who taught this truck to drive?", "Ouch. The truck felt that one."],
       rope: ["Hold on tight.", "Don't look down.", "Going up!"],
       letgo: ["Letting go!", "Here goes.", "Geronimo!"],
       dropoff: ["Door to door.", "Thanks for the lift.", "Right on the spot."],

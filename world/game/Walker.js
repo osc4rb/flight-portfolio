@@ -29,6 +29,7 @@ const REACT = {
     rope:  { face: 'grin',  hold: 2.6, urgent: true, cooldown: 5 },     // hanging from the jet's rope
     letgo: { face: 'shock', hold: 2,   urgent: true, cooldown: 4 },     // letting go of it in the air
     dropoff: { face: 'happy', hold: 2.4, cooldown: 8 },                 // set down beside a place
+    wreck: { face: 'grin',  hold: 3,   urgent: true, cooldown: 5 },     // the called truck pulls up after hitting things (TruckCall.js)
 }
 
 export class Walker
