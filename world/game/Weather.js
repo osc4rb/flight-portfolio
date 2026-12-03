@@ -462,8 +462,10 @@ export class Weather
                 // how far the strike is: a near one lights the island fully and its thunder follows within a few seconds
                 const km = Math.random() < 0.4 ? 0.3 + Math.random() * 1.1 : 2 + Math.random() * 3
                 this.flash = this.peak = km < 1.5 ? 1 : 0.55; this.second = 0.12; this.nextFlash = 5 + Math.random() * 13
-                // a near strike now and then hits you instead (about one flash in eight)
-                if(!(km < 1.5 && Math.random() < 0.3 && this.strike())) g.sound && g.sound.thunder(km)
+                // rarely, a near strike hits you instead: 1 near flash in 40 (on average once in 20 min of storm), and never
+                // again for 30 min after a hit, so a visitor may go a whole storm without one
+                const due = performance.now() > (this.zapNext || 0)
+                if(!(km < 1.5 && due && Math.random() < 0.025 && this.strike())) g.sound && g.sound.thunder(km)
             }
             if(this.second > 0 && (this.second -= dt) <= 0) this.flash = Math.max(this.flash, this.peak * 0.8)
         }
@@ -488,6 +490,7 @@ export class Weather
         const at = (g.modes ? g.modes.activePosition() : g.walker.position).clone()
         if(at.x - HANGAR.x > - 12 && at.x - HANGAR.x < 11.5 && Math.abs(at.z - HANGAR.z) < 12.5 && at.y < HANGAR.y + 12) return false   // under the start hangar's roof
         this.bolt(at)
+        this.zapNext = performance.now() + 30 * 60e3
         this.flash = this.peak = 1.3; this.second = 0.09
         g.sound && g.sound.zap()
         if(g.juice) { g.juice.shake(0.9); g.juice.sparkle(at, 40, '#dfe8ff') }
