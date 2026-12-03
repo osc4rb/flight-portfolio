@@ -117,7 +117,6 @@ window.FLIGHT_SITE = {
     intro: "Everything else on the bench: research directions, side systems and experiments.",
     allLabel: "All Systems",
     items: [
-      { category: "RF & Navigation",    id: "#SYS-02", title: "Wi-Fi CSI Sensing on ESP32",                   text: "Channel-state-information experiments on commodity ESP32 radios for low-cost sensing and device fingerprinting.", chips: ["ESP32", "CSI", "DSP"], status: "Exploring" },
       { category: "Autonomous Systems", id: "#SYS-03", title: "Flight-Log Verifier",                           text: "Data-QA script for UAV logs: timestamp granularity, duplicate rows, unit sanity and sensor liveness, run before a flight is accepted.", chips: ["Python", "pandas"], status: "In progress" },
       { category: "Autonomous Systems", id: "#SYS-04", title: "Battery Telemetry Bench Test",                  text: "Bench verification of a custom ADS1115 battery-sense board against the autopilot power module; found both channels floating and traced the fix.", chips: ["ADS1115", "I2C", "Bench test"], status: "Done" },
       { category: "Tooling",            id: "#SYS-05", title: "Two-PC Sync Hub",                               text: "USB-drive based project sync between two machines with a secrets-redaction list, so work moves without touching the cloud.", chips: ["PowerShell", "Git"], status: "Daily use" },
@@ -379,7 +378,6 @@ window.FLIGHT_SITE = {
         palette: { bg: "#111416", panel: "#1b2329", line: "#2e3b44", ink: "#e6ecee", mu: "#94a3ab", ac: "#b6f04a" },
         projects: [ "ADS-B position verification" ],
         pipeline: true,
-        bench: [ "Wi-Fi CSI Sensing on ESP32" ],
         links: [ { label: "LocaRDS dataset", href: "https://doi.org/10.5281/zenodo.4298998" } ] },
       garage: { title: "Garage",
         palette: { bg: "#e4e1da", panel: "#f4f2ee", line: "#c9c4ba", ink: "#1d1d1f", mu: "#5f5b54", ac: "#c8102e" },
@@ -450,8 +448,6 @@ window.FLIGHT_SITE = {
       // it the band's own structure as text, from the protocol or band plan only (no measured traces):
       //   1090  an ADS-B extended squitter: 8 µs preamble, 112 bits pulse-position coded (0.5 µs pulses). The frame is the
       //         public textbook example 8D4840D6202CC371C32CE0576098, decoded on the page; it is not from Oscar's data
-      //   2441  the 2.4 GHz ISM band (2400–2483.5 MHz): Wi-Fi channels 1–13 (centres 2412 + 5n MHz, 20 MHz wide) and the
-      //         64 subcarriers of a 20 MHz 802.11n channel (pilots at ±7 and ±21), the grid a CSI reading reports
       // project = home.projects title, record = its home.sections lead, bench = matrix title
       lab: { bands: "Bands", now: "Now showing", mhz: "MHz",
         about: "Oscar Basaula's radio work, by frequency.",
@@ -462,10 +458,7 @@ window.FLIGHT_SITE = {
             fields: { pre: [ "Pre", "Preamble" ], DF: [ "DF", "Downlink format" ], CA: [ "CA", "Capability" ], ICAO: [ "ICAO", "Aircraft address" ],
               ME: [ "ME", "Message" ], PI: [ "PI", "Parity" ] },
             me: { tc: "Type", call: "Callsign" }, bits: "bits",
-            links: [ { label: "LocaRDS dataset", href: "https://doi.org/10.5281/zenodo.4298998" } ] },
-          { key: "2441", name: "Wi-Fi CSI", bench: "Wi-Fi CSI Sensing on ESP32", hint: "Channels 1–13, then channel 6's subcarriers.",
-            read: [ [ "Band", "2400–2483.5 MHz" ], [ "Channels", "1–13" ], [ "Subcarriers", "64" ] ],
-            ch: "Channel", sub: "Subcarrier", legend: { data: "data", pilot: "pilot", nul: "null" } } ] },
+            links: [ { label: "LocaRDS dataset", href: "https://doi.org/10.5281/zenodo.4298998" } ] } ] },
       // mission control as an EVA cuff checklist: a page per item (record = its home.sections lead), its steps taken
       // from that item's own text; done = it has happened
       mission: { cover: "Cuff checklist", note: "Note", contents: "Contents",
