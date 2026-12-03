@@ -1,13 +1,22 @@
-"""interior_matcher.py - the honors coaching matcher's study lounge, on the baked-lightmap pipeline (room_bake.py).
+"""interior_matcher.py - the coaching matcher's squadron lounge, on the baked-lightmap pipeline (room_bake.py).
 
 Run (from the repo root):
     bash tools/blender-scripts/room_run.sh interior_matcher.py draft     # 512 px layout check
     bash tools/blender-scripts/room_run.sh interior_matcher.py           # final 2048 px
 
 Writes world/rooms/matcher/room.glb + baked.webp, and the orbit preview .claude/shots/rooms/matcher-blender.png.
-Room: 5.0 x 4.5 m, floor top at Z 0, walls on the back (+Y) and left (-X). Accent: the door's mint #9fe0b7.
+One story: a small squadron lounge where an upper-class coach meets an underclass cadet. The laptop on the low table
+shows the matcher page, the phone in its dock shows the group chat, the whiteboard has the pairings as paired magnet
+cards joined by marker lines, two armchairs face the table, a bookshelf and a window bench with daylight.
+Light: one soft warm ceiling key, daylight from the window, one floor lamp. No coloured light, no emissive strips.
+Palette: cream plaster, light wood, oat and sage upholstery, the door's mint #9fe0b7 as the single accent.
+References (public, looked up 3 Dec 2026; no close photo of a squadron lounge was found, so the layout follows
+generic university advising-room / dorm-lounge furnishing: low table, two armchairs, whiteboard, bookshelf):
+  https://www.dvidshub.net/image/9690877/hosmer-visitor-center-grand-opening-showcases-cadet-experiences (cadet dorm room mock-up)
+  https://www.dvidshub.net/image/9471628/usafa-first-day-spring-semester-2026 (cadet study spaces)
+Room: 5.0 x 4.5 m, floor top at Z 0, walls on the back (+Y) and left (-X).
 Nodes: Thing_laptop, Thing_board, Thing_phone, Exit, Focus, Static, Screen_<key> (real pictures).
-Pictures used: matcher (laptop), site-matcher (phone), site-honors and site-leadership (pinned prints), plaza (framed).
+Pictures used: matcher (laptop), site-matcher (phone), site-honors and site-leadership (on the whiteboard), plaza, island (framed).
 """
 import bpy, math, os, sys, random
 from mathutils import Vector
@@ -78,10 +87,13 @@ class Mark:
 
 # ------------------------------------------------------------------------------------------------ materials
 R.reset()
-FLOOR = M('#5e4430', 0.45, kind='wood', scale=1.2)
+_bg = bpy.context.scene.world.node_tree.nodes['Background']
+_bg.inputs[0].default_value = R.lin('#f3e2c8')
+_bg.inputs[1].default_value = float(os.environ.get('MATCHER_FILL', '0.3'))
+FLOOR = M('#c49a68', 0.45, kind='wood', scale=1.2)
 SLAB = M('#d8cdb8', 0.8, kind='plaster')
-WALL = M('#2d5b52', 0.9, kind='plaster', scale=1.5)
-WALL_IN = M('#264f4e', 0.9, kind='plaster', scale=1.5)
+WALL = M('#a9c4b0', 0.9, kind='plaster', scale=1.5)
+WALL_IN = M('#eadfc8', 0.9, kind='plaster', scale=1.5)
 WALLCUT = M('#d9d0bd', 0.9, kind='plaster')
 TRIM = M('#e6dcc6', 0.6)
 WOOD = M('#a06b3f', 0.5, kind='wood', scale=1.4)
@@ -98,20 +110,20 @@ LEAF2 = M('#4d9a55', 0.55, kind='plastic')
 POT = M('#b45f3d', 0.7, kind='concrete', scale=2)
 POT_W = M('#e4ddcf', 0.6, kind='concrete', scale=2)
 SOIL = M('#2b1c14', 0.95)
-CHAIR_A = M('#9a5a32', 0.9, kind='fabric')
-CHAIR_B = M('#1f6a66', 0.9, kind='fabric')
+CHAIR_A = M('#cdbb9a', 0.9, kind='fabric')
+CHAIR_B = M('#8fb09b', 0.9, kind='fabric')
 CUSH_MINT = M(MINT, 0.9, kind='fabric')
 CUSH_CREAM = M('#e3d5b5', 0.9, kind='fabric')
-THROW = M('#d4a24a', 0.95, kind='fabric')
-CURTAIN = M('#b8975f', 0.95, kind='fabric')
-RUG_O = M('#1a3a3a', 1.0, kind='carpet')
-RUG_I = M('#245448', 1.0, kind='carpet')
-RUG_S = M(MINT, 1.0, kind='carpet')
+THROW = M('#e3d5b5', 0.95, kind='fabric')
+CURTAIN = M('#eadfc8', 0.95, kind='fabric')
+RUG_O = M('#b9a581', 1.0)
+RUG_I = M('#d9ccb0', 1.0)
+RUG_S = M('#c9b690', 1.0)
 PAPER = M('#efe9d8', 0.8, kind='paper')
 COFFEE = M('#2a1a10', 0.3)
 BOOKS = [M(c, 0.8, kind='paper') for c in
-         ('#b84a3c', '#2e5a7a', '#d9b04c', '#3f7a58', '#e4dccb', '#6d4a8a', '#c97a3c', '#223a50', '#9fe0b7', '#8a2f3c')]
-CARD_COL = ['#9fe0b7', '#ee8f7a', '#f0d56f', '#8fc1e8', '#c2a8ea']
+         ('#a8604a', '#5a7a8c', '#d2b46a', '#6f8f78', '#e4dccb', '#8a7a9a', '#c28a54', '#4a5e70', '#9fe0b7', '#9a5a50')]
+CARD_COL = ['#9fe0b7', '#e3d5b5', '#9fe0b7', '#e3d5b5', '#9fe0b7']
 
 
 # ------------------------------------------------------------------------------------------------ pieces
@@ -206,18 +218,14 @@ mk = Mark()
 DOOR = M(MINT, 0.5, kind='plastic')
 R.box('door', (0.05, 0.87, DZ - 0.01), (-2.6, (DY0 + DY1) / 2, (DZ - 0.01) / 2 + 0.005), DOOR, bevel=0.006)
 for k, zc in enumerate((0.55, 1.5)):
-    R.box('door_p%d' % k, (0.012, 0.6, 0.7 if k == 0 else 0.62), (-2.572, (DY0 + DY1) / 2, zc), M('#86c9a0', 0.5, kind='plastic'), bevel=0.004)
+    R.box('door_p%d' % k, (0.012, 0.6, 0.7 if k == 0 else 0.62), (-2.572, (DY0 + DY1) / 2, zc), M('#8fcba5', 0.5, kind='plastic'), bevel=0.004)
 R.cyl('knob', 0.025, 0.04, (-2.55, DY1 - 0.1, 1.02), BRASS, rot=(0, PI / 2, 0), verts=14, bevel=0.003)
 R.cyl('knob_r', 0.01, 0.05, (-2.585, DY1 - 0.1, 1.02), BRASS, rot=(0, PI / 2, 0), verts=10, bevel=0.001)
 mk.group('Exit')
 
 # window: frame, sill, night backdrop with a few lit windows and the moon
-BD = M('#1b2d58', 0.9, emit=0.9)
+BD = M('#cfe2ee', 0.9, emit=2.5)
 R.wall_plane('night', 1.7, 1.8, (1.3, 2.52, 1.5), '-Y', BD)
-for i in range(16):
-    x = rnd.uniform(0.55, 2.05); z = rnd.uniform(0.7, 1.45)
-    R.box('lit%d' % i, (rnd.uniform(0.03, 0.06), 0.01, rnd.uniform(0.05, 0.09)), (x, 2.5, z), M('#ffc98a', 0.5, emit=3.5), bevel=0.001, segs=1)
-R.ball('moon', 0.085, (1.55, 2.5, 1.95), M('#e8eeff', 0.5, emit=7.0))
 R.box('wf_l', (0.05, 0.08, WZ1 - WZ0), (WX0 + 0.025, 2.33, (WZ0 + WZ1) / 2), TRIM, bevel=0.004)
 R.box('wf_r', (0.05, 0.08, WZ1 - WZ0), (WX1 - 0.025, 2.33, (WZ0 + WZ1) / 2), TRIM, bevel=0.004)
 R.box('wf_t', (WX1 - WX0, 0.08, 0.05), ((WX0 + WX1) / 2, 2.33, WZ1 - 0.025), TRIM, bevel=0.004)
@@ -233,7 +241,7 @@ for nm, x, w in (('cur_l', 0.6, 0.26), ('cur_r', 2.0, 0.3)):
 R.box('bench', (1.35, 0.4, 0.4), (1.3, 2.05, 0.2), WOOD, bevel=0.01)
 R.box('bench_c', (1.3, 0.38, 0.09), (1.3, 2.05, 0.445), CUSH_CREAM, bevel=0.035, segs=3)
 R.box('bench_p1', (0.36, 0.1, 0.3), (0.95, 2.12, 0.66), CUSH_MINT, rot=(-0.25, 0, 0.12), bevel=0.04, segs=3)
-R.box('bench_p2', (0.34, 0.1, 0.28), (1.7, 2.12, 0.64), M('#2f6e63', 0.9, kind='fabric'), rot=(-0.25, 0, -0.18), bevel=0.04, segs=3)
+R.box('bench_p2', (0.34, 0.1, 0.28), (1.7, 2.12, 0.64), M('#8fb09b', 0.9, kind='fabric'), rot=(-0.25, 0, -0.18), bevel=0.04, segs=3)
 
 # rug
 RC = (0.0, -0.05)
@@ -245,13 +253,7 @@ R.box('rug_i', (2.5, 1.7, 0.012), (RC[0], RC[1], 0.021), RUG_I, rot=(0, 0, 0.1),
 armchair('chairA', (-1.2, -0.85, 0), 2.45, CHAIR_A, CUSH_CREAM)
 armchair('chairB', (1.0, 0.8, 0), -0.75, CHAIR_B, CUSH_MINT)
 R.box('throw', (0.5, 0.5, 0.03), P((0.42, -0.05, 0.64), (-1.2, -0.85, 0), 2.45), THROW, rot=(0, 0.25, 2.45 + 0.2), bevel=0.012)
-R.box('pillowB', (0.34, 0.1, 0.3), P((-0.15, -0.05, 0.62), (1.0, 0.8, 0), -0.75), M('#e8b44e', 0.9, kind='fabric'), rot=(0.1, 0, -0.75 + 0.3), bevel=0.04, segs=3)
-# pouf
-R.cyl('pouf', 0.24, 0.34, (-0.45, -1.5, 0.19), M('#b8873f', 0.95, kind='fabric'), verts=32, bevel=0.05, r2=0.21)
-R.cyl('pouf_band', 0.243, 0.012, (-0.45, -1.5, 0.2), WOOD_D, verts=32, bevel=0.002)
-R.ball('pouf_btn', 0.022, (-0.45, -1.5, 0.355), WOOD_D, scale=(1, 1, 0.5), segs=8, rings=5)
-R.tube('pouf_strap', [(-0.45, -1.5, 0.36), (-0.45, -1.5, 0.375), (-0.38, -1.5, 0.395), (-0.33, -1.5, 0.365)], 0.008, WOOD_D)
-
+R.box('pillowB', (0.34, 0.1, 0.3), P((-0.15, -0.05, 0.62), (1.0, 0.8, 0), -0.75), M('#e3d5b5', 0.9, kind='fabric'), rot=(0.1, 0, -0.75 + 0.3), bevel=0.04, segs=3)
 # low table
 TB = (0.05, -0.05)
 TZ = 0.4
@@ -281,12 +283,12 @@ nrm = (0, -math.cos(t), math.sin(t))
 scr_c = P((cen[0] + nrm[0] * 0.0065, cen[1] + nrm[1] * 0.0065, cen[2] + nrm[2] * 0.0065), LP, LY)
 tilted_screen('matcher', lw - 0.025, (lw - 0.025) / 1.58, scr_c, LY, t, 6.0)
 # notebook and mug belong to the laptop's spot
-R.box('notebook', (0.2, 0.28, 0.02), P((0.42, -0.02, 0.01), LP, LY), M('#d9604a', 0.7, kind='paper'), rot=(0, 0, LY + 0.5), bevel=0.004)
+R.box('notebook', (0.2, 0.28, 0.02), P((0.42, -0.02, 0.01), LP, LY), M('#9fe0b7', 0.7, kind='paper'), rot=(0, 0, LY + 0.5), bevel=0.004)
 R.box('notebook_p', (0.19, 0.265, 0.008), P((0.42, -0.02, 0.023), LP, LY), PAPER, rot=(0, 0, LY + 0.5), bevel=0.001, segs=1)
-mug('lap_mug', P((-0.38, -0.1, 0), LP, LY), '#f0d56f', 0.5)
+mug('lap_mug', P((-0.38, -0.1, 0), LP, LY), '#e6e0d2', 0.5)
 mk.group('Thing_laptop')
 # more on the table: a second mug, coaster, small plant, pen
-mug('tab_mug', P((0.38, -0.2, TT), (TB[0], TB[1], 0), 0.12), '#e98c78', 2.2)
+mug('tab_mug', P((0.38, -0.2, TT), (TB[0], TB[1], 0), 0.12), '#e6e0d2', 2.2)
 R.cyl('coaster', 0.055, 0.006, P((0.38, -0.2, TT + 0.003), (TB[0], TB[1], 0), 0.12), WOOD_D, verts=20, bevel=0.001)
 plant('tab_plant', P((-0.42, -0.18, TT), (TB[0], TB[1], 0), 0.12), 7, 0.2, 0.9, LEAF, 11, pot=POT_W, pot_r=0.05, pot_h=0.08)
 R.rod('pen', P((0.1, -0.22, TT + 0.006), (TB[0], TB[1], 0), 0.12), P((0.19, -0.19, TT + 0.006), (TB[0], TB[1], 0), 0.12), 0.005, M('#2e5a7a', 0.4))
@@ -296,25 +298,25 @@ CZ = 0.7
 R.box('cred', (1.62, 0.4, 0.6), (-0.65, 2.03, 0.4), WOOD, bevel=0.012)
 R.box('cred_top', (1.68, 0.44, 0.03), (-0.65, 2.02, CZ + 0.015), WOOD_L, bevel=0.01)
 for sx in (-1, 1):
-    R.box('cred_pan%d' % sx, (0.77, 0.014, 0.5), (-0.65 + sx * 0.4, 1.826, 0.4), M('#6f8f85', 0.6, kind='wood', scale=1.4), bevel=0.006)
+    R.box('cred_pan%d' % sx, (0.77, 0.014, 0.5), (-0.65 + sx * 0.4, 1.826, 0.4), M('#c79a63', 0.6, kind='wood', scale=1.4), bevel=0.006)
     R.cyl('cred_h%d' % sx, 0.014, 0.025, (-0.65 + sx * 0.09, 1.81, 0.4), BRASS, rot=(PI / 2, 0, 0), verts=10, bevel=0.002)
 for sx in (-1, 1):
     for sy in (0, 1):
         R.cyl('cred_leg%d%d' % (sx, sy), 0.028, 0.1, (-0.65 + sx * 0.72, 1.9 + sy * 0.2, 0.05), WOOD_D, verts=10, bevel=0.002, r2=0.018)
-R.box('cred_led', (1.5, 0.012, 0.012), (-0.65, 1.83, 0.098), M(MINT, 0.5, emit=14), bevel=0.002, segs=1)
 plant('cred_plant', (-1.28, 2.0, CZ + 0.03), 12, 0.42, 0.9, LEAF, 5, pot=POT, pot_r=0.1, pot_h=0.16)
 mug('cred_mug1', (-0.25, 1.98, CZ + 0.03), '#e6e0d2', 3.0)
-mug('cred_mug2', (-0.12, 2.07, CZ + 0.03), '#2f6e63', 0.4)
+mug('cred_mug2', (-0.12, 2.07, CZ + 0.03), '#8fb09b', 0.4)
 for i, c in enumerate(('#b84a3c', '#2e5a7a', '#d9b04c', '#e4dccb')):
     R.box('cred_bk%d' % i, (0.22 - i * 0.015, 0.16, 0.035), (-0.78, 2.03, CZ + 0.0475 + i * 0.035), M(c, 0.8, kind='paper'), rot=(0, 0, 0.12 * (i - 1.5)), bevel=0.003, segs=1)
-R.ball('cred_globe', 0.06, (-0.78, 2.03, CZ + 0.03 + 0.14 + 0.06), M('#3f7aa0', 0.4))
-R.cyl('cred_globe_s', 0.025, 0.02, (-0.78, 2.03, CZ + 0.03 + 0.152), BRASS, verts=10, bevel=0.002)
 
 # --- board (Thing_board): cork, paired coloured cards joined by string, two printouts
 mk = Mark()
 BX, BZ = -0.65, 1.55
-R.box('board_fr', (1.72, 0.05, 1.16), (BX, 2.225, BZ), WOOD_D, bevel=0.008)
-R.box('board_cork', (1.62, 0.02, 1.06), (BX, 2.205, BZ), CORK, bevel=0.003, segs=1)
+R.box('board_fr', (1.72, 0.05, 1.16), (BX, 2.225, BZ), STEEL, bevel=0.008)
+R.box('board_cork', (1.62, 0.02, 1.06), (BX, 2.205, BZ), M('#f3f0e8', 0.7), bevel=0.003, segs=1)
+R.box('board_tray', (0.9, 0.06, 0.025), (BX, 2.185, BZ - 0.6), STEEL, bevel=0.004)
+for _i, _c in enumerate(('#2e5a7a', '#b84a3c', '#18181b')):
+    R.cyl('marker%d' % _i, 0.009, 0.12, (BX - 0.2 + _i * 0.07, 2.18, BZ - 0.585), M(_c, 0.4, kind='plastic'), rot=(0, PI / 2, 0), verts=8, bevel=0.001)
 FY = 2.194
 cols = list(range(5))
 perm = [2, 0, 4, 1, 3]
@@ -329,25 +331,16 @@ for i in range(5):
     R.box('cardB%d' % i, (0.2, 0.006, 0.14), (xb, FY, zb), col, rot=(0, rnd.uniform(-0.07, 0.07), 0), bevel=0.001, segs=1)
     R.box('lineA%d' % i, (0.13, 0.002, 0.012), (xa, FY - 0.004, za + 0.03), M('#ffffff', 0.9, kind='paper') if False else PAPER, bevel=0.0005, segs=1)
     R.box('lineB%d' % i, (0.13, 0.002, 0.012), (xb, FY - 0.004, zb + 0.03), PAPER, bevel=0.0005, segs=1)
-    R.ball('pinA%d' % i, 0.012, (xa, FY - 0.012, za - 0.045), M('#d9503f', 0.3), scale=(1, 0.6, 1), segs=8, rings=5)
-    R.ball('pinB%d' % i, 0.012, (xb, FY - 0.012, zb + 0.045), M('#d9503f', 0.3), scale=(1, 0.6, 1), segs=8, rings=5)
+    R.ball('pinA%d' % i, 0.012, (xa, FY - 0.012, za - 0.045), M('#9a9a9a', 0.3), scale=(1, 0.6, 1), segs=8, rings=5)
+    R.ball('pinB%d' % i, 0.012, (xb, FY - 0.012, zb + 0.045), M('#9a9a9a', 0.3), scale=(1, 0.6, 1), segs=8, rings=5)
     cardpos.append(((xa, za - 0.045), (xb, zb + 0.045), col))
     sag = 0.0
-    R.tube('string%d' % i, [(xa, FY - 0.016, za - 0.045), ((xa + xb) / 2, FY - 0.02, (za + zb) / 2 - 0.01), (xb, FY - 0.016, zb + 0.045)], 0.0016, M('#d9503f', 0.8))
+    R.tube('string%d' % i, [(xa, FY - 0.016, za - 0.045), ((xa + xb) / 2, FY - 0.02, (za + zb) / 2 - 0.01), (xb, FY - 0.016, zb + 0.045)], 0.0016, M('#2e5a7a', 0.8))
 flat_pic('site-honors', 0.32, 0.2, (BX - 0.42, FY - 0.003, 1.9), 0.04, '-Y', 0.3)
 flat_pic('site-leadership', 0.32, 0.2, (BX + 0.18, FY - 0.003, 1.91), -0.035, '-Y', 0.3)
-R.ball('pinP1', 0.012, (BX - 0.42, FY - 0.012, 1.99), M('#f0d56f', 0.3), scale=(1, 0.6, 1), segs=8, rings=5)
-R.ball('pinP2', 0.012, (BX + 0.18, FY - 0.012, 2.0), M('#8fc1e8', 0.3), scale=(1, 0.6, 1), segs=8, rings=5)
-# a pair of blank sticky notes at the right
-R.box('sticky1', (0.08, 0.004, 0.08), (BX + 0.62, FY - 0.001, 1.9), M('#f0d56f', 0.8, kind='paper'), rot=(0, 0.1, 0), bevel=0.001, segs=1)
-R.box('sticky2', (0.08, 0.004, 0.08), (BX + 0.64, FY - 0.001, 1.78), M('#ee8f7a', 0.8, kind='paper'), rot=(0, -0.08, 0), bevel=0.001, segs=1)
+R.ball('pinP1', 0.012, (BX - 0.42, FY - 0.012, 1.99), M('#9a9a9a', 0.3), scale=(1, 0.6, 1), segs=8, rings=5)
+R.ball('pinP2', 0.012, (BX + 0.18, FY - 0.012, 2.0), M('#9a9a9a', 0.3), scale=(1, 0.6, 1), segs=8, rings=5)
 mk.group('Thing_board')
-
-# string lights above the board
-pts = [(-1.45 + i * 0.3, 2.2, 2.42 - 0.07 * math.sin(PI * (i % 2 == 0) * 0) - 0.06 * ((i % 2))) for i in range(10)]
-R.tube('strlight', pts, 0.003, BLACK)
-for i, p in enumerate(pts):
-    R.ball('bulb%d' % i, 0.016, (p[0], p[1], p[2] - 0.02), M('#ffc37a', 0.3, emit=16), segs=8, rings=5)
 
 # --- bookshelf (left wall)
 SY0, SY1 = 0.5, 1.75
@@ -361,15 +354,12 @@ for k, z in enumerate(levels):
 for k, z in enumerate(levels[:4]):
     book_row('bk%d_' % k, -2.36, SY0 + 0.04, SY1 - 0.04, z + 0.015, depth=0.2, maxh=0.34, seed=20 + k, fill=0.93 if k != 2 else 0.6)
 # shelf with objects: baskets, frame, plant
-R.box('bask1', (0.24, 0.3, 0.2), (-2.36, 1.55, levels[2] + 0.115), M('#c79a63', 0.9, kind='fabric', scale=2), bevel=0.02, segs=2)
-R.box('bask2', (0.24, 0.3, 0.2), (-2.36, 1.2, levels[2] + 0.115), M('#8d6b45', 0.9, kind='fabric', scale=2), bevel=0.02, segs=2)
 R.box('shframe', (0.02, 0.22, 0.28), (-2.4, 0.85, levels[2] + 0.17), WOOD_D, rot=(0, -0.15, 0), bevel=0.003)
 R.cyl('shvase', 0.04, 0.14, (-2.36, 0.65, levels[3] + 0.085), CERAMIC, verts=14, bevel=0.004)
 plant('sh_plant', (-2.35, 1.4, levels[4] + 0.015), 8, 0.32, 1.0, LEAF2, 3, pot=POT_W, pot_r=0.07, pot_h=0.11)
 plant('sh_plant2', (-2.35, 0.7, levels[5] + 0.015), 14, 0.45, 1.2, LEAF, 9, pot=POT, pot_r=0.09, pot_h=0.14)
 for i in range(3):
     R.box('shtop_bk%d' % i, (0.18, 0.18 - i * 0.02, 0.05), (-2.35, 1.5, levels[5] + 0.015 + 0.025 + i * 0.05), M(('#2e5a7a', '#d9b04c', '#b84a3c')[i], 0.8, kind='paper'), rot=(0, 0, 0.3 * i), bevel=0.003, segs=1)
-R.box('sh_led', (0.012, SY1 - SY0 - 0.06, 0.012), (-2.34, (SY0 + SY1) / 2, 2.0 - 0.02), M(MINT, 0.5, emit=14), bevel=0.002, segs=1)
 
 # left wall picture (real render of the world)
 R.box('fr_plaza', (0.03, 0.68, 0.48), (-2.485, -0.0 + 0.05, 1.55), WOOD_D, bevel=0.006)
@@ -387,31 +377,16 @@ R.box('hookbar', (0.03, 0.5, 0.06), (-2.485, -1.78, 1.85), WOOD_D, bevel=0.005)
 for i in range(3):
     R.cyl('hook%d' % i, 0.01, 0.06, (-2.45, -1.95 + i * 0.17, 1.85), BRASS, rot=(0, PI / 2, 0), verts=8, bevel=0.001)
 
-# floor clutter: cushions, magazines, shoes of the rug
-R.box('fl_cush1', (0.4, 0.4, 0.12), (-0.9, 0.5, 0.07), CUSH_MINT, rot=(0, 0, 0.5), bevel=0.05, segs=3)
-for ang in (0, PI / 2):
-    R.box('fl_cush1_p%d' % int(ang), (0.4 if ang == 0 else 0.012, 0.012 if ang == 0 else 0.4, 0.012), (-0.9, 0.5, 0.13), WOOD_D, rot=(0, 0, 0.5), bevel=0.002, segs=1)
-R.box('fl_cush2', (0.38, 0.38, 0.11), (-0.85, 0.62, 0.185), M('#e8b44e', 0.9, kind='fabric'), rot=(0, 0, 0.2), bevel=0.05, segs=3)
-for i, c in enumerate(('#d9604a', '#e4dccb', '#2e5a7a')):
-    R.box('mag%d' % i, (0.22, 0.3, 0.008), (0.75, -0.95 + i * 0.01, 0.026 + i * 0.009), M(c, 0.7, kind='paper'), rot=(0, 0, 0.4 + i * 0.35), bevel=0.001, segs=1)
-R.tube('floor_cable', [(1.35, 1.95, 0.01), (1.5, 1.2, 0.01), (1.62, 0.65, 0.01), (1.78, 0.45, 0.03)], 0.005, BLACK)
-
 # floor lamp, back-left corner (nearer the bookshelf is the shelf; lamp stands beside the credenza end)
 LAMPX, LAMPY = -1.95, 1.95
 R.cyl('lamp_base', 0.14, 0.03, (LAMPX, LAMPY, 0.015), BLACK, verts=24, bevel=0.005)
 R.rod('lamp_pole', (LAMPX, LAMPY, 0.03), (LAMPX, LAMPY, 1.5), 0.012, BRASS)
-SHADE = M('#ffd7a0', 0.9, emit=3.2)
+SHADE = M('#ffe4b8', 0.9, emit=1.6)
 R.cyl('lamp_shade', 0.2, 0.28, (LAMPX, LAMPY, 1.64), SHADE, verts=28, bevel=0.002, r2=0.14)
 R.ball('lamp_bulb', 0.035, (LAMPX, LAMPY, 1.53), M('#fff0d0', 0.3, emit=20))
 
 # floor plant, back-right corner, and a basket by the door
 plant('big_plant', (2.15, 1.85, 0.0), 22, 0.85, 1.1, LEAF, 17, pot=POT, pot_r=0.17, pot_h=0.3)
-R.cyl('basket', 0.24, 0.3, (-2.05, -1.85, 0.15), M('#b8935a', 0.95, kind='fabric', scale=2), verts=24, bevel=0.02, r2=0.28)
-R.cyl('basket_rim', 0.28, 0.02, (-2.05, -1.85, 0.3), M('#8d6b45', 0.95, kind='fabric'), verts=28, bevel=0.005)
-for sx in (-1, 1):
-    R.tube('basket_h%d' % sx, [(-2.05 + sx * 0.28, -1.85, 0.27), (-2.05 + sx * 0.33, -1.85, 0.3), (-2.05 + sx * 0.28, -1.85, 0.2)], 0.012, M('#8d6b45', 0.95))
-R.box('bk_blanket', (0.34, 0.3, 0.12), (-2.05, -1.85, 0.34), M('#2f6e63', 0.95, kind='fabric'), rot=(0.1, 0.1, 0.5), bevel=0.05, segs=3)
-
 # --- side table with the phone dock (Thing_phone)
 ST = (1.95, 0.5)
 R.cyl('side_top', 0.36, 0.035, (ST[0], ST[1], 0.52), WOOD_L, verts=32, bevel=0.01)
@@ -437,21 +412,12 @@ R.tube('phone_cable', [(DK[0] - 0.12, DK[1] + 0.06, ZT), (ST[0] - 0.2, ST[1] + 0
 mk.group('Thing_phone')
 
 # ceiling to keep the light in (not exported)
-R.box('__ceil', (5.4, 4.9, 0.05), (-0.1, 0.1, WH + 0.03), M('#33333a', 0.9), bevel=0.0)
+R.box('__ceil', (5.4, 4.9, 0.05), (-0.1, 0.1, WH + 0.03), M('#efe6d6', 0.9), bevel=0.0)
 
 # ------------------------------------------------------------------------------------------------ light
-# window: cool moonlight from the opening
-R.light('AREA', 'win', (1.3, 2.43, 1.47), '#7f9fff', 650, aim=(0, -1, -0.12), shape='RECTANGLE', size=1.05, size_y=1.2)
-# floor lamp: warm, under the shade
-R.light('POINT', 'lamp', (LAMPX, LAMPY - 0.05, 1.42), '#ffa850', 520, shadow_soft_size=0.08)
-R.light('AREA', 'lamp_up', (LAMPX, LAMPY - 0.1, 1.82), '#ffbb70', 25, aim=(0, 0, 1), shape='DISK', size=0.3)
-# string lights and mint strips
-R.light('POINT', 'str1', (-1.1, 2.1, 2.3), '#ffc37a', 25, shadow_soft_size=0.1)
-R.light('POINT', 'str2', (-0.3, 2.1, 2.3), '#ffc37a', 25, shadow_soft_size=0.1)
-R.light('AREA', 'mint1', (-0.65, 1.7, 0.12), MINT, 40, aim=(0, -0.3, -1), shape='RECTANGLE', size=1.4, size_y=0.2)
-R.light('AREA', 'mintwall', (-0.65, 1.95, 0.5), MINT, 45, aim=(0, 0.3, 1), shape='RECTANGLE', size=1.5, size_y=0.12)
-R.light('AREA', 'mint2', (-2.3, 1.12, 1.95), MINT, 12, aim=(0.2, 0, -1), shape='RECTANGLE', size=0.2, size_y=1.1)
-# a soft fill so the camera-side corner is not black
-R.light('POINT', 'fill', (1.4, -1.6, 1.8), '#a8b8ff', 22, shadow_soft_size=0.3)
+# one soft warm key, daylight from the window, one floor lamp
+R.light('AREA', 'key', (0.1, 0.0, WH - 0.05), '#fff0dc', 65, aim=(0, 0, -1), shape='RECTANGLE', size=3.4, size_y=2.8)
+R.light('AREA', 'win', (1.3, 2.43, 1.47), '#fff3e2', 110, aim=(0, -1, -0.2), shape='RECTANGLE', size=1.05, size_y=1.2)
+R.light('POINT', 'lamp', (LAMPX, LAMPY - 0.05, 1.42), '#ffd9a0', 45, shadow_soft_size=0.08)
 
-R.bake_room('matcher', focus=(0.0, 0.3, 1.0), exposure=float(os.environ.get('ROOM_EXPO', '0.85')), sat=1.08, look='AgX - Base Contrast', edge_tint='#5a8a9a', edge=0.7)
+R.bake_room('matcher', focus=(0.0, 0.3, 1.0), exposure=float(os.environ.get('ROOM_EXPO', '0.9')), sat=1.05, look='AgX - Base Contrast', edge_tint='#e0b89a', edge=0.6)
