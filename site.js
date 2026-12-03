@@ -189,12 +189,12 @@ window.FLIGHT_SITE = {
         { when: "2026–now", lead: "Skyraider Scoop, Cadet Squadron 37.", room: "room", text: "Write and publish the bimonthly squadron newsletter for 100+ cadets with two others: current events and squadron news." },
         { when: "2026–now", lead: "Public Affairs Officer, USAFA Forensics.", room: "room", text: "Run the team's media, photography, achievements, alumni tracking and gear. Designed the team's merch and got the quotes from suppliers." },
       ] },
-      { id: "honors", room: "room", title: "Honors", say: ["Dean's List both semesters, and national champions with USAFA Forensics.", "Before the Academy: an NROTC national scholarship, AIME, and USABO national top 50.", "The Astronaut Scholarship Foundation: past the first stage.", "Second place, novice, at the Loyola Invitational, in his first year on the circuit.", "Coca-Cola Scholars semifinalist: one of 1,336 from more than 105,000."],
+      { id: "honors", room: "room", title: "Honors", say: ["Dean's List both semesters, and national champions with USAFA Forensics.", "Before the Academy: an NROTC national scholarship, AIME, and USABO national top 50.", "The Astronaut Scholarship Foundation: advanced to the endorsement stage.", "Second place, novice, at the Loyola Invitational, in his first year on the circuit.", "Coca-Cola Scholars semifinalist: one of 1,336 from more than 105,000."],
         heard: { crash: ["No medal for that landing."], boom: ["Loud. Still not a podium finish."], truck: ["No trophies for parking, sorry."] },
         items: [
         { when: "2026–now", lead: "Martinson Honors Program Scholar, U.S. Air Force Academy.", room: "room", text: "Selected by invitation and application after the first semester: one of about 80 from the 1,112 cadets of the Class of 2029. Discussion-based Scholars sections in place of core courses, interdisciplinary research, colloquia with outside experts, and program funding for research, travel and outside programs." },
         { when: "2025–26", lead: "Dean's List.", room: "room", text: "Fall 2025 and Spring 2026." },
-        { when: "2026", lead: "Astronaut Scholarship Foundation.", room: "mission", text: "Advanced past the first stage." },
+        { when: "2026", lead: "Astronaut Scholarship Foundation.", room: "mission", text: "Advanced to the endorsement stage." },
         { when: "2025–26", lead: "YODL National Champions.", room: "room", text: "Scored points for USAFA Forensics, first overall and first in points for 2025–26 on the Yaatly Online Debate League, the largest national college circuit for British Parliamentary debate." },
         { when: "2026", lead: "Second place, novice, Loyola Invitational.", room: "room", text: "Individual placing in my first year on the national circuit, British Parliamentary with a partner." },
         { sub: "Before the Academy" },
@@ -470,7 +470,8 @@ window.FLIGHT_SITE = {
             { t: "Apollo Dagger: electronic warfare, orbital warfare, missile warning", when: "Jun 2026", done: true },
             { t: "Classified briefings", when: "Jun 2026", done: true } ] },
           { tab: "ASF", record: "Astronaut Scholarship Foundation.", steps: [
-            { t: "First stage", when: "2026", done: true } ] } ] },
+            { t: "First stage", when: "2026", done: true },
+            { t: "Endorsement", when: "2026", done: true } ] } ] },
       // the studio as a large-letter postcard: each letter of `place` filled with a real render; the back carries the
       // features as the message and the site's address
       studio: { greeting: "Greetings from the", place: "Island", turn: "Turn over", front: "Front", postcard: "Post card",
@@ -522,9 +523,9 @@ window.FLIGHT_SITE = {
     hangar: { title: "Hangar", open: "Open the door", projects: [ "ADS-B position verification", "Drone flight-data logger" ],
       things: {
         // section: the CV section the card's footer links to (research when left out); null: none, as it is not on the CV
-        echo: { label: "SUITS", title: "NASA SUITS", section: null, when: "2026", lead: "Team entry. Augmented-reality display for spacesuits.",
-          text: "My team submitted a proposal to NASA's 2026–2027 spacesuit interface challenge: the display, voice assistant and background software for an astronaut on a simulated lunar spacewalk. The proposed system read the suit's telemetry stream, planned safe routes across the surface within the suit's consumable limits, and guided the astronaut through geology work at each point of interest while keeping their workload low.",
-          cover: [ "NASA SUITS", "Spacesuit interface challenge", "Team entry · 2026" ] },
+        echo: { label: "SUITS", title: "LUNARIS ECHO", section: null, when: "Oct–Nov 2026", lead: "NASA SUITS proposal.",
+          text: "Submitted LUNARIS ECHO, a 23-page proposal to the NASA SUITS competition for an augmented-reality display for spacesuits, with a fellow cadet and students from Wisconsin–Madison and UC Berkeley. Astronauts on a spacewalk are limited by oxygen, battery and time, and whoever goes back out often resumes interrupted work with little context. We built 12 machine-learning models that predicted the suit's remaining resources, to set time limits and suggest the next task, and a heads-up display that showed the next astronaut what was finished and how to continue.",
+          cover: [ "LUNARIS ECHO", "NASA SUITS", "23 pages" ] },
         vibrnet: { label: "VIBRNET", title: "VIBRNET", section: null, when: "Summer 2026", lead: "Independent project. Software for low-cost vibration sensors dropped by a drone.",
           text: "In combat, noise everywhere makes it hard to track enemy movement when no assets are in the area. My idea was to drop small vibration sensors from a drone, each under $20, so hundreds could be used without straining a budget. I wrote the sensor software, the radio gateway, the live display and the code that releases the sensors from the drone. This work led to my spot on the ECE 499 team.",
           poster: [ "VIBRNET: Drone-Dropped Vibration Sensors", "Independent project · Summer 2026" ] },
