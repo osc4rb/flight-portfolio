@@ -570,7 +570,7 @@ window.FLIGHT_SITE = {
       enter: "W throttle · Shift boost",
       up: "E bails out",
       down: "B brakes",
-      back: "Back to the hangar",
+      back: "Here we go again",
       crash: { runway: "Ran off the runway", crashed: "Crashed", splash: "Splashdown", rock: "Hit the rock" },
       // the jet as a taxi (world/game/JetTaxi.js): L near a place lands beside it; J (or the button) calls the jet,
       // which drops a rope; E grabs it and lets go, C climbs in

@@ -470,13 +470,11 @@ export class Jet
         if(this.crashing) return
         this.crashing = true
         reason = String(reason).toLowerCase()
-        const carried = this.carry ? this.carry.clone().add(new THREE.Vector3(0, 2.75, 0)) : null     // hanging on the rope: the glider opens where you are
         if(this.onCrash) this.onCrash(reason)                                // JetTaxi lets go of the jet and the rope
-        const glide = s.pilot && reason !== 'respawn' && this.game.glider, from = carried || this.position.clone(), yaw = s.yaw
         if(s.pilot)
         {
             const W = ((this.game.site || {}).world || {}).jet || {}, why = (W.crash || {})[reason]
-            const text = glide ? why : [ why, W.back ].filter(Boolean).join('. ')
+            const text = [ why, W.back ].filter(Boolean).join('. ')
             if(text) this.game.hud.toast(text)
         }
         if(reason !== 'respawn')
@@ -491,25 +489,21 @@ export class Jet
         if(s.pilot && reason !== 'respawn' && reason !== 'ejected' && this.game.walker) this.game.walker.react(reason === 'splash' ? 'splash' : 'crash', this.position.clone())
         const wasPilot = s.pilot
         s.v = 0; s.thr = 0
-        // the seat fires: you glide down from the wreck, and the jet is back at the airstrip
-        if(glide)
-        {
-            this.exit(); this.park(); this.crashing = false
-            this.game.glider.start(from, yaw, 'crash')
-            return
-        }
         // nobody aboard (it flew on after a bail-out): the fireball, then the jet is back in the start hangar
         if(!wasPilot && reason !== 'respawn')
         {
             setTimeout(() => { this.park(); this.crashing = false }, 1200)
             return
         }
-        this.game.hud.wipe(() =>
+        // a crash with you aboard (Oscar, 2026-12-03): the fireball, then you start over on foot by the jet in the start
+        // hangar, where the world began; no glider and no truck brought to you (a bail-out still glides)
+        const home = () => this.game.hud.wipe(() =>
         {
             this.park()
             if(wasPilot) this.game.modes.leave('fly', true)
             this.crashing = false
         })
+        if(reason === 'respawn') home(); else setTimeout(home, 1100)
     }
 
     // chase camera while flying (folio-2025's View calls game.cameraOverride when it is set)

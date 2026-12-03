@@ -186,10 +186,11 @@ kept read-only in `../vendor/folio-2025/` for reference.
   a ring pulses out with a ping, from 1.6 s down to 0.35 s. `Places.js` finds the cabin and the doorways within
   16–34 m (by mode) and keeps them in localStorage `oscar-world-found`. The M map shows the same circles and travels
   only to found places, with husam.world's fade (sky colour, .35 s in, move at 380 ms, .35 s out). CSS: `explore.css`.
-- `Glider.js`: a bail-out, or a crash in the air or on the ground, leaves you under a hang glider (mode `glide`). A/D turn,
+- `Glider.js`: a bail-out leaves you under a hang glider (mode `glide`). A/D turn,
   W dives, S flares, about 5:1. On land you are on foot where you touch down and the truck is parked beside you; on
   the sea or a rock you are put on the nearest beach. After a bail-out the empty jet noses over and crashes, then
-  is parked at the airstrip again with no wipe.
+  is parked at the airstrip again with no wipe. A crash with you aboard has no glider: after the fireball you are back on
+  foot by the jet in the start hangar (`Jet.crash`, toast `world.jet.crash[reason]` + `world.jet.back`).
 - `JetVisual.js` (made by `JetLights.js`): the jet's moving parts, after his `World/VisualVehicle.js`. The model
   (`bake_models.py` `jet()`) keeps each moving part as its own node pivoted on its hinge, with glTF extras `hinge` (axis
   in the model's space), `swing`, `slide` and `radius`; they are read from the loaded GLB because his
