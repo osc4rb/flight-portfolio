@@ -229,7 +229,9 @@ window.FLIGHT_SITE = {
     goals: {
       takeoff: [ "Wheels up", "Take off in the jet" ], lap: [ "Full lap", "Fly a whole lap of the gates" ],
       fast: [ "Under 30 s", "Fly a lap in under 30 seconds" ], lapPro: [ "Under 20 s", "Fly a lap in under 20 seconds" ],
-      lapRecord: [ "Breaking the limits", "Fly a lap in under 17 seconds" ], tunnel: [ "Through the mountain", "Fly the tunnel" ],
+      lapRecord: [ "Breaking the limits", "Fly a lap in under 17 seconds" ],
+      carPro: [ "Under 24 s, truck", "Drive a truck lap in under 24 seconds" ],
+      carRecord: [ "Breaking the limits, truck", "Drive a truck lap in under 20 seconds" ], tunnel: [ "Through the mountain", "Fly the tunnel" ],
       arches: [ "Threading", "Fly through all three arches" ], near: [ "Close call", "Pass within a few metres of rock" ],
       land: [ "Greaser", "Land back on the runway" ], splash: [ "Splashdown", "Land the jet gently on the sea" ],
       computer: [ "Screen in a screen", "Read the résumé at the desk" ], room: [ "House call", "Go into the cabin" ],
@@ -299,10 +301,11 @@ window.FLIGHT_SITE = {
     race: { board: "Fastest laps", yourLap: "Your lap", name: "Your name", post: "Post", posted: "Posted", close: "Close",
       start: "Start", started: "Lap started", missed: "Missed gate +5 s", restart: "Restart", checkpoint: "Checkpoint", restarted: "Lap restarted",
       names: { long: "10 characters at most", chars: "Letters, numbers, spaces, - and _ only", bad: "Choose another name" }, lap: "Lap", best: "best", newBest: "new best" },
-    // a lap under the record time (Course.js RECORD): a link on the result card opens an email to Oscar; {time} and {date}
-    // are filled in, the visitor adds a name and sends it
+    // a lap under the record time (Course.js RECORD, Circuit.js RECORD for the truck): a link on the result card opens an
+    // email to Oscar; {time} and {date} are filled in, the visitor adds a name and sends it
     record: { text: "Record lap. Email it to me", href: "mailto:obasaula@gmail.com", subject: "Record lap",
-      body: "Jet lap: {time} s\nDate: {date}\nName: " },
+      body: "Jet lap: {time} s\nDate: {date}\nName: ", subjectCar: "Record lap, truck",
+      bodyCar: "Truck lap: {time} s\nDate: {date}\nName: " },
     car: { board: "Fastest laps, truck", start: "Start", started: "Race started", lap: "Lap", best: "best", newBest: "new best", respawn: "Back at the checkpoint" },
     leaderboard: {
       url: "https://uvxdpivsouktdstdbtjq.supabase.co",
