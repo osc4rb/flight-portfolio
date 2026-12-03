@@ -528,7 +528,7 @@ window.FLIGHT_SITE = {
         memory: { label: "Memory", title: "Memory system", section: null, when: "2026–now", lead: "Personal project, on its way to a product.",
           text: "Extra context for the AI agents that work through my files all day: what each project is, what has been decided and what comes next, kept where every agent reads it first, so they help me better and pick up where the last one stopped.",
           cover: [ "Memory system", "Personal project" ] },
-        simba: { label: "Simba", title: "Simba", section: null, when: "2026–now", lead: "Personal project. My own JARVIS.",
+        simba: { label: "Simba", title: "Simba", section: null, when: "2026–now", lead: "Personal project.",
           text: "A voice assistant for my own desktop, like JARVIS but for my personal use: I speak, it works out what I want, carries it out on the PC and answers out loud.",
           cover: [ "Simba", "Voice assistant" ] },
         ncrc: { label: "NCRC", title: "NCRC 2027, Harvard", when: "Jan 2027", lead: "“Permitless Carry Laws and Firearm Mortality in the United States”.",
