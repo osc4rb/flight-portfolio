@@ -255,7 +255,8 @@ kept read-only in `../vendor/folio-2025/` for reference.
   box, returns to the last checkpoint; his rails stand only for a lap; his bars swing a third less (the truck is not scaled). Only in the truck.
   Times: `world-car-best`, `world-car-top`; shared board rows are `c.` + name in the jet's table (`Leaderboard.top(n, 'car')`), posted only from
   a finished lap's card.
-- `Achievements.js`: 17 small goals, after his achievements, kept in localStorage.
+- `Achievements.js`: 32 small goals (three hidden until found), after his achievements, kept in localStorage. Jet laps: under
+  30, 20 and 17 s; a lap under 17 s shows a prefilled email to Oscar on the result card (`site.js` `world.record`).
   - flight: take off, a full lap, a lap under 25 s, the tunnel, all three arches, a close call, a landing, a
     splashdown
   - the world: the desk, all five people, every coin, knocking over a letter

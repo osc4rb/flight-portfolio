@@ -20,6 +20,8 @@ const PENALTY = { hit: 2, miss: 5 }                       // s: a balloon, a gat
 const SURGE = { dv: 16, time: 1.2 }                       // a boost ring: m/s added, s it lasts (Jet.surge)
 const HIT = 5.2                                           // m: a balloon (1.7 m) and the jet's half-span
 const FAST = 30                                           // s: the 'fast' goal (site.js: under 30 s), penalties included; the 14-ring lap (1.4 km) is about 25 s clean
+const PRO = 20, RECORD = 17                               // s: 'lapPro' and 'lapRecord'. A simulated perfect lap (both turn rates at full, every boost ring,
+                                                          // each gate taken at its edge, no rock) is 15.5 s; through the gate centres it is 17.7 s
 const WHITE = new THREE.Color('#ffffff'), YELLOW = new THREE.Color('#ffd34d'), DIM = new THREE.Color('#7d8790')
 const BALLOON = [ '#e8453c', '#f2c94c', '#ff8a2a', '#f2f0e5' ]
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3()
@@ -439,7 +441,7 @@ export class Course
         localStorage.setItem(TOP, JSON.stringify(this.top.map(v => +v.toFixed(2))))
         if(!this.leaderboard.on) this.rows = this.top.map(time => ({ name: '', time }))
         this.drawBoard()
-        const a = this.game.achievements; if(a) { a.unlock('lap'); if(t < FAST) a.unlock('fast') }
+        const a = this.game.achievements; if(a) { a.unlock('lap'); if(t < FAST) a.unlock('fast'); if(t < PRO) a.unlock('lapPro'); if(t < RECORD) a.unlock('lapRecord') }
         this.game.walker && this.game.walker.react(t < FAST ? 'fastLap' : 'lap')
     }
 
@@ -453,6 +455,7 @@ export class Course
         el.innerHTML = '<div class="r-card"><header><span class="r-k">' + esc(R.yourLap) + '</span><b class="r-t">' + this.lastLap.toFixed(1) + ' s</b>'
             + '<button type="button" class="h-x" data-close aria-label="' + esc(R.close) + '">×</button></header>'
             + (shared ? '<form class="r-form"><input maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="' + esc(R.name) + '" aria-label="' + esc(R.name) + '"><button type="submit" class="r-post">' + esc(R.post) + '</button></form>' : '')
+            + (this.lastLap < RECORD ? this.recordMail(this.lastLap) : '')
             + '<ol class="r-list"></ol></div>'
         document.getElementById('hud').appendChild(el)
         const input = el.querySelector('input'), form = el.querySelector('form')
@@ -476,6 +479,15 @@ export class Course
         }
         this.fillResult()
         if(shared) this.refreshBoard()
+    }
+
+    // a lap under RECORD: a prefilled email to Oscar (site.js world.record). The visitor adds a name and sends it themselves.
+    recordMail(t)
+    {
+        const M = (this.game.site.world || {}).record || {}; if(!M.href) return ''
+        const body = (M.body || '').replace('{time}', t.toFixed(2)).replace('{date}', new Date().toISOString().slice(0, 10))
+        const href = M.href + '?subject=' + encodeURIComponent(M.subject || '') + '&body=' + encodeURIComponent(body)
+        return '<a class="r-mail" href="' + href.replace(/"/g, '&quot;') + '">' + String(M.text || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) + '</a>'
     }
 
     fillResult()

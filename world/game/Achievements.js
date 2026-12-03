@@ -9,7 +9,7 @@ const HIDDEN = new Set([ 'zapFoot', 'zapTruck', 'zapJet' ])   // shown as site.j
 const TIERS = { explosions: [ [ 10, 'boom10' ], [ 50, 'boom50' ], [ 100, 'boom100' ] ] }
 // the ids in the order the list shows them; their titles and how-tos are in site.js → world.goals
 const GOALS = ((window.FLIGHT_SITE || {}).world || {}).goals || {}
-export const ACHIEVEMENTS = [ 'takeoff', 'lap', 'fast', 'tunnel', 'arches', 'near', 'land', 'splash', 'computer', 'room', 'mail',
+export const ACHIEVEMENTS = [ 'takeoff', 'lap', 'fast', 'lapPro', 'lapRecord', 'tunnel', 'arches', 'near', 'land', 'splash', 'computer', 'room', 'mail',
     'explorer', 'glide', 'people', 'tokens', 'final', 'letters', 'crates', 'podium', 'blimp', 'secret', 'flip', 'treasure', 'honk',
     'boom10', 'boom50', 'boom100', 'zapFoot', 'zapTruck', 'zapJet' ]
     .filter(id => GOALS[id]).map(id => [ id, GOALS[id][0], GOALS[id][1] ])
