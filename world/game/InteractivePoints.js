@@ -1,5 +1,6 @@
 /* InteractivePoints.js — folio-2025's InteractivePoints.js (Bruno Simon, MIT), ported to our world: everything you can
-   use or go into (the doors, the five people, the mailbox, the truck, the jet, the computer, the hangar's office door)
+   use or go into (the doors, the five people, the mailbox, the truck, the jet, the computer, the hangar's office door,
+   the runway hangar's things)
    has his marker. Within sight it is a small dark diamond with a white line; when E would act on it, the diamond opens,
    its one-word label slides out in his label type (Amatic SC) and his Enter key icon springs up in the middle. Too far,
    in the air, or while a panel, the map, the room or a door is open, it shrinks away.
@@ -83,7 +84,9 @@ export class InteractivePoints
         for(const st of (g.stations && g.stations.list) || [])
             add('person', st.section.title, (o) => o.set(st.x, H(st.x, st.z) + 2.45, st.z), { station: st })
         for(const d of (g.room && g.room.doors) || [])
-            if(d.label) add('door', d.label, (o) => o.copy(d.front).setY(d.front.y + 1.7), { door: d })
+            if(d.label && !d.walkIn) add('door', d.label, (o) => o.copy(d.front).setY(d.front.y + 1.7), { door: d })
+        const hd = g.room && g.room.hangarDoors                 // the runway hangar's things (HangarDoors.js)
+        for(const t of (hd && hd.things) || []) add('thing', t.label, (o) => o.copy(t.mark), { thing: t })
         if(g.mailbox) add('mailbox', P.mailbox, (o) => o.copy(g.mailbox.position).setY(g.mailbox.position.y + 1.7))
         add('truck', P.truck, (o) => o.copy(g.physicalVehicle.position).setY(g.physicalVehicle.position.y + 2.1), { hideIn: 'drive' })
         add('jet', P.jet, (o) => o.copy(g.jet.door).setY(g.jet.door.y + 1.4), { hideIn: 'fly' })
@@ -214,9 +217,10 @@ export class InteractivePoints
         const g = this.game, a = g.modes && g.modes.action()
         if(!a || a.rope) return null                                     // the called jet's rope has no point: the prompt shows
         const st = g.stations && g.stations.near
-        if(g.mode === 'drive') return st ? this.items.find(i => i.station === st) || null : null
+        if(g.mode === 'drive') return st ? this.items.find(i => i.station === st) || null : a.thing ? this.items.find(i => i.thing === a.thing) || null : null
         if(g.mode !== 'foot') return null
         if(st) return this.items.find(i => i.station === st) || null
+        if(a.thing) return this.items.find(i => i.thing === a.thing) || null
         const p = g.walker.position
         if(g.hangar && g.hangar.nearDoor && g.hangar.nearDoor(p)) return this.items.find(i => i.kind === 'office') || null
         if(a.chest) return this.items.find(i => i.kind === 'chest') || null

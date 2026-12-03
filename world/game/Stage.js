@@ -36,7 +36,7 @@ const MODELS = {
     jet: 'models/jet.glb',
     starthangar: 'models/starthangar.glb',
     letters: 'models/letters.glb',                 // the name's letters, Archivo Black (Letters.js); the block font is the fallback
-    garage: 'models/garage.glb',                   // the runway hangar at the road's first stop (its doors lead to the hangar page's room)
+    garage: 'models/garage.glb',                   // the runway hangar at the road's first stop, walked through (HangarDoors.js)
     cabin: 'models/cabin.glb',
     doorway: 'models/doorway.glb',
     chest: 'models/chest.glb',
@@ -576,7 +576,7 @@ export class Stage
         {
             seg.closestPointToPoint(o.sphere.center, true, on)
             const hide = (on.distanceTo(o.sphere.center) < o.sphere.radius * 1.0 || cam.distanceTo(o.sphere.center) < o.sphere.radius * 1.25) && o.sphere.center.distanceTo(f) > 3     // on the camera's line, or the camera is up against it
-            const want = hide ? 0.18 : 1
+            const want = hide && !(o.skip && o.skip()) ? 0.18 : 1       // skip: a building you are inside (HangarDoors.js)
             if(Math.abs(o.fade - want) < 0.01) continue
             o.fade += (want - o.fade) * Math.min(1, dt * 8)
             o.obj.traverse(c => { if(c.isMesh) c.material.opacity = o.fade })

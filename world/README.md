@@ -172,9 +172,16 @@ kept read-only in `../vendor/folio-2025/` for reference.
   - Ours: night beams and a pool of light on the ground (Look's `nightUniform`, not drawn by day), running tail lights
     by night. Handling is his tuning (steering 0.5, as husam.world keeps it).
   - Game.js merges `carVisual.model` (the body); the cells and the wheels hang beside it, since they move.
-- `hangar.html`: the hangar's side door (Room.js `DOORS`, the fifth, at (−18, −89.4) on its back wall) opens a page of
-  its own, after husam.world's stops: its own palette (hangar grey, safety yellow, a hazard stripe), the flight work
-  picked by title from `home.projects` (`site.js` → `world.hangar`), and a link back to `index.html#from-hangar`.
+- `hangar.html`: a redirect to `index.html?go=hangar` (the front of the runway hangar). The hangar is no longer a page
+  or a room: see `HangarDoors.js`.
+- `HangarDoors.js` (3 Dec): the runway hangar at the road's first stop (`garage.glb`, `OLD_HANGAR`) is walked or
+  driven through, in the world: sliding leaves at both ends open as you come up to that end and stay open while you
+  are inside; no portal, no fade, no room. Its `world.doors` entry stays in `room.doors` marked `walkIn` (map, stop
+  name, place label), but has no sign, E or Juice target, and its stop's pad shows no exit sign. Inside, the side work
+  (`site.js` → `world.hangar.things`: the LUNARIS ECHO lectern, the NCRC, NCUR and WRHC poster easels, `Thing_<key>`
+  with `Screen_<key>` in the model, the picture drawn from the words on a canvas) opens its card with E or a click, on
+  foot or from the truck (`Hud.panel`). Colliders: the arch as ten slabs, the gables, the leaves, the things, the
+  crates and the annex. While you are inside, or the camera is under the arch, `Chase.js` keeps the camera under it.
   Every door now leaves `#from-<id>` on the world's address before it navigates, so Back (or that link) skips the
   opening and puts you at that door with "Back on the island" (`Room.arrive`, as husam.world's `#from-` return).
 - `Mailbox.js`: the letter, after husam.world's mailbox (measured: 2.5 s rate limit, 260 ms before it opens, a
@@ -313,8 +320,8 @@ kept read-only in `../vendor/folio-2025/` for reference.
     and opens a panel: Projects (`home.projects`), Papers (the `home` items listed in `world.room.papers`) and
     Contact (`contact`). On wide screens the panel docks right and the thing sits in the left half. The computer
     reuses `Desk.js` (`use({ screen, scale, back })`), so the live CV lies on the room's screen.
-  - One door per `site.js` → `world.doors` entry, any number. The one without `href` is the cabin. `hangar` keeps its
-    side door on the old hangar's back wall (−18, −89.4). Every other door stands at its own spot, by id, in
+  - One door per `site.js` → `world.doors` entry, any number. The one without `href` is the cabin. `hangar` is the
+    runway hangar you walk through (`HangarDoors.js`). Every other door stands at its own spot, by id, in
     `Stage.HIDDEN_SPOTS.doors` (`[x, z, yaw]`): the cadet tools (bullets, cs37, matcher, studio) on the ring's four inner
     corners facing the fountain, the flight work (garage, lab, mission) on the airfield apron facing the apron road, the
     cabin on the town's north-west corner. Each project gets a building of its own (`place-*.glb`): its
@@ -355,7 +362,7 @@ kept read-only in `../vendor/folio-2025/` for reference.
 - `place.html?id=<id>`: the places behind doors 6–9 (RF lab, garage, mission control, studio). One template; palette
   and content from `site.js` → `world.destinations` (project titles, record leads, bench titles, the ADS-B pipeline,
   outside links). `?framed=1`: no back link, the header clears the world's back button, Esc posts `portal-close`,
-  outside links open in a new tab, cards wait for `portal-shown`. `hangar.html` speaks the same messages.
+  outside links open in a new tab, cards wait for `portal-shown`.
 - `Hangar.js`: the two-storey start hangar (`starthangar.glb`) at the runway's west end, `HANGAR` in Stage.js
   (y 0.64, so the floor never flickers against the ground). You start in the office upstairs; E opens its door
   (hinge at the `OfficeDoor` origin); stairs go down past the truck bay to the jet on the lead-in line; the computer

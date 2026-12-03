@@ -16,8 +16,8 @@ html.portal .hud,html.portal .touch-buttons,html.portal .r-exit{opacity:0!import
 .portal-page{display:block;width:100%;height:100%;border:0;background:#fff}
 .portal-back{position:absolute;z-index:1;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));background:var(--yellow,#f2c94c)}
 /* another site's page (Falcon Bullets, CS-37) keeps its own logo and menu at the top: the back button goes to the
-   bottom left there. Our own pages (place.html, hangar.html) leave room for it at the top left. The iframe comes
+   bottom left there. Our own page (place.html) leaves room for it at the top left. The iframe comes
    before the button in the frame (Portal.showFrame), and its src is the full address. */
-.portal-page:not([src*="/world/place.html"]):not([src*="/world/hangar.html"])~.portal-back{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
+.portal-page:not([src*="/world/place.html"])~.portal-back{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
 .portal-back kbd{font-size:12px}
 @media (max-width:640px),(pointer:coarse){.portal-back kbd{display:none}}

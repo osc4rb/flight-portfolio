@@ -205,11 +205,13 @@ export class Stops
         }
     }
 
+    // the stop whose sign shows; the runway hangar's (walked into, HangarDoors.js) has none
     doorNow()
     {
-        if(this.near) return this.near
+        const walk = st => st && st.doorObj && st.doorObj.walkIn ? null : st
+        if(this.near) return walk(this.near)
         const s = this.sticky
-        if(s && performance.now() - s.t < STICKY * 1000 && this.dist(s.st) < STICKY_R) return s.st
+        if(s && performance.now() - s.t < STICKY * 1000 && this.dist(s.st) < STICKY_R) return walk(s.st)
         return null
     }
 

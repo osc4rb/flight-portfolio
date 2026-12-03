@@ -143,7 +143,7 @@ export class Look
     // ---------------------------------------------------------------- swap every material for MeshDefaultMaterial
     convert(root = this.game.scene)
     {
-        for(const h of this.game.stage.houses || []) h.obj.traverse(c => { c.userData.detail = true })     // the buildings get a wall photograph (below)
+        for(const h of this.game.stage.houses || []) h.obj.traverse(c => { if(!c.userData.noDetail) c.userData.detail = true })     // the buildings get a wall photograph (below); not a picture or a stand in it (HangarDoors.js)
         // the truck, the jet and the glider move and are driven: no snow on their paint (the walker marks its own)
         const g = this.game
         for(const v of [ g.carVisual && g.carVisual.group, g.jet && g.jet.group, g.glider && g.glider.group ]) if(v) v.traverse(c => { if(c.isMesh) c.userData.noSnow = true })

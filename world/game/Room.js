@@ -3,7 +3,8 @@
    fills the screen, and the place behind it fades in).
    - every entry of site.js → world.doors is a real building in its district (Stage.HIDDEN_SPOTS), found by going near:
      the cabin (no href) leads into Oscar's room; each project has a building of its own (bake_places.py); the
-     hangar's page is the runway hangar's own sliding doors (HangarDoors.js); every town house has a door into a lived-in room
+     runway hangar is walked into, not gone through (HangarDoors.js: no portal, no room); every town house has a door
+     into a lived-in room
    - the rooms (RoomKit.js), each loaded the first time it is wanted (in the background after the opening, or at the
      door: the white light holds until it is in), far under the island, with a fixed orbit camera you nudge with a
      drag or the wheel:
@@ -36,7 +37,6 @@ const STEP = 80
 const CV_DEPTH = INTERIORS.length + 1                               // the computer room: under the last project room
 const HOUSE_ROOMS = [ 'matcher', 'bullets', 'studio', 'cs37', 'garage', 'lab', 'mission', 'hangar' ]   // a town house: one of the rooms, without its project things
 const CABIN = { x: HIDDEN_SPOTS.cabin[0], z: HIDDEN_SPOTS.cabin[1], yaw: HIDDEN_SPOTS.cabin[2], scale: 1.4 }   // on the town's corner
-const HANGAR_DOOR = HIDDEN_SPOTS.hangarDoor || [ - 60, - 82.2, 0 ]  // in front of the runway hangar's doors
 const DOORWAY = { scale: 1.05, yaw: Math.PI / 4 }
 const YAW = Math.PI / 4                                             // every door faces the play camera's corner
 const NEAR = 3.2                                                    // m from a door's front: the sign shows
@@ -434,13 +434,13 @@ export class Room
         this.doors.push(d)
     }
 
-    // the cabin (no href), the hangar's side door, and every other door at its own spot in Stage.HIDDEN_SPOTS.doors
+    // the runway hangar (walked into), the cabin (no href), and every other door at its own spot in Stage.HIDDEN_SPOTS.doors
     setDoors(list)
     {
         for(const d of list)
         {
-            if(!d.href) { this.setCabin(d); continue }
             if(d.id === 'hangar') { this.setHangar(d); continue }
+            if(!d.href) { this.setCabin(d); continue }
             const p = HIDDEN_SPOTS.doors[d.id]; if(!p) continue
             if(!(PLACES[d.id] && this.setPlace(d, p[0], p[1], p[2]))) this.setDoorway(d, p[0], p[1], p[2])
         }
@@ -486,11 +486,12 @@ export class Room
         this.door({ ...d, room: true }, obj, [ 0, 2.18 ], 1.12, 4.0)
     }
 
-    // the runway hangar's own doors (HangarDoors.js); without the hangar, a doorway where its front would be
+    // the runway hangar's own sliding doors at both ends (HangarDoors.js): you walk in, the world stays. Its door entry
+    // stays in this.doors (marked walkIn) for the map, the stop's name and the place label, but no sign, E or portal
     setHangar(d)
     {
         const S = this.game.stage, h = S.houses && S.houses[S.hangarIndex]
-        if(!h) { this.setDoorway(d, HANGAR_DOOR[0], HANGAR_DOOR[1], HANGAR_DOOR[2]); return }
+        if(!h) return
         const door = { ...d }
         this.hangarDoors = new HangarDoors(this, door, h.obj)
         this.doors.push(door)
@@ -759,7 +760,7 @@ export class Room
     // the door you stand at, if any
     near(p)
     {
-        for(const d of this.doors) if(Math.hypot(p.x - d.front.x, p.z - d.front.z) < NEAR) return d
+        for(const d of this.doors) if(!d.walkIn && Math.hypot(p.x - d.front.x, p.z - d.front.z) < NEAR) return d
         return null
     }
 
@@ -793,7 +794,7 @@ export class Room
     {
         const g = this.game, P = g.portal
         // on foot only: a door clicked from the truck (Juice runs it from any distance) would pull the camera to it
-        if(!d || g.mode !== 'foot' || this.state !== 'off' || this.busy || (P && (P.busy || P.open))) return
+        if(!d || d.walkIn || g.mode !== 'foot' || this.state !== 'off' || this.busy || (P && (P.busy || P.open))) return
         this.sign(null); g.hud.prompt(null)
         const leave = () => { this.through(d); history.replaceState(null, '', '#from-' + d.id); location.href = d.href }
         const o = { id: d.id, name: d.name, door: d.anchor || d.obj, front: d.front.clone(), color: d.color || '#f2c94c' }

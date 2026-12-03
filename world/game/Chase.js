@@ -136,7 +136,8 @@ export class Chase
         // a wall right behind you (a door you just came out of, a house you back into): look for the nearest azimuth that
         // is clear for most of the distance and swing there, rather than squeezing in and rising over the roof. Searched
         // every few frames and only while blocked, so it costs nothing in the open
-        const hg = g.hangar, inside = hg && hg.inside, close = () => hitT < Math.min(4, len * 0.6)
+        // inside the start hangar or walking through the runway hangar (HangarDoors.js): no swing aside, no rise
+        const hg = g.hangar, rh = g.room && g.room.hangarDoors, inside = (hg && hg.inside) || (rh && rh.inside), close = () => hitT < Math.min(4, len * 0.6)
         const sp = g.view.spherical, d = new THREE.Vector3()
         if(inside || this.behind) this.aside = null
         else if(close() && this.free === 0 && this.look-- <= 0)
@@ -181,16 +182,18 @@ export class Chase
         if(hitT < len && this.cl - free < 0.02) this.cl = free
         const t = Math.min(len, this.cl)
         cam.copy(from).addScaledVector(dir, t)
+        const under = rh && rh.covers(cam)                                                       // the camera under the runway hangar's arch, you in or out
         // squeezed against a wall outside: rise and look down over what you control, but only as far as you can still be
         // seen from there (never up over a roof or an eave). Inside the start hangar it never rises (the roof is a ceiling
         // the player cannot see through): it just comes in closer
-        if(t < 8 && !inside)
+        if(t < 8 && !inside && !under)
         {
             const up = Math.min(4.2, (8 - t) * 0.9, t * 1.2), to = cam.clone().setY(cam.y + up).sub(from), l = to.length()
             this.ray.origin = { x: from.x, y: from.y, z: from.z }
             cam.y += up * Math.max(0, Math.min(1, (cast(to.divideScalar(l), l) - 0.4) / l))
         }
         if(hg && hg.inside && hg.roofY) cam.y = Math.min(cam.y, hg.roofY - 0.6)
+        if(rh && (rh.inside || under)) cam.y = Math.min(cam.y, rh.ceiling(cam))      // under the runway hangar's arch
         // never under the ground or the sea
         const st = g.stage, water = g.water ? g.water.surfaceElevation : 0
         if(st && st.height && !inside) cam.y = Math.max(cam.y, Math.max(st.height(cam.x, cam.z), water) + 0.6)

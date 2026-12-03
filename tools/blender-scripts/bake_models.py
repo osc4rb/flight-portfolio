@@ -833,8 +833,10 @@ def half(o, z=0.0, keep_above=True):
 
 # ------------------------------------------------------------------------------------------------ hangar (Stage.js garage)
 def garage():
-    """A Quonset hangar, open toward +Y (glTF -Z, toward the runway): an arched roof with ribs, a back wall, doors
-    slid half open with hazard stripes, an office annex, and crates and a workbench inside."""
+    """A Quonset hangar you walk through: open at both ends (+Y toward the road's stop, glTF -Z; -Y toward the runway),
+    each end a gable over a pair of sliding doors with hazard stripes (HangarDoors.js slides them), an office annex, and
+    inside, either side of the aisle, the side work (world.hangar.things): three poster easels and a lectern with the
+    proposal. Each is joined into 'Thing_<key>' with its picture surface 'Screen_<key>' (HangarDoors.js draws on it)."""
     reset()
     wall, rib, door, stripe, floor, annex = '#cfd2d6', '#7d838a', '#5d636a', '#f2c94c', '#8d8d88', '#e8e2d4'
     box('floor', (16.4, 12.4, 0.2), (0, 0, 0.1), floor, 0.05)
@@ -854,10 +856,10 @@ def garage():
     md = roof.modifiers.new('solid', 'SOLIDIFY'); md.thickness = 0.25
     bpy.context.view_layer.objects.active = roof; bpy.ops.object.modifier_apply(modifier='solid')
     finish(roof, wall, 'roof', 0.04, 2)
-    finish(shell(0.25, -6.0), wall, 'back', 0.04, 2)
-    gable = shell(0.25, 6.0)
-    half(gable, 4.9 / 0.72)                                     # only the part above the doors
-    finish(gable, wall, 'gable', 0.04, 2)
+    for y in (6.0, -6.0):                                       # both ends: only the part above the doors
+        gable = shell(0.25, y)
+        half(gable, 4.9 / 0.72)
+        finish(gable, wall, 'gable', 0.04, 2)
     for y in (-5.9, -3.0, 0.0, 3.0, 5.9):
         bpy.ops.mesh.primitive_torus_add(major_radius=8.12, minor_radius=0.12, major_segments=64, minor_segments=8, location=(0, 0, 0), rotation=(math.pi / 2, 0, 0))
         t = bpy.context.active_object
@@ -865,11 +867,12 @@ def garage():
         half(t)
         t.location = (0, y, 0); t.scale = (1, 1, 0.72)
         finish(t, rib, 'rib')
-    box('header', (16.2, 0.35, 0.45), (0, 6.05, 4.85), rib, 0.05)
-    for s in (-1, 1):
-        box('door', (3.7, 0.25, 4.6), (s * 6.0, 6.25, 2.5), door, 0.05)
-        box('stripe', (0.25, 0.27, 4.6), (s * 4.25, 6.26, 2.5), stripe, 0.02)
-        box('stripe', (3.7, 0.27, 0.25), (s * 6.0, 6.26, 0.4), stripe, 0.02)
+    for e in (1, -1):                                           # front (+Y) and back (-Y): header and two leaves
+        box('header', (16.2, 0.35, 0.45), (0, e * 6.05, 4.85), rib, 0.05)
+        for s in (-1, 1):
+            box('door', (3.7, 0.25, 4.6), (s * 6.0, e * 6.25, 2.5), door, 0.05)
+            box('stripe', (0.25, 0.27, 4.6), (s * 4.25, e * 6.26, 2.5), stripe, 0.02)
+            box('stripe', (3.7, 0.27, 0.25), (s * 6.0, e * 6.26, 0.4), stripe, 0.02)
     box('annex', (3.0, 4.2, 3.0), (9.6, 3.6, 1.6), annex, 0.08)
     box('annex-roof', (3.3, 4.5, 0.2), (9.6, 3.6, 3.15), rib, 0.04)
     for y in (2.5, 4.5):
@@ -877,7 +880,47 @@ def garage():
     box('annex-door', (1.0, 0.06, 2.0), (9.0, 5.72, 1.1), door, 0.02)
     for i, (x, y, sz) in enumerate([(-5.5, -4.5, 1.2), (-4.2, -4.6, 1.0), (-5.4, -3.2, 0.9), (5.0, -4.2, 1.4), (5.6, -2.6, 0.8)]):
         box('crate', (sz, sz, sz), (x, y, 0.2 + sz / 2), '#b9824f' if i % 2 else '#9c6b3f', 0.04)
-    box('workbench', (3.0, 0.8, 0.9), (0, -5.3, 0.65), rib, 0.04)
+    box('workbench', (0.8, 2.2, 0.9), (6.2, 4.3, 0.65), rib, 0.04)   # along the right wall by the front, off the aisle
+    wood, board, paper = '#8a6a48', '#e8e4da', '#f4f1ea'
+
+    def easel(key, x, y, face):
+        """A poster easel facing +X (face 1) or -X (face -1) across the aisle: a 1.22 x 0.90 m poster on a board."""
+        parts = [box('board', (0.05, 1.3, 0.98), (0, 0, 1.55), board, 0.01),
+                 box('ledge', (0.16, 1.4, 0.05), (0.02, 0, 1.04), wood, 0.01)]
+        for k in (-1, 1):
+            parts.append(_rod('leg', (-0.05, k * 0.55, 0.2), (-0.05, k * 0.2, 2.2), 0.025, wood))
+        parts.append(_rod('leg', (-0.75, 0, 0.2), (-0.08, 0, 2.1), 0.025, wood))
+        face_ = plane('Screen_' + key, 1.22, 0.90, (0.03, 0, 1.55), (math.pi / 2, 0, math.pi / 2), paper)
+        M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(0 if face > 0 else math.pi, 4, 'Z')
+        for o in parts + [face_]:
+            o.matrix_world = M @ o.matrix_world
+        join(parts, 'Thing_' + key)
+
+    def lectern(key, x, y, face):
+        """A lectern facing +X or -X, the bound proposal open-faced on its slanted top."""
+        t = math.radians(25)
+        parts = [box('base', (0.5, 0.5, 0.05), (0, 0, 0.225), wood, 0.01),
+                 box('column', (0.12, 0.12, 1.0), (0, 0, 0.7), wood, 0.01),
+                 box('top', (0.5, 0.7, 0.04), (0, 0, 1.22), wood, 0.01),
+                 box('binder', (0.32, 0.44, 0.03), (0, 0, 1.255), '#2b3a4f', 0.006)]
+        parts[2].rotation_euler = parts[3].rotation_euler = (0, t, 0)
+        for o in parts[2:]:
+            o.location = (o.location.x + math.sin(t) * (o.location.z - 1.22), 0, 1.22 + math.cos(t) * (o.location.z - 1.22))
+            bpy.context.view_layer.objects.active = o; o.select_set(True)
+            bpy.ops.object.transform_apply(location=False, rotation=True, scale=False); o.select_set(False)
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(math.sin(t) * 0.052, 0, 1.22 + math.cos(t) * 0.052))
+        cover = bpy.context.active_object; cover.scale = (0.30, 0.42, 1)
+        cover.rotation_mode = 'ZYX'; cover.rotation_euler = (0, t, math.pi / 2)   # its U to the reader's right, V up the slope
+        finish(cover, paper, 'Screen_' + key, smooth=0)
+        M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(0 if face > 0 else math.pi, 4, 'Z')
+        for o in parts + [cover]:
+            o.matrix_world = M @ o.matrix_world
+        join(parts, 'Thing_' + key)
+
+    easel('ncrc', -5.0, 1.6, 1)
+    easel('ncur', -5.0, -1.4, 1)
+    easel('wrhc', 5.0, -1.4, -1)
+    lectern('echo', 5.0, 1.6, -1)
     for o in bpy.context.scene.objects:
         if o.type == 'MESH':
             o.select_set(True); bpy.context.view_layer.objects.active = o

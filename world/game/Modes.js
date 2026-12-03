@@ -52,7 +52,9 @@ export class Modes
         if(room)
         {
             room.start()
-            for(const d of room.doors) { const t = j.addTarget(d.obj, 'door', () => room.go(d)); t.at = () => d.front.clone() }
+            for(const d of room.doors) { if(d.walkIn) continue; const t = j.addTarget(d.obj, 'door', () => room.go(d)); t.at = () => d.front.clone() }
+            const hd = room.hangarDoors                    // the runway hangar's things: a click walks you to one and opens its card
+            for(const h of (hd && hd.things) || []) { const t = j.addTarget(h.node, 'thing', () => hd.use(h)); t.at = () => h.spot.clone() }
         }
         this.game.mode = 'foot'
         // you start upstairs in the start hangar's office (Hangar.start), facing its door
@@ -94,6 +96,8 @@ export class Modes
             if(st) return { label: about(W.read), run: () => g.stations.open(st) }
             const p = g.walker.position
             if(g.hangar && g.hangar.nearDoor(p)) return { label: ((g.site.world || {}).hangar || {}).open, run: () => g.hangar.openDoor() }
+            const hd = g.room && g.room.hangarDoors, thing = hd && hd.near(p)
+            if(thing) return { label: thing.label, thing, run: () => hd.use(thing) }
             const door = g.room && g.room.near(p)
             if(door) return { label: door.name, door, run: () => g.room.go(door) }
             if(g.mailbox && g.mailbox.near(p)) return { label: ((g.site.world || {}).mail || {}).prompt, run: () => g.mailbox.open() }
@@ -106,6 +110,8 @@ export class Modes
             const rope = g.taxi && g.physicalVehicle.speed < 3 && g.taxi.grabAction(true)
             if(rope) return rope
             if(st && g.physicalVehicle.speed < 3) return { label: about(W.read), run: () => g.stations.open(st) }
+            const hd = g.room && g.room.hangarDoors, thing = hd && g.physicalVehicle.speed < 3 && hd.near(g.physicalVehicle.position, 4.5)
+            if(thing) return { label: thing.label, thing, run: () => hd.use(thing) }
             if(g.physicalVehicle.speed < 3) return { label: W.getOut, run: () => this.leave('drive') }
         }
         if(g.mode === 'fly' && g.jet.carry) return { label: ((g.site.world || {}).jet || {}).letGo, run: () => g.taxi.letGo() }

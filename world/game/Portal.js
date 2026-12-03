@@ -6,7 +6,7 @@
    out, the camera easing back to play, the door swinging shut. No words during any of it.
    The frame is a full-screen page above the canvas with one back button (site.js → world.portal.back); Esc closes it,
    and a framed page (it gets ?framed=1) can close it with postMessage({ type: 'portal-close' }); it may say
-   'portal-ready' when loaded, and is told 'portal-shown' once the white has gone (place.html, hangar.html). While it is open the
+   'portal-ready' when loaded, and is told 'portal-shown' once the white has gone (place.html). While it is open the
    island renders one frame in thirty and its sound is suspended.
 
    await game.portal.enter({ id, door, front, color, url, frame, inside, navigate, name })
@@ -82,7 +82,7 @@ export class Portal
     warmLater(tries = 0)
     {
         const g = this.game, idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 60))
-        const todo = () => ((g.room && g.room.doors) || []).filter(x => (x.anchor || x.obj) && x.front && !this.cache.has(x.anchor || x.obj))
+        const todo = () => ((g.room && g.room.doors) || []).filter(x => !x.walkIn && (x.anchor || x.obj) && x.front && !this.cache.has(x.anchor || x.obj))
         const step = () =>
         {
             if(this.busy || this.open || (g.reveal && g.reveal.active)) return setTimeout(() => idle(step), 800)
