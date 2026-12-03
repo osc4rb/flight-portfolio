@@ -1,12 +1,12 @@
 /* Application.js — the easter egg for staying too long (owner, 1 Dec: the clip that cuts to black and white and a job
-   application). After 12 minutes of active play (input in the last 45 s, the tab in view), once per visitor: the frame
+   application). After 6 minutes of active play (input in the last 45 s, the tab in view), once per visit (Oscar, 2026-12-03): the frame
    freezes, the screen goes black and white, the sound stops, and a plain paper application form comes up. Submit
    stamps it and gives the colour back; Return (or Esc) closes it. Showing it unlocks the 'hired' achievement.
    Words: site.js → world.application. Preview: world/?debug=1&apply=1 (opens 3 s into play, every time). */
 import { Game } from '../engine/Game.js'
 
-const KEY = 'world-application'           // set once it has been shown: it never shows again on this device
-const AFTER = 12 * 60                      // s of active play
+const KEY = 'world-application'           // set once it has been shown: not again until the tab is closed (sessionStorage)
+const AFTER = 6 * 60                      // s of active play
 const IDLE = 45000                         // ms without input before the clock stops
 const CSS = `
 .apply{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:grayscale(1) contrast(1.08);backdrop-filter:grayscale(1) contrast(1.08);overflow:auto}
@@ -43,7 +43,7 @@ export class Application
         if(!this.words) return
         this.preview = /[?&]debug=1/.test(location.search) && /[?&]apply=1/.test(location.search)
         let seen = false
-        try { seen = localStorage.getItem(KEY) === '1' } catch(e) {}
+        try { seen = sessionStorage.getItem(KEY) === '1'; localStorage.removeItem(KEY) } catch(e) {}
         if(seen && !this.preview) return
         this.active = 0
         this.lastInput = - 1e9
@@ -113,7 +113,7 @@ export class Application
     {
         if(this.shown) return
         this.shown = true
-        try { localStorage.setItem(KEY, '1') } catch(e) {}
+        try { sessionStorage.setItem(KEY, '1') } catch(e) {}
         if(!this.root) this.build()
         const g = this.game
         // the cut: the frame holds, the sound stops, the colour goes

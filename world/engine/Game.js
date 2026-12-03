@@ -195,7 +195,7 @@ export class Game
         this.minimap = new Minimap()               // the round map in the corner: found places, and the closeness cue
         this.perf = new Perf()                     // fewer pixels if the frame rate is low
         this.tabTitle = new TabTitle()             // the scrolling tab title (his Title.js)
-        this.application = new Application()       // after 12 minutes of play: black and white and a job application (once)
+        this.application = new Application()       // after 6 minutes of play: black and white and a job application (once per visit)
         this.physicalVehicle.steeringAmplitude = 0.5    // his own (husam.world keeps it too): his car on his tuning
 
         // the buildings: one draw per material instead of one per part (before Modes.start gives each door its own materials)
