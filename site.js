@@ -510,7 +510,9 @@ window.FLIGHT_SITE = {
     // through (world/game/HangarDoors.js), the side work outside the main projects, each on its stand (Thing_<key> in
     // garage.glb): label over it, the card's title, when, lead and text, and the words on its picture (poster: title,
     // then the conference; cover: the proposal's cover)
+    // heads: the two box headings on every poster (after Oscar's WRHC poster template, assessingslate 48x36)
     hangar: { title: "Hangar", open: "Open the door", projects: [ "ADS-B position verification", "Drone flight-data logger" ],
+      heads: [ "Summary", "The work" ],
       things: {
         // section: the CV section the card's footer links to (research when left out); null: none, as it is not on the CV
         echo: { label: "SUITS", title: "LUNARIS ECHO", section: null, when: "Oct–Nov 2026", lead: "NASA SUITS proposal.",
@@ -521,13 +523,13 @@ window.FLIGHT_SITE = {
           poster: [ "VIBRNET: Drone-Dropped Vibration Sensors", "Independent project · Summer 2026" ] },
         // side projects (cleared by Oscar, 3 Dec 2026): things he works on for himself, each on a lectern (HangarDoors SPOTS)
         sync: { label: "Sync", title: "Two-PC sync", section: null, when: "2026–now", lead: "Personal project.",
-          text: "Keeps my projects, AI chats and notes the same on my two PCs through Git and an external drive. Nothing goes to the cloud, and secrets stay out.",
+          text: "A method I devised to bridge my two PCs through an external drive: the scripts find the drive by a marker file, and one command before leaving a PC and one after arriving carry every project, AI chat and agent memory across. Nothing goes to the cloud, and credentials never sync.",
           cover: [ "Two-PC sync", "Personal project" ] },
-        memory: { label: "Memory", title: "Memory system", section: null, when: "2026–now", lead: "Personal project.",
-          text: "Each project keeps its state, decisions and next steps in its own files, so any session on either PC picks up where the last one stopped.",
+        memory: { label: "Memory", title: "Memory system", section: null, when: "2026–now", lead: "Personal project, on its way to a product.",
+          text: "Extra context for the AI agents that work through my files all day: what each project is, what has been decided and what comes next, kept where every agent reads it first, so they help me better and pick up where the last one stopped.",
           cover: [ "Memory system", "Personal project" ] },
-        simba: { label: "Simba", title: "Simba", section: null, when: "2026–now", lead: "Personal project. A voice assistant.",
-          text: "A voice assistant for my own desktop: spoken commands in, actions on the PC, a spoken answer back.",
+        simba: { label: "Simba", title: "Simba", section: null, when: "2026–now", lead: "Personal project. My own JARVIS.",
+          text: "A voice assistant for my own desktop, like JARVIS but for my personal use: I speak, it works out what I want, carries it out on the PC and answers out loud.",
           cover: [ "Simba", "Voice assistant" ] },
         ncrc: { label: "NCRC", title: "NCRC 2027, Harvard", when: "Jan 2027", lead: "“Permitless Carry Laws and Firearm Mortality in the United States”.",
           text: "The WRHC poster, revised and submitted to the National Collegiate Research Conference, 22–24 January 2027.",

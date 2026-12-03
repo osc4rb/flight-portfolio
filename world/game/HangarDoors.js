@@ -205,10 +205,32 @@ export class HangarDoors
         }
         else
         {
-            x.fillStyle = '#f4f1ea'; x.fillRect(0, 0, w, h)
-            x.fillStyle = '#1f2b3d'; x.fillRect(0, 0, w, 96)
-            lines.slice(1).forEach((l, i) => wrap(l, '600', 30, w - 96, 30 + i * 40, 36, '#f4f1ea', 'left', 48))
-            wrap(lines[0], '700', 76, w - 96, 190, 88, '#1f2b3d', 'left', 48)
+            // after Oscar's WRHC poster template (assessingslate, 48 x 36 in): white sheet, a navy band (Office dark 2,
+            // #1F497D) over the top 17.8 % with the title in white Arial Black and the venue line under it, then
+            // rounded boxes, navy on the left (white text) and light grey #E3E3E3 on the right, headed in Montserrat
+            // Extra Bold; the measures are the template's own fractions of the sheet
+            const NAVY = '#1F497D', GREY = '#E3E3E3', head = 'Montserrat, "Arial Black", Arial, sans-serif'
+            const H = (((this.game.site.world || {}).hangar || {}).heads) || []
+            const box = (x0, y0, x1, y1, fill) =>
+            {
+                const r = 0.012 * w; x.fillStyle = fill; x.beginPath()
+                x.roundRect ? x.roundRect(x0 * w, y0 * h, (x1 - x0) * w, (y1 - y0) * h, r) : x.rect(x0 * w, y0 * h, (x1 - x0) * w, (y1 - y0) * h)
+                x.fill()
+            }
+            const heading = (text, x0, y0, color) => { x.font = `800 30px ${head}`; x.fillStyle = color; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText(text || '', x0 * w + 16, y0 * h + 14) }
+            x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h)
+            x.fillStyle = NAVY; x.fillRect(0, 0, w, 0.178 * h)
+            x.font = `900 44px "Arial Black", Arial, sans-serif`
+            const title = lines[0], tw = 0.84 * w
+            const tl = x.measureText(title).width, size = tl > tw * 2 ? 28 : tl > tw ? 36 : 44   // the band holds two title lines and the venue
+            let y = wrap(title, '900', size, tw, 0.022 * h, size + 4, '#ffffff', 'center', w / 2)
+            for(const l of lines.slice(1)) y = wrap(l, '400', 20, tw, y + 4, 24, '#ffffff', 'center', w / 2)
+            box(0.016, 0.213, 0.30, 0.978, NAVY)
+            heading(H[0], 0.016, 0.213, '#ffffff')
+            wrap(t.def.lead || '', '700', 30, 0.284 * w - 32, 0.213 * h + 62, 38, '#ffffff', 'left', 0.016 * w + 16)
+            box(0.316, 0.213, 0.984, 0.978, GREY)
+            heading(H[1], 0.316, 0.213, '#000000')
+            wrap(t.def.text || '', '400', 29, 0.668 * w - 32, 0.213 * h + 62, 38, '#000000', 'left', 0.316 * w + 16)
         }
         const tex = new THREE.CanvasTexture(c)
         tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.anisotropy = 4
