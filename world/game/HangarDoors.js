@@ -19,6 +19,9 @@ const SHUT = 4.12                       // each leaf slides this far in to meet 
 const OPEN_AT = 12                      // m from an end: its doors slide apart (16 in the truck)
 const SPEED = 0.9                       // of the full travel per second
 const ARCH = { r: 8, k: 0.72, n: 10 }   // the arched shell: y = k * sqrt(r² - x²), as n flat pieces for the colliders
+// each end's fixed walls either side of the doorway, under the gable and in its plane: from x ±JAMB.x out to the arch, up
+// to the gable's foot. The shut leaves (out to x ±3.73) overlap them; the open ones slide in front of them
+const JAMB = { x: 3.6, top: 4.9, z: 6, depth: 0.25 }
 const INSIDE = { x: 7.9, z: LINE, y: 6.5 }
 const USE_AT = { foot: 2.6, drive: 4.5 } // m from a thing's front: E uses it
 const V = new THREE.Vector3()                // scratch, every frame
@@ -40,6 +43,10 @@ const PARTS = [
     [ [ 3.8, 4.8, 0.36 ], [ 6.0, 2.5, - LINE ] ],
     [ [ 3.8, 4.8, 0.36 ], [ - 6.0, 2.5, LINE ] ],
     [ [ 3.8, 4.8, 0.36 ], [ 6.0, 2.5, LINE ] ],
+    [ [ 4.3, JAMB.top, 0.3 ], [ - 5.75, JAMB.top / 2, - JAMB.z ] ],   // the walls either side of each doorway (JAMB)
+    [ [ 4.3, JAMB.top, 0.3 ], [ 5.75, JAMB.top / 2, - JAMB.z ] ],
+    [ [ 4.3, JAMB.top, 0.3 ], [ - 5.75, JAMB.top / 2, JAMB.z ] ],
+    [ [ 4.3, JAMB.top, 0.3 ], [ 5.75, JAMB.top / 2, JAMB.z ] ],
     [ [ 0.9, 2.2, 1.4 ], [ - 5.35, 1.1, - 1.6 ] ],       // the easels and the lectern
     [ [ 0.9, 2.2, 1.4 ], [ - 5.35, 1.1, 1.4 ] ],
     [ [ 0.9, 2.2, 1.4 ], [ 5.35, 1.1, 1.4 ] ],
@@ -88,6 +95,7 @@ export class HangarDoors
         const anchor = new THREE.Group(); anchor.name = 'hangar-doors'
         obj.add(anchor)
         this.pairs = this.cut(anchor)
+        this.jambs()
         // the shell (arch, gables, ribs) stops casting the sun's shadow while you are inside, so the inside is lit like the
         // start hangar's (Hangar.js hides its roof), and like painted metal, without the walls' stone photograph; 'Roof…' keeps each part out of Game.js's merge so it can be switched
         this.shell = []
@@ -128,6 +136,30 @@ export class HangarDoors
             })
             return { end, leaves, open: 0, centre: this.obj.localToWorld(new THREE.Vector3(0, 0, end * LINE)) }
         })
+    }
+
+    // the walls either side of each doorway (JAMB), in the gable's material; 'gable…' makes them part of the shell below
+    jambs()
+    {
+        const gable = this.obj.getObjectByName('gable'); if(!gable) return
+        const { r, k } = ARCH, n = 16, foot = Math.sqrt(r * r - (JAMB.top / k) ** 2)
+        for(const side of [ - 1, 1 ])
+        {
+            const s = new THREE.Shape()
+            s.moveTo(side * JAMB.x, 0); s.lineTo(side * r, 0)
+            for(let i = 1; i <= n; i++) { const x = r + (foot - r) * i / n; s.lineTo(side * x, k * Math.sqrt(r * r - x * x)) }
+            s.lineTo(side * JAMB.x, JAMB.top)
+            const geo = new THREE.ExtrudeGeometry(s, { depth: JAMB.depth, bevelEnabled: false, curveSegments: 1 })
+            geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 4).fill(1), 4))
+            for(const end of [ - 1, 1 ])
+            {
+                const m = new THREE.Mesh(end > 0 ? geo : geo.clone(), gable.material)
+                m.name = 'gable9' + (end < 0 ? 0 : 1) + (side < 0 ? 0 : 1)     // gable9…: a name SHELL takes
+                m.position.z = end * JAMB.z - JAMB.depth / 2
+                m.castShadow = m.receiveShadow = true
+                this.obj.add(m)
+            }
+        }
     }
 
     // 0 shut, 1 slid apart
