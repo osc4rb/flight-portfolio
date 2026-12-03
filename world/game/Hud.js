@@ -229,13 +229,28 @@ export class Hud
         this.toastT = setTimeout(() => { t.classList.add('leaving'); this.toastOut = setTimeout(() => t.classList.remove('on', 'leaving'), 450) }, 3600)
     }
 
-    // the tokens found (Tokens.js): the cube and n/24 on a left tab, shown from the first one; blue once the last is found
-    tokens(got, total, done, pop)
+    // the tokens found (Tokens.js): the cube and n/24 on a left tab, shown from the first one; 0/1 with a glowing blue
+    // cube (hunt) while the last one is out there; blue once the last is found
+    tokens(got, total, done, pop, hunt = false)
     {
-        const c = this.$('h-tokens'); c.hidden = got === 0 && !done
+        const c = this.$('h-tokens'); c.hidden = got === 0 && !done && !hunt
         c.innerHTML = `${ICON.token}<span>${got}/${total}</span>`
         c.classList.toggle('done', !!done)
+        c.classList.toggle('hunt', !!hunt)
         if(pop) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop') }
+    }
+
+    // the 24th (Tokens.allFound): the count crackles like a lightning strike, a jitter and a flash (world.css .crackle;
+    // reduced motion keeps the flash), with the zap; `then` redraws it (as 0/1) halfway through
+    crackle(then)
+    {
+        const c = this.$('h-tokens')
+        clearTimeout(this.crackT); clearTimeout(this.crackOff)
+        if(!c) { then && then(); return }
+        c.classList.remove('crackle', 'pop'); void c.offsetWidth; c.classList.add('crackle')
+        this.game.sound && this.game.sound.zap && this.game.sound.zap()
+        this.crackT = setTimeout(() => then && then(), 480)
+        this.crackOff = setTimeout(() => c.classList.remove('crackle'), 1000)
     }
 
     panel(section, color, back)

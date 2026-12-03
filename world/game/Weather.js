@@ -12,6 +12,7 @@
    (folio-2025, Bruno Simon, MIT: the geometry and vertex shader are his, the snow is his short slow lines), snow lies
    in levels by the city's snow depth (patches, then full cover, then roofs, rocks and crowns) and melts after, rain wets
    the ground, a storm adds lightning, and dark rain turns the lamps on.
+   squall() lays a short storm over all of this when the last token drops (Tokens.js); it is never saved.
    URL (testing, not kept): ?sky=off (Look's 8-minute cycle), ?sky=gps (the browser's position as the city, its own
    prompt), ?weather=clear|cloud|fog|drizzle|rain|storm|snow, ?weather=live (the time zone's city), ?clock=HH:MM,
    ?sunrise=HH:MM&sunset=HH:MM; ?time= still pins the hour (Look.js). */
@@ -106,6 +107,7 @@ export class Weather
         this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ground: 0 }
         this.now = { ...this.target }
         this.flash = 0; this.nextFlash = 4; this.cover = 0; this.wet = 0
+        this.sq = null; this.focus = null                         // a squall (squall()); a point a camera cut looks at, away from the player
         const update = look.update.bind(look)
         look.update = () => { update(); this.apply() }            // after Look sets its colours, every tick
 
@@ -391,11 +393,18 @@ export class Weather
     apply()
     {
         const g = this.game, look = g.look, dt = Math.min(g.ticker.delta || 0, 0.1)
-        const k = 1 - Math.exp(- dt / 3)                          // conditions ease over a few seconds
-        for(const key in this.now) this.now[key] += ((this.target[key] || 0) - this.now[key]) * k
+        // a squall (below) lays the storm over the chosen weather for a few seconds; the chosen weather is never changed
+        const S = this.sq, env = S ? this.squallLevel(S, dt) : 0
+        const k = 1 - Math.exp(- dt / (S ? 0.35 : 3))            // conditions ease over a few seconds (a squall follows its own curve)
+        for(const key in this.now)
+        {
+            const own = this.target[key] || 0, goal = key === 'ground' ? own : own + ((FORCED.storm[key] || 0) - own) * env
+            this.now[key] += (goal - this.now[key]) * k
+        }
         const { cloud, fog, rain, snow, storm, wind } = this.now
         const inRoom = !!(g.room && g.room.bg)
         const L = look.lighting, F = look.fog
+        const focus = this.focus || g.view.focusPoint.smoothedPosition    // a view away from the player (Tokens' drop) brings the rain and fog there
 
         // rain and snow, around the camera's focus (his RainLines.update)
         const R = this.rain, fall = inRoom ? 0 : Math.max(rain, snow), snowy = 1 - Math.pow(1 - clamp01(snow / Math.max(fall, 1e-3)), 4)
@@ -403,7 +412,7 @@ export class Weather
         R.mesh.visible = R.visibleRatio.value > 1e-5
         if(R.mesh.visible)
         {
-            const f = g.view.focusPoint.smoothedPosition, fly = look.flying
+            const f = focus, fly = look.flying
             R.size.value = Math.max(40, (g.view.optimalArea.radius || 30) * 2) * (fly ? 2.5 : 1) * (1 - 0.45 * snowy)    // flakes closer together
             R.center.value.set(f.x, f.z)
             R.mesh.position.y = fly ? Math.max(- 0.3, f.y - 25) : - 0.3
@@ -421,6 +430,7 @@ export class Weather
         // rain wets the ground within seconds; it dries over a few minutes
         const wetGoal = clamp01(rain * 1.3)
         this.wet = this.wet < wetGoal ? Math.min(wetGoal, this.wet + dt / 8) : Math.max(wetGoal, this.wet - dt / 180)
+        if(S) { this.cover = S.cover; this.wet = S.wet + (Math.max(S.wet, 0.8) - S.wet) * env }   // a squall leaves the ground as it found it
         look.terrain.snow.value = inRoom ? 0 : this.cover
         look.terrain.wet.value = inRoom ? 0 : this.wet * (1 - this.cover)
         if(g.grass && g.grass.bury) g.grass.bury.value = inRoom ? 0 : remap(this.cover, 0.5, 0.85, 0, 0.85)
@@ -442,7 +452,7 @@ export class Weather
         // fog: the far edge comes in to a few tens of metres; the colour pales
         if(fog > 0.001)
         {
-            const d = g.view.camera.position.distanceTo(g.view.focusPoint.smoothedPosition)
+            const d = g.view.camera.position.distanceTo(focus)
             const far = look.flying ? 140 : d + 22, near = look.flying ? 20 : d * 0.55
             F.far.value = THREE.MathUtils.lerp(F.far.value, far, fog)
             F.near.value = THREE.MathUtils.lerp(F.near.value, near, fog)
@@ -469,7 +479,7 @@ export class Weather
                 {
                     g.sound && g.sound.thunder(km)
                     // a near flash shows its bolt somewhere on the map, 30 to 90 m away, in front of the camera so it is seen
-                    if(km < 1.5 && !(g.room && g.room.bg)) { const f = g.view.focusPoint.smoothedPosition, c = g.view.camera.position, a = Math.atan2(f.z - c.z, f.x - c.x) + (Math.random() - 0.5) * 2.2, r = 30 + Math.random() * 60, x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r; this.bolt(new THREE.Vector3(x, g.stage.height(x, z), z), 0.6) }
+                    if(km < 1.5 && !(g.room && g.room.bg)) { const f = focus, c = g.view.camera.position, a = Math.atan2(f.z - c.z, f.x - c.x) + (Math.random() - 0.5) * 2.2, r = 30 + Math.random() * 60, x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r; this.bolt(new THREE.Vector3(x, g.stage.height(x, z), z), 0.6) }
                 }
             }
             if(this.second > 0 && (this.second -= dt) <= 0) this.flash = Math.max(this.flash, this.peak * 0.8)
@@ -491,7 +501,7 @@ export class Weather
     {
         const g = this.game, mode = g.mode
         const who = mode === 'drive' ? 'zapTruck' : mode === 'fly' ? 'zapJet' : mode === 'foot' || mode === 'glide' ? 'zapFoot' : null
-        if(!who || this.now.storm <= 0.5 || (g.room && g.room.bg) || (g.modes && g.modes.locked)) return false   // only in a storm
+        if(!who || this.sq || this.now.storm <= 0.5 || (g.room && g.room.bg) || (g.modes && g.modes.locked)) return false   // only in a storm
         const at = (g.modes ? g.modes.activePosition() : g.walker.position).clone()
         if(at.x - HANGAR.x > - 12 && at.x - HANGAR.x < 11.5 && Math.abs(at.z - HANGAR.z) < 12.5 && at.y < HANGAR.y + 12) return false   // under the start hangar's roof
         this.bolt(at)
@@ -515,6 +525,42 @@ export class Weather
         if(who === 'zapJet' && g.jet && g.jet.stall) g.jet.stall(1.6)
         g.achievements && g.achievements.unlock(who)
         return true
+    }
+
+    // ---------------------------------------------------------------- a squall (Tokens.js: the last token drops)
+    // The storm preset sweeps over the whole island for `len` s and clears back to the visitor's own weather (the same
+    // choice, city and values: only the blend changes, nothing is saved). For the first `bolts` s lightning strikes round
+    // the map, every other bolt in front of the camera near `at`. It never strikes you: strike() waits until well after.
+    squall(at, { len = 5, bolts = 3.4, rise = 1.6, fall = 2 } = {})
+    {
+        this.sq = { t: 0, len, bolts, rise, fall, at: at.clone(), next: 0.1, n: 0, wet: this.wet, cover: this.cover }
+        this.zapNext = Math.max(this.zapNext || 0, performance.now() + (len + 90) * 1000)
+        this.nextFlash = Math.max(this.nextFlash, len + 2)
+    }
+
+    // the squall's strength now (0 to 1, eased in and out), and its bolts
+    squallLevel(S, dt)
+    {
+        const g = this.game, ease = v => v * v * (3 - 2 * v)
+        S.t += dt
+        if(S.t >= S.len) { this.sq = null; return 0 }
+        if(S.t < S.bolts && (S.next -= dt) <= 0 && !(g.room && g.room.bg))
+        {
+            S.next = 0.25 + Math.random() * 0.35
+            const cam = g.view.camera.position, near = S.n++ % 2 === 0
+            let x, z
+            if(near)
+            {
+                // in front of the camera, beside or beyond the token
+                const a = Math.atan2(S.at.z - cam.z, S.at.x - cam.x) + (Math.random() - 0.5) * 0.7, r = Math.hypot(S.at.x - cam.x, S.at.z - cam.z) + (Math.random() - 0.3) * 30
+                x = cam.x + Math.cos(a) * r; z = cam.z + Math.sin(a) * r
+            }
+            else { x = (Math.random() - 0.5) * 320; z = (Math.random() - 0.5) * 320 }     // anywhere on the island
+            this.bolt(new THREE.Vector3(x, g.stage.height(x, z), z), near ? 0.45 : 0.6)
+            this.flash = this.peak = near ? 0.6 : 0.25; this.second = near ? 0.1 : 0       // soft, so the dark still reads
+            if(g.sound && S.n % 3 === 1) g.sound.thunder(near ? 0.4 + Math.random() * 0.6 : 1 + Math.random() * 2)
+        }
+        return S.t < S.rise ? ease(S.t / S.rise) : S.t > S.len - S.fall ? ease((S.len - S.t) / S.fall) : 1
     }
 
     // a jagged bolt from about 80 m up down to `at`, with two short forks

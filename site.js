@@ -531,7 +531,7 @@ window.FLIGHT_SITE = {
     hangar: { title: "Hangar", open: "Open the door", back: "← Back to the island", projects: [ "ADS-B position verification", "Drone flight-data logger", "Spacesuit AR display" ] },
     returned: "Back on the island",
     // the 24 tokens hidden round the island (world/game/Tokens.js). lines[n - 1] shows when you pick up your n-th
-    // token (whichever one it is); `all` shows after the 24th, when the last token appears (a beam of light marks it).
+    // token (whichever one it is); `all` shows after the 24th, when the last token drops somewhere on the map.
     // `reward` is the card the last token opens: Oscar's product, to be named. href: where the button goes
     // (a sign-up page, or mailto); code: an optional code shown on the card, empty for none.
     tokens: {
@@ -561,7 +561,7 @@ window.FLIGHT_SITE = {
         "Two. Try the rocks out at sea.",
         "One left. You're almost in.",
       ],
-      all: "All 24. The last token just appeared somewhere on the island. Look for the light.",
+      all: "The last token dropped somewhere on the map.",
       reward: {
         eyebrow: "Early access",
         // a placeholder until the owner names the product; a code shows only when set

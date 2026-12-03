@@ -3,15 +3,18 @@
    cut edges, and each face shows that token's glyph, lit (Bruno Simon's achievement glyphs, folio-2025, MIT), bright
    enough for the bloom pass. A soft pool of light under it shows at night. Walk, drive or fly into one: it jumps,
    flashes and bursts, and a note under the counter shows your count and the next line from site.js world.tokens.lines
-   (by how many you have, so the lines climb whatever the order). After the 24th, world.tokens.all shows, a beam of
-   light stands over the last token (its place picked at random on every visit, placeFinal), and that token opens the reward card (world.tokens.reward). Achievements: 'tokens'
-   (all 24) and 'final'. Progress is kept on this device (localStorage 'world-tokens').
+   (by how many you have, so the lines climb whatever the order). After the 24th, world.tokens.all shows, the counter
+   crackles from 24/24 to 0/1 (Hud.crackle), and the last token drops at a random place (placeFinal, kept with the
+   progress): on foot or in the truck the view cuts to it, it falls in a short beam while lightning strikes round the
+   map, and a storm sweeps over the island and clears as the beam fades (Weather.squall). After that it has no beam,
+   only small arcs flickering round it. It opens the reward card (world.tokens.reward). Achievements: 'tokens'
+   (all 24) and 'final'. Progress is kept on this device (localStorage 'world-tokens': found, final, spot).
    Model: world/models/tokencube.glb (nodes Frame and Glyph), tools/blender-scripts/bake_models.py tokencube().
    Glyphs: world/models/token-glyphs.png, a 5×5 atlas of 128 px cells (cell k = Bruno's glyph CELLS[k]); cell 24 is the
    last token's.
-   Preview (debug only): world/?debug=1&tokens=N starts with the first N found (not saved); tokens=24 shows the notice
-   and the beam; tokens=final also takes you to the last token; tokens=reward opens the card. game.tokens.goFinal()
-   walks you there. */
+   Preview (debug only): world/?debug=1&tokens=N starts with the first N found (not saved); tokens=24 plays the 24th
+   (the notice, the crackle and the drop); tokens=final also takes you to the last token; tokens=reward opens the card.
+   game.tokens.replay() plays the 24th again (nothing saved); game.tokens.goFinal() walks you there. */
 import * as THREE from 'three/webgpu'
 import { color, texture, uv, vec2, vec3, float, mix, uniform, instancedBufferAttribute, normalWorld, positionWorld, cameraPosition, max, dot, pow, sin, smoothstep, vertexColor } from 'three/tsl'
 import { Game } from '../engine/Game.js'
@@ -31,6 +34,12 @@ const SIZE = 1.25, FINAL_SIZE = 2.1           // scale of the 0.6 m model
 const LIFT = 1.1                              // m over the ground
 const GOLD = '#f2b632', BLUE = '#8fb4ff'
 const RADIUS = { foot: 1.8, drive: 3, glide: 3.2, fly: 7 }
+// the drop: from DROP.height m over its place in DROP.fall s, the beam fading over DROP.fade s after it lands; the view
+// stays on it for DROP.view s; a candidate place closer than DROP.away m to you is skipped
+const DROP = { height: 24, fall: 1.4, fade: 1.4, view: 4.4, away: 40 }
+const SQUALL = { len: 5.4, bolts: 2.4, rise: 2.4, fall: 2 }     // Weather.squall
+const ARCS = 4, SEGS = 4                                          // the arcs round the last token: re-drawn every 0.08 to 0.18 s
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const CORNER = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 1, 1).normalize(), new THREE.Vector3(0, 1, 0))
 const UP = new THREE.Vector3(0, 1, 0)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -47,12 +56,15 @@ export class Tokens
         this.final = { i: this.total, x: fx, z: fz, y: g.stage.height(fx, fz) + LIFT + 0.6, found: false, anim: - 1, phase: 0, on: false, grow: 0 }
         this.load()
         this.debug()
+        const keep = this.final.spot === undefined && this.got() === this.total
         this.placeFinal(this.final.spot)
+        if(keep) this.save()                                            // a save from before the place was kept
         this.uTime = uniform(0)
         this.atlas = new THREE.TextureLoader().load('models/token-glyphs.png', t => { this.atlasImage = t.image })
         this.atlas.colorSpace = THREE.NoColorSpace
         this.setMeshes(g.stage.models.tokencube)
         this.setBeam()
+        this.setArcs()
         this.setDom()
         this.wrapClose()
         this.last = null
@@ -73,11 +85,13 @@ export class Tokens
         if(!s) return
         for(const i of s.found || []) if(this.list[i]) this.list[i].found = true
         this.final.found = !!s.final
+        if(Number.isInteger(s.spot)) this.final.spot = s.spot
     }
     save()
     {
         if(this.noSave) return
-        try { localStorage.setItem(KEY, JSON.stringify({ found: this.list.filter(t => t.found).map(t => t.i), final: this.final.found })) } catch(e) {}
+        const found = this.list.filter(t => t.found).map(t => t.i), spot = found.length === this.total ? this.final.spot : undefined
+        try { localStorage.setItem(KEY, JSON.stringify({ found, final: this.final.found, spot })) } catch(e) {}
     }
 
     // ?debug=1&tokens=N | final | reward: preview the later states without collecting (nothing is saved)
@@ -89,17 +103,22 @@ export class Tokens
         const n = /^\d+$/.test(v) ? Math.min(this.total, Number(v)) : this.total
         this.list.forEach((t, i) => { t.found = i < n })
         this.final.found = false
-        if(n === this.total) this.debugAction = () => this.note(this.total, this.words.all, true)
+        if(n === this.total) this.debugAction = () => this.replay()
         if(v === 'final') this.debugAction = () => this.goFinal()
         if(v === 'reward') this.debugAction = () => this.reward()
     }
 
-    // the last token's place, picked at random on every visit: the high ground or the place of any ground token but
-    // the first (that one is in sight of the start)
-    placeFinal(k)
+    // the last token's place, picked at random when the 24th is found (and kept with the progress): the high ground or
+    // the place of any ground token but the first (that one is in sight of the start); not one within DROP.away m of `away`
+    placeFinal(k, away = null)
     {
         const c = [ FINAL, ...SPOTS.slice(1).filter(s => s.length === 2) ], f = this.final
-        if(!(Number.isInteger(k) && k >= 0 && k < c.length)) k = Math.floor(Math.random() * c.length)
+        if(!(Number.isInteger(k) && k >= 0 && k < c.length))
+        {
+            let ok = c.map((_, i) => i)
+            if(away) { const far = ok.filter(i => Math.hypot(c[i][0] - away.x, c[i][1] - away.z) > DROP.away); if(far.length) ok = far }
+            k = ok[Math.floor(Math.random() * ok.length)]
+        }
         const [ x, z ] = c[k]
         f.spot = k; f.x = x; f.z = z; f.y = this.game.stage.height(x, z) + LIFT + 0.6
         this.beam && this.beam.position.set(f.x, f.y - LIFT - 0.6, f.z)
@@ -194,6 +213,45 @@ export class Tokens
         this.game.scene.add(this.beam)
     }
 
+    // small electric arcs round the last token (and a larger crackle while it drops): thin bright rods, one instanced
+    // mesh, re-drawn every 0.08 to 0.18 s around its centre
+    setArcs()
+    {
+        const m = new THREE.MeshBasicNodeMaterial({ fog: false })
+        m.colorNode = color('#cfe0ff').mul(2.4)
+        const geo = new THREE.CylinderGeometry(1, 1, 1, 4, 1, true).translate(0, 0.5, 0)
+        this.arcs = new THREE.InstancedMesh(geo, m, ARCS * SEGS)
+        this.arcs.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        this.arcs.frustumCulled = false; this.arcs.visible = false; this.arcs.name = 'tokens'
+        Object.assign(this.arcs.userData, { keepMaterial: true, noReveal: true, noSnow: true })
+        this.arcT = 0
+        this.game.scene.add(this.arcs)
+    }
+
+    // new shapes: each arc leaves the cube's surface and jags outward over SEGS rods; about one in three is off this time
+    rollArcs()
+    {
+        const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), zero = new THREE.Matrix4().makeScale(0, 0, 0)
+        const dir = () => new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize()
+        let n = 0
+        for(let a = 0; a < ARCS; a++)
+        {
+            if(Math.random() < 0.35) { for(let i = 0; i < SEGS; i++) this.arcs.setMatrixAt(n++, zero); continue }
+            const d = dir(), from = d.clone().multiplyScalar(0.85), to = d.clone().add(dir().multiplyScalar(0.6)).normalize().multiplyScalar(1.7 + Math.random() * 1.1)
+            let p = from
+            for(let i = 1; i <= SEGS; i++)
+            {
+                const nx = from.clone().lerp(to, i / SEGS)
+                if(i < SEGS) nx.add(dir().multiplyScalar(0.22))
+                const v = nx.clone().sub(p), r = 0.022 + Math.random() * 0.014
+                q.setFromUnitVectors(UP, v.clone().normalize())
+                this.arcs.setMatrixAt(n++, m.compose(p, q, s.set(r, v.length(), r)))
+                p = nx
+            }
+        }
+        this.arcs.instanceMatrix.needsUpdate = true
+    }
+
     // ---------------------------------------------------------------- the words on screen
     setDom()
     {
@@ -237,7 +295,13 @@ export class Tokens
         if(chip) chip.addEventListener('click', () => { if(this.final.found) this.reward() })
     }
 
-    hud(pop) { this.game.hud.tokens && this.game.hud.tokens(this.got(), this.total, this.final.found, pop) }
+    // n/24; once all 24 are found and the last one is out there, 0/1 with the blue token (24/24 while it crackles)
+    hud(pop)
+    {
+        const h = this.game.hud; if(!h.tokens) return
+        const got = this.got(), hunt = got === this.total && !this.final.found && !this.crackling
+        hunt ? h.tokens(0, 1, false, pop, true) : h.tokens(got, this.total, this.final.found, pop)
+    }
 
     // a glyph cell drawn on a small canvas: gold on dark, or blue for the last one
     drawGlyph(canvas, cell, on = true)
@@ -301,13 +365,94 @@ export class Tokens
     }
 
     // ---------------------------------------------------------------- the last token
-    showFinal(fanfare = true)
+    // in place, or (drop) falling from DROP.height m in its beam; once down it has no beam
+    showFinal(drop = false)
     {
         const f = this.final; if(f.on) return
-        f.on = true; f.grow = fanfare ? 0 : 1
+        f.on = true; f.grow = 1; f.fall = drop && !f.found ? 0 : - 1; f.lift = drop ? DROP.height : 0
         this.finalGroup.visible = !f.found
-        this.beam.visible = !f.found
-        this.beamLevel.value = fanfare ? 0 : 0.42
+        this.beamLevel.value = 0; this.beam.visible = false
+        this.beam.position.set(f.x, f.y - LIFT - 0.6, f.z)
+        this.setPools()
+    }
+
+    // the 24th: the notice and the achievement; the counter crackles to 0/1, then the last token drops somewhere
+    allFound(quiet = false)
+    {
+        const g = this.game
+        this.note(this.total, this.words.all, true)
+        if(!quiet) g.achievements && g.achievements.unlock('tokens')
+        this.crackling = true; this.hud(false)
+        const swap = () => { this.crackling = false; this.hud(false) }
+        g.hud.crackle ? g.hud.crackle(swap) : swap()
+        this.dropIn = 1.1                                               // s of game time (update)
+    }
+
+    // debug: play the 24th again from a full count (nothing is saved)
+    replay()
+    {
+        const f = this.final
+        this.noSave = true
+        this.list.forEach(t => { t.found = true })
+        f.found = false; f.on = false; f.fall = - 1; f.spot = undefined; this.finalGroup.visible = false; this.arcs.visible = false
+        this.endDrop && this.endDrop()
+        this.dropIn = 0
+        this.setPools()
+        this.allFound(true)
+    }
+
+    // the drop: a random place away from you; on foot or in the truck the view cuts to it until it is down and the storm
+    // is clearing (in the air it plays where it is); lightning and the storm come from Weather.squall
+    drop()
+    {
+        const g = this.game, f = this.final, you = g.modes ? g.modes.activePosition().clone() : null
+        this.placeFinal(undefined, you)
+        this.save()
+        const at = new THREE.Vector3(f.x, f.y, f.z), W = () => g.weather
+        const start = () =>
+        {
+            f.on = false; this.showFinal(true)
+            W() && W().squall && W().squall(at, SQUALL)
+            g.sound && g.sound.play('rise', { volume: 0.3, rate: 0.8 })
+        }
+        const cut = you && (g.mode === 'foot' || g.mode === 'drive') && !g.modes.locked && !g.cameraOverride && !(g.room && g.room.state && g.room.state !== 'off')
+        if(!cut) { start(); return }
+        // the camera on your side of it, 24 m out and high over the trees, high enough to see it over the ground between
+        const H = (x, z) => g.stage.height(x, z), d = new THREE.Vector3(you.x - at.x, 0, you.z - at.z)
+        if(d.lengthSq() < 1) d.set(1, 0, 1)
+        d.normalize()
+        const cam = at.clone().addScaledVector(d, 24)
+        cam.y = Math.max(at.y + 17, H(cam.x, cam.z) + 12)
+        for(let i = 1; i < 10; i++) { const q = at.clone().lerp(cam, i / 10), need = H(q.x, q.z) + 2.5 - (at.y + 1); if(need > 0) cam.y = Math.max(cam.y, at.y + 1 + need * 10 / i) }
+        const look = new THREE.Vector3()
+        const view = c => { c.position.copy(cam); c.lookAt(look.set(at.x, at.y + 1 + f.lift * 0.85, at.z)) }
+        g.hud.wipe(() =>
+        {
+            g.modes.lock(true)
+            if(g.mode === 'drive' && g.physicalVehicle) { const b = g.physicalVehicle.chassis.physical.body; b.setLinvel({ x: 0, y: 0, z: 0 }, true); b.setAngvel({ x: 0, y: 0, z: 0 }, true) }
+            g.cameraOverride = view
+            if(W()) W().focus = at
+            start()
+            this.endDrop = () =>
+            {
+                this.viewLeft = 0; this.endDrop = null
+                if(g.cameraOverride === view) g.cameraOverride = null
+                if(W() && W().focus === at) W().focus = null
+                g.modes.lock(false)
+            }
+            this.viewLeft = DROP.view                                    // s of game time (update)
+        })
+    }
+
+    // it lands: a ring and a burst, a thud, and the beam starts to fade
+    land()
+    {
+        const g = this.game, f = this.final, at = new THREE.Vector3(f.x, f.y, f.z)
+        f.fall = - 1; f.lift = 0
+        g.juice.ring(at, 24, '#cfe0ff', 7)
+        g.juice.sparkle(at, 30, '#a9c4ff')
+        if(!reduced()) g.juice.shake && g.juice.shake(0.3)
+        g.sound && (g.sound.play('clunk', { volume: 0.4, rate: 0.7 }), g.sound.play('ping', { volume: 0.35, delay: 0.1 }))
         this.setPools()
     }
 
@@ -343,21 +488,21 @@ export class Tokens
             return
         }
         const n = this.got()
+        this.crackling = n === this.total                       // 24/24 shows until the crackle (allFound)
         g.sound && (g.sound.play('found', { volume: 0.4, rate: Math.pow(2, (n - 1) / 30) }), g.sound.play('coin', { volume: 0.18, rate: Math.pow(2, (n - 1) / 24) }))
         this.save(); this.hud(true); this.setPools()
         const lines = this.words.lines || []
         if(n < this.total) { this.note(n, lines[Math.min(n, lines.length) - 1], false, t.i); return }
-        // the 24th: the notice, the achievement, and the last token rises with its beam
-        this.note(n, this.words.all, true)
-        g.achievements && g.achievements.unlock('tokens')
-        g.sound && (g.sound.play('rise', { volume: 0.35, delay: 0.4 }), g.sound.play('ping', { volume: 0.4, delay: 1.6 }))
-        setTimeout(() => this.showFinal(true), 1200)
+        this.allFound()
     }
 
     update()
     {
         const g = this.game, dt = g.ticker.delta, T = g.ticker.elapsed
         this.uTime.value = T
+        // the drop's timeline runs on game time, so a tab in the background keeps it in step with the world
+        if(this.dropIn > 0 && (this.dropIn -= dt) <= 0) this.drop()
+        if(this.viewLeft > 0 && (this.viewLeft -= dt) <= 0) g.hud.wipe(() => this.endDrop && this.endDrop())
         if(!g.modes) return
         const p = g.modes.activePosition(), mode = g.mode
         const R = RADIUS[mode] || 2, seg = new THREE.Line3(this.last || p.clone(), p.clone()), on = new THREE.Vector3()
@@ -370,14 +515,14 @@ export class Tokens
             return Math.hypot(p.x - t.x, p.z - t.z) < R * (t === this.final ? 1.5 : 1) && Math.abs(p.y + 0.6 - t.y) < 2.8
         }
         for(const t of this.list) if(hit(t)) this.take(t)
-        if(this.final.on && this.final.grow >= 1 && hit(this.final)) this.take(this.final)
+        if(this.final.on && this.final.fall < 0 && hit(this.final)) this.take(this.final)
         this.last = (this.last || new THREE.Vector3()).copy(p)
 
         // the 24 bob and turn; a found one jumps, swells and is gone
         const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), pos = new THREE.Vector3(), zero = new THREE.Matrix4().makeScale(0, 0, 0)
         const pose = (t, size) =>
         {
-            let y = t.y + Math.sin(T * 1.8 + t.phase) * 0.14, spin = T * 1.1 + t.phase, k = size
+            let y = t.y + (t.lift || 0) + Math.sin(T * 1.8 + t.phase) * 0.14, spin = T * 1.1 + t.phase, k = size
             if(t.anim >= 0)
             {
                 t.anim += dt
@@ -394,17 +539,31 @@ export class Tokens
         this.list.forEach((t, i) => { const mm = pose(t, SIZE); this.frame.setMatrixAt(i, mm || zero); this.glyphs.setMatrixAt(i, mm || zero) })
         this.frame.instanceMatrix.needsUpdate = true; this.glyphs.instanceMatrix.needsUpdate = true
 
-        // the last one: grows in with its beam, glints now and then
+        // the last one: falls in its beam (drop), lands, the beam fades; then arcs flicker round it, and it glints now and then
         const f = this.final
         if(f.on)
         {
-            if(f.grow < 1) { f.grow = Math.min(1, f.grow + dt / 1.6); this.beamLevel.value = 0.42 * f.grow }
-            const e = 1 - Math.pow(1 - f.grow, 3)
-            const mm = pose(f, FINAL_SIZE * e)
+            if(f.fall >= 0)
+            {
+                f.fall += dt
+                const k = Math.min(1, f.fall / DROP.fall)
+                f.lift = DROP.height * (1 - k * k)
+                this.beamLevel.value = 0.42 * Math.min(1, f.fall / 0.3)
+                if(k >= 1) this.land()
+            }
+            else if(this.beamLevel.value > 0) this.beamLevel.value = Math.max(0, this.beamLevel.value - dt * 0.42 / DROP.fade)
+            const mm = pose(f, FINAL_SIZE)
             if(mm) { this.finalGroup.visible = true; mm.decompose(this.finalGroup.position, this.finalGroup.quaternion, this.finalGroup.scale) }
             else { this.finalGroup.visible = false }
-            if(f.found) this.beamLevel.value = Math.max(0, this.beamLevel.value - dt * 0.6)
             this.beam.visible = this.beamLevel.value > 0.001
+            const cam = g.view.camera.position, arcs = !f.found && this.finalGroup.visible && cam.distanceTo(this.finalGroup.position) < 150
+            this.arcs.visible = arcs
+            if(arcs)
+            {
+                this.arcs.position.copy(this.finalGroup.position)
+                this.arcs.scale.setScalar(f.fall >= 0 ? 1.8 : 1)
+                if((this.arcT -= dt) <= 0) { this.arcT = f.fall >= 0 ? 0.06 : 0.08 + Math.random() * 0.1; this.rollArcs() }
+            }
             if(!f.found && (this.sparkT -= dt) < 0 && p.distanceTo(this.finalGroup.position) < 80) { this.sparkT = 0.35; g.juice.sparkle(this.finalGroup.position.clone(), 1, '#cfe0ff') }
         }
     }
