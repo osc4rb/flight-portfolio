@@ -406,16 +406,14 @@ kept read-only in `../vendor/folio-2025/` for reference.
   is the deep sea's colour. His ice and rain splashes need his weather, which we don't have.
 - `Foliage.js`: a port of his `World/Foliage.js`. Tree crowns are three blobs of leaf cards with normals bent to
   the blob's sphere, a canvas-drawn leaf-cluster alpha, wind-turned cut-outs, and a lit/shadow side mix.
-- `Weather.js` and the Menu's Weather page (words: `site.js` → `world.weather`). Defaults: Time of day Auto (the
-  visitor's clock drives `Look.progress`, dawn at sunrise and dusk at sunset, both worked out on the page from the date
-  and a latitude guessed from the time zone; no request) and Weather Clear. Time can be held at Day, Dusk or Night, or
-  set to Cycle (the 8-minute day). Weather can be Live (Open-Meteo's current conditions, keyless, for the place or the
-  time zone's city) or fixed Cloud, Fog, Rain, Storm or Snow: cloud greys and dims the light, fog pulls the fog in, rain
-  and snow fall as his RainLines, snow settles white on the grass and sand and melts after, a storm adds lightning.
-  Place: a typed city (Open-Meteo's geocoder); Auto then follows that place's clock and day, Live its weather. The two
-  choices are kept in localStorage (`world-sky`); the place is not kept. Requests go only to Open-Meteo, and only after
-  the visitor picks Live or sets a place. Testing: `?sky=off` (Cycle), `?sky=gps`, `?weather=…|live`, `?clock=HH:MM`,
-  `?sunrise=HH:MM&sunset=HH:MM`.
+- `Weather.js` and the Menu's Weather page (words: `site.js` → `world.weather`): City, Time of day (Auto, Day,
+  Night) and Weather (Auto, Clear, Rain, Snow). Auto time follows the visitor's clock (dawn at sunrise, dusk at sunset,
+  both worked out on the page; no request), or a typed city's clock and day. Auto weather is that city's current
+  conditions from Open-Meteo (keyless), and clear without a city. Cloud greys and dims the light, fog pulls the fog in,
+  rain and snow fall as his RainLines, snow settles white on the grass and sand and melts after, a storm adds lightning.
+  Time and Weather are kept in localStorage (`world-sky`); the city is not kept. Requests go only to Open-Meteo, and
+  only once a city is set. Testing: `?sky=off`, `?sky=gps`, `?weather=clear|cloud|fog|drizzle|rain|storm|snow|live`,
+  `?clock=HH:MM`, `?sunrise=HH:MM&sunset=HH:MM`.
 - `Ambience.js` (ideas from his WindLines, Leaves, Flowers and PoleLights; the code is ours):
   - six white wind streaks that sweep past near the camera and sometimes curl, all ribbons of one mesh (one draw; a
     hidden one is collapsed to a point)

@@ -1,22 +1,19 @@
 /* Weather.js — the island's time of day and weather, set from the Menu's Weather page (words: site.js → world.weather).
-   - Time of day: Auto (default) follows the visitor's clock, keyed to sunrise and sunset (dawn peaks at sunrise, dusk at
-     sunset, full night from an hour after sunset to an hour and a half before sunrise). Without a place, sunrise and sunset
-     are worked out on the page from the date and a latitude guessed from the time zone's daylight saving; no request.
-     Day, Dusk and Night hold the hour; Cycle is Look's 8-minute day.
-   - Weather: Clear (default) adds nothing. Live takes Open-Meteo's current conditions (keyless) for the place, or for the
-     time zone's city (Intl, e.g. America/Denver → Denver, kept only if the geocoder puts it in that same zone). Cloud, Fog,
-     Rain, Storm and Snow are fixed.
-   - Place: a city the visitor types, looked up on Open-Meteo's geocoder. With a place, Auto follows that place's clock and
-     its sunrise and sunset, and Live its weather.
-   The Time and Weather choices are kept on this device (localStorage); the place is not kept anywhere. The only requests go
-   to Open-Meteo, carrying a city name or coordinates rounded to 0.1° (about 11 km), and only once the visitor picks Live
-   or sets a place.
+   - City: a city the visitor types, looked up on Open-Meteo's geocoder (keyless). With a city, Auto time follows that
+     city's clock, sunrise and sunset, and Auto weather its current conditions, refreshed every 15 minutes.
+   - Time of day: Auto (default) follows the clock, keyed to sunrise and sunset (dawn peaks at sunrise, dusk at sunset,
+     full night from an hour after sunset to an hour and a half before sunrise). Without a city it is the visitor's own
+     clock, with sunrise and sunset worked out on the page from the date and a latitude guessed from the time zone's
+     daylight saving; no request. Day and Night hold the hour.
+   - Weather: Auto (default) is the city's weather, and clear without a city. Clear, Rain and Snow are fixed.
+   The Time and Weather choices are kept on this device (localStorage); the city is not kept anywhere. The only requests
+   go to Open-Meteo, carrying the typed name or coordinates rounded to 0.1° (about 11 km), and only once a city is set.
    What the weather changes: cloud greys and dims the light, fog pulls the fog in, rain and snow fall as his RainLines
    (folio-2025, Bruno Simon, MIT: the geometry and vertex shader are his, the snow is his short slow lines), snow settles
    on the grass and sand and melts after, a storm adds lightning, and dark rain turns the lamps on.
-   URL (testing): ?sky=off starts on Cycle, ?sky=gps takes Live from the browser's position (its own prompt),
-   ?weather=clear|cloud|fog|drizzle|rain|storm|snow|live, ?clock=HH:MM, ?sunrise=HH:MM&sunset=HH:MM; ?time= still pins
-   the hour (Look.js). URL choices are not kept. */
+   URL (testing, not kept): ?sky=off (Look's 8-minute cycle), ?sky=gps (the browser's position as the city, its own
+   prompt), ?weather=clear|cloud|fog|drizzle|rain|storm|snow, ?weather=live (the time zone's city), ?clock=HH:MM,
+   ?sunrise=HH:MM&sunset=HH:MM; ?time= still pins the hour (Look.js). */
 import * as THREE from 'three/webgpu'
 import { attribute, Fn, mod, step, fract, uniform, vec2, vec3, color } from 'three/tsl'
 import { Game } from '../engine/Game.js'
@@ -30,13 +27,12 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const remap = (v, a, b, c, d) => c + (d - c) * clamp01((v - a) / (b - a))
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
-const TIMES = [ 'auto', 'day', 'dusk', 'night', 'cycle' ]
-const PIN = { day: 0.25, dusk: 0.6, night: 0.75 }                 // Look's progress for the held hours
-const KINDS = [ 'off', 'live', 'cloud', 'fog', 'rain', 'storm', 'snow' ]
+const TIMES = [ 'auto', 'day', 'night' ]
+const PIN = { day: 0.25, night: 0.75 }                            // Look's progress for the held hours
+const KINDS = [ 'auto', 'clear', 'rain', 'snow' ]                 // auto: the city's real weather, clear without a city
 
 // fixed conditions
 const FORCED = {
-    off:     {},
     clear:   {},
     cloud:   { cloud: 0.9, wind: 0.3 },
     fog:     { cloud: 0.6, fog: 1 },
@@ -90,8 +86,9 @@ export class Weather
         let saved = {}
         try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch(e) {}
         this.time = sky === 'off' ? 'cycle' : TIMES.includes(saved.time) ? saved.time : 'auto'
-        this.kind = sky === 'gps' ? 'live' : FORCED[w] || w === 'live' ? w : KINDS.includes(saved.kind) ? saved.kind : 'off'
+        this.kind = FORCED[w] ? w : KINDS.includes(saved.kind) ? saved.kind : 'auto'
         this.gps = sky === 'gps'
+        this.guessCity = w === 'live'                              // testing: the time zone's city as the place
         this.urlPinned = look.pinned !== null                     // ?time= wins over the page until the visitor picks a time
         this.clockOverride = hhmm(param('clock'))
         const [ r, s ] = guessSun()
@@ -112,7 +109,7 @@ export class Weather
         this.setPage()
         this.setTime(this.time, false)
         this.setKind(this.kind, false)
-        if(this.kind !== 'off' && this.kind !== 'live') { this.now = { ...this.target }; this.cover = this.now.snow > 0.2 ? 1 : 0 }     // a fixed choice is there on arrival
+        if(this.kind !== 'auto') { this.now = { ...this.target }; this.cover = this.now.snow > 0.2 ? 1 : 0 }     // a fixed choice is there on arrival
     }
 
     // ---------------------------------------------------------------- choices
@@ -136,8 +133,8 @@ export class Weather
     {
         this.kind = k
         if(user) this.save()
-        if(k === 'live') this.goLive()
-        this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ...(k === 'live' ? this.live : FORCED[k] || {}) }
+        if(k === 'auto' && (this.place || this.gps || this.guessCity)) this.goLive()
+        this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ...(k === 'auto' ? this.live : FORCED[k] || {}) }
         this.mark()
     }
 
@@ -204,7 +201,7 @@ export class Weather
                 coords: [ Math.round(hit.latitude * 10) / 10, Math.round(hit.longitude * 10) / 10 ], offset: null, rise: this.sun.rise, set: this.sun.set }
             if(!this.timer) this.timer = setInterval(() => this.refresh(), REFRESH)
             await this.refresh()
-            this.mark()
+            this.setKind('auto')                                   // a city brings its own weather
         }
         catch(e) { this.miss() }
     }
@@ -214,15 +211,15 @@ export class Weather
 
     clearPlace()
     {
-        this.place = null
-        if(this.kind === 'live') this.goLive(); else { clearInterval(this.timer); this.timer = null }
-        this.mark()
+        this.place = null; this.live = {}
+        clearInterval(this.timer); this.timer = null
+        this.setKind(this.kind, false)
     }
 
     async refresh()
     {
         const P = this.place, coords = P ? P.coords : this.guessed
-        if(!coords || (!P && this.kind !== 'live')) return
+        if(!coords || (!P && this.kind !== 'auto')) return
         const url = `${API}?latitude=${coords[0]}&longitude=${coords[1]}&current=weather_code,cloud_cover,visibility,wind_speed_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1`
         try
         {
@@ -235,7 +232,7 @@ export class Weather
                 wind: remap(c.wind_speed_10m ?? 0, 5, 50, 0, 1),
             }
             this.code = c.weather_code
-            if(this.kind === 'live') this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ...this.live }
+            if(this.kind === 'auto') this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ...this.live }
             const d = r.daily || {}, mins = (iso) => iso ? hhmm(iso.slice(11, 16)) : null
             const rise = d.sunrise && mins(d.sunrise[0]), set = d.sunset && mins(d.sunset[0]), offset = (r.utc_offset_seconds ?? 0) / 60
             if(P && this.place === P)
@@ -264,11 +261,11 @@ export class Weather
         tabs.insertAdjacentHTML('beforeend', `<button type="button" role="tab" class="hs-tab" data-page="wx" aria-selected="false">${esc(W.tab)}</button>`)
         body.insertAdjacentHTML('beforeend', `
           <div class="h-wx" data-page="wx" hidden>
+            <h3 class="hs-t">${esc(W.place)}</h3>
+            <form class="hs-place"><input type="text" name="q" placeholder="${esc(W.city)}" aria-label="${esc(W.place)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"><button type="submit">${esc(W.set)}</button></form>
+            <p class="hs-where" hidden><span></span><button type="button" aria-label="${esc(W.clear)}" title="${esc(W.clear)}">×</button></p>
             <h3 class="hs-t">${esc(W.time)}</h3>${opts('time', TIMES, W.times || {})}
             <h3 class="hs-t">${esc(W.weather)}</h3>${opts('kind', KINDS, W.kinds || {})}
-            <h3 class="hs-t">${esc(W.place)}</h3>
-            <form class="hs-place"><input type="text" name="q" placeholder="${esc(W.city)}" aria-label="${esc(W.city)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"><button type="submit">${esc(W.set)}</button></form>
-            <p class="hs-where" hidden><span></span><button type="button" aria-label="${esc(W.clear)}" title="${esc(W.clear)}">×</button></p>
           </div>`)
         const page = this.page = body.querySelector('.h-wx'), input = page.querySelector('input')
         page.addEventListener('click', e =>
