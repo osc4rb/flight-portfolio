@@ -238,7 +238,9 @@ window.FLIGHT_SITE = {
       letters: [ "Bowled over", "Knock over a letter of the name" ], crates: [ "Kaboom", "Set off an explosive crate" ],
       podium: [ "Podium", "Land and stop after a lap" ], blimp: [ "Hello up there", "Fly close to the blimp" ],
       secret: [ "Crowned", "Find the secret ring" ], flip: [ "Stunt driver", "Flip the truck" ],
-      treasure: [ "Arr!", "Find the pirate chest hidden in the bushes" ], honk: [ "Beep beep", "Honk the truck horn (H)" ] },
+      treasure: [ "Arr!", "Find the pirate chest hidden in the bushes" ], honk: [ "Beep beep", "Honk the truck horn (H)" ],
+      boom10: [ "Pyro", "Set off 10 explosions" ], boom50: [ "Demolition crew", "Set off 50 explosions" ],
+      boom100: [ "Walking disaster", "Set off 100 explosions" ] },
     readAll: "You read the whole résumé.",
     // T on foot (world/game/Summon.js)
     summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },

@@ -4,10 +4,13 @@
 import { Game } from '../engine/Game.js'
 
 const KEY = 'world-achievements'
+const COUNTS = 'world-counts'                           // running counts behind the tiered goals
+const TIERS = { explosions: [ [ 10, 'boom10' ], [ 50, 'boom50' ], [ 100, 'boom100' ] ] }
 // the ids in the order the list shows them; their titles and how-tos are in site.js → world.goals
 const GOALS = ((window.FLIGHT_SITE || {}).world || {}).goals || {}
 export const ACHIEVEMENTS = [ 'takeoff', 'lap', 'fast', 'tunnel', 'arches', 'near', 'land', 'splash', 'computer', 'room', 'mail',
-    'explorer', 'glide', 'people', 'tokens', 'final', 'letters', 'crates', 'podium', 'blimp', 'secret', 'flip', 'treasure', 'honk' ]
+    'explorer', 'glide', 'people', 'tokens', 'final', 'letters', 'crates', 'podium', 'blimp', 'secret', 'flip', 'treasure', 'honk',
+    'boom10', 'boom50', 'boom100' ]
     .filter(id => GOALS[id]).map(id => [ id, GOALS[id][0], GOALS[id][1] ])
 const APPLY = ((window.FLIGHT_SITE || {}).world || {}).application
 if(APPLY) ACHIEVEMENTS.push([ 'hired', APPLY.badge, APPLY.badgeHow ])     // Application.js; its words are in site.js
@@ -18,6 +21,7 @@ export class Achievements
     {
         this.game = Game.getInstance()
         try { this.done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')) } catch(e) { this.done = new Set() }
+        try { this.counts = JSON.parse(localStorage.getItem(COUNTS) || '{}') || {} } catch(e) { this.counts = {} }
         this.groups = new Map()                             // folio-2025's Player reads this; we keep no progress groups
         this.game.hud.achievements(this.list())
     }
@@ -35,6 +39,15 @@ export class Achievements
         g.sound && g.sound.chime()
         g.quests && g.quests.onUnlock(id)
         return true
+    }
+
+    // add one to a running count (Explosions.fireball counts 'explosions') and unlock each tier it reaches
+    count(name)
+    {
+        const n = this.counts[name] = (this.counts[name] || 0) + 1
+        localStorage.setItem(COUNTS, JSON.stringify(this.counts))
+        for(const [ at, id ] of TIERS[name] || []) if(n >= at) this.unlock(id)
+        return n
     }
 
     // folio-2025's Player reports truck stunts through his achievements API: map the ones we keep
