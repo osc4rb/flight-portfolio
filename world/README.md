@@ -286,7 +286,7 @@ kept read-only in `../vendor/folio-2025/` for reference.
   The block font is kept only as a fallback. Rebuild: `blender -b --factory-startup -P
   tools/blender-scripts/bake_models.py -- tools/models-src letters`, then run gltfpack (`-cc -kn -km -ke -noq`) into
   `world/models/`.
-- `Application.js` (1 Dec): after 12 minutes of active play, once per device (`localStorage` `world-application`).
+- `Application.js` (1 Dec; 3 Dec: 6 min, once per visit): after 6 minutes of active play, once per visit (`sessionStorage` `world-application`).
   The frame holds, the ticker skips, the sound is suspended, a `backdrop-filter` turns the screen grey, and a paper
   job application comes up. Submit stamps it "Hired" and closes after 2.4 s; Return or Esc closes it straight away.
   Showing it unlocks `hired`. Its words are in `site.js` → `world.application`. Preview with `?debug=1&apply=1`.

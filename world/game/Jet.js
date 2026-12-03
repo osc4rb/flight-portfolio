@@ -197,6 +197,19 @@ export class Jet
     // a boost ring (Course.js): dv m/s at once and the afterburner's look and sound for t s
     surge(dv, t) { const s = this.state; if(s.ground || !s.pilot) return; s.v = Math.min(115, s.v + dv); this.surgeT = t }
 
+    // put in the air at p, heading along dir at v m/s, gear up, the camera cut behind it (Course.js: R and C during a lap)
+    placeAir(p, dir, v = 55)
+    {
+        const s = this.state, flat = Math.hypot(dir.x, dir.z) || 1
+        Object.assign(s, { yaw: Math.atan2(- dir.z, dir.x), pitch: Math.max(- 0.2, Math.min(0.2, Math.atan2(dir.y, flat))), bank: 0, v, thr: 1, ground: false })
+        this.rollout = false; this.landing = false; this.floating = false; this.gearDown = false; this.setGear(0)
+        this.stallT = 0; this.surgeT = 0
+        this.position.copy(p)
+        this.position.y = Math.max(p.y, this.groundAt(p.x, p.z) + 12, this.sea() + 12)
+        this.chase.init = false
+        this.applyPose(true)
+    }
+
     enter() { this.state.pilot = true; this.state.thr = Math.max(this.state.thr, 0.25); this.chase.init = false; this.fx.fov = 46; this.say('enter') }
     exit()
     {

@@ -251,7 +251,7 @@ window.FLIGHT_SITE = {
     summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },
     // T or the Truck button (world/game/TruckCall.js): the truck drives itself to you along the road
     truck: { call: "Truck", callTitle: "Call the truck (T)", calling: "Truck on its way" },
-    // after 12 minutes of play, once (world/game/Application.js): the screen goes black and white and this form comes
+    // after 6 minutes of play, once per visit (world/game/Application.js): the screen goes black and white and this form comes
     // up; badge and badgeHow are its achievement
     application: { form: "Form OB-12", rev: "Rev. 12/2026", title: "Application for employment", place: "Oscar's island",
       fields: { name: "Name", years: "Years spent on this island", date: "Date", reason: "Reason for still being here", signature: "Signature" },
@@ -297,7 +297,8 @@ window.FLIGHT_SITE = {
     // empty = times stay on each visitor's device
     // start: the strip's label during the start lights; started, missed: toasts; lap, best, newBest: the finish toast
     race: { board: "Fastest laps", yourLap: "Your lap", name: "Your name", post: "Post", posted: "Posted", close: "Close",
-      start: "Start", started: "Lap started", missed: "Missed gate +5 s", lap: "Lap", best: "best", newBest: "new best" },
+      start: "Start", started: "Lap started", missed: "Missed gate +5 s", restart: "Restart", checkpoint: "Checkpoint", restarted: "Lap restarted",
+      names: { long: "10 characters at most", chars: "Letters, numbers, spaces, - and _ only", bad: "Choose another name" }, lap: "Lap", best: "best", newBest: "new best" },
     // a lap under the record time (Course.js RECORD): a link on the result card opens an email to Oscar; {time} and {date}
     // are filled in, the visitor adds a name and sends it
     record: { text: "Record lap. Email it to me", href: "mailto:obasaula@gmail.com", subject: "Record lap",

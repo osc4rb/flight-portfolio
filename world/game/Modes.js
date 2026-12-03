@@ -22,7 +22,9 @@ export class Modes
             if(!action.active || this.locked) return
             // back to the start facing its door, the camera cut there behind you (not gliding across the island)
             if(this.game.mode === 'foot') this.game.hud.wipe(() => this.game.walker.teleport(this.home(), this.game.hangar.startYaw()))
-            if(this.game.mode === 'fly') this.game.jet.crash('respawn')
+            // in a lap (or its countdown) R starts the lap again instead (Course.restart)
+            const c = this.game.course
+            if(this.game.mode === 'fly') { if(c && c.placing) return; if(c && c.canKey(true)) c.restart(); else this.game.jet.crash('respawn') }
             if(this.game.mode === 'glide') { const p = this.game.glider.position; this.game.glider.land(this.game.stage.height(p.x, p.z) < - 0.3) }
         })
         this.game.ticker.events.on('tick', () => this.update(), 7.5)

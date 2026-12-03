@@ -309,12 +309,14 @@ export class Hud
     {
         const el = this.$('h-race'); if(!el) return
         const show = !!r && (r.time !== undefined || !!r.count) && (this.game.mode === 'fly' || this.game.mode === 'drive')
-        if(el.hidden === show) { el.hidden = !show; this.el.classList.toggle('racing', show) }
+        if(el.hidden === show) { el.hidden = !show; this.el.classList.toggle('racing', show); if(!show) this.el.classList.remove('race-keys') }
         if(!show) return
         if(!this.raceParts)
         {
+            const R = (this.game.site.world || {}).race || {}, esc = t => String(t || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
             el.innerHTML = '<span class="hr-l"><span></span><small></small></span><span class="hr-t"></span>'
-            this.raceParts = [ el.querySelector('.hr-l > span'), el.querySelector('.hr-l small'), el.querySelector('.hr-t') ]
+                + `<span class="hr-k" hidden><span><kbd>R</kbd> ${esc(R.restart)}</span><span><kbd>C</kbd> ${esc(R.checkpoint)}</span></span>`
+            this.raceParts = [ el.querySelector('.hr-l > span'), el.querySelector('.hr-l small'), el.querySelector('.hr-t'), el.querySelector('.hr-k') ]
         }
         const N = this.nav, [ l, s, t ] = this.raceParts
         const label = r.count ? r.start : `${N.gate} ${r.gate === 0 ? r.n : r.gate}/${r.n}`
@@ -323,6 +325,8 @@ export class Hud
         if(l.textContent !== label) l.textContent = label
         if(s.textContent !== sub) { s.textContent = sub; s.hidden = !sub }
         if(t.textContent !== time) t.textContent = time
+        const k = this.raceParts[3], keys = !!r.keys && !this.coarse                             // R and C (Course.js), during a jet lap, keyboard only
+        if(k.hidden === keys) { k.hidden = !keys; this.el.classList.toggle('race-keys', keys) }
         if(r.flash && el.animate) el.animate([ { backgroundColor: '#e5484d', transform: 'translateX(-50%) scale(1.08)', offset: 0 } ], { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)' })
     }
 
