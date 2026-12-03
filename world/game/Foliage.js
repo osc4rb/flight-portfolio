@@ -126,6 +126,7 @@ export function foliageMaterial(look, mesh, MeshDefaultMaterial)
     const shadowSide = uniform(color(fc ? fc[0] : '#3c7a35')), sunSide = uniform(color(fc ? fc[1] : '#a6d95a'))
     let colorNode = mix(shadowSide, sunSide, normalWorld.dot(look.lighting.directionUniform).smoothstep(0, 1))
     if(mesh.instanceColor) colorNode = colorNode.mul(instancedBufferAttribute(mesh.instanceColor))
+    if(look.terrain.snowTop) colorNode = mix(colorNode, look.terrain.snowColor(positionWorld.xz), look.terrain.snowTop(positionWorld.xz, normalWorld.y))     // snow on the crown's top (Look.setTerrain)
     const m = new MeshDefaultMaterial({ colorNode, alphaNode: alpha, hasLightBounce: true })
     m.positionNode = positionNode
     followCamera(look.game)

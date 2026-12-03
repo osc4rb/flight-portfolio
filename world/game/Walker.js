@@ -151,7 +151,7 @@ export class Walker
         const model = src.scene.clone(true)
         const box = new THREE.Box3().setFromObject(model), s = box.getSize(new THREE.Vector3()), k = 1.45 / s.y
         model.scale.setScalar(k); model.position.y = - box.min.y * k
-        model.traverse(c => { if(c.isMesh) { c.castShadow = true; c.receiveShadow = true } })
+        model.traverse(c => { if(c.isMesh) { c.castShadow = true; c.receiveShadow = true; c.userData.noSnow = true } })
         this.body3.add(model)
         this.setFace(model)
         this.mixer = new THREE.AnimationMixer(model)

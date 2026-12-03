@@ -9,8 +9,9 @@
    The Time and Weather choices are kept on this device (localStorage); the city is not kept anywhere. The only requests
    go to Open-Meteo, carrying the typed text or coordinates rounded to 0.1° (about 11 km), and only while typing a city or once one is set.
    What the weather changes: cloud greys and dims the light, fog pulls the fog in, rain and snow fall as his RainLines
-   (folio-2025, Bruno Simon, MIT: the geometry and vertex shader are his, the snow is his short slow lines), snow settles
-   on the grass and sand and melts after, a storm adds lightning, and dark rain turns the lamps on.
+   (folio-2025, Bruno Simon, MIT: the geometry and vertex shader are his, the snow is his short slow lines), snow lies
+   in levels by the city's snow depth (patches, then full cover, then roofs, rocks and crowns) and melts after, rain wets
+   the ground, a storm adds lightning, and dark rain turns the lamps on.
    URL (testing, not kept): ?sky=off (Look's 8-minute cycle), ?sky=gps (the browser's position as the city, its own
    prompt), ?weather=clear|cloud|fog|drizzle|rain|storm|snow, ?weather=live (the time zone's city), ?clock=HH:MM,
    ?sunrise=HH:MM&sunset=HH:MM; ?time= still pins the hour (Look.js). */
@@ -25,6 +26,9 @@ const KEY = 'world-sky'
 const REFRESH = 15 * 60 * 1000
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const remap = (v, a, b, c, d) => c + (d - c) * clamp01((v - a) / (b - a))
+// snow lying there (m) as a level for Look.setTerrain: none under 5 mm, a dusting in patches at 1 to 3 cm (0.15 to 0.4),
+// the whole ground by about 6 cm (0.55), roofs, rocks and crowns from about 7 cm, white all over by about 25 cm (0.85)
+const depthLevel = (m) => m <= 0.005 ? 0 : clamp01(Math.log(m / 0.005) / Math.log(100))
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
 const TIMES = [ 'auto', 'day', 'dusk', 'night' ]
@@ -98,10 +102,7 @@ export class Weather
         this.live = {}
         this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ground: 0 }
         this.now = { ...this.target }
-        this.flash = 0; this.nextFlash = 4; this.cover = 0
-
-        const T = look.terrain
-        this.ground = { grass: T.grassColorUniform.value.clone(), sand: T.sandColorUniform.value.clone() }
+        this.flash = 0; this.nextFlash = 4; this.cover = 0; this.wet = 0
         const update = look.update.bind(look)
         look.update = () => { update(); this.apply() }            // after Look sets its colours, every tick
 
@@ -109,7 +110,7 @@ export class Weather
         this.setPage()
         this.setTime(this.time, false)
         this.setKind(this.kind, false)
-        if(this.kind !== 'auto') { this.now = { ...this.target }; this.cover = this.now.snow > 0.2 ? 1 : 0 }     // a fixed choice is there on arrival
+        if(this.kind !== 'auto') { this.now = { ...this.target }; this.cover = this.now.snow > 0.2 ? this.now.snow * 0.9 : 0 }     // a fixed choice is there on arrival
     }
 
     // ---------------------------------------------------------------- choices
@@ -241,7 +242,7 @@ export class Weather
                 fog: Math.max(w.fog || 0, c.visibility != null ? remap(c.visibility, 5000, 500, 0, 1) : 0),
                 rain: w.rain || 0, snow: w.snow || 0, storm: w.storm || 0,
                 wind: remap(c.wind_speed_10m ?? 0, 5, 50, 0, 1),
-                ground: remap(c.snow_depth ?? 0, 0.02, 0.1, 0, 1),      // snow lying there (m): white from 2 cm, full by 10 cm
+                ground: depthLevel(c.snow_depth ?? 0),
             }
             this.code = c.weather_code
             if(this.kind === 'auto') this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ground: 0, ...this.live }
@@ -410,16 +411,16 @@ export class Weather
             R.incline.value = remap(wind, 0, 1, 0.1, 0.4) * (1 - snowy * 0.5)
             R.localTime.value += dt * R.speed
         }
-        // snow settles on the grass and sand over about half a minute and melts over a minute and a half once it stops
-        // falling snow settles over about 30 s; with none falling it melts over about 90 s, down to the snow lying there
-        this.cover = clamp01(snow > 0.2 ? this.cover + dt / 30 * snow : Math.max(this.now.ground, this.cover - dt / 90))
-        if(this.cover > 0 || this.covered)
-        {
-            const T = look.terrain, white = new THREE.Color('#eef3f8'), c = this.cover * this.cover * (3 - 2 * this.cover)
-            T.grassColorUniform.value.copy(this.ground.grass).lerp(white, 0.85 * c)
-            T.sandColorUniform.value.copy(this.ground.sand).lerp(white, 0.7 * c)
-            this.covered = this.cover > 0
-        }
+        // the snow level (Look.setTerrain draws it): at least the snow lying in the city; falling snow builds it up to its
+        // own strength over about a minute (light snow a dusting, heavy snow onto the roofs), and it melts back over two
+        const ground = this.now.ground, cap = snow > 0.2 ? Math.max(ground, snow * 0.9) : ground
+        this.cover = clamp01(Math.max(ground, this.cover < cap ? Math.min(cap, this.cover + dt / 40 * snow) : Math.max(cap, this.cover - dt / 120)))
+        // rain wets the ground within seconds; it dries over a few minutes
+        const wetGoal = clamp01(rain * 1.3)
+        this.wet = this.wet < wetGoal ? Math.min(wetGoal, this.wet + dt / 8) : Math.max(wetGoal, this.wet - dt / 180)
+        look.terrain.snow.value = inRoom ? 0 : this.cover
+        look.terrain.wet.value = inRoom ? 0 : this.wet * (1 - this.cover)
+        if(g.grass && g.grass.bury) g.grass.bury.value = inRoom ? 0 : remap(this.cover, 0.5, 0.85, 0, 0.85)
         if(inRoom) return
 
         // cloud: the light dims and loses its colour, shadows go soft, the sky greys
