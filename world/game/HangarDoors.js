@@ -212,7 +212,7 @@ export class HangarDoors
     use(t)
     {
         const g = this.game, d = t.def
-        g.hud.panel({ id: 'research', title: d.title || d.label, plain: !d.when, items: [ { when: d.when, lead: d.lead, text: d.text } ] }, this.door.color || '#f2c230')
+        g.hud.panel({ id: d.section === undefined ? 'research' : d.section, title: d.title || d.label, plain: !d.when, items: [ { when: d.when, lead: d.lead, text: d.text } ] }, this.door.color || '#f2c230')
     }
 
     // p (world) within the hangar's footprint

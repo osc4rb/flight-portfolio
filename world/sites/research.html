@@ -8,7 +8,7 @@
 <title>Research</title>
 <!-- Sources: neal.fun/deep-sea and husam.world/depths.html (one long scroll, a counter that keeps running at a fixed
      line, the colour of the water changing with depth, each thing appearing at its own depth), turned upside down: the
-     page starts on the ground and climbs to the Moon. The tape on the right is an aircraft's altitude tape (a log scale
+     page starts on the ground and climbs to the highest level (world.sites.research.levels). The tape on the right is an aircraft's altitude tape (a log scale
      here), and the box on it is the altimeter readout. Each research item sits at the height of what it studies.
      Words: site.js → home.sections (research), world.sites.research. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -191,15 +191,15 @@ button{font:inherit;color:inherit}
   climb.appendChild(title)
   $('mark').textContent = sec.title || ''
 
-  // the tape: ticks at 1-2-5 steps, labelled at each power of ten, feet then kilometres
-  var ticks = []
+  // the tape: ticks at 1-2-5 steps, labelled at each power of ten, feet then kilometres, up to the highest level
+  var ticks = [], tapeTop = levels.length ? levels[levels.length - 1].at : 1e5
   function addTick(h, major){ var t = el('div', 'tick' + (major ? ' major' : '')); t.appendChild(el('span', '', fmt(h).join(' '))); climb.appendChild(t); ticks.push({ h: h, el: t }) }
   ;[1,10,100,1000,10000].forEach(function(f){ [1,2,5].forEach(function(m){ var ft = f * m; if(ft < 10) return; addTick(ft / 3.28084, m === 1) }) })
   addTick(50000, false)
-  ;[100,1000,10000,100000].forEach(function(k){ [1,2,5].forEach(function(m){ var km = k * m; if(km > 384400) return; addTick(km * 1000, m === 1) }) })
+  ;[100,1000,10000,100000].forEach(function(k){ [1,2,5].forEach(function(m){ var km = k * m; if(km * 1000 > tapeTop) return; addTick(km * 1000, m === 1) }) })
   climb.appendChild(el('div', 'tape-rule'))
 
-  // layout: G = the ground's sky under the title (altitude 0), D = pixels per decade, top = room above the Moon
+  // layout: G = the ground's sky under the title (altitude 0), D = pixels per decade, top = room above the highest level
   // the scale is logarithmic, but each stretch of empty sky between two levels is cut to at most half a screen:
   // KN holds [decades, pixels above the horizon] at the ground and at each level, and heights between are interpolated
   var G, D, H, KN = [[0, 0]]

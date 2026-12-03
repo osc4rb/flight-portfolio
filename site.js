@@ -157,19 +157,17 @@ window.FLIGHT_SITE = {
     projects: [
       { tag: "Solo paper · accepted, AICAP 2027", title: "ADS-B position verification", text: "A receiver-side spoof detector that fuses learned signal-strength maps with sparse TDOA, so it still works when only one receiver hears the aircraft. Signal strength alone catches 90% of far spoofs at a 1% false-alarm rate on the public LocaRDS data.", chips: [ "Python", "scikit-learn", "TDOA" ] },
       { tag: "NASA ULI · Task 1B", title: "Drone flight-data logger", text: "A Raspberry Pi Zero wired into the aircraft, a MAVLink radio link to the ground, and checks on every recorded log for NASA's electric-aircraft energy models.", chips: [ "Raspberry Pi", "MAVLink", "Python" ] },
-      { tag: "NASA SUITS · team", title: "Spacesuit AR display", text: "Proposal to NASA's challenge to build an augmented-reality display for spacesuits: 12 machine-learning models that predict the suit's remaining resources, and a heads-up display that hands the work to the next astronaut." },
       { tag: "Shipped", title: "Falcon Bullets", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", chips: [ "JavaScript", "Supabase" ], href: "https://osc4rb.github.io/squad-tools/bullets/" },
       { tag: "Shipped", title: "Honors coaching matcher", text: "Pairs upper-class coaches with underclass cadets from a form, 146 sign-ups so far, then creates the Teams group chats.", chips: [ "TypeScript", "Power Automate" ], href: "https://github.com/osc4rb/martinson-coaching-match" },
       { tag: "In use", title: "CS-37 squadron site", text: "One site for my squadron's 100+ cadets: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
       { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: a timed flight course, a lap leaderboard, and a jet, hangar and project rooms I modelled in Blender.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
     ],
     sections: [
-      { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper was accepted at AICAP 2027. It flags spoofed aircraft from signal strength alone.", "He works under Dr. Stan Baek on that NASA project.", "He helps build the team's delta-wing drone and wires Pi Zeros into it, the quadcopter and the hexacopter.", "The only sophomore on that team, with five seniors and two juniors.", "NASA SUITS: a 23-page proposal for an AR display for spacesuits."],
+      { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper was accepted at AICAP 2027. It flags spoofed aircraft from signal strength alone.", "He works under Dr. Stan Baek on that NASA project.", "He helps build the team's delta-wing drone and wires Pi Zeros into it, the quadcopter and the hexacopter.", "The only sophomore on that team, with five seniors and two juniors."],
         heard: { crash: ["I saw that jet come down. Someone should check the flight log."], boom: ["Was that a crate? I'm logging it."], truck: ["You drove here? It's a small island."] },
         items: [
         { when: "2026–now", lead: "NASA University Leadership Initiative, Task 1B.", room: "garage", text: "ECE 499 under Dr. Stan Baek, on a $200K+ NASA project with other universities: collecting the flight data needed to model how much electricity electric aircraft will use, data that doesn't exist yet. I help build the team's fixed delta-wing drone, connect Raspberry Pi Zero boards to it and to the quadcopter and hexacopter, set up the MAVLink radio link that sends data to the ground, verify that the recorded data is accurate, and help write the team's technical documentation, and document my own work so future groups can replicate it. The team's only sophomore, alongside five seniors and two juniors." },
         { when: "2026", lead: "ADS-B position verification, solo paper.", room: "lab", text: "Accepted at AICAP 2027, Singapore, January 2027. ADS-B positions are mostly checked by ground receivers, many of them homemade, with little true verification. I built a path-loss model with a gradient-boosting correction that predicts the signal strength a receiver should see, then combined predicted and measured strength with Fisher's method, calibrated on eight days of real flights from the open LocaRDS data. The learned signal maps detect 90% of faked positions 100–400 km away, at a 1% false-alarm rate." },
-        { when: "2026", lead: "NASA SUITS: LUNARIS ECHO.", room: "mission", text: "Submitted LUNARIS ECHO, a 23-page proposal to NASA's challenge for an augmented-reality spacesuit display, with a fellow cadet and students from Wisconsin–Madison and UC Berkeley. Astronauts on a spacewalk are limited by oxygen, battery and time, and whoever goes out next often picks up the work with little context. We built 12 machine-learning models that predict the suit's remaining resources, to set time limits and suggest the next task, and a heads-up display that shows the next astronaut what was finished and how to continue." },
         { when: "2026", lead: "National Collegiate Research Conference 2027, Harvard.", room: "room", text: "\u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d, the WRHC poster, revised and submitted for 22–24 January 2027. Decision expected 21 December 2026." },
         { when: "2026", lead: "National Conference on Undergraduate Research 2027, Grand Rapids.", room: "lab", text: "The ADS-B paper submitted as a poster for April 2027. Decision expected January 2027." },
         { when: "2026", lead: "Western Regional Honors Conference, UNLV.", room: "room", text: "Selected with my team to present a quasi-experimental study of permitless carry laws and U.S. firearm mortality. I learned the team's statistical methods, did much of the work on the poster, and presented and defended the findings at the conference." },
@@ -357,7 +355,6 @@ window.FLIGHT_SITE = {
         drone:   { label: "Drone",      project: "Drone flight-data logger", record: [ "NASA University Leadership Initiative, Task 1B." ] },
         bench:   { label: "Logger",     page: "sites/garage.html" } } },
       mission: { title: "Mission control", things: {
-        console: { label: "SUITS",      project: "Spacesuit AR display", record: [ "Azimuth.", "Astronaut Scholarship Foundation." ] },
         wall:    { label: "Mission",    page: "sites/mission.html" },
         board:   { label: "NASA",       page: "sites/mission.html" } } },
       studio: { title: "Studio", things: {
@@ -391,9 +388,7 @@ window.FLIGHT_SITE = {
         bench: [ "Flight-Log Verifier", "Battery Telemetry Bench Test" ] },
       mission: { title: "Mission control",
         palette: { bg: "#06142f", panel: "#0a1c45", line: "#1d3d7c", ink: "#f2f5fb", mu: "#9fb0d0", ac: "#fc3d21" },
-        projects: [ "Spacesuit AR display" ],
-        record: [ "Azimuth.", "Astronaut Scholarship Foundation." ],
-        links: [ { label: "NASA SUITS", href: "https://www.nasa.gov/learning-resources/spacesuit-user-interface-technologies-for-students/" } ] },
+        record: [ "Azimuth.", "Astronaut Scholarship Foundation." ] },
       studio: { title: "Studio",
         palette: { bg: "#070b12", panel: "#0c131e", line: "#173440", ink: "#eaf6ff", mu: "#8a9bb0", ac: "#4fe3ff" },
         projects: [ "The island" ] },
@@ -403,16 +398,14 @@ window.FLIGHT_SITE = {
     // pages, which say both in a line or two under the title
     sites: {
       // research by altitude: each home.sections research item sits at the height of what it studies (at = metres:
-      // 400 ft is the small-drone ceiling, 35,000 ft airliner cruise, the Moon's mean
-      // distance 384,400 km: NASA SUITS is for Artemis spacewalks on the Moon)
+      // 400 ft is the small-drone ceiling, 35,000 ft airliner cruise, 100 km the Kármán line)
       research: { hint: "Scroll up", jump: "Jump", ft: "ft", km: "km",
         about: "Oscar Basaula's research, each piece at the height of what it studies.",
         levels: [
           { at: 0, name: "Ground level", items: [ "Journal of Student Research.", "Western Regional Honors Conference, UNLV.", "National Collegiate Research Conference 2027, Harvard." ] },
           { at: 121.92, name: "Small-drone ceiling", items: [ "NASA University Leadership Initiative, Task 1B." ] },
           { at: 10668, name: "Airliner cruise", items: [ "ADS-B position verification, solo paper." ] },
-          { at: 100000, name: "Kármán line" },
-          { at: 384400000, name: "The Moon", items: [ "NASA SUITS: LUNARIS ECHO." ] } ] },
+          { at: 100000, name: "Kármán line" } ] },
       // the papers on the room's shelf (world.room.papers) as sheets in a pile; body = the sheet's text ("" for none), or
       // project = the home.projects title whose text it shows; kind = how each is set: paper
       // (a two-column conference paper), abstract (a conference submission), poster, journal. JSR's title, authors and
@@ -438,7 +431,7 @@ window.FLIGHT_SITE = {
       // (world.doors id; the hangar's things repeat the flight work, so each project is listed at its own room)
       projects: { cols: [ "Project", "Door" ], open: "Open",
         where: { "ADS-B position verification": "lab", "Drone flight-data logger": "garage",
-          "Spacesuit AR display": "mission", "Falcon Bullets": "bullets", "Honors coaching matcher": "matcher", "CS-37 squadron site": "cs37", "The island": "studio" } },
+          "Falcon Bullets": "bullets", "Honors coaching matcher": "matcher", "CS-37 squadron site": "cs37", "The island": "studio" } },
       // outside the classroom as a player-piano roll: one lane per home.sections life item, perforated where it ran
       outside: { play: "Play", stop: "Stop", now: "now",
         about: "What Oscar Basaula does outside class, from 2014 to now." },
@@ -477,9 +470,6 @@ window.FLIGHT_SITE = {
       // from that item's own text; done = it has happened
       mission: { cover: "Cuff checklist", note: "Note", contents: "Contents",
         pages: [
-          { tab: "SUITS", record: "NASA SUITS: LUNARIS ECHO.", steps: [
-            { t: "Resource models built", when: "2026", done: true },
-            { t: "Proposal submitted", when: "2026", done: true } ] },
           { tab: "Azimuth", record: "Azimuth.", steps: [
             { t: "Base visits and industry visits", when: "Jun 2026", done: true },
             { t: "Space-domain-awareness physics elective", when: "Jun 2026", done: true },
@@ -536,11 +526,12 @@ window.FLIGHT_SITE = {
     // through (world/game/HangarDoors.js), the side work outside the main projects, each on its stand (Thing_<key> in
     // garage.glb): label over it, the card's title, when, lead and text, and the words on its picture (poster: title,
     // then the conference; cover: the proposal's cover)
-    hangar: { title: "Hangar", open: "Open the door", projects: [ "ADS-B position verification", "Drone flight-data logger", "Spacesuit AR display" ],
+    hangar: { title: "Hangar", open: "Open the door", projects: [ "ADS-B position verification", "Drone flight-data logger" ],
       things: {
-        echo: { label: "ECHO", title: "LUNARIS ECHO", when: "2026", lead: "NASA SUITS proposal.",
-          text: "A 23-page proposal to NASA's challenge for an augmented-reality spacesuit display, written with a fellow cadet and students from Wisconsin–Madison and UC Berkeley. 12 machine-learning models predict the suit's remaining resources, to set time limits and suggest the next task, and a heads-up display shows the next astronaut what was finished and how to continue.",
-          cover: [ "LUNARIS ECHO", "NASA SUITS", "23 pages" ] },
+        // section: the CV section the card's footer links to (research when left out); null: none, as it is not on the CV
+        echo: { label: "SUITS", title: "NASA SUITS", section: null, when: "2026", lead: "Team entry. Augmented-reality display for spacesuits.",
+          text: "My team submitted a proposal to NASA's 2026–2027 spacesuit interface challenge: the display, voice assistant and background software for an astronaut on a simulated lunar spacewalk. The proposed system read the suit's telemetry stream, planned safe routes across the surface within the suit's consumable limits, and guided the astronaut through geology work at each point of interest while keeping their workload low.",
+          cover: [ "NASA SUITS", "Spacesuit interface challenge", "Team entry · 2026" ] },
         ncrc: { label: "NCRC", title: "NCRC 2027, Harvard", when: "Jan 2027", lead: "“Permitless Carry Laws and Firearm Mortality in the United States”.",
           text: "The WRHC poster, revised and submitted to the National Collegiate Research Conference, 22–24 January 2027.",
           poster: [ "Permitless Carry Laws and Firearm Mortality in the United States", "National Collegiate Research Conference 2027 · Harvard" ] },

@@ -178,7 +178,7 @@ kept read-only in `../vendor/folio-2025/` for reference.
   driven through, in the world: sliding leaves at both ends open as you come up to that end and stay open while you
   are inside; no portal, no fade, no room. Its `world.doors` entry stays in `room.doors` marked `walkIn` (map, stop
   name, place label), but has no sign, E or Juice target, and its stop's pad shows no exit sign. Inside, the side work
-  (`site.js` → `world.hangar.things`: the LUNARIS ECHO lectern, the NCRC, NCUR and WRHC poster easels, `Thing_<key>`
+  (`site.js` → `world.hangar.things`: the NASA SUITS lectern (past work), the NCRC, NCUR and WRHC poster easels, `Thing_<key>`
   with `Screen_<key>` in the model, the picture drawn from the words on a canvas; at night a copy of the picture laid
   over it, `ScreenGlow_<key>`, adds `NIGHT_GLOW` × Look's night level so it reads in the dark) opens its card with E or a click, on
   foot or from the truck (`Hud.panel`). Colliders: the arch as ten slabs, the gables, the leaves, the things, the

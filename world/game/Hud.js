@@ -260,7 +260,7 @@ export class Hud
         const items = (section.items || []).map(it => it.sub ? `<li class="sub">${esc(it.sub)}</li>`
             : `<li><span class="when">${esc(it.when || '')}</span><p>${it.href && !/^\?/.test(it.href) ? `<a href="${esc(it.href)}"${ext(it.href)}><b>${esc(it.lead)}</b></a>` : `<b>${esc(it.lead || '')}</b>`} ${md(it.text || '')}</p></li>`).join('')
         p.innerHTML = `<div class="h-card" style="--c:${color}"><header><h2 id="h-ptitle">${esc(section.title)}</h2><button type="button" class="h-x" data-close aria-label="${esc(N.close)}">${ICON.x}</button></header>
-          <ul${section.plain ? ' class="plain"' : ''}>${items}</ul><footer><a href="../index.html#${esc(section.id)}">${esc(N.onPage)}</a><button type="button" class="h-btn" data-close>${esc(back || N.panelBack)} <kbd>E</kbd></button></footer></div>`
+          <ul${section.plain ? ' class="plain"' : ''}>${items}</ul><footer>${section.id ? `<a href="../index.html#${esc(section.id)}">${esc(N.onPage)}</a>` : '<span></span>'}<button type="button" class="h-btn" data-close>${esc(back || N.panelBack)} <kbd>E</kbd></button></footer></div>`
         p.hidden = false
         this.panelAt = performance.now()
         p.classList.remove('in'); void p.offsetWidth; p.classList.add('in')
