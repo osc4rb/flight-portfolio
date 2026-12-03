@@ -2,8 +2,8 @@
    not one marked nearby ... from somewhere outside your viewing range").
    Builds on Summon.js: its T key (and the Truck button beside the Jet button) come here through `summon.press`, wrapped
    at runtime; `summon.show` is the ping (the yellow marker and the edge arrow).
-   - On foot, with the truck (or a car) within NEAR metres and in sight: only the ping.
-   - The truck within NEAR but out of sight: it drives over from where it stands.
+   - On foot, with the truck (or a car) within CLOSE metres: only the ping.
+   - The truck within NEAR: it drives over from where it stands.
    - Otherwise it is put on the road (Layout's ROAD) 60-150 m away by road, where the camera cannot see it, facing you,
      and drives the road on its own PhysicsVehicle, keeping right: the inputs are set right after Player.updatePrePhysics
      reads the keys (wrapped at runtime). The last metres it leaves the road, pulls up beside you and stops with its
@@ -25,7 +25,8 @@ import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { ROAD, roadAt, nearestRoad } from './Stage.js'
 
-const NEAR = 25            // m: a vehicle this close is pinged, not fetched
+const CLOSE = 5            // m: a vehicle this close is only pinged (owner, 3 Dec: "unless its literally like just a couple feet from you")
+const NEAR = 25            // m: the truck this close drives over from where it stands
 const KEEP = 2             // m right of the centre line on the road
 const CRUISE = 8           // engine units (his speed: m per scaled second; the engine runs at 2x): about 16 m/s
 const SIDE = 3.2           // m from you to the truck's centre when it pulls up
@@ -115,14 +116,14 @@ export class TruckCall
             if(!landed) g.summon && g.summon.show({ position: v.position }, dT)
             return
         }
-        // a vehicle already close: in sight, it is pinged; the truck out of sight drives over from where it stands
+        // a vehicle right beside you is pinged; anything farther, the truck comes
         let best = null, bd = Infinity
         for(const o of g.summon ? g.summon.vehicles() : [ { position: v.position, truck: true } ])
         {
             const d = Math.hypot(o.position.x - me.x, o.position.z - me.z)
             if(d < bd) { bd = d; best = o }
         }
-        if(best && bd < NEAR && (!best.truck || this.seenTruck(best.position.x, best.position.y, best.position.z) || bd < 8))
+        if(best && bd < CLOSE)
         {
             if(!landed) g.summon && g.summon.show(best, bd)
             return
