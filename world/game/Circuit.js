@@ -21,7 +21,7 @@ import { Leaderboard } from './Leaderboard.js'
 const BEST = 'world-car-best', TOP = 'world-car-top'
 const S = TRACK.S
 const O = new THREE.Vector3(TRACK.x, TRACK.y + S * 3.27, TRACK.z)         // the glb's circuit node sits 3.27 m up: his ground is its local y -3.27
-const RAD = 1.4                                                            // m past a checkpoint's ends the truck still counts (half its width)
+const RAD = 3                                                              // m past a checkpoint's ends the truck still counts: with his 5.6 m gates the whole road and its kerb count, as on his full-size road
 const BARS = 3.4 * S                                                        // m: his moving bars swing 5 m each way on a 15 m road; the road is half as wide here and the truck is not, so a third less
 const SHIFT = new THREE.Vector3(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3()
 const MIN = 15                                                             // the board takes nothing under 15 s (laps.sql)
@@ -66,6 +66,27 @@ export class Circuit
         this.railsGroup = new THREE.Group(); this.railsGroup.name = 'circuit-rails'
         this.group.add(this.stat, this.dyn, this.railsGroup)
         const H = g.stage.height, rects = []
+        // his jump (a palette slab) and its box, from physicalFixed004, copied before put() scales them: the model for the two added ramps
+        const jump = root.getObjectByName('jump'), jumpBox = root.getObjectByName('cuboid131')
+        const ramp = jump && jumpBox && { mesh: jump.clone(), q: jump.quaternion.clone(), s: jump.scale.clone(), boxQ: jumpBox.quaternion.clone(), box: jumpBox.scale.clone() }
+        // his tyre slalom: four bumpers 7 m apart on his 15 m road are 3.9 m apart here, too close for the truck to weave through, so the
+        // middle two go (their triangles in his blocks mesh and their colliders); the two left stand 11.7 m apart, on opposite sides
+        const blocks = root.getObjectByName('blocks'), drop = [ 'cuboid133', 'cuboid136', 'tube024', 'tube025' ].map(k => root.getObjectByName(k)).filter(Boolean)
+        if(blocks && drop.length)
+        {
+            root.updateMatrixWorld(true)
+            const boxes = drop.map(c => new THREE.Box3(new THREE.Vector3(- 0.5, - 0.5, - 0.5), new THREE.Vector3(0.5, 0.5, 0.5)).applyMatrix4(c.matrixWorld).expandByScalar(0.3))
+            const geo = blocks.geometry.clone(), pos = geo.attributes.position, idx = geo.index, keep = [], A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3()
+            const at = k => idx ? idx.getX(k) : k
+            for(let t = 0; t < (idx ? idx.count : pos.count) / 3; t++)
+            {
+                const i = [ at(t * 3), at(t * 3 + 1), at(t * 3 + 2) ]
+                A.fromBufferAttribute(pos, i[0]).add(B.fromBufferAttribute(pos, i[1])).add(C.fromBufferAttribute(pos, i[2])).divideScalar(3).applyMatrix4(blocks.matrixWorld)
+                if(!boxes.some(b => b.containsPoint(A))) keep.push(...i)
+            }
+            geo.setIndex(keep); blocks.geometry = geo
+            drop.forEach(c => c.removeFromParent())
+        }
         for(const node of [ ...root.children ])
         {
             const n = node.name
@@ -84,7 +105,7 @@ export class Circuit
         this.cps.forEach((c, i) => { c.i = i; c.f = new THREE.Vector2(- Math.sin(c.yaw), - Math.cos(c.yaw)); c.lat = new THREE.Vector2(Math.cos(c.yaw), - Math.sin(c.yaw)) })
         this.setRoad(rects)
         this.setStart(rects)
-        this.setRamps()
+        this.setRamps(ramp)
         this.setBoard()
         this.setDoors()
         // his rails stand only for a lap
@@ -135,24 +156,21 @@ export class Circuit
         this.rects = rects
     }
 
-    // two kicker ramps on the long straights (owner, 2 Dec: "a jump or two"), besides his own jump on the x -68 straight:
-    // one down the west straight heading south, one on the diagonal back to the line (the south straight has his moving bars). Each is a wedge, 7 m long,
-    // 5 m wide and 1.6 m tall at the lip, one hull collider and the same shape as a mesh. Places in world metres at S 0.55.
-    setRamps()
+    // two more of his jumps on the long straights (owner, 2 Dec: "a jump or two"), besides his own on the x -69.6 straight: one down the
+    // west straight heading south, one on the diagonal back to the line (the south straight has his moving bars). Each is a copy of his
+    // jump mesh and its box at S, centred on the road, its lip toward the heading. Places in world metres at S 0.55
+    setRamps(ramp)
     {
-        const g = this.game, L = 7, W = 5, H = 1.6, y0 = TRACK.y + 0.06
-        const red = new THREE.MeshLambertMaterial({ color: '#c8553d' })
-        for(const [ cx, cz, fx, fz ] of [ [ - 88.4, - 30.5, 0, - 1 ], [ - 59.5, 17, 0.574, - 0.819 ] ])
+        if(!ramp) return
+        const g = this.game, Y = new THREE.Vector3(0, 1, 0), turn = new THREE.Quaternion(), q = new THREE.Quaternion()
+        for(const [ cx, cz, fx, fz ] of [ [ - 91.8, - 30.5, 0, - 1 ], [ - 58.5, 17.6, 0.574, - 0.819 ] ])
         {
-            const lx = - fz, lz = fx, P = (a, b, h) => [ cx + fx * a * L / 2 + lx * b * W / 2, y0 + h, cz + fz * a * L / 2 + lz * b * W / 2 ]
-            // 0,1 the low edge; 2,3 the foot of the lip; 4,5 the lip
-            const v = [ P(- 1, - 1, 0), P(- 1, 1, 0), P(1, - 1, 0), P(1, 1, 0), P(1, - 1, H), P(1, 1, H) ]
-            g.objects.add(null, { type: 'fixed', colliders: [ { shape: 'hull', parameters: [ new Float32Array(v.flat()) ] } ] })
-            // faces wound outward (counter-clockwise seen from outside): the slope, the back, the two sides, the base
-            const tri = [ 0, 1, 4, 1, 5, 4, 2, 4, 3, 4, 5, 3, 0, 4, 2, 1, 3, 5, 0, 2, 1, 1, 2, 3 ]
-            const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(tri.flatMap(i => v[i]), 3))
-            geo.computeVertexNormals()
-            const m = new THREE.Mesh(geo, red); m.castShadow = m.receiveShadow = true; this.stat.add(m)
+            turn.setFromAxisAngle(Y, Math.atan2(fx, fz))                     // his jump climbs toward its local +z
+            const y = TRACK.y + 0.01
+            const m = ramp.mesh.clone(); m.position.set(cx, y, cz); m.quaternion.copy(turn).multiply(ramp.q); m.scale.copy(ramp.s).multiplyScalar(S)
+            m.castShadow = m.receiveShadow = true; this.stat.add(m)
+            q.copy(turn).multiply(ramp.boxQ)
+            g.objects.add(null, { type: 'fixed', colliders: [ { shape: 'cuboid', parameters: [ ramp.box.x * S / 2, ramp.box.y * S / 2, ramp.box.z * S / 2 ], position: { x: cx, y, z: cz }, quaternion: { x: q.x, y: q.y, z: q.z, w: q.w } } ] })
         }
     }
 

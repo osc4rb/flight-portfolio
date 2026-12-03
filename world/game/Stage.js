@@ -337,7 +337,7 @@ export class Stage
     }
 
     // a placed copy of a model, scaled so its footprint (or height) matches `size`, sitting on the ground
-    place(name, x, z, { size = 6, by = 'width', rotation = 0, collide = true, y = null } = {})
+    place(name, x, z, { size = 6, by = 'width', rotation = 0, collide = true, y = null, round = false } = {})
     {
         const src = this.models[name]; if(!src) return null
         const obj = src.scene.clone(true)
@@ -359,7 +359,9 @@ export class Stage
         {
             obj.updateMatrixWorld(true)
             const wb = new THREE.Box3().setFromObject(obj), ws = wb.getSize(new THREE.Vector3()), wc = wb.getCenter(new THREE.Vector3())
-            this.game.objects.add(null, { type: 'fixed', friction: 0.5, colliders: [ { shape: 'cuboid', parameters: [ ws.x / 2 * 0.92, ws.y / 2, ws.z / 2 * 0.92 ], position: wc } ] })
+            // a round model (the fountain) gets a cylinder: its box stood out past the basin as an invisible corner the truck hit
+            const shape = round ? { shape: 'cylinder', parameters: [ ws.y / 2, Math.max(ws.x, ws.z) / 2 * 0.92 ] } : { shape: 'cuboid', parameters: [ ws.x / 2 * 0.92, ws.y / 2, ws.z / 2 * 0.92 ] }
+            this.game.objects.add(null, { type: 'fixed', friction: 0.5, colliders: [ { ...shape, position: wc } ] })
         }
         if(this.game.look) this.game.look.convert(obj)          // placed after the world was converted (stations)
         return obj
@@ -370,7 +372,7 @@ export class Stage
     setTown()
     {
         this.ringCount = 0                                                                         // Room.setHouseDoors: no town houses
-        this.place('fountain', PLAZA.x, PLAZA.z, { size: 9 })
+        this.place('fountain', PLAZA.x, PLAZA.z, { size: 9, round: true })
         this.setStreet()
         this.hangarIndex = this.houses.length                                                      // the old runway hangar
         this.place('garage', OLD_HANGAR.x, OLD_HANGAR.z, { size: 19.4, rotation: 0 })             // our hangar with its annex, at 1:1, doors at the runway's edge

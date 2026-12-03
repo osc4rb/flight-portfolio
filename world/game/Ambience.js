@@ -11,6 +11,7 @@ import { uniform, color, mix, uv, smoothstep, float, positionWorld, cameraPositi
 import { Game } from '../engine/Game.js'
 import { rng, STATION_SPOTS } from './Stage.js'
 import { GroundLeaves } from './Foliage.js'
+import { AREAS } from './Layout.js'
 
 const LINES = 6, SEG = 24
 
@@ -96,11 +97,12 @@ export class Ambience
     // ---------------------------------------------------------------- flowers
     setFlowers()
     {
-        const st = this.game.stage, R = rng(42), spots = []
+        const st = this.game.stage, R = rng(42), spots = [], areas = AREAS()
         for(let n = 0; n < 6000 && spots.length < 900; n++)
         {
             const a = R() * 6.283, r = 12 + Math.sqrt(R()) * 135, x = Math.cos(a) * r, z = Math.sin(a) * r
             if(st.nearRoad(x, z, 5) || Math.hypot(x, z) < 18 || st.height(x, z) < 1) continue
+            if(areas.some(o => Math.hypot(x - o.x, z - o.z) < o.r)) continue                      // not on the race track, the square or a place's ground
             // in clumps: keep a spot only where a slow pattern says "meadow"
             if(Math.sin(x * 0.09 + Math.sin(z * 0.07) * 2) * Math.cos(z * 0.08 - x * 0.03) < 0.35) continue
             spots.push([ x, z ])
