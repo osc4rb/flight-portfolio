@@ -110,16 +110,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes pageIn{from{opacity:0;transform:translateY(6px)}}
 .hs-t{margin:16px 0 2px;font:400 15px/1 var(--display)}
 /* the Weather page (Weather.js): choices, the place field */
-.hs-opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
-.hs-opts button,.hs-place button,.hs-where button{min-height:34px;padding:8px 11px 7px;border:0;font:400 12px/1 var(--display);color:var(--ink);background:var(--cream);box-shadow:0 0 0 2px var(--ink);transition:background .15s,transform .15s var(--spring)}
-.hs-opts button:hover,.hs-place button:hover{transform:translateY(-1px)}
-.hs-opts button[aria-pressed="true"]{background:var(--yellow)}
+.hs-place button,.hs-where button{min-height:34px;padding:8px 11px 7px;border:0;font:400 12px/1 var(--display);color:var(--ink);background:var(--cream);box-shadow:0 0 0 2px var(--ink);transition:background .15s,transform .15s var(--spring)}
+.hs-place button:hover{transform:translateY(-1px)}
 .hs-place{display:flex;gap:8px;margin:10px 0 2px}
 .hs-place input{flex:1;min-width:0;min-height:38px;padding:0 10px;border:0;border-radius:0;font:500 15px/1 var(--text);color:var(--ink);background:#fff;box-shadow:0 0 0 2px var(--ink);outline:none}
 .hs-place input:focus{box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--yellow)}
 .hs-place button{min-height:38px;background:var(--mint)}
 .hs-where{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;font:500 14px/1.3 var(--text)}
 .hs-where button{flex:none;width:32px;min-height:32px;padding:0;font-size:16px}
+.hs-sugg{margin:6px 0 0;padding:0;list-style:none;background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.hs-sugg button{width:100%;padding:9px 10px;border:0;border-bottom:1.5px dashed rgba(35,38,46,.28);text-align:left;font:500 14px/1.3 var(--text);color:var(--ink);background:none}
+.hs-sugg li:last-child button{border-bottom:0}
+.hs-sugg button:hover,.hs-sugg button:focus-visible{background:var(--yellow);outline:none}
+.hs-sels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.hs-sel{display:block}
+.hs-sel select{width:100%;min-height:38px;margin-top:10px;padding:0 30px 0 10px;border:0;border-radius:0;font:400 12px/1 var(--display);color:var(--ink);background:var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%2323262e'/%3E%3C/svg%3E") no-repeat right 11px center;box-shadow:0 0 0 2px var(--ink);appearance:none;-webkit-appearance:none;cursor:pointer}
+.hs-sel select:focus-visible{outline:none;box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--yellow)}
 .hs-keys{margin:6px 0 0;padding:0;list-style:none}
 .hs-keys li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1.5px dashed rgba(35,38,46,.28);font:500 15px/1.35 var(--text)}
 .hs-keys li:last-child{border-bottom:0}
@@ -290,6 +296,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .r-form{display:flex;gap:10px;padding:6px 14px 12px 16px}
 .r-form input{flex:1;min-width:0;height:40px;padding:0 10px;border:0;background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--ink);font:600 15px var(--text)}
 .r-form input:focus{outline:3px solid var(--yellow);outline-offset:2px}
+.r-mail{display:block;margin:0 14px 12px 16px;padding:10px 12px;background:var(--yellow);color:var(--ink);box-shadow:var(--slab2);font:400 13px var(--display);text-decoration:none}
+.r-mail:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .r-post{height:40px;padding:0 14px;border:0;background:var(--yellow);color:var(--ink);box-shadow:var(--slab2);font:400 13px var(--display)}
 .r-post:active{transform:translateY(2px);box-shadow:0 0 0 2px var(--ink),0 1px 0 2px var(--ink)}
 .r-post:disabled{opacity:.6}
@@ -381,3 +389,29 @@ body .st-wipe .st-wipe-name{font:400 clamp(40px,9vw,120px)/.9 var(--display);let
 #hud.coarse .h-tabs kbd,#hud.coarse .h-prompt kbd,#hud.coarse .h-btn kbd{display:none}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* struck by lightning (Weather.strike): a negative flash, then black and white that jitters and settles */
+.js-canvas.zap{animation:zap-tone 1.05s steps(1,end) both,zap-jit 1.05s linear both}
+@keyframes zap-tone{
+  0%{filter:invert(1) grayscale(1) contrast(2.2)}
+  7%{filter:grayscale(1) contrast(2.4) brightness(1.9)}
+  14%{filter:invert(1) grayscale(1) contrast(1.8)}
+  20%{filter:grayscale(1) contrast(1.9) brightness(1.2)}
+  60%{filter:grayscale(1) contrast(1.4)}
+  80%{filter:grayscale(.6) contrast(1.15)}
+  100%{filter:none}
+}
+@keyframes zap-jit{
+  0%{transform:translate(0,0)}
+  5%{transform:translate(-9px,4px) rotate(-.6deg)}
+  10%{transform:translate(8px,-5px) rotate(.5deg)}
+  15%{transform:translate(-7px,-3px)}
+  20%{transform:translate(6px,5px) rotate(-.4deg)}
+  27%{transform:translate(-5px,2px)}
+  34%{transform:translate(4px,-3px) rotate(.3deg)}
+  42%{transform:translate(-3px,2px)}
+  52%{transform:translate(2px,-1px)}
+  64%{transform:translate(-1px,1px)}
+  100%{transform:translate(0,0)}
+}
+@media (prefers-reduced-motion:reduce){.js-canvas.zap{animation:zap-tone 1.05s steps(1,end) both}}

@@ -66,6 +66,13 @@ T = {
  'rooster':     (B + 'rooster/rooster-crowing.mp3', {}),
  'waves':       (B + 'waves/lake-waves.mp3', {'br': 64}),
  'wind':        (B + 'wind/13582-wind-in-forest-loop.mp3', {'br': 64}),
+ # weather (his Audio.js rain, his Lightnings.js thunder)
+ 'rain':        (B + 'rain/soundjay_rain-on-leaves_main-01.mp3', {'br': 64}),
+ 'thunder-1':   (B + 'thunder/near/THUNDER_GEN-HDF-23300.mp3', {'br': 80}),
+ 'thunder-2':   (B + 'thunder/near/Lightning-Streak-with-Thunder-Crash_TTX028903.mp3', {'br': 80}),
+ 'thunder-3':   (B + 'thunder/near/ThunderSharpStrikingRumblingCrackling_JMDKp_04.mp3', {'br': 80}),
+ 'thunder-far-1': (B + 'thunder/distant/Thunder32GentleCr SIG014001.mp3', {'br': 80}),
+ 'thunder-far-2': (B + 'thunder/distant/Thunder44LowRippl SIG015201.mp3', {'br': 80}),
  'cloth':       (B + 'fire/Cloth_Movement_Hung_Clothes_Blowing_in_Wind_ODY-1520-031.mp3', {'br': 64}),
  'music':       (B + 'musics/Sudo.mp3', {'br': 64}),
  # on foot (CC0: Kenney Impact Sounds and freesound, through the JasperEngine library)

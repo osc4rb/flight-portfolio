@@ -7,6 +7,7 @@ import * as THREE from 'three/webgpu'
 import { uniform, attribute, positionLocal, vec2, vec3, float, sin, cos, floor, smoothstep, mix, length, max, texture, time, vec4, cameraViewMatrix } from 'three/tsl'
 import { Game } from '../engine/Game.js'
 import { R_LAND, coastR, HANGAR } from './Stage.js'
+import { WIND } from './Wind.js'
 
 const TE = 210                  // must match Stage.js: the terrain spans [-TE, TE] on x and z
 const RES = 384
@@ -106,10 +107,14 @@ export class Grass
         const edge = smoothstep(Sf.mul(0.5), Sf.mul(0.5).sub(8), length(rel))
         const grow = map.g.mul(edge).mul(aRand.y)
         const run = this.game.tracks ? this.game.tracks.sample(vec2(wx, wz)) : float(0)       // tyre tracks (Tracks.js)
-        const height = grow.mul(0.56).mul(float(1).sub(run.mul(0.85))), width = grow.mul(0.09).add(0.01)      // about his 0.1 m
+        this.bury = uniform(0)                                                                   // deep snow (Weather.js): the blades sink into it
+        const height = grow.mul(0.56).mul(float(1).sub(run.mul(0.85))).mul(float(1).sub(this.bury)), width = grow.mul(0.09).add(0.01)      // about his 0.1 m
 
-        // wind: two travelling waves
+        // wind: two travelling waves, and a third fast gust wave as the city's wind rises (Wind.js); a strong wind also
+        // leans every blade downwind (+x, a little +z, the way the rain slants)
+        const gust = sin(time.mul(5.2).add(wx.mul(0.8)).add(wz.mul(0.6))).mul(0.12).mul(WIND)
         const wind = sin(time.mul(1.6).add(wx.mul(0.13)).add(wz.mul(0.09))).mul(0.22).add(sin(time.mul(3.3).add(wx.mul(0.5)).add(wz.mul(0.37))).mul(0.07))
+            .mul(WIND.mul(2.4).add(1)).add(gust).add(WIND.mul(0.55))
         // push: away from the walker or the truck
         const away = vec3(wx.sub(this.pusher.x), 0, wz.sub(this.pusher.z)), d = max(length(away), 0.001)
         const push = smoothstep(this.pushRadius, this.pushRadius.mul(0.15), d).mul(smoothstep(2.5, 0.5, this.pusher.y.sub(map.r).abs()))

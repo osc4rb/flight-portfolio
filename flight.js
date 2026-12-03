@@ -969,7 +969,7 @@
 
   // =================================================================== ?plain=1: the same home page, nothing 3D on it at all
   function renderPlain() {
-    st.mode = 'plain'; document.documentElement.classList.add('plain-mode'); document.title = NAME;
+    st.mode = 'plain'; document.documentElement.classList.add('plain-mode'); document.title = S.tab || NAME;
     renderDoor(true);
   }
 
@@ -989,5 +989,5 @@
     document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('a[href="world/index.html"]')) assets(); }, { passive: true });
   })();
   if (/[?&]plain=1/.test(location.search)) renderPlain();
-  else { document.title = NAME; renderDoor(); if (/[?&]fly=1/.test(location.search)) flyIn(); }
+  else { document.title = S.tab || NAME; renderDoor(); if (/[?&]fly=1/.test(location.search)) flyIn(); }
 })();

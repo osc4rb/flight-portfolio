@@ -100,6 +100,19 @@ export class Look
         T.terrainNode = Fn(([ position ]) => texture(map, position.div(TE * 2).add(0.5)))
         T.dataNode = Fn(([ position ]) => texture(st.ground.texture, position.div(TE * 2).add(0.5)))
         T.grassAmount = (g) => smoothstep(0.25, 0.75, g)                     // a crisper island edge, as his painted map has
+        // snow in levels (Weather.js sets T.snow, 0 to 1, from the city's snow depth and falling snow): a dusting lies in
+        // patches where the noise is low, more snow joins them into a full cover, the beach and paths last; from about
+        // 0.55 it settles on whatever faces up (roofs, rocks, crowns). T.wet darkens the ground after rain
+        T.snow = uniform(0); T.wet = uniform(0)
+        const noise = st.ground.noise, snowWhite = uniform(color('#eef3f8'))
+        T.snowNoise = (p) => smoothstep(0.25, 0.75, texture(noise, p.mul(0.013)).r.mul(0.65).add(texture(noise, vec2(p.y, p.x).mul(0.049).add(0.37)).r.mul(0.35)))
+        T.snowColor = (p) => snowWhite.mul(texture(noise, p.mul(0.31)).r.mul(0.08).add(0.95))
+        T.snowGround = (p, late = 0) => { const t = T.snowNoise(p).mul(0.42).add(late).add(0.03); return smoothstep(t, t.add(0.07), T.snow) }
+        T.snowTop = (p, up) => { const t = T.snowNoise(p.mul(2.3)).mul(0.2).add(0.55); return smoothstep(t, t.add(0.1), T.snow).mul(smoothstep(0.35, 0.8, up)) }
+        T.onGround = (base, p, late = 0) => mix(base.mul(float(1).sub(T.wet.mul(0.3))), T.snowColor(p), T.snowGround(p, late))
+        T.onTop = (base) => mix(base, T.snowColor(positionWorld.xz), T.snowTop(positionWorld.xz, normalWorld.y))
+        // on the terrain: none under water, the beach a little later, paved paths (late 0.4) only in deep snow, as roads
+        T.terrainSnow = (p, d, g, late = 0) => T.snowGround(p, late).mul(smoothstep(0.14, 0.06, d.b)).mul(mix(smoothstep(0.1, 0.2, T.snow), float(1), T.grassAmount(g)))
         T.baseColor = (g, b) =>
         {
             const water = mix(T.sandColorUniform, teal, b.sub(0.1).div(0.2).clamp(0, 1))
@@ -108,21 +121,22 @@ export class Look
         // what the light bounces off (MeshDefaultMaterial): no slab texture, the slabs' middle colour
         T.colorNode = Fn(([ data ]) =>
         {
-            const d = T.dataNode(positionWorld.xz)
-            return mix(T.baseColor(d.g, d.b), mix(slabLow, slabHigh, 0.5), smoothstep(0.3, 0.6, d.r))
+            const p = positionWorld.xz, d = T.dataNode(p)
+            return mix(mix(T.baseColor(d.g, d.b), mix(slabLow, slabHigh, 0.5), smoothstep(0.3, 0.6, d.r)), T.snowColor(p), T.terrainSnow(p, d, d.g, smoothstep(0.3, 0.6, d.r).mul(0.4)))
         })
         // the grass on the ground, less where tyre tracks bared the sand
         T.groundGrass = () => { const p = positionWorld.xz, g = T.dataNode(p).g; return this.game.tracks ? g.mul(float(1).sub(this.game.tracks.sample(p))) : g }
         // his Floor.js shadowNode: the ground under the grass in the shadow colour, not under the slab paths
         T.slabAmount = () => { const p = positionWorld.xz; return smoothstep(0.3, 0.6, T.dataNode(p).r.add(texture(st.ground.noise, p.mul(0.03)).r.sub(0.5).mul(0.7))) }
-        T.grassShade = () => { const s = T.grassAmount(T.groundGrass()).mul(float(1).sub(T.slabAmount())); return this.game.grass && this.game.grass.cover ? s.mul(this.game.grass.cover(positionWorld.xz)) : s }   // only where blades stand (Grass.cover): beyond them the grass ground stays lit
+        T.grassShade = () => { const p = positionWorld.xz, s = T.grassAmount(T.groundGrass()).mul(float(1).sub(T.slabAmount())).mul(float(1).sub(T.snowGround(p))); return this.game.grass && this.game.grass.cover ? s.mul(this.game.grass.cover(positionWorld.xz)) : s }   // only where blades stand (Grass.cover): beyond them the grass ground stays lit
         // the terrain mesh itself: tyre tracks bare the sand under the grass, the slab texture shows through the path
         T.meshColor = () =>
         {
             const p = positionWorld.xz, d = T.dataNode(p), g = T.groundGrass()
             const slabs = texture(st.ground.slabs, p.mul(0.175)).r, slab = T.slabAmount()
             const lit = slabs.sub(0.5).mul(2.0).add(0.5).clamp(0, 1)       // more spread between the light and dark slabs so the path reads on the sand
-            return mix(T.baseColor(g, d.b), mix(slabLow.mul(0.88), slabHigh, lit), slab)
+            const col = mix(T.baseColor(g, d.b), mix(slabLow.mul(0.88), slabHigh, lit), slab)
+            return mix(col.mul(float(1).sub(T.wet.mul(0.3))), T.snowColor(p), T.terrainSnow(p, d, g, slab.mul(0.4)))
         }
     }
 
@@ -165,6 +179,7 @@ export class Look
             base = base.mul(mix(float(1), lum(texture(D.texture, p.mul(0.25))).add(lum(texture(D.texture, p.mul(0.06).add(0.37)))).mul(0.5).div(D.mean).clamp(0.4, 2.2), 0.9))
         }
         if(mesh.userData.ground && !mesh.userData.terrain && this.game.tracks) base = base.mul(float(1).sub(this.game.tracks.sample(positionWorld.xz).mul(0.3)))     // tyre tracks
+        if(!mesh.userData.terrain && !mesh.userData.noSnow) base = mesh.userData.ground ? this.terrain.onGround(base, positionWorld.xz, 0.4) : this.terrain.onTop(base)     // snow (setTerrain)
         const out = new MeshDefaultMaterial({
             colorNode: base,
             // houses that hide you dissolve in a screen-door pattern (crisp, keeps colours); others blend as before
@@ -207,6 +222,7 @@ export class Look
             const D = this.game.detail.rock, lum = t => t.rgb.dot(vec3(0.2126, 0.7152, 0.0722)), q = vec2(positionWorld.x.add(positionWorld.z), positionWorld.y)
             base = base.mul(mix(float(1), lum(texture(D.texture, q.mul(0.3))).add(lum(texture(D.texture, q.mul(0.071).add(0.37)))).mul(0.5).div(D.mean).clamp(0.5, 1.8), 0.5))
         }
+        base = this.terrain.onTop(base)
         const out = new MeshDefaultMaterial({
             colorNode: base,
             alphaNode: b.fade ? this.holeNode() : float(1),
@@ -277,7 +293,7 @@ export class Look
         // a blade is grass-coloured wherever it grows: on an island's soft edge the ground there is half sand, and blades
         // that took that colour read as orange grass (his islands have crisp edges, so his never do)
         const T = this.terrain, ground = T.grassColorUniform
-        const colorNode = mix(ground.mul(grass.shade), color('#fff1b8'), grass.flower)
+        const colorNode = mix(mix(ground.mul(grass.shade), color('#fff1b8'), grass.flower), T.snowColor(positionWorld.xz), T.snowGround(positionWorld.xz))
         const positionNode = grass.positionNode
         const out = new MeshDefaultMaterial({ colorNode, normalNode: vec3(0, 1, 0), side: THREE.DoubleSide, flipBackNormals: false, hasCoreShadows: true, hasLightBounce: false, shadowNode: grass.tip.oneMinus() })   // his Grass.js: root in the shadow colour, tip lit
         out.positionNode = positionNode
@@ -291,7 +307,18 @@ export class Look
     update()
     {
         const g = this.game
-        if(this.pinned === null) this.progress = this.clock ? this.clock() : (0.08 + (performance.now() - this.start) / 1000 / DAY) % 1     // clock: Weather.js (?sky=local)
+        // the hour: pinned (?time= or the Weather page), the clock (Weather.js), or the 8-minute cycle. A change made on
+        // the page plays forward to it (day to night through dusk, night to day through dawn) in about 4 s; a small step
+        // back is taken back; a snap (load, Weather.js arriving) jumps there
+        const goal = this.pinned ?? (this.clock ? this.clock() : (0.08 + (performance.now() - this.start) / 1000 / DAY) % 1)
+        if(this.snap !== false) { this.progress = goal; this.snap = false }
+        else
+        {
+            let d = (goal - this.progress + 1) % 1
+            if(d > 0.9) d -= 1
+            const dt = Math.min(g.ticker.delta || 0, 0.1)
+            this.progress = Math.abs(d) < 1e-4 ? goal : (this.progress + d * (1 - Math.exp(- dt * 1.2)) + 1) % 1
+        }
         let a = KEYS[0], b = KEYS[1]
         for(let i = 0; i < KEYS.length - 1; i++) if(this.progress >= KEYS[i][1] && this.progress <= KEYS[i + 1][1]) { a = KEYS[i]; b = KEYS[i + 1]; break }
         const t = b[1] > a[1] ? THREE.MathUtils.smoothstep(this.progress, a[1], b[1]) : 0, pa = PRESETS[a[0]], pb = PRESETS[b[0]]

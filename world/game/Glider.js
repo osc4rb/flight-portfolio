@@ -1,4 +1,4 @@
-/* Glider.js — bailing out, or crashing in the air or on the ground, throws you clear under a hang glider that you
+/* Glider.js — bailing out (or letting go of the jet's rope) leaves you under a hang glider that you
    steer down. A/D turn, W dives (faster, sinks more), S flares (slower, sinks less). Where you touch land you are on
    foot and the truck is called (it drives in, TruckCall.js); on the sea or a rock you are put on the nearest beach and it is called there.
    The robot hangs from the control bar; forward = +x like the jet and the car. */

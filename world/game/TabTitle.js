@@ -1,5 +1,5 @@
 /* TabTitle.js — the browser tab's title scrolls as you move, ported from folio-2025's Title.js (Bruno Simon, MIT):
-   a 30-slot line after the name, the player at slot 10 and a tree every 18 slots sliding past by the distance
+   a 30-slot line (after world.title.name, if set), the player at slot 10 and a tree every 18 slots sliding past by the distance
    travelled, at most 60 times a second and only when the rounded distance changes. Overlapping items are pushed
    apart, as his (each emoji counts 4 slots). Ours: the player is the walker, the truck, the jet or the glider, by mode;
    the jet's and the glider's speeds are scaled down so the line stays readable. Words and emoji: site.js →
@@ -12,7 +12,7 @@ export class TabTitle
     {
         this.game = Game.getInstance()
         this.words = (this.game.site.world || {}).title
-        if(!this.words || !this.words.name) return
+        if(!this.words || !this.words.foot) return
 
         // his numbers
         this.interval = 1 / 60
@@ -78,6 +78,6 @@ export class TabTitle
             title.splice(item.position, item.size, item.character)
             for(let j = i + 1; j < line.length; j++) line[j].position -= item.size - 1
         }
-        document.title = W.name + title.join('')
+        document.title = (W.name || '') + title.join('')
     }
 }

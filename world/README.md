@@ -186,10 +186,11 @@ kept read-only in `../vendor/folio-2025/` for reference.
   a ring pulses out with a ping, from 1.6 s down to 0.35 s. `Places.js` finds the cabin and the doorways within
   16–34 m (by mode) and keeps them in localStorage `oscar-world-found`. The M map shows the same circles and travels
   only to found places, with husam.world's fade (sky colour, .35 s in, move at 380 ms, .35 s out). CSS: `explore.css`.
-- `Glider.js`: a bail-out, or a crash in the air or on the ground, leaves you under a hang glider (mode `glide`). A/D turn,
+- `Glider.js`: a bail-out leaves you under a hang glider (mode `glide`). A/D turn,
   W dives, S flares, about 5:1. On land you are on foot where you touch down and the truck is parked beside you; on
   the sea or a rock you are put on the nearest beach. After a bail-out the empty jet noses over and crashes, then
-  is parked at the airstrip again with no wipe.
+  is parked at the airstrip again with no wipe. A crash with you aboard has no glider: after the fireball you are back on
+  foot by the jet in the start hangar (`Jet.crash`, toast `world.jet.crash[reason]` + `world.jet.back`).
 - `JetVisual.js` (made by `JetLights.js`): the jet's moving parts, after his `World/VisualVehicle.js`. The model
   (`bake_models.py` `jet()`) keeps each moving part as its own node pivoted on its hinge, with glTF extras `hinge` (axis
   in the model's space), `swing`, `slide` and `radius`; they are read from the loaded GLB because his
@@ -254,7 +255,8 @@ kept read-only in `../vendor/folio-2025/` for reference.
   box, returns to the last checkpoint; his rails stand only for a lap; his bars swing a third less (the truck is not scaled). Only in the truck.
   Times: `world-car-best`, `world-car-top`; shared board rows are `c.` + name in the jet's table (`Leaderboard.top(n, 'car')`), posted only from
   a finished lap's card.
-- `Achievements.js`: 17 small goals, after his achievements, kept in localStorage.
+- `Achievements.js`: 32 small goals (three hidden until found), after his achievements, kept in localStorage. Jet laps: under
+  30, 20 and 17 s; a lap under 17 s shows a prefilled email to Oscar on the result card (`site.js` `world.record`).
   - flight: take off, a full lap, a lap under 25 s, the tunnel, all three arches, a close call, a landing, a
     splashdown
   - the world: the desk, all five people, every coin, knocking over a letter
@@ -406,16 +408,15 @@ kept read-only in `../vendor/folio-2025/` for reference.
   is the deep sea's colour. His ice and rain splashes need his weather, which we don't have.
 - `Foliage.js`: a port of his `World/Foliage.js`. Tree crowns are three blobs of leaf cards with normals bent to
   the blob's sphere, a canvas-drawn leaf-cluster alpha, wind-turned cut-outs, and a lit/shadow side mix.
-- `Weather.js` and the Menu's Weather page (words: `site.js` → `world.weather`). Defaults: Time of day Auto (the
-  visitor's clock drives `Look.progress`, dawn at sunrise and dusk at sunset, both worked out on the page from the date
-  and a latitude guessed from the time zone; no request) and Weather Clear. Time can be held at Day, Dusk or Night, or
-  set to Cycle (the 8-minute day). Weather can be Live (Open-Meteo's current conditions, keyless, for the place or the
-  time zone's city) or fixed Cloud, Fog, Rain, Storm or Snow: cloud greys and dims the light, fog pulls the fog in, rain
-  and snow fall as his RainLines, snow settles white on the grass and sand and melts after, a storm adds lightning.
-  Place: a typed city (Open-Meteo's geocoder); Auto then follows that place's clock and day, Live its weather. The two
-  choices are kept in localStorage (`world-sky`); the place is not kept. Requests go only to Open-Meteo, and only after
-  the visitor picks Live or sets a place. Testing: `?sky=off` (Cycle), `?sky=gps`, `?weather=…|live`, `?clock=HH:MM`,
-  `?sunrise=HH:MM&sunset=HH:MM`.
+- `Weather.js` and the Menu's Weather page (words: `site.js` → `world.weather`): City (any place worldwide,
+  matches listed while typing from Open-Meteo's geocoder; "City, State" narrows them), Time of day (Auto, Day, Dusk,
+  Night) and Weather (Auto, Clear, Cloud, Fog, Rain, Storm, Snow) as two dropdowns. Auto time follows the visitor's clock (dawn at sunrise, dusk at sunset,
+  both worked out on the page; no request), or a typed city's clock and day. Auto weather is that city's current
+  conditions from Open-Meteo (keyless), and clear without a city. Cloud greys and dims the light, fog pulls the fog in,
+  rain and snow fall as his RainLines, snow lies in levels by the city's snow depth (a dusting in patches from 1 cm, the whole ground by about 6 cm, roads and paths later, roofs, rocks and tree crowns from about 7 cm, white all over by about 25 cm) and melts after, rain wets the ground, a storm adds lightning.
+  Time and Weather are kept in localStorage (`world-sky`); the city is not kept. Requests go only to Open-Meteo, and
+  only while a city is typed or set. Testing: `?sky=off`, `?sky=gps`, `?weather=clear|cloud|fog|drizzle|rain|storm|snow|live`,
+  `?clock=HH:MM`, `?sunrise=HH:MM&sunset=HH:MM`.
 - `Ambience.js` (ideas from his WindLines, Leaves, Flowers and PoleLights; the code is ours):
   - six white wind streaks that sweep past near the camera and sometimes curl, all ribbons of one mesh (one draw; a
     hidden one is collapsed to a point)

@@ -117,7 +117,7 @@ export class Explosions
         gsap.fromTo(scale, { value: 0.5 }, { value: fireRadius, duration: 0.6, ease: 'power3.out', onUpdate: () => mesh.scale.setScalar(scale.value) })
         gsap.fromTo(mesh.rotation, { z: 0 }, { z: - 1, duration: 2.25, ease: 'linear' })
         gsap.fromTo(progress, { value: 0.15 }, { value: 1, duration: 2, delay: 0.25, ease: 'linear' })
-        if(!quiet) g.sound && g.sound.boom()
+        if(!quiet) { g.sound && g.sound.boom(); g.achievements && g.achievements.count('explosions') }   // a blast's smaller bursts are quiet: one count each
         if(g.juice) { g.juice.sparkle(coordinates, 20, '#ffb238'); g.juice.dust(coordinates, 5, { color: '#4a4542', spread: fireRadius * 0.4, up: 3, size: 0.9, life: 1.4 }) }
         this.explode(coordinates, explosionRadius, strength)
         gsap.delayedCall(2.25, () => { mesh.removeFromParent(); material.dispose() })

@@ -7,6 +7,7 @@
 // =====================================================================
 window.FLIGHT_SITE = {
   name: "Oscar Basaula",
+  tab: "Osc4rb's Portfolio",            // the browser tab's title on every page
   callsign: "FALCON 29",
   aircraft: "f35",                 // starting jet: "f35" (F-35A) or "f47" (F-47 concept); visitors can switch
   avatar: "https://github.com/osc4rb.png?size=460",
@@ -227,7 +228,8 @@ window.FLIGHT_SITE = {
     // the achievements (world/game/Achievements.js): id → [ title, how ]; readAll is the toast once all five people are read
     goals: {
       takeoff: [ "Wheels up", "Take off in the jet" ], lap: [ "Full lap", "Fly a whole lap of the gates" ],
-      fast: [ "Under 30 s", "Fly a lap in under 30 seconds" ], tunnel: [ "Through the mountain", "Fly the tunnel" ],
+      fast: [ "Under 30 s", "Fly a lap in under 30 seconds" ], lapPro: [ "Under 20 s", "Fly a lap in under 20 seconds" ],
+      lapRecord: [ "Breaking the limits", "Fly a lap in under 17 seconds" ], tunnel: [ "Through the mountain", "Fly the tunnel" ],
       arches: [ "Threading", "Fly through all three arches" ], near: [ "Close call", "Pass within a few metres of rock" ],
       land: [ "Greaser", "Land back on the runway" ], splash: [ "Splashdown", "Land the jet gently on the sea" ],
       computer: [ "Screen in a screen", "Read the résumé at the desk" ], room: [ "House call", "Go into the cabin" ],
@@ -237,7 +239,13 @@ window.FLIGHT_SITE = {
       letters: [ "Bowled over", "Knock over a letter of the name" ], crates: [ "Kaboom", "Set off an explosive crate" ],
       podium: [ "Podium", "Land and stop after a lap" ], blimp: [ "Hello up there", "Fly close to the blimp" ],
       secret: [ "Crowned", "Find the secret ring" ], flip: [ "Stunt driver", "Flip the truck" ],
-      treasure: [ "Arr!", "Find the pirate chest hidden in the bushes" ], honk: [ "Beep beep", "Honk the truck horn (H)" ] },
+      treasure: [ "Arr!", "Find the pirate chest hidden in the bushes" ], honk: [ "Beep beep", "Honk the truck horn (H)" ],
+      boom10: [ "Pyro", "Set off 10 explosions" ], boom50: [ "Demolition crew", "Set off 50 explosions" ],
+      boom100: [ "Walking disaster", "Set off 100 explosions" ],
+      zapFoot: [ "Grounded", "Get struck by lightning on foot" ], zapTruck: [ "Jump start", "Get struck by lightning in the truck" ],
+      zapJet: [ "Static discharge", "Get struck by lightning in the jet" ] },
+    // a hidden achievement's title in the list until it is found
+    hidden: "Hidden",
     readAll: "You read the whole résumé.",
     // T on foot (world/game/Summon.js)
     summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },
@@ -258,10 +266,10 @@ window.FLIGHT_SITE = {
       sound: "Sound", soundTitle: "Sound (N)", on: "On", off: "Off", close: "Close", world: "World",
       onPage: "Open on the résumé page", panelBack: "Back to the island", deskBack: "Back to the island", gate: "Gate", best: "Best" },
     // the Menu's Weather page (world/game/Weather.js): the time of day, the weather, and a place to take both from
-    weather: { tab: "Weather", time: "Time of day", weather: "Weather", place: "Place",
-      times: { auto: "Auto", day: "Day", dusk: "Dusk", night: "Night", cycle: "Cycle" },
-      kinds: { off: "Clear", live: "Live", cloud: "Cloud", fog: "Fog", rain: "Rain", storm: "Storm", snow: "Snow" },
-      city: "City", set: "Set", clear: "Clear place", none: "Not found", busy: "Searching…" },
+    weather: { tab: "Weather", place: "City", time: "Time of day", weather: "Weather",
+      times: { auto: "Auto", day: "Day", dusk: "Dusk", night: "Night" },
+      kinds: { auto: "Auto", clear: "Clear", cloud: "Cloud", fog: "Fog", rain: "Rain", storm: "Storm", snow: "Snow" },
+      city: "Sync weather to any city or town", synced: "Synced", set: "Set", clear: "Remove city", none: "Not found", busy: "Searching…" },
     // the Menu's Controls page (world/game/Hud.js): [key, what it does]; keys joined by " / " show as separate caps
     help: {
       groups: [
@@ -290,6 +298,10 @@ window.FLIGHT_SITE = {
     // start: the strip's label during the start lights; started, missed: toasts; lap, best, newBest: the finish toast
     race: { board: "Fastest laps", yourLap: "Your lap", name: "Your name", post: "Post", posted: "Posted", close: "Close",
       start: "Start", started: "Lap started", missed: "Missed gate +5 s", lap: "Lap", best: "best", newBest: "new best" },
+    // a lap under the record time (Course.js RECORD): a link on the result card opens an email to Oscar; {time} and {date}
+    // are filled in, the visitor adds a name and sends it
+    record: { text: "Record lap. Email it to me", href: "mailto:obasaula@gmail.com", subject: "Record lap",
+      body: "Jet lap: {time} s\nDate: {date}\nName: " },
     car: { board: "Fastest laps, truck", start: "Start", started: "Race started", lap: "Lap", best: "best", newBest: "new best", respawn: "Back at the checkpoint" },
     leaderboard: {
       url: "https://uvxdpivsouktdstdbtjq.supabase.co",
@@ -567,7 +579,7 @@ window.FLIGHT_SITE = {
       enter: "W throttle · Shift boost",
       up: "E bails out",
       down: "B brakes",
-      back: "Back to the hangar",
+      back: "Here we go again",
       crash: { runway: "Ran off the runway", crashed: "Crashed", splash: "Splashdown", rock: "Hit the rock" },
       // the jet as a taxi (world/game/JetTaxi.js): L near a place lands beside it; J (or the button) calls the jet,
       // which drops a rope; E grabs it and lets go, C climbs in
@@ -585,7 +597,7 @@ window.FLIGHT_SITE = {
       drive: "",
     },
     // the browser tab's scrolling title (world/game/TabTitle.js, after Bruno's Title.js); remove it to keep the page title
-    title: { name: "Oscar", foot: "🚶", drive: "🛻", fly: "✈️", glide: "🪂", tree: "🌳" },
+    title: { foot: "🚶", drive: "🛻", fly: "✈️", glide: "🪂", tree: "🌳" },
     // the room: hover labels and panel titles for the things in the room; the shelf holds the items of
     // `home` whose lead is in `papers`
     room: {
@@ -625,7 +637,8 @@ window.FLIGHT_SITE = {
     robot: {
       ouch: ["Ow!", "Ow. Hot.", "That stung.", "My paint!", "Ears. Ringing."],
       boom: ["Whoa.", "What was that?", "Someone found the crates.", "Loud."],
-      crash: ["I meant to do that.", "The seat works, at least.", "Note: the ground is hard.", "Ow. Sorry, jet."],
+      zap: ["Bzzt.", "Rebooting.", "Fully charged.", "That tickled.", "Every circuit, all at once."],
+      crash: ["I meant to do that.", "Back to the hangar, then.", "Note: the ground is hard.", "Ow. Sorry, jet."],
       splash: ["Wet. Very wet.", "Robots and salt water. Great.", "Not the landing I planned."],
       bail: ["Eject!", "Bye, jet.", "See you down there."],
       call: ["Taxi!", "Over here!"],

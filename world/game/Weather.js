@@ -1,48 +1,51 @@
 /* Weather.js — the island's time of day and weather, set from the Menu's Weather page (words: site.js → world.weather).
-   - Time of day: Auto (default) follows the visitor's clock, keyed to sunrise and sunset (dawn peaks at sunrise, dusk at
-     sunset, full night from an hour after sunset to an hour and a half before sunrise). Without a place, sunrise and sunset
-     are worked out on the page from the date and a latitude guessed from the time zone's daylight saving; no request.
-     Day, Dusk and Night hold the hour; Cycle is Look's 8-minute day.
-   - Weather: Clear (default) adds nothing. Live takes Open-Meteo's current conditions (keyless) for the place, or for the
-     time zone's city (Intl, e.g. America/Denver → Denver, kept only if the geocoder puts it in that same zone). Cloud, Fog,
-     Rain, Storm and Snow are fixed.
-   - Place: a city the visitor types, looked up on Open-Meteo's geocoder. With a place, Auto follows that place's clock and
-     its sunrise and sunset, and Live its weather.
-   The Time and Weather choices are kept on this device (localStorage); the place is not kept anywhere. The only requests go
-   to Open-Meteo, carrying a city name or coordinates rounded to 0.1° (about 11 km), and only once the visitor picks Live
-   or sets a place.
+   - City: any city or town, worldwide; matches from Open-Meteo's geocoder (keyless) show while typing. With a city, Auto time follows that
+     city's clock, sunrise and sunset, and Auto weather its current conditions, refreshed every 15 minutes.
+   - Time of day: Auto (default) follows the clock, keyed to sunrise and sunset (dawn peaks at sunrise, dusk at sunset,
+     full night from an hour after sunset to an hour and a half before sunrise). Without a city it is the visitor's own
+     clock, with sunrise and sunset worked out on the page from the date and a latitude guessed from the time zone's
+     daylight saving; no request. Day, Dusk and Night hold the hour.
+   - Weather: Auto (default) is the city's weather, and clear without a city. Clear, Cloud, Fog, Rain, Storm and Snow are fixed.
+   The Time and Weather choices are kept on this device (localStorage); the city is not kept anywhere. The only requests
+   go to Open-Meteo, carrying the typed text or coordinates rounded to 0.1° (about 11 km), and only while typing a city or once one is set.
    What the weather changes: cloud greys and dims the light, fog pulls the fog in, rain and snow fall as his RainLines
-   (folio-2025, Bruno Simon, MIT: the geometry and vertex shader are his, the snow is his short slow lines), snow settles
-   on the grass and sand and melts after, a storm adds lightning, and dark rain turns the lamps on.
-   URL (testing): ?sky=off starts on Cycle, ?sky=gps takes Live from the browser's position (its own prompt),
-   ?weather=clear|cloud|fog|drizzle|rain|storm|snow|live, ?clock=HH:MM, ?sunrise=HH:MM&sunset=HH:MM; ?time= still pins
-   the hour (Look.js). URL choices are not kept. */
+   (folio-2025, Bruno Simon, MIT: the geometry and vertex shader are his, the snow is his short slow lines), snow lies
+   in levels by the city's snow depth (patches, then full cover, then roofs, rocks and crowns) and melts after, rain wets
+   the ground, a storm adds lightning, and dark rain turns the lamps on.
+   URL (testing, not kept): ?sky=off (Look's 8-minute cycle), ?sky=gps (the browser's position as the city, its own
+   prompt), ?weather=clear|cloud|fog|drizzle|rain|storm|snow, ?weather=live (the time zone's city), ?clock=HH:MM,
+   ?sunrise=HH:MM&sunset=HH:MM; ?time= still pins the hour (Look.js). */
 import * as THREE from 'three/webgpu'
 import { attribute, Fn, mod, step, fract, uniform, vec2, vec3, color } from 'three/tsl'
 import { Game } from '../engine/Game.js'
 import { MeshDefaultMaterial } from '../engine/Materials/MeshDefaultMaterial.js'
+import { WIND } from './Wind.js'
+import { HANGAR } from './Stage.js'
 
 const API = 'https://api.open-meteo.com/v1/forecast'
 const GEO = 'https://geocoding-api.open-meteo.com/v1/search'
 const KEY = 'world-sky'
 const REFRESH = 15 * 60 * 1000
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
+const UP = new THREE.Vector3(0, 1, 0)
 const remap = (v, a, b, c, d) => c + (d - c) * clamp01((v - a) / (b - a))
+// snow lying there (m) as a level for Look.setTerrain: none under 5 mm, a dusting in patches at 1 to 3 cm (0.15 to 0.4),
+// the whole ground by about 6 cm (0.55), roofs, rocks and crowns from about 7 cm, white all over by about 25 cm (0.85)
+const depthLevel = (m) => m <= 0.005 ? 0 : clamp01(Math.log(m / 0.005) / Math.log(100))
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
-const TIMES = [ 'auto', 'day', 'dusk', 'night', 'cycle' ]
-const PIN = { day: 0.25, dusk: 0.6, night: 0.75 }                 // Look's progress for the held hours
-const KINDS = [ 'off', 'live', 'cloud', 'fog', 'rain', 'storm', 'snow' ]
+const TIMES = [ 'auto', 'day', 'dusk', 'night' ]
+const PIN = { day: 0.25, dusk: 0.6, night: 0.75 }                          // Look's progress for the held hours
+const KINDS = [ 'auto', 'clear', 'cloud', 'fog', 'rain', 'storm', 'snow' ]                 // auto: the city's real weather, clear without a city
 
 // fixed conditions
 const FORCED = {
-    off:     {},
     clear:   {},
     cloud:   { cloud: 0.9, wind: 0.3 },
     fog:     { cloud: 0.6, fog: 1 },
     drizzle: { cloud: 0.85, rain: 0.3, wind: 0.2 },
     rain:    { cloud: 0.95, rain: 0.75, wind: 0.45 },
-    storm:   { cloud: 1, rain: 1, storm: 1, wind: 0.85 },
+    storm:   { cloud: 1, fog: 0.45, rain: 1, storm: 1, wind: 0.85 },     // a storm is dark as night and foggier than rain
     snow:    { cloud: 0.85, snow: 0.8, wind: 0.2 },
 }
 
@@ -59,7 +62,7 @@ function fromCode(code)
     if(code >= 71 && code <= 77) return { cloud: 0.85, snow: { 71: 0.4, 73: 0.7, 75: 1, 77: 0.3 }[code] ?? 0.5 }
     if(code >= 80 && code <= 82) return { cloud: 0.9, rain: [ 0.5, 0.75, 1 ][code - 80] }
     if(code === 85 || code === 86) return { cloud: 0.9, snow: code === 85 ? 0.5 : 0.9 }
-    if(code >= 95) return { cloud: 1, rain: 0.9, storm: 1 }
+    if(code >= 95) return { cloud: 1, fog: 0.4, rain: 0.9, storm: 1 }
     return {}
 }
 
@@ -90,8 +93,9 @@ export class Weather
         let saved = {}
         try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch(e) {}
         this.time = sky === 'off' ? 'cycle' : TIMES.includes(saved.time) ? saved.time : 'auto'
-        this.kind = sky === 'gps' ? 'live' : FORCED[w] || w === 'live' ? w : KINDS.includes(saved.kind) ? saved.kind : 'off'
+        this.kind = FORCED[w] ? w : KINDS.includes(saved.kind) ? saved.kind : 'auto'
         this.gps = sky === 'gps'
+        this.guessCity = w === 'live'                              // testing: the time zone's city as the place
         this.urlPinned = look.pinned !== null                     // ?time= wins over the page until the visitor picks a time
         this.clockOverride = hhmm(param('clock'))
         const [ r, s ] = guessSun()
@@ -99,12 +103,9 @@ export class Weather
         this.fixedSun = param('sunrise') !== null || param('sunset') !== null
         this.place = null                                          // { name, coords, offset, rise, set }: this visit only
         this.live = {}
-        this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0 }
+        this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ground: 0 }
         this.now = { ...this.target }
-        this.flash = 0; this.nextFlash = 4; this.cover = 0
-
-        const T = look.terrain
-        this.ground = { grass: T.grassColorUniform.value.clone(), sand: T.sandColorUniform.value.clone() }
+        this.flash = 0; this.nextFlash = 4; this.cover = 0; this.wet = 0
         const update = look.update.bind(look)
         look.update = () => { update(); this.apply() }            // after Look sets its colours, every tick
 
@@ -112,7 +113,7 @@ export class Weather
         this.setPage()
         this.setTime(this.time, false)
         this.setKind(this.kind, false)
-        if(this.kind !== 'off' && this.kind !== 'live') { this.now = { ...this.target }; this.cover = this.now.snow > 0.2 ? 1 : 0 }     // a fixed choice is there on arrival
+        if(this.kind !== 'auto') { this.now = { ...this.target }; this.cover = this.now.snow > 0.2 ? this.now.snow * 0.9 : 0 }     // a fixed choice is there on arrival
     }
 
     // ---------------------------------------------------------------- choices
@@ -125,6 +126,7 @@ export class Weather
         if(user) { this.urlPinned = false; this.save() }
         if(!this.urlPinned)
         {
+            if(!user) look.snap = true
             look.pinned = PIN[t] ?? null
             look.clock = t === 'auto' ? () => this.progress() : null
             if(t === 'cycle') look.start = performance.now() - (look.progress - 0.08 + 1) % 1 * 8 * 60 * 1000    // the cycle carries on from the hour shown
@@ -136,8 +138,8 @@ export class Weather
     {
         this.kind = k
         if(user) this.save()
-        if(k === 'live') this.goLive()
-        this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ...(k === 'live' ? this.live : FORCED[k] || {}) }
+        if(k === 'auto' && (this.place || this.gps || this.guessCity)) this.goLive()
+        this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ground: 0, ...(k === 'auto' ? this.live : FORCED[k] || {}) }
         this.mark()
     }
 
@@ -188,25 +190,35 @@ export class Weather
         catch(e) { /* no place, no weather: the clock alone */ }
     }
 
-    // the visitor's typed place: the geocoder's first match
-    async setPlace(name)
+    // places matching what the visitor typed, worldwide (Open-Meteo's geocoder); "Portland, Oregon" or "Paris, US" keeps
+    // the matches whose state, region or country holds the part after the comma
+    async search(text)
     {
-        const W = this.words
-        name = name.trim().slice(0, 80)
-        if(!name) return
-        this.say(W.busy)
-        try
-        {
-            const r = await fetch(`${GEO}?name=${encodeURIComponent(name)}&count=1&language=en&format=json`).then(r => r.json())
-            const hit = (r.results || [])[0]
-            if(!hit) return this.miss()
-            this.place = { name: [ hit.name, hit.admin1 !== hit.name ? hit.admin1 : '', hit.country ].filter(Boolean).join(', '),
-                coords: [ Math.round(hit.latitude * 10) / 10, Math.round(hit.longitude * 10) / 10 ], offset: null, rise: this.sun.rise, set: this.sun.set }
-            if(!this.timer) this.timer = setInterval(() => this.refresh(), REFRESH)
-            await this.refresh()
-            this.mark()
-        }
+        const [ name, ...rest ] = text.split(',').map(x => x.trim()), more = rest.join(' ').toLowerCase()
+        if(name.length < 2) return []
+        const r = await fetch(`${GEO}?name=${encodeURIComponent(name.slice(0, 80))}&count=${more ? 20 : 6}&language=en&format=json`).then(r => r.json())
+        let hits = r.results || []
+        if(more) { const f = hits.filter(h => [ h.admin1, h.admin2, h.country, h.country_code ].some(v => v && v.toLowerCase().includes(more) || (v && more.includes(v.toLowerCase())))); if(f.length) hits = f }
+        return hits.slice(0, 6).map(h => ({ name: [ h.name, h.admin1 !== h.name ? h.admin1 : '', h.country ].filter(Boolean).join(', '), lat: h.latitude, lon: h.longitude }))
+    }
+
+    // the typed text: the first suggestion, or a fresh search
+    async setPlace(text)
+    {
+        if(this.hits && this.hits.length && this.hitsFor === text) return this.usePlace(this.hits[0])
+        this.say(this.words.busy)
+        try { const hits = await this.search(text); hits.length ? this.usePlace(hits[0]) : this.miss() }
         catch(e) { this.miss() }
+    }
+
+    async usePlace(h)
+    {
+        this.suggest([])
+        this.place = { name: h.name, coords: [ Math.round(h.lat * 10) / 10, Math.round(h.lon * 10) / 10 ], offset: null, rise: this.sun.rise, set: this.sun.set }
+        if(this.page) this.page.querySelector('input').value = ''
+        if(!this.timer) this.timer = setInterval(() => this.refresh(), REFRESH)
+        await this.refresh()
+        this.setTime('auto'); this.setKind('auto')                 // a city brings its own hour and weather
     }
 
     // no match: say so, then show the place in use again
@@ -214,16 +226,16 @@ export class Weather
 
     clearPlace()
     {
-        this.place = null
-        if(this.kind === 'live') this.goLive(); else { clearInterval(this.timer); this.timer = null }
-        this.mark()
+        this.place = null; this.live = {}
+        clearInterval(this.timer); this.timer = null
+        this.setKind(this.kind, false)
     }
 
     async refresh()
     {
         const P = this.place, coords = P ? P.coords : this.guessed
-        if(!coords || (!P && this.kind !== 'live')) return
-        const url = `${API}?latitude=${coords[0]}&longitude=${coords[1]}&current=weather_code,cloud_cover,visibility,wind_speed_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1`
+        if(!coords || (!P && this.kind !== 'auto')) return
+        const url = `${API}?latitude=${coords[0]}&longitude=${coords[1]}&current=weather_code,cloud_cover,visibility,wind_speed_10m,snow_depth&daily=sunrise,sunset&timezone=auto&forecast_days=1`
         try
         {
             const r = await fetch(url).then(r => r.json()), c = r.current || {}
@@ -233,9 +245,10 @@ export class Weather
                 fog: Math.max(w.fog || 0, c.visibility != null ? remap(c.visibility, 5000, 500, 0, 1) : 0),
                 rain: w.rain || 0, snow: w.snow || 0, storm: w.storm || 0,
                 wind: remap(c.wind_speed_10m ?? 0, 5, 50, 0, 1),
+                ground: depthLevel(c.snow_depth ?? 0),
             }
             this.code = c.weather_code
-            if(this.kind === 'live') this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ...this.live }
+            if(this.kind === 'auto') this.target = { cloud: 0, fog: 0, rain: 0, snow: 0, storm: 0, wind: 0, ground: 0, ...this.live }
             const d = r.daily || {}, mins = (iso) => iso ? hhmm(iso.slice(11, 16)) : null
             const rise = d.sunrise && mins(d.sunrise[0]), set = d.sunset && mins(d.sunset[0]), offset = (r.utc_offset_seconds ?? 0) / 60
             if(P && this.place === P)
@@ -260,35 +273,59 @@ export class Weather
         const W = this.words = (this.game.site.world || {}).weather || {}
         const tabs = document.querySelector('#h-sheet .hs-tabs'), body = document.querySelector('#h-sheet .hs-body')
         if(!tabs || !body || !W.tab) return
-        const opts = (k, list, names) => `<div class="hs-opts" data-k="${k}">${list.map(v => `<button type="button" data-v="${v}" aria-pressed="false">${esc(names[v])}</button>`).join('')}</div>`
+        const sel = (k, label, list, names) => `<label class="hs-sel"><span class="hs-t">${esc(label)}</span><select data-k="${k}">${list.map(v => `<option value="${v}">${esc(names[v])}</option>`).join('')}</select></label>`
         tabs.insertAdjacentHTML('beforeend', `<button type="button" role="tab" class="hs-tab" data-page="wx" aria-selected="false">${esc(W.tab)}</button>`)
         body.insertAdjacentHTML('beforeend', `
           <div class="h-wx" data-page="wx" hidden>
-            <h3 class="hs-t">${esc(W.time)}</h3>${opts('time', TIMES, W.times || {})}
-            <h3 class="hs-t">${esc(W.weather)}</h3>${opts('kind', KINDS, W.kinds || {})}
             <h3 class="hs-t">${esc(W.place)}</h3>
-            <form class="hs-place"><input type="text" name="q" placeholder="${esc(W.city)}" aria-label="${esc(W.city)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"><button type="submit">${esc(W.set)}</button></form>
+            <form class="hs-place"><input type="text" name="q" placeholder="${esc(W.city)}" aria-label="${esc(W.place)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"><button type="submit">${esc(W.set)}</button></form>
+            <ul class="hs-sugg" hidden></ul>
             <p class="hs-where" hidden><span></span><button type="button" aria-label="${esc(W.clear)}" title="${esc(W.clear)}">×</button></p>
+            <div class="hs-sels">${sel('time', W.time, TIMES, W.times || {})}${sel('kind', W.weather, KINDS, W.kinds || {})}</div>
           </div>`)
         const page = this.page = body.querySelector('.h-wx'), input = page.querySelector('input')
+        page.addEventListener('change', e => { const s = e.target.closest('select'); if(s) s.dataset.k === 'time' ? this.setTime(s.value) : this.setKind(s.value) })
         page.addEventListener('click', e =>
         {
-            const b = e.target.closest('.hs-opts button')
-            if(b) return b.parentNode.dataset.k === 'time' ? this.setTime(b.dataset.v) : this.setKind(b.dataset.v)
+            const li = e.target.closest('.hs-sugg button')
+            if(li) return this.usePlace(this.hits[+li.dataset.i])
             if(e.target.closest('.hs-where button')) this.clearPlace()
         })
-        page.querySelector('form').addEventListener('submit', e => { e.preventDefault(); this.setPlace(input.value); input.blur() })
+        page.querySelector('form').addEventListener('submit', e => { e.preventDefault(); this.setPlace(input.value.trim()); input.blur() })
+        // suggestions while typing, a short pause after the last key
+        input.addEventListener('input', () =>
+        {
+            clearTimeout(this.typeT)
+            const text = input.value.trim()
+            if(text.length < 2) return this.suggest([])
+            this.typeT = setTimeout(async () => { try { const hits = await this.search(text); if(input.value.trim() === text) { this.hitsFor = text; this.suggest(hits) } } catch(e) {} }, 300)
+        })
         // typing a city drives nothing in the world (Escape still closes the sheet)
         for(const type of [ 'keydown', 'keyup' ]) input.addEventListener(type, e => { if(e.code !== 'Escape') e.stopPropagation() })
         this.mark()
     }
 
-    // the pressed buttons and the place line
+    suggest(hits)
+    {
+        this.hits = hits
+        if(!this.page) return
+        const ul = this.page.querySelector('.hs-sugg')
+        ul.innerHTML = hits.map((h, i) => `<li><button type="button" data-i="${i}">${esc(h.name)}</button></li>`).join('')
+        ul.hidden = !hits.length
+    }
+
+    // the chosen options and the place line
     mark()
     {
         if(!this.page) return
-        for(const b of this.page.querySelectorAll('.hs-opts button'))
-            b.setAttribute('aria-pressed', b.dataset.v === (b.parentNode.dataset.k === 'time' ? this.time : this.kind))
+        const W = this.words
+        for(const s of this.page.querySelectorAll('select'))
+        {
+            const time = s.dataset.k === 'time'
+            // with a city, Auto follows it: the option says so
+            s.options[0].textContent = this.place && W.synced ? W.synced : (time ? W.times : W.kinds).auto
+            s.value = time ? this.time : this.kind
+        }
         this.say(this.place ? this.place.name : '')
     }
 
@@ -377,26 +414,30 @@ export class Weather
             R.incline.value = remap(wind, 0, 1, 0.1, 0.4) * (1 - snowy * 0.5)
             R.localTime.value += dt * R.speed
         }
-        // snow settles on the grass and sand over about half a minute and melts over a minute and a half once it stops
-        this.cover = clamp01(this.cover + (snow > 0.2 ? dt / 30 * snow : - dt / 90))
-        if(this.cover > 0 || this.covered)
-        {
-            const T = look.terrain, white = new THREE.Color('#eef3f8'), c = this.cover * this.cover * (3 - 2 * this.cover)
-            T.grassColorUniform.value.copy(this.ground.grass).lerp(white, 0.85 * c)
-            T.sandColorUniform.value.copy(this.ground.sand).lerp(white, 0.7 * c)
-            this.covered = this.cover > 0
-        }
+        // the snow level (Look.setTerrain draws it): at least the snow lying in the city; falling snow builds it up to its
+        // own strength over about a minute (light snow a dusting, heavy snow onto the roofs), and it melts back over two
+        const ground = this.now.ground, cap = snow > 0.2 ? Math.max(ground, snow * 0.9) : ground
+        this.cover = clamp01(Math.max(ground, this.cover < cap ? Math.min(cap, this.cover + dt / 40 * snow) : Math.max(cap, this.cover - dt / 120)))
+        // rain wets the ground within seconds; it dries over a few minutes
+        const wetGoal = clamp01(rain * 1.3)
+        this.wet = this.wet < wetGoal ? Math.min(wetGoal, this.wet + dt / 8) : Math.max(wetGoal, this.wet - dt / 180)
+        look.terrain.snow.value = inRoom ? 0 : this.cover
+        look.terrain.wet.value = inRoom ? 0 : this.wet * (1 - this.cover)
+        if(g.grass && g.grass.bury) g.grass.bury.value = inRoom ? 0 : remap(this.cover, 0.5, 0.85, 0, 0.85)
+        WIND.value = inRoom ? 0 : wind                            // the grass and the tree crowns (Wind.js)
+        // the bolt of a strike on you flickers for a moment (strike below)
+        if(this.boltT > 0) { this.boltT -= dt; this.boltGroup.visible = this.boltT > 0 && (this.boltT > 0.3 || this.boltT % 0.1 > 0.05) }
         if(inRoom) return
 
         // cloud: the light dims and loses its colour, shadows go soft, the sky greys
         const grey = (c, a, dark) => { const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722; c.lerp(new THREE.Color(l, l, l * 1.04).multiplyScalar(dark), a) }
         const wet = Math.max(rain, snow * 0.5)
-        L.intensityUniform.value *= 1 - 0.3 * cloud - 0.15 * wet
+        L.intensityUniform.value *= (1 - 0.3 * cloud - 0.15 * wet) * (1 - 0.5 * storm)      // a storm darkens it to near night
         grey(L.colorUniform.value, 0.65 * cloud, 1)
         // shade = colour × shadowColor, lit = colour × light × intensity: an overcast sky brings the two together (soft shadows)
         L.shadowColor.value.lerp(L.colorUniform.value.clone().multiplyScalar(L.intensityUniform.value * 0.8), 0.7 * cloud)
-        grey(F.colorA.value, 0.75 * cloud, 1 - 0.25 * wet + 0.1 * snow)
-        grey(F.colorB.value, 0.75 * cloud, 1 - 0.3 * wet + 0.1 * snow)
+        grey(F.colorA.value, 0.75 * cloud, (1 - 0.25 * wet + 0.1 * snow) * (1 - 0.6 * storm))
+        grey(F.colorB.value, 0.75 * cloud, (1 - 0.3 * wet + 0.1 * snow) * (1 - 0.6 * storm))
 
         // fog: the far edge comes in to a few tens of metres; the colour pales
         if(fog > 0.001)
@@ -405,19 +446,33 @@ export class Weather
             const far = look.flying ? 140 : d + 22, near = look.flying ? 20 : d * 0.55
             F.far.value = THREE.MathUtils.lerp(F.far.value, far, fog)
             F.near.value = THREE.MathUtils.lerp(F.near.value, near, fog)
-            const pale = (c) => { const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722; c.lerp(new THREE.Color(l, l, l).multiplyScalar(1.15), 0.6 * fog) }
+            const pale = (c) => { const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722; c.lerp(new THREE.Color(l, l, l).multiplyScalar(1.15 * (1 - 0.6 * storm)), 0.6 * fog) }
             pale(F.colorA.value); pale(F.colorB.value)
         }
 
         // dark rain or a storm turns the lamps (and the truck and jet lights) on
-        look.nightUniform.value = Math.max(look.nightUniform.value, clamp01(cloud * wet * 0.8 + storm * 0.3))
+        look.nightUniform.value = Math.max(look.nightUniform.value, clamp01(cloud * wet * 0.8 + storm * 0.85))
 
         // lightning: a double flicker every 5 to 18 s in a storm
         if(storm > 0.5)
         {
             this.nextFlash -= dt
-            if(this.nextFlash <= 0) { this.flash = 1; this.second = 0.12; this.nextFlash = 5 + Math.random() * 13 }
-            if(this.second > 0 && (this.second -= dt) <= 0) this.flash = Math.max(this.flash, 0.8)
+            if(this.nextFlash <= 0)
+            {
+                // how far the strike is: a near one lights the island fully and its thunder follows within a few seconds
+                const km = Math.random() < 0.4 ? 0.3 + Math.random() * 1.1 : 2 + Math.random() * 3
+                this.flash = this.peak = km < 1.5 ? 1 : 0.55; this.second = 0.12; this.nextFlash = 5 + Math.random() * 13
+                // rarely, a near strike hits you instead: 1 near flash in 40 (on average once in 20 min of storm), and never
+                // again for 30 min after a hit, so a visitor may go a whole storm without one
+                const due = performance.now() > (this.zapNext || 0)
+                if(!(km < 1.5 && due && Math.random() < 0.025 && this.strike()))
+                {
+                    g.sound && g.sound.thunder(km)
+                    // a near flash shows its bolt somewhere on the map, 30 to 90 m away, in front of the camera so it is seen
+                    if(km < 1.5 && !(g.room && g.room.bg)) { const f = g.view.focusPoint.smoothedPosition, c = g.view.camera.position, a = Math.atan2(f.z - c.z, f.x - c.x) + (Math.random() - 0.5) * 2.2, r = 30 + Math.random() * 60, x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r; this.bolt(new THREE.Vector3(x, g.stage.height(x, z), z), 0.6) }
+                }
+            }
+            if(this.second > 0 && (this.second -= dt) <= 0) this.flash = Math.max(this.flash, this.peak * 0.8)
         }
         if(this.flash > 0.001)
         {
@@ -425,5 +480,72 @@ export class Weather
             F.colorA.value.lerp(new THREE.Color('#e8ecff'), this.flash * 0.6); F.colorB.value.lerp(new THREE.Color('#c8d0ff'), this.flash * 0.5)
             this.flash *= Math.exp(- dt * 9)
         }
+    }
+
+    // ---------------------------------------------------------------- lightning hits you
+    // On foot (or under the glider), in the truck or in the jet: a bolt comes down onto you with a zap and a crack, the
+    // screen flashes negative, then jitters in black and white as it settles (world.css .zap), and the robot reacts. The
+    // truck or the jet loses power for a moment and boots back up. Each is a hidden achievement (Achievements.js).
+    // game.weather.strike() forces one during a storm (?debug=1 exposes game); outside a storm it does nothing.
+    strike()
+    {
+        const g = this.game, mode = g.mode
+        const who = mode === 'drive' ? 'zapTruck' : mode === 'fly' ? 'zapJet' : mode === 'foot' || mode === 'glide' ? 'zapFoot' : null
+        if(!who || this.now.storm <= 0.5 || (g.room && g.room.bg) || (g.modes && g.modes.locked)) return false   // only in a storm
+        const at = (g.modes ? g.modes.activePosition() : g.walker.position).clone()
+        if(at.x - HANGAR.x > - 12 && at.x - HANGAR.x < 11.5 && Math.abs(at.z - HANGAR.z) < 12.5 && at.y < HANGAR.y + 12) return false   // under the start hangar's roof
+        this.bolt(at)
+        this.zapNext = performance.now() + 30 * 60e3
+        this.flash = this.peak = 1.3; this.second = 0.09
+        g.sound && g.sound.zap()
+        if(g.juice) { g.juice.shake(0.9); g.juice.sparkle(at, 40, '#dfe8ff') }
+        const c = g.canvasElement
+        if(c) { c.classList.remove('zap'); void c.offsetWidth; c.classList.add('zap'); clearTimeout(this.zapT); this.zapT = setTimeout(() => c.classList.remove('zap'), 1100) }
+        g.walker && g.walker.react && g.walker.react('zap')
+        if(who === 'zapTruck' && g.player)
+        {
+            // folio-2025's Player reads no controls while locked, so the truck rolls on without power
+            const p = g.player, P = p.constructor
+            if(p.state === P.STATE_DEFAULT)
+            {
+                p.state = P.STATE_LOCKED
+                setTimeout(() => { if(p.state === P.STATE_LOCKED) p.state = P.STATE_DEFAULT; g.sound && g.sound.boot(); g.carVisual && g.carVisual.squash && g.carVisual.squash.kick(- 4) }, 1600)
+            }
+        }
+        if(who === 'zapJet' && g.jet && g.jet.stall) g.jet.stall(1.6)
+        g.achievements && g.achievements.unlock(who)
+        return true
+    }
+
+    // a jagged bolt from about 80 m up down to `at`, with two short forks
+    bolt(at, r = 0.24)
+    {
+        const g = this.game
+        if(!this.boltGroup)
+        {
+            this.boltGroup = new THREE.Group()
+            this.boltGroup.userData.noReveal = true; this.boltGroup.userData.noSnow = true
+            this.boltMat = new THREE.MeshBasicNodeMaterial({ color: '#f2f5ff', fog: false })
+            this.boltGeo = new THREE.CylinderGeometry(1, 1, 1, 5, 1, true).translate(0, 0.5, 0)
+            g.scene.add(this.boltGroup)
+        }
+        const G = this.boltGroup, N = 14
+        while(G.children.length) G.remove(G.children[0])
+        const top = new THREE.Vector3(at.x + (Math.random() - 0.5) * 16, at.y + 80, at.z + (Math.random() - 0.5) * 16), pts = []
+        for(let i = 0; i <= N; i++)
+        {
+            const t = i / N, p = top.clone().lerp(at, t), w = 5 * (1 - t * 0.7)
+            if(i > 0 && i < N) { p.x += (Math.random() - 0.5) * w; p.z += (Math.random() - 0.5) * w }
+            pts.push(p)
+        }
+        const seg = (a, b, r) =>
+        {
+            const m = new THREE.Mesh(this.boltGeo, this.boltMat), d = b.clone().sub(a)
+            m.position.copy(a); m.scale.set(r, d.length(), r); m.quaternion.setFromUnitVectors(UP, d.normalize())
+            m.frustumCulled = false; G.add(m)
+        }
+        for(let i = 0; i < N; i++) seg(pts[i], pts[i + 1], r)
+        for(const i of [ 4, 8 ]) seg(pts[i], pts[i].clone().add(new THREE.Vector3((Math.random() - 0.5) * 14, - 9 - Math.random() * 6, (Math.random() - 0.5) * 14)), r / 2)
+        G.visible = true; this.boltT = 0.45
     }
 }

@@ -9,6 +9,7 @@ import * as THREE from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Fn, float, mix, normalWorld, positionLocal, positionWorld, rotateUV, sin, cos, fract, texture, time, uniform, uv, vec2, vec4, color, instancedBufferAttribute, positionGeometry, normalGeometry, normalLocal, instanceIndex, cameraPosition, varyingProperty, smoothstep } from 'three/tsl'
 import { rng, HANGAR } from './Stage.js'
+import { WIND } from './Wind.js'
 import { Game } from '../engine/Game.js'
 
 // his foliage field: a 128 px signed-distance image in the red channel (world/bruno/foliage/foliageSDF.png), cut at a threshold
@@ -101,6 +102,7 @@ export function foliageMaterial(look, mesh, MeshDefaultMaterial)
     const threshold = uniform(0.3)
     // wind turns the cut-out a little, more at the crown's edge
     const wind = sin(time.mul(1.7).add(positionWorld.x.mul(0.35)).add(positionWorld.z.mul(0.27))).mul(0.5).add(sin(time.mul(3.1).add(positionLocal.y.mul(3))).mul(0.18))
+        .mul(WIND.mul(2.5).add(1))                                                       // the city's wind (Wind.js)
     // see-through around the player, as in his Foliage (the leaf field shrinks toward the threshold near you)
     const near = look.holeDistance(0.4, 1.6)
     // the clump faces the camera: three has already placed the card by the instance matrix (centre + size x card, no
@@ -116,7 +118,9 @@ export function foliageMaterial(look, mesh, MeshDefaultMaterial)
         const turn = v => BASIS.right.mul(v.x.mul(c).sub(v.y.mul(s))).add(BASIS.up.mul(v.x.mul(s).add(v.y.mul(c)))).add(BASIS.back.mul(v.z))
         normalLocal.assign(turn(n))
         clump.assign(vec4(centre, size))
-        return centre.add(turn(g).mul(size))
+        // the crown sways with the wind (Wind.js): the clump moves downwind and back, more the higher it sits on the tree
+        const sway = sin(time.mul(1.3).add(centre.x.mul(0.21)).add(centre.z.mul(0.17))).mul(0.5).add(0.6).mul(WIND).mul(centre.y.max(0).mul(0.09).min(0.6))
+        return centre.add(turn(g).mul(size)).add(vec4(sway, 0, sway.mul(0.35), 0).xyz)
     })()
     // cut near the lens: a whole clump within a few metres of the camera (the camera among the crowns of a grove), and any
     // card closer than 3 m, so leaves never fill the screen
@@ -126,6 +130,7 @@ export function foliageMaterial(look, mesh, MeshDefaultMaterial)
     const shadowSide = uniform(color(fc ? fc[0] : '#3c7a35')), sunSide = uniform(color(fc ? fc[1] : '#a6d95a'))
     let colorNode = mix(shadowSide, sunSide, normalWorld.dot(look.lighting.directionUniform).smoothstep(0, 1))
     if(mesh.instanceColor) colorNode = colorNode.mul(instancedBufferAttribute(mesh.instanceColor))
+    if(look.terrain.snowTop) colorNode = mix(colorNode, look.terrain.snowColor(positionWorld.xz), look.terrain.snowTop(positionWorld.xz, normalWorld.y))     // snow on the crown's top (Look.setTerrain)
     const m = new MeshDefaultMaterial({ colorNode, alphaNode: alpha, hasLightBounce: true })
     m.positionNode = positionNode
     followCamera(look.game)
