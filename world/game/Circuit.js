@@ -25,6 +25,8 @@ const RAD = 3                                                              // m 
 const BARS = 3.4 * S                                                        // m: his moving bars swing 5 m each way on a 15 m road; the road is half as wide here and the truck is not, so a third less
 const SHIFT = new THREE.Vector3(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3()
 const MIN = 15                                                             // the board takes nothing under 15 s (laps.sql)
+const BACK = 14                                                            // m before the start line that R puts the truck, facing it: past the
+                                                                            // added jump (23 m before the line), which a straight run from farther clips
 const PRO = 24, RECORD = 20                                                // s: 'carPro' and 'carRecord' (site.js world.goals). Measured 3 Dec: the
                                                                            // best sectors of four boosted autopilot laps add to about 18.5 s, a clean
                                                                            // boosted lap is about 24 s and one without boost about 34 s
@@ -48,9 +50,16 @@ export class Circuit
         this.hudState = { gate: 0, n: 8, time: 0, best: 0, pen: 0, flash: false, count: 0, start: '' }
         this.leaderboard = new Leaderboard()
         this.rows = this.top.map(time => ({ name: '', time }))
-        // R: back to the last checkpoint during a lap (his respawn); falls and the unstuck button come through the same call
-        const p = g.player, respawn = p.respawn.bind(p)
-        p.respawn = (name, callback) => this.running ? this.respawn() : respawn(name, callback)
+        // R during a race or its start lights: back before the start, the race over until you cross the line again (Oscar,
+        // 2026-12-03). C, a fall or the unstuck button: back to the last checkpoint, the clock running
+        const p = g.player, respawn = p.respawn.bind(p), key = g.inputs.actions.get('respawn')
+        p.respawn = (name, callback) =>
+        {
+            if(key && key.active && (this.running || this.count)) this.restart()
+            else if(this.running) this.respawn()
+            else respawn(name, callback)
+        }
+        g.inputs.events.on('checkpoint', action => { if(action.active && this.running && g.mode === 'drive' && !(g.modes && g.modes.locked)) this.respawn() })
         // a result card is closed like the others (Tokens.js does the same)
         const m = g.modes, close = m.close.bind(m)
         m.close = () => this.result ? this.closeResult() : close()
@@ -356,6 +365,21 @@ export class Circuit
         g.hud.toast(this.words.respawn)
     }
 
+    // R: the race stops and the truck is back on the road before the start, facing it; through the line it starts again
+    restart()
+    {
+        if(this.respawning) return
+        const g = this.game, c = this.cps[0]
+        this.respawning = true
+        this.stop()
+        g.hud.wipe(() =>
+        {
+            g.physicalVehicle.moveTo(new THREE.Vector3(c.pos.x - c.f.x * BACK, TRACK.y + 1.5, c.pos.z - c.f.y * BACK), Math.atan2(- c.f.y, c.f.x))
+            this.respawning = false
+        })
+        g.hud.toast(this.words.restarted)
+    }
+
     // ---------------------------------------------------------------- per frame
     // a pass through checkpoint c between two positions: the plane crossed forward, within its width
     cross(c, a, b)
@@ -385,6 +409,7 @@ export class Circuit
             if(this.count) { this.count = 0; g.hud.race(null) }
             this.prev.copy(p); return
         }
+        if(this.respawning && !this.running) { this.prev.copy(p); return }                // R: no start while the view is covered
         const now = performance.now(), jump = this.prev.distanceToSquared(p) > 25 * 25
         if(this.running) this.runTick(p, now, jump)
         else this.waitTick(p, now, jump)
@@ -404,7 +429,7 @@ export class Circuit
         if(count !== this.count)
         {
             this.count = count
-            const h = this.hudState; h.count = count; h.start = this.words.start || ''; h.best = this.best; h.pen = 0; h.flash = false
+            const h = this.hudState; h.keys = false; h.count = count; h.start = this.words.start || ''; h.best = this.best; h.pen = 0; h.flash = false
             g.hud.race(count ? h : null)
         }
     }
@@ -424,7 +449,7 @@ export class Circuit
         const R = TRACK.rect
         if(p.y < TRACK.y - 3 || p.x < R.x0 - 8 || p.x > R.x1 + 8 || p.z < R.z0 - 8 || p.z > R.z1 + 8) this.respawn()
         const h = this.hudState
-        h.count = 0; h.gate = this.next; h.n = this.cps.length; h.time = t; h.best = this.best; h.pen = 0
+        h.count = 0; h.gate = this.next; h.n = this.cps.length; h.time = t; h.best = this.best; h.pen = 0; h.keys = true
         g.hud.race(h)
     }
 

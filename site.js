@@ -306,7 +306,7 @@ window.FLIGHT_SITE = {
     record: { text: "Record lap. Email it to me", href: "mailto:obasaula@gmail.com", subject: "Record lap",
       body: "Jet lap: {time} s\nDate: {date}\nName: ", subjectCar: "Record lap, truck",
       bodyCar: "Truck lap: {time} s\nDate: {date}\nName: " },
-    car: { board: "Fastest laps, truck", start: "Start", started: "Race started", lap: "Lap", best: "best", newBest: "new best", respawn: "Back at the checkpoint" },
+    car: { board: "Fastest laps, truck", start: "Start", started: "Race started", lap: "Lap", best: "best", newBest: "new best", respawn: "Back at the checkpoint", restarted: "Race restarted" },
     leaderboard: {
       url: "https://uvxdpivsouktdstdbtjq.supabase.co",
       key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2eGRwaXZzb3VrdGRzdGRidGpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MzY0MDYsImV4cCI6MjExMTMxMjQwNn0.7LMBlol7leZ6_Wvj49za8iyVlC6KK7Cnb4oOfPgz9VQ",
