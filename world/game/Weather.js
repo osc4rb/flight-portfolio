@@ -481,12 +481,12 @@ export class Weather
     // On foot (or under the glider), in the truck or in the jet: a bolt comes down onto you with a zap and a crack, the
     // screen flashes negative, then jitters in black and white as it settles (world.css .zap), and the robot reacts. The
     // truck or the jet loses power for a moment and boots back up. Each is a hidden achievement (Achievements.js).
-    // game.weather.strike() forces one in any weather (?debug=1 exposes game).
+    // game.weather.strike() forces one during a storm (?debug=1 exposes game); outside a storm it does nothing.
     strike()
     {
         const g = this.game, mode = g.mode
         const who = mode === 'drive' ? 'zapTruck' : mode === 'fly' ? 'zapJet' : mode === 'foot' || mode === 'glide' ? 'zapFoot' : null
-        if(!who || (g.room && g.room.bg) || (g.modes && g.modes.locked)) return false
+        if(!who || this.now.storm <= 0.5 || (g.room && g.room.bg) || (g.modes && g.modes.locked)) return false   // only in a storm
         const at = (g.modes ? g.modes.activePosition() : g.walker.position).clone()
         if(at.x - HANGAR.x > - 12 && at.x - HANGAR.x < 11.5 && Math.abs(at.z - HANGAR.z) < 12.5 && at.y < HANGAR.y + 12) return false   // under the start hangar's roof
         this.bolt(at)
