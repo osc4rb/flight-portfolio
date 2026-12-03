@@ -7,7 +7,7 @@
    wind time), the surf is a pale sea colour instead of white, and beyond the terrain's edge the surface is the deep sea's colour.
    His ice and rain splashes need his weather, which we don't have. */
 import * as THREE from 'three/webgpu'
-import { Fn, color, max, mix, positionWorld, screenUV, select, time, uniform, vec3, vec4, viewportSharedTexture, mx_noise_float, abs, smoothstep } from 'three/tsl'
+import { Fn, color, max, mix, positionLocal, positionWorld, screenUV, select, time, uniform, vec3, vec4, viewportSharedTexture, mx_noise_float, abs, smoothstep } from 'three/tsl'
 import { hashBlur } from 'three/addons/tsl/display/hashBlur.js'
 import { Game } from '../engine/Game.js'
 import { MeshDefaultMaterial } from '../engine/Materials/MeshDefaultMaterial.js'
@@ -90,6 +90,10 @@ export class WaterSurface
                 return select(baseOutput.a.lessThan(0.5), vec4(seen, 1), vec4(baseOutput.rgb, 1))
             })()
         }
+        // the sea is a 2 km plane round the player (Stage.js): from the jet its far edge would show as a hard line under the
+        // sky wherever the fog ends past it (rain, cloud, snow, clear), so its last 300 m turn into the fog colour, which is the sky
+        const lit = material.outputNode
+        material.outputNode = Fn(() => vec4(mix(lit.rgb, g.fog.color, smoothstep(690, 990, positionLocal.xy.length())), lit.a))()
         material.maskShadowNode = this.detailsMask().greaterThan(0.5)
         if(this.material) this.material.dispose()
         this.material = material

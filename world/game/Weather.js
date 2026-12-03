@@ -284,6 +284,7 @@ export class Weather
             <ul class="hs-sugg" hidden></ul>
             <p class="hs-where" hidden><span></span><button type="button" aria-label="${esc(W.clear)}" title="${esc(W.clear)}">×</button></p>
             <div class="hs-sels">${sel('time', W.time, TIMES, W.times || {})}${sel('kind', W.weather, KINDS, W.kinds || {})}</div>
+            ${W.credit ? `<p class="hs-credit"><a href="${esc(W.creditUrl)}" target="_blank" rel="noopener">${esc(W.credit)}</a></p>` : ''}
           </div>`)
         const page = this.page = body.querySelector('.h-wx'), input = page.querySelector('input')
         page.addEventListener('change', e => { const s = e.target.closest('select'); if(s) s.dataset.k === 'time' ? this.setTime(s.value) : this.setKind(s.value) })
@@ -364,6 +365,8 @@ export class Weather
         const R = this.rain = {
             thickness: uniform(0.015), elevation: uniform(20), incline: uniform(0.2), size: uniform(60), center: uniform(vec2()),
             length: uniform(2), localTime: uniform(0), visibleRatio: uniform(0), speed: 0.25,
+            side: uniform(new THREE.Vector2(0.707, - 0.707)),         // the lines' width: across the view (apply), so no camera sees them edge-on
+            streak: uniform(new THREE.Vector3()),                    // the jet's travel over a frame or two: each line's upper end (where the drop was) trails ahead along it
         }
         const m = new MeshDefaultMaterial({ colorNode: color('#ffffff'), normalNode: vec3(0, 1, 0), transparent: true, hasCoreShadows: true, hasDropShadows: false, hasLightBounce: false, hasFog: false, hasWater: false })
         m.positionNode = Fn(() =>
@@ -373,13 +376,14 @@ export class Weather
             const half = R.size.mul(0.5)
             p.x.assign(mod(p.x.add(half), R.size).sub(half)); p.z.assign(mod(p.z.add(half), R.size).sub(half))
             p.xz.addAssign(R.center)
-            p.xz.addAssign(tangent.mul(o.x.mul(R.thickness)))
+            p.xz.addAssign(R.side.mul(o.x.mul(R.thickness)))
             const progress = R.localTime.add(random).mod(1)
             p.y.assign(R.elevation.add(R.length))
             p.y.subAssign(R.length.mul(o.y.oneMinus()))
             p.y.subAssign(progress.mul(R.elevation.add(R.length)))
             p.y.assign(p.y.clamp(0, R.elevation))
             p.y.addAssign(step(R.visibleRatio, fract(random.mul(99))).mul(99))       // hidden lines go far overhead
+            p.addAssign(R.streak.mul(o.y))
             p.xz.addAssign(tangent.mul(p.y.mul(R.incline).mul(- 1)))
             return p
         })()
@@ -412,11 +416,28 @@ export class Weather
         R.mesh.visible = R.visibleRatio.value > 1e-5
         if(R.mesh.visible)
         {
-            const f = focus, fly = look.flying
-            R.size.value = Math.max(40, (g.view.optimalArea.radius || 30) * 2) * (fly ? 2.5 : 1) * (1 - 0.45 * snowy)    // flakes closer together
-            R.center.value.set(f.x, f.z)
-            R.mesh.position.y = fly ? Math.max(- 0.3, f.y - 25) : - 0.3
-            R.elevation.value = fly ? 50 : 20
+            const f = focus, fly = look.flying || g.mode === 'glide'      // the jet, or the glider after a bail-out
+            const cam = g.view.camera, d = cam.getWorldDirection(this.dir || (this.dir = new THREE.Vector3())), l = Math.hypot(d.x, d.z)
+            if(l > 0.05) R.side.value.set(- d.z / l, d.x / l)        // the jet and the chase camera turn: his fixed width only suits his fixed camera
+            if(fly)
+            {
+                // in the air: a box 110 m wide and 50 m tall round the camera, centred a little ahead of it (lines farther
+                // out are thinner than a pixel), and in the jet each line is drawn as a streak along its path over 1/30 s
+                const c = cam.position, a = l > 0.05 ? 25 / l : 0
+                R.size.value = 110 * (1 - 0.45 * snowy)
+                R.center.value.set(c.x + d.x * a, c.z + d.z * a)
+                R.mesh.position.y = Math.max(- 0.3, c.y - 25)           // never under the sea (it is see-through)
+                R.elevation.value = 50
+                if(g.mode === 'fly' && g.jet) R.streak.value.copy(g.jet.forward).multiplyScalar(g.jet.state.v / 30); else R.streak.value.set(0, 0, 0)
+            }
+            else
+            {
+                R.size.value = Math.max(40, (g.view.optimalArea.radius || 30) * 2) * (1 - 0.45 * snowy)    // flakes closer together
+                R.center.value.set(f.x, f.z)
+                R.mesh.position.y = - 0.3
+                R.elevation.value = 20
+                R.streak.value.set(0, 0, 0)
+            }
             R.length.value = THREE.MathUtils.lerp(remap(rain, 0, 1, 1, 3), 0.12, snowy)
             R.thickness.value = THREE.MathUtils.lerp(0.02, 0.12, snowy)
             R.speed = THREE.MathUtils.lerp(remap(rain, 0, 1, 0.2, 0.4), 0.05, snowy)
@@ -530,7 +551,7 @@ export class Weather
     // ---------------------------------------------------------------- a squall (Tokens.js: the last token drops)
     // The storm preset sweeps over the whole island for `len` s and clears back to the visitor's own weather (the same
     // choice, city and values: only the blend changes, nothing is saved). For the first `bolts` s lightning strikes round
-    // the map, every other bolt in front of the camera near `at`. It never strikes you: strike() waits until well after.
+    // the map, every other bolt in front of the camera (near `at` while the view is on it). It never strikes you: strike() waits until well after.
     squall(at, { len = 5, bolts = 3.4, rise = 1.6, fall = 2 } = {})
     {
         this.sq = { t: 0, len, bolts, rise, fall, at: at.clone(), next: 0.1, n: 0, wet: this.wet, cover: this.cover }
@@ -551,8 +572,11 @@ export class Weather
             let x, z
             if(near)
             {
-                // in front of the camera, beside or beyond the token
-                const a = Math.atan2(S.at.z - cam.z, S.at.x - cam.x) + (Math.random() - 0.5) * 0.7, r = Math.hypot(S.at.x - cam.x, S.at.z - cam.z) + (Math.random() - 0.3) * 30
+                // in front of the camera: beside or beyond the token while the view is on it (Tokens' drop), else 40 to
+                // 110 m ahead where the camera looks (the jet or the glider: no camera cut)
+                const d = g.view.camera.getWorldDirection(this.dir || (this.dir = new THREE.Vector3())), cut = !!this.focus
+                const a = (cut ? Math.atan2(S.at.z - cam.z, S.at.x - cam.x) : Math.atan2(d.z, d.x)) + (Math.random() - 0.5) * 0.7
+                const r = cut ? Math.hypot(S.at.x - cam.x, S.at.z - cam.z) + (Math.random() - 0.3) * 30 : 40 + Math.random() * 70
                 x = cam.x + Math.cos(a) * r; z = cam.z + Math.sin(a) * r
             }
             else { x = (Math.random() - 0.5) * 320; z = (Math.random() - 0.5) * 320 }     // anywhere on the island

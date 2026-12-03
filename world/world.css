@@ -122,6 +122,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hud.sheet-open .h-sheet{visibility:visible;opacity:1;transform:none;transition:transform .45s var(--spring),opacity .2s,visibility 0s}
 .hs-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 12px 0 16px}
 .hs-h{margin:0;flex:1;font:400 22px/1 var(--display)}
+.hs-credit{margin:16px 0 0;font:500 12px/1.3 var(--text);color:rgba(35,38,46,.6)}.hs-credit a{color:inherit;text-underline-offset:2px}.hs-credit a:hover{color:var(--ink)}
 .hs-sound{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 11px;border:0;font:400 13px/1 var(--display);color:var(--ink);background:var(--mint);box-shadow:0 0 0 2px var(--ink),0 1px 0 2px var(--ink);transform:translateY(2px);transition:background .15s,transform .15s var(--spring),box-shadow .15s}
 .hs-sound svg{width:18px;height:18px}
 .hs-sound b{font-weight:400;min-width:2.4em;text-align:left}
@@ -450,5 +451,5 @@ body .st-wipe .st-wipe-name{font:400 clamp(40px,9vw,120px)/.9 var(--display);let
   64%{transform:translate(-1px,1px)}
   100%{transform:translate(0,0)}
 }
-@media (prefers-reduced-motion:reduce){.js-canvas.zap{animation:zap-tone 1.05s steps(1,end) both}}
+@media (prefers-reduced-motion:reduce){.js-canvas.zap{animation:zap-tone 1.05s steps(1,end) both!important}}
 @media (prefers-reduced-motion:reduce){#hud .h-tokens.crackle{animation:tk-tone 1s steps(1,end) both!important}}

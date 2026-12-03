@@ -144,6 +144,9 @@ export class Look
     convert(root = this.game.scene)
     {
         for(const h of this.game.stage.houses || []) h.obj.traverse(c => { c.userData.detail = true })     // the buildings get a wall photograph (below)
+        // the truck, the jet and the glider move and are driven: no snow on their paint (the walker marks its own)
+        const g = this.game
+        for(const v of [ g.carVisual && g.carVisual.group, g.jet && g.jet.group, g.glider && g.glider.group ]) if(v) v.traverse(c => { if(c.isMesh) c.userData.noSnow = true })
         root.traverse(o =>
         {
             if(!o.isMesh || !o.material || o.userData.keepMaterial) return
@@ -159,7 +162,7 @@ export class Look
         if(m.positionNode) return m                                                 // custom vertex shaders (grass) are built by hand
         if(m.userData.foliage) { const k = 'foliage:' + mesh.uuid; if(!this.cache.has(k)) this.cache.set(k, foliageMaterial(this, mesh, MeshDefaultMaterial)); return this.cache.get(k) }
         const inst = mesh.isInstancedMesh && mesh.instanceColor
-        const key = m.uuid + (inst ? ':' + mesh.uuid : '') + (mesh.userData.ground ? ':ground' : '') + (mesh.userData.slabs ? ':slabs' : '') + (mesh.userData.detail ? ':detail' : '') + (mesh.userData.softUp ? ':soft' : '')
+        const key = m.uuid + (inst ? ':' + mesh.uuid : '') + (mesh.userData.ground ? ':ground' : '') + (mesh.userData.slabs ? ':slabs' : '') + (mesh.userData.detail ? ':detail' : '') + (mesh.userData.softUp ? ':soft' : '') + (mesh.userData.noSnow ? ':nosnow' : '')
         if(this.cache.has(key)) return this.cache.get(key)
 
         let base = uniform(m.color ? m.color.clone() : new THREE.Color(1, 1, 1))
@@ -204,7 +207,7 @@ export class Look
         // part with the rest of its model under one material (bakedMaterial)
         if(!m.map && !inst && !m.transparent && m.color && !mesh.userData.slabs && !mesh.userData.terrain && !mesh.userData.ground && !mesh.userData.asphalt)
             out.userData.bake = { color: m.color.clone(), vc: !!m.vertexColors, fade: !!m.userData.fade, side: m.side, flat: !!m.flatShading, depthWrite: m.depthWrite,
-                detail: !!mesh.userData.detail, softUp: mesh.userData.softUp || 0, noBounce: !!mesh.userData.noBounce,
+                detail: !!mesh.userData.detail, softUp: mesh.userData.softUp || 0, noBounce: !!mesh.userData.noBounce, noSnow: !!mesh.userData.noSnow,
                 offset: m.polygonOffset ? m.polygonOffsetFactor + ':' + m.polygonOffsetUnits : '' }
         this.cache.set(key, out)
         return out
@@ -214,7 +217,7 @@ export class Look
     // hover glow or a fade on one building never reaches another
     bakedMaterial(root, b)
     {
-        const key = 'baked:' + root.uuid + ':' + [ b.fade, b.side, b.flat, b.depthWrite, b.detail, b.softUp, b.noBounce, b.offset ].join()
+        const key = 'baked:' + root.uuid + ':' + [ b.fade, b.side, b.flat, b.depthWrite, b.detail, b.softUp, b.noBounce, b.noSnow, b.offset ].join()
         if(this.cache.has(key)) return this.cache.get(key)
         let base = vertexColor().rgb
         if(b.detail && this.game.detail)
@@ -222,7 +225,7 @@ export class Look
             const D = this.game.detail.rock, lum = t => t.rgb.dot(vec3(0.2126, 0.7152, 0.0722)), q = vec2(positionWorld.x.add(positionWorld.z), positionWorld.y)
             base = base.mul(mix(float(1), lum(texture(D.texture, q.mul(0.3))).add(lum(texture(D.texture, q.mul(0.071).add(0.37)))).mul(0.5).div(D.mean).clamp(0.5, 1.8), 0.5))
         }
-        base = this.terrain.onTop(base)
+        if(!b.noSnow) base = this.terrain.onTop(base)
         const out = new MeshDefaultMaterial({
             colorNode: base,
             alphaNode: b.fade ? this.holeNode() : float(1),
