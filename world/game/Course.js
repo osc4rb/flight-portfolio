@@ -10,7 +10,7 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { rng } from './Stage.js'
-import { Leaderboard } from './Leaderboard.js'
+import { Leaderboard, MAX } from './Leaderboard.js'
 import { batch } from './Batch.js'
 import { Trails } from './Tracks.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -457,7 +457,7 @@ export class Course
         const shared = this.leaderboard.on
         el.innerHTML = '<div class="r-card"><header><span class="r-k">' + esc(R.yourLap) + '</span><b class="r-t">' + this.lastLap.toFixed(1) + ' s</b>'
             + '<button type="button" class="h-x" data-close aria-label="' + esc(R.close) + '">×</button></header>'
-            + (shared ? '<form class="r-form"><input maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="' + esc(R.name) + '" aria-label="' + esc(R.name) + '"><button type="submit" class="r-post">' + esc(R.post) + '</button></form>' : '')
+            + (shared ? '<form class="r-form"><input maxlength="' + MAX + '" autocomplete="nickname" spellcheck="false" placeholder="' + esc(R.name) + '" aria-label="' + esc(R.name) + '"><button type="submit" class="r-post">' + esc(R.post) + '</button><p class="r-err" role="alert" hidden></p></form>' : '')
             + (this.lastLap < RECORD ? this.recordMail(this.lastLap) : '')
             + '<ol class="r-list"></ol></div>'
         document.getElementById('hud').appendChild(el)
@@ -469,10 +469,15 @@ export class Course
             // keys typed here are for the name only: none reach the world (M, N, E, Enter, Esc)
             input.addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Escape') this.closeResult() })
             input.addEventListener('keyup', e => e.stopPropagation())
+            // a name the board would refuse (Leaderboard.js nameProblem) says why and is not sent
+            const err = form.querySelector('.r-err')
+            input.addEventListener('input', () => { err.hidden = true })
             form.addEventListener('submit', async e =>
             {
                 e.preventDefault()
                 if(this.posted || !input.value.trim()) return
+                const why = this.leaderboard.problem(input.value)
+                if(why) { err.textContent = (R.names || {})[why] || ''; err.hidden = false; return }
                 const btn = form.querySelector('button'); btn.disabled = true
                 const ok = await this.leaderboard.post(input.value, this.lastLap)
                 if(ok) { this.posted = true; btn.textContent = R.posted || ''; input.disabled = true; this.refreshBoard() }
