@@ -128,10 +128,10 @@ export const STOPS = STOP_AT.map((a, index) =>
 export const STOP = Object.fromEntries(STOPS.map(st => [ st.id, st ]))
 
 // where each place stands: [ x, z, yaw ], the door facing along (sin yaw, cos yaw) (Room.js puts the doors there)
-export const OLD_HANGAR = { x: STOP.hangar.pad[0] - 4, z: - 96.5 }    // the runway hangar (garage.glb): its back-wall door in line with the pad
+export const OLD_HANGAR = { x: STOP.hangar.pad[0], z: - 90.2, yaw: Math.PI }   // the runway hangar (garage.glb): its open front toward the pad, 6.6 m off it (HangarDoors.js)
 export const HIDDEN_SPOTS = {
     cabin: [ ...STOP.room.site, STOP.room.yaw ],
-    hangarDoor: [ OLD_HANGAR.x + 4, - 89.4, 0 ],
+    hangarDoor: [ OLD_HANGAR.x, OLD_HANGAR.z + 8, 0 ],          // in front of its doors
     doors: {
         garage: [ ...STOP.garage.site, STOP.garage.yaw ],
         lab: [ ...STOP.lab.site, STOP.lab.yaw ],

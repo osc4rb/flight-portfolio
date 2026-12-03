@@ -180,6 +180,8 @@ export class Portal
                 d.size = new THREE.Vector2(across * scale * 0.98, (y1 - y0) * scale * 0.98)
             }
         }
+        const op = door.userData.opening                                            // a wide opening (HangarDoors.js): its own light
+        if(op && !d.light) { d.light = op.light.clone(); d.size = op.size.clone() }
         if(!d.light)
         {
             const box = new THREE.Box3().setFromObject(door), h = Math.min(2.4, Math.max(1.6, box.max.y - box.min.y))
