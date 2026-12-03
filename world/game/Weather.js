@@ -1,13 +1,13 @@
 /* Weather.js — the island's time of day and weather, set from the Menu's Weather page (words: site.js → world.weather).
-   - City: a city the visitor types, looked up on Open-Meteo's geocoder (keyless). With a city, Auto time follows that
+   - City: any city or town, worldwide; matches from Open-Meteo's geocoder (keyless) show while typing. With a city, Auto time follows that
      city's clock, sunrise and sunset, and Auto weather its current conditions, refreshed every 15 minutes.
    - Time of day: Auto (default) follows the clock, keyed to sunrise and sunset (dawn peaks at sunrise, dusk at sunset,
      full night from an hour after sunset to an hour and a half before sunrise). Without a city it is the visitor's own
      clock, with sunrise and sunset worked out on the page from the date and a latitude guessed from the time zone's
-     daylight saving; no request. Day and Night hold the hour.
-   - Weather: Auto (default) is the city's weather, and clear without a city. Clear, Rain and Snow are fixed.
+     daylight saving; no request. Day, Dusk and Night hold the hour.
+   - Weather: Auto (default) is the city's weather, and clear without a city. Clear, Cloud, Fog, Rain, Storm and Snow are fixed.
    The Time and Weather choices are kept on this device (localStorage); the city is not kept anywhere. The only requests
-   go to Open-Meteo, carrying the typed name or coordinates rounded to 0.1° (about 11 km), and only once a city is set.
+   go to Open-Meteo, carrying the typed text or coordinates rounded to 0.1° (about 11 km), and only while typing a city or once one is set.
    What the weather changes: cloud greys and dims the light, fog pulls the fog in, rain and snow fall as his RainLines
    (folio-2025, Bruno Simon, MIT: the geometry and vertex shader are his, the snow is his short slow lines), snow settles
    on the grass and sand and melts after, a storm adds lightning, and dark rain turns the lamps on.
@@ -27,9 +27,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const remap = (v, a, b, c, d) => c + (d - c) * clamp01((v - a) / (b - a))
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
-const TIMES = [ 'auto', 'day', 'night' ]
-const PIN = { day: 0.25, night: 0.75 }                            // Look's progress for the held hours
-const KINDS = [ 'auto', 'clear', 'rain', 'snow' ]                 // auto: the city's real weather, clear without a city
+const TIMES = [ 'auto', 'day', 'dusk', 'night' ]
+const PIN = { day: 0.25, dusk: 0.6, night: 0.75 }                          // Look's progress for the held hours
+const KINDS = [ 'auto', 'clear', 'cloud', 'fog', 'rain', 'storm', 'snow' ]                 // auto: the city's real weather, clear without a city
 
 // fixed conditions
 const FORCED = {
@@ -185,25 +185,35 @@ export class Weather
         catch(e) { /* no place, no weather: the clock alone */ }
     }
 
-    // the visitor's typed place: the geocoder's first match
-    async setPlace(name)
+    // places matching what the visitor typed, worldwide (Open-Meteo's geocoder); "Portland, Oregon" or "Paris, US" keeps
+    // the matches whose state, region or country holds the part after the comma
+    async search(text)
     {
-        const W = this.words
-        name = name.trim().slice(0, 80)
-        if(!name) return
-        this.say(W.busy)
-        try
-        {
-            const r = await fetch(`${GEO}?name=${encodeURIComponent(name)}&count=1&language=en&format=json`).then(r => r.json())
-            const hit = (r.results || [])[0]
-            if(!hit) return this.miss()
-            this.place = { name: [ hit.name, hit.admin1 !== hit.name ? hit.admin1 : '', hit.country ].filter(Boolean).join(', '),
-                coords: [ Math.round(hit.latitude * 10) / 10, Math.round(hit.longitude * 10) / 10 ], offset: null, rise: this.sun.rise, set: this.sun.set }
-            if(!this.timer) this.timer = setInterval(() => this.refresh(), REFRESH)
-            await this.refresh()
-            this.setKind('auto')                                   // a city brings its own weather
-        }
+        const [ name, ...rest ] = text.split(',').map(x => x.trim()), more = rest.join(' ').toLowerCase()
+        if(name.length < 2) return []
+        const r = await fetch(`${GEO}?name=${encodeURIComponent(name.slice(0, 80))}&count=${more ? 20 : 6}&language=en&format=json`).then(r => r.json())
+        let hits = r.results || []
+        if(more) { const f = hits.filter(h => [ h.admin1, h.admin2, h.country, h.country_code ].some(v => v && v.toLowerCase().includes(more) || (v && more.includes(v.toLowerCase())))); if(f.length) hits = f }
+        return hits.slice(0, 6).map(h => ({ name: [ h.name, h.admin1 !== h.name ? h.admin1 : '', h.country ].filter(Boolean).join(', '), lat: h.latitude, lon: h.longitude }))
+    }
+
+    // the typed text: the first suggestion, or a fresh search
+    async setPlace(text)
+    {
+        if(this.hits && this.hits.length && this.hitsFor === text) return this.usePlace(this.hits[0])
+        this.say(this.words.busy)
+        try { const hits = await this.search(text); hits.length ? this.usePlace(hits[0]) : this.miss() }
         catch(e) { this.miss() }
+    }
+
+    async usePlace(h)
+    {
+        this.suggest([])
+        this.place = { name: h.name, coords: [ Math.round(h.lat * 10) / 10, Math.round(h.lon * 10) / 10 ], offset: null, rise: this.sun.rise, set: this.sun.set }
+        if(this.page) this.page.querySelector('input').value = ''
+        if(!this.timer) this.timer = setInterval(() => this.refresh(), REFRESH)
+        await this.refresh()
+        this.setKind('auto')                                       // a city brings its own weather
     }
 
     // no match: say so, then show the place in use again
@@ -257,35 +267,52 @@ export class Weather
         const W = this.words = (this.game.site.world || {}).weather || {}
         const tabs = document.querySelector('#h-sheet .hs-tabs'), body = document.querySelector('#h-sheet .hs-body')
         if(!tabs || !body || !W.tab) return
-        const opts = (k, list, names) => `<div class="hs-opts" data-k="${k}">${list.map(v => `<button type="button" data-v="${v}" aria-pressed="false">${esc(names[v])}</button>`).join('')}</div>`
+        const sel = (k, label, list, names) => `<label class="hs-sel"><span class="hs-t">${esc(label)}</span><select data-k="${k}">${list.map(v => `<option value="${v}">${esc(names[v])}</option>`).join('')}</select></label>`
         tabs.insertAdjacentHTML('beforeend', `<button type="button" role="tab" class="hs-tab" data-page="wx" aria-selected="false">${esc(W.tab)}</button>`)
         body.insertAdjacentHTML('beforeend', `
           <div class="h-wx" data-page="wx" hidden>
             <h3 class="hs-t">${esc(W.place)}</h3>
             <form class="hs-place"><input type="text" name="q" placeholder="${esc(W.city)}" aria-label="${esc(W.place)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"><button type="submit">${esc(W.set)}</button></form>
+            <ul class="hs-sugg" hidden></ul>
             <p class="hs-where" hidden><span></span><button type="button" aria-label="${esc(W.clear)}" title="${esc(W.clear)}">×</button></p>
-            <h3 class="hs-t">${esc(W.time)}</h3>${opts('time', TIMES, W.times || {})}
-            <h3 class="hs-t">${esc(W.weather)}</h3>${opts('kind', KINDS, W.kinds || {})}
+            <div class="hs-sels">${sel('time', W.time, TIMES, W.times || {})}${sel('kind', W.weather, KINDS, W.kinds || {})}</div>
           </div>`)
         const page = this.page = body.querySelector('.h-wx'), input = page.querySelector('input')
+        page.addEventListener('change', e => { const s = e.target.closest('select'); if(s) s.dataset.k === 'time' ? this.setTime(s.value) : this.setKind(s.value) })
         page.addEventListener('click', e =>
         {
-            const b = e.target.closest('.hs-opts button')
-            if(b) return b.parentNode.dataset.k === 'time' ? this.setTime(b.dataset.v) : this.setKind(b.dataset.v)
+            const li = e.target.closest('.hs-sugg button')
+            if(li) return this.usePlace(this.hits[+li.dataset.i])
             if(e.target.closest('.hs-where button')) this.clearPlace()
         })
-        page.querySelector('form').addEventListener('submit', e => { e.preventDefault(); this.setPlace(input.value); input.blur() })
+        page.querySelector('form').addEventListener('submit', e => { e.preventDefault(); this.setPlace(input.value.trim()); input.blur() })
+        // suggestions while typing, a short pause after the last key
+        input.addEventListener('input', () =>
+        {
+            clearTimeout(this.typeT)
+            const text = input.value.trim()
+            if(text.length < 2) return this.suggest([])
+            this.typeT = setTimeout(async () => { try { const hits = await this.search(text); if(input.value.trim() === text) { this.hitsFor = text; this.suggest(hits) } } catch(e) {} }, 300)
+        })
         // typing a city drives nothing in the world (Escape still closes the sheet)
         for(const type of [ 'keydown', 'keyup' ]) input.addEventListener(type, e => { if(e.code !== 'Escape') e.stopPropagation() })
         this.mark()
     }
 
-    // the pressed buttons and the place line
+    suggest(hits)
+    {
+        this.hits = hits
+        if(!this.page) return
+        const ul = this.page.querySelector('.hs-sugg')
+        ul.innerHTML = hits.map((h, i) => `<li><button type="button" data-i="${i}">${esc(h.name)}</button></li>`).join('')
+        ul.hidden = !hits.length
+    }
+
+    // the chosen options and the place line
     mark()
     {
         if(!this.page) return
-        for(const b of this.page.querySelectorAll('.hs-opts button'))
-            b.setAttribute('aria-pressed', b.dataset.v === (b.parentNode.dataset.k === 'time' ? this.time : this.kind))
+        for(const s of this.page.querySelectorAll('select')) s.value = s.dataset.k === 'time' ? this.time : this.kind
         this.say(this.place ? this.place.name : '')
     }
 

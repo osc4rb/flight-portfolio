@@ -259,9 +259,9 @@ window.FLIGHT_SITE = {
       onPage: "Open on the résumé page", panelBack: "Back to the island", deskBack: "Back to the island", gate: "Gate", best: "Best" },
     // the Menu's Weather page (world/game/Weather.js): the time of day, the weather, and a place to take both from
     weather: { tab: "Weather", place: "City", time: "Time of day", weather: "Weather",
-      times: { auto: "Auto", day: "Day", night: "Night" },
-      kinds: { auto: "Auto", clear: "Clear", rain: "Rain", snow: "Snow" },
-      city: "e.g. Denver", set: "Set", clear: "Remove city", none: "Not found", busy: "Searching…" },
+      times: { auto: "Auto", day: "Day", dusk: "Dusk", night: "Night" },
+      kinds: { auto: "Auto", clear: "Clear", cloud: "Cloud", fog: "Fog", rain: "Rain", storm: "Storm", snow: "Snow" },
+      city: "Any city or town", set: "Set", clear: "Remove city", none: "Not found", busy: "Searching…" },
     // the Menu's Controls page (world/game/Hud.js): [key, what it does]; keys joined by " / " show as separate caps
     help: {
       groups: [

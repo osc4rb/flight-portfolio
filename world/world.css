@@ -110,16 +110,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes pageIn{from{opacity:0;transform:translateY(6px)}}
 .hs-t{margin:16px 0 2px;font:400 15px/1 var(--display)}
 /* the Weather page (Weather.js): choices, the place field */
-.hs-opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
-.hs-opts button,.hs-place button,.hs-where button{min-height:34px;padding:8px 11px 7px;border:0;font:400 12px/1 var(--display);color:var(--ink);background:var(--cream);box-shadow:0 0 0 2px var(--ink);transition:background .15s,transform .15s var(--spring)}
-.hs-opts button:hover,.hs-place button:hover{transform:translateY(-1px)}
-.hs-opts button[aria-pressed="true"]{background:var(--yellow)}
+.hs-place button,.hs-where button{min-height:34px;padding:8px 11px 7px;border:0;font:400 12px/1 var(--display);color:var(--ink);background:var(--cream);box-shadow:0 0 0 2px var(--ink);transition:background .15s,transform .15s var(--spring)}
+.hs-place button:hover{transform:translateY(-1px)}
 .hs-place{display:flex;gap:8px;margin:10px 0 2px}
 .hs-place input{flex:1;min-width:0;min-height:38px;padding:0 10px;border:0;border-radius:0;font:500 15px/1 var(--text);color:var(--ink);background:#fff;box-shadow:0 0 0 2px var(--ink);outline:none}
 .hs-place input:focus{box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--yellow)}
 .hs-place button{min-height:38px;background:var(--mint)}
 .hs-where{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;font:500 14px/1.3 var(--text)}
 .hs-where button{flex:none;width:32px;min-height:32px;padding:0;font-size:16px}
+.hs-sugg{margin:6px 0 0;padding:0;list-style:none;background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.hs-sugg button{width:100%;padding:9px 10px;border:0;border-bottom:1.5px dashed rgba(35,38,46,.28);text-align:left;font:500 14px/1.3 var(--text);color:var(--ink);background:none}
+.hs-sugg li:last-child button{border-bottom:0}
+.hs-sugg button:hover,.hs-sugg button:focus-visible{background:var(--yellow);outline:none}
+.hs-sels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.hs-sel{display:block}
+.hs-sel select{width:100%;min-height:38px;margin-top:10px;padding:0 30px 0 10px;border:0;border-radius:0;font:400 12px/1 var(--display);color:var(--ink);background:var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%2323262e'/%3E%3C/svg%3E") no-repeat right 11px center;box-shadow:0 0 0 2px var(--ink);appearance:none;-webkit-appearance:none;cursor:pointer}
+.hs-sel select:focus-visible{outline:none;box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--yellow)}
 .hs-keys{margin:6px 0 0;padding:0;list-style:none}
 .hs-keys li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1.5px dashed rgba(35,38,46,.28);font:500 15px/1.35 var(--text)}
 .hs-keys li:last-child{border-bottom:0}
