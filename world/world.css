@@ -158,6 +158,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .h-toast.gold{background:var(--yellow)}
 #hud.award-on .h-toast{top:calc(max(16px,env(safe-area-inset-top)) + 104px)}
 #hud.racing .h-toast{top:calc(max(16px,env(safe-area-inset-top)) + 66px)}
+#hud.race-keys .h-toast{top:calc(max(16px,env(safe-area-inset-top)) + 100px)}
 .h-award{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));z-index:52;width:min(340px,calc(100vw - 32px));display:flex;gap:12px;align-items:center;padding:12px 14px 12px 12px;background:var(--paper);color:var(--ink);box-shadow:var(--slab);pointer-events:none;transform:translate(-50%,calc(-100% - 40px));visibility:hidden;transition:transform .6s var(--spring),visibility 0s .6s}
 .h-award.on{transform:translate(-50%,0);visibility:visible;transition:transform .6s var(--spring),visibility 0s}
 .h-award::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
@@ -202,6 +203,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .h-race .hr-l{padding:10px 12px 8px 14px;font:400 13px/1.15 var(--display)}
 .h-race small{display:block;font:600 13px/1.1 var(--text);opacity:.85}
 .h-race .hr-t{min-width:96px;padding:12px 14px 9px;font:400 22px/1 var(--display);font-variant-numeric:tabular-nums;background:var(--ink);color:var(--yellow);text-align:right}
+.h-race .hr-k{position:absolute;left:50%;top:calc(100% + 8px);display:flex;gap:12px;transform:translateX(-50%);padding:6px 10px 5px;background:var(--ink);color:var(--cream);font:600 13px/1 var(--text);white-space:nowrap}
+.h-race .hr-k[hidden]{display:none}
+.h-race .hr-k kbd{margin-right:3px}
 .h-mark{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border:3px solid var(--yellow);transform:rotate(45deg);pointer-events:none;box-shadow:0 0 0 2.5px var(--ink)}
 .h-mark.edge{width:0;height:0;margin:-12px 0 0 -12px;border:0;box-shadow:none;border-left:24px solid var(--yellow);border-top:12px solid transparent;border-bottom:12px solid transparent;transform:rotate(var(--a));filter:drop-shadow(2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink))}
 

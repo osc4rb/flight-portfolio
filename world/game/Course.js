@@ -145,6 +145,9 @@ export class Course
         this.setRace()
         batch(this.group, [ this.rock, this.dark ])           // the rock and the start's dark posts: one draw call each
         this.game.ticker.events.on('tick', () => this.update(), 9)
+        // C: back to the last gate during a lap (R is Modes.js's respawn, which calls restart() during a lap)
+        this.game.inputs.addActions([ { name: 'checkpoint', categories: [ 'wandering', 'racing' ], keys: [ 'Keyboard.KeyC' ] } ])
+        this.game.inputs.events.on('checkpoint', (action) => { if(action.active && !this.placing && this.canKey()) this.checkpoint() })
     }
 
     mesh(geo, x, y, z, yaw = 0)
@@ -764,6 +767,44 @@ export class Course
         this.paintGates()
     }
 
+    // R during a lap (Oscar, 2026-12-03): the lap stops and the jet is back 150 m before the start at speed; through the
+    // start the lap begins again
+    restart()
+    {
+        const g0 = this.gates[0]
+        this.stop()
+        this.place(V3.copy(g0.c).addScaledVector(g0.n, - 150), g0.n)
+        this.game.hud.toast(this.words().restarted)
+    }
+
+    // C during a lap: back just past the last gate passed, facing the next one; the clock keeps running
+    checkpoint()
+    {
+        const n = this.gates.length, a = this.gates[(this.next + n - 1) % n], b = this.gates[this.next]
+        this.place(V3.copy(a.c).addScaledVector(a.n, 6), V2.subVectors(b.c, a.c).normalize())
+    }
+
+    place(p, dir)
+    {
+        const g = this.game, j = g.jet, at = p.clone(), d = dir.clone()                       // copies: V2 and V3 change every frame
+        this.placing = true
+        g.hud.wipe(() =>
+        {
+            this.placing = false
+            if(g.mode !== 'fly' || j.crashing) return
+            j.placeAir(at, d)
+            this.prev.copy(j.position)                                                     // no gate crossed on the way there
+            g.sound.whoosh()
+        })
+    }
+
+    // R and C act only while a lap runs (R also during the start's countdown), you fly the jet yourself and nothing else holds it
+    canKey(r = false)
+    {
+        const g = this.game, j = g.jet
+        return (this.running || (r && this.count > 0)) && g.mode === 'fly' && j && j.state.pilot && !j.crashing && !j.carry && !j.auto && !(g.modes && g.modes.locked)
+    }
+
     finish(now)
     {
         const g = this.game, R = this.words(), t = (now - this.t0) / 1000 + this.pen, record = !this.best || t < this.best
@@ -890,7 +931,7 @@ export class Course
         if(count !== this.count)
         {
             this.count = count
-            const h = this.hudState; h.count = count; h.start = this.words().start || ''; h.best = this.best; h.pen = 0; h.flash = false
+            const h = this.hudState; h.keys = false; h.count = count; h.start = this.words().start || ''; h.best = this.best; h.pen = 0; h.flash = false
             g.hud.race(count ? h : null)
         }
     }
@@ -919,7 +960,7 @@ export class Course
         if(!j.state.ground) this.placeMarker(this.gates[this.next].c)
         j.aim = this.gates[this.next].c; j.aimN = this.gates[this.next].n                    // Jet.js steers gently toward it
         const h = this.hudState
-        h.count = 0; h.gate = this.next; h.time = (now - this.t0) / 1000 + this.pen; h.best = this.best; h.pen = this.pen
+        h.count = 0; h.keys = true; h.gate = this.next; h.time = (now - this.t0) / 1000 + this.pen; h.best = this.best; h.pen = this.pen
         g.hud.race(h)
         h.flash = false
     }
