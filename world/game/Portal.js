@@ -98,7 +98,7 @@ export class Portal
     {
         this.lightEl = document.createElement('div'); this.lightEl.className = 'portal-light'; this.lightEl.setAttribute('aria-hidden', 'true')
         document.body.appendChild(this.lightEl)
-        this.frameEl = document.createElement('div'); this.frameEl.className = 'portal-frame'
+        this.frameEl = document.createElement('div'); this.frameEl.className = 'portal-frame'; this.frameEl.tabIndex = - 1
         this.backEl = document.createElement('button'); this.backEl.type = 'button'; this.backEl.className = 'h-btn portal-back'
         this.backEl.textContent = this.words.back || ''
         const k = document.createElement('kbd'); k.textContent = 'E'; this.backEl.append(' ', k)
@@ -322,7 +322,7 @@ export class Portal
         const g = this.game, v = g.view
         if(this.cam && this.fov0) for(const k of [ v.camera, v.defaultCamera ]) { k.fov = this.fov0; k.updateProjectionMatrix() }
         if(g.cameraOverride === this.override) g.cameraOverride = this.prev || null
-        this.prev = null; this.cam = null
+        this.prev = null; this.cam = null; this.override.chase = false
     }
 
     // ---------------------------------------------------------------- the person
@@ -500,7 +500,7 @@ export class Portal
         this.light(0, 0, 0, 0, 0)
         if(this.open && this.iframe)
         {
-            this.pauseWorld(true); this.iframe.focus()
+            this.pauseWorld(true); this.focusFrame()
             try { this.iframe.contentWindow.postMessage({ type: 'portal-shown', id: d.id }, '*') } catch(e) {}   // its cards come in now
         }
         this.classes(!!this.open, !!this.open)
@@ -538,6 +538,17 @@ export class Portal
         })
     }
 
+    // the keys into the page: a page from this site gets the focus (its own keydown closes it, showFrame); a page from
+    // another site keeps it out here, because its keys never reach this window, Esc and E included. A click into it
+    // still gives it the keys; its back button closes it then
+    focusFrame()
+    {
+        const f = this.iframe; if(!f) return
+        let own = false
+        try { own = !!f.contentDocument && f.contentWindow.location.href !== 'about:blank' } catch(e) {}     // not loaded yet: out here too
+        if(own) f.focus(); else this.frameEl.focus({ preventScroll: true })
+    }
+
     // a page over a room you are in (Room.js): white in, the page, and Esc, its back button, portal-close or the
     // browser's back close only the page (white out); resolves once it has closed. The door you came in stays the
     // target, the person and the camera stay where they are. `back`: the back button's words while it shows.
@@ -555,7 +566,7 @@ export class Portal
         await this.run(reduce ? 0.3 : 0.7, k => white(1 - outQuad(k)))
         this.light(0, 0, 0, 0, 0)
         this.pauseWorld(true)
-        if(this.iframe) { this.iframe.focus(); try { this.iframe.contentWindow.postMessage({ type: 'portal-shown', id: this.target.id }, '*') } catch(e) {} }
+        if(this.iframe) { this.focusFrame(); try { this.iframe.contentWindow.postMessage({ type: 'portal-shown', id: this.target.id }, '*') } catch(e) {} }
         this.classes(true, true)
         this.busy = false
         await new Promise(resolve =>
@@ -695,7 +706,8 @@ export class Portal
         }
         else
         {
-            this.takeCamera(true); this.cam.k = 1
+            // the chase camera (Chase.js) runs under this one, so the ease ends on the camera play goes on with, not a cut
+            this.takeCamera(true); this.cam.k = 1; this.override.chase = true
             const open = this.target.panel ? this.target.panel.open || 1 : 0
             await this.run(0.12 + T.back, (k, t) =>
             {

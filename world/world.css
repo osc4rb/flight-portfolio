@@ -288,6 +288,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .h-roomback:hover{transform:translate(-50%,-2px)}
 .h-roomback:active{transform:translate(-50%,3px)}
 /* a monitor's page fills the screen up to its foot and starts with its heading on the left, so its Back sits in the top-right corner the tabs leave free */
+.portal-frame:focus{outline:none}
 .h-deskback{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));background:var(--yellow)}
 .h-deskback:hover{transform:translateY(-2px)}
 .h-deskback:active{transform:translateY(3px)}

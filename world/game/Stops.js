@@ -301,7 +301,7 @@ export class Stops
         }
         else { at = new THREE.Vector3(s.x, y + 1.2, s.z); g.walker.setActive(true); g.walker.moveTo(at, s.yaw) }
         f.trackedPosition.copy(at); f.smoothedPosition.copy(at); f.position && f.position.copy(at)
-        g.chase && g.chase.reset()
+        g.chase && g.chase.reset(false)
         this.near = null; this.sticky = null; this.showSign(null)
         g.modes.refreshPrompt()
     }

@@ -205,7 +205,9 @@ export class Desk
     target(cam)
     {
         const w = this.active.w, h = this.active.h, fov = 25, tan = Math.tan(fov * Math.PI / 360)
-        const d = Math.max(h / (2 * tan), w / cam.aspect / (2 * tan)) * 1.03
+        // leave a band at the top for the Back button, so it never sits on the page
+        const band = Math.min(0.2, 2 * 68 / innerHeight)
+        const d = Math.max(h / (2 * tan) / (1 - band), w / cam.aspect / (2 * tan) * 1.03)
         const scr = this.active.screen
         const c = scr.getWorldPosition(new THREE.Vector3()), n = new THREE.Vector3(0, 0, 1).applyQuaternion(scr.getWorldQuaternion(new THREE.Quaternion()))
         const pos = c.clone().addScaledVector(n, d), m = new THREE.Matrix4().lookAt(pos, c, new THREE.Vector3(0, 1, 0))

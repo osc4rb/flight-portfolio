@@ -22,10 +22,12 @@ export class Chase
         this.look = 0                    // frames until the next search for it
     }
 
-    // start again behind whatever you control at the normal distance (back out of a room or a door's page)
-    reset()
+    // start again behind whatever you control at the normal distance. `behind` keeps it directly behind you, even with a
+    // wall there, until you move or drag; out of a room or a door's page it is false, so the camera swings to the clear
+    // side of the door instead of rising steeply against it
+    reset(behind = true)
     {
-        this.theta = null; this.phi = PHI; this.free = 0; this.cl = undefined; this.aside = null; this.look = 0; this.idle = 0; this.snap = false; this.behind = true     // stays directly behind you, even with a wall there, until you move or drag
+        this.theta = null; this.phi = PHI; this.free = 0; this.cl = undefined; this.aside = null; this.look = 0; this.idle = 0; this.snap = false; this.behind = behind
     }
 
     get active()

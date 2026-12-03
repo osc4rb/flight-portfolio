@@ -670,12 +670,14 @@ export class Room
         if(S && S.want) S.until = (this.game.ticker.elapsed || 0) + 1.2
     }
 
-    // the piano: a click plays the pieces in turn (each runs into the next), a second click stops
+    // the piano: a click plays the pieces in turn (each runs into the next), a second click stops.
+    // True when it starts (use() then frames the keys)
     piano()
     {
-        if(this.player && this.player.kind === 'piano') { this.stopMusic(); this.pieceAsk = null; return }
+        if(this.player && this.player.kind === 'piano') { this.stopMusic(); this.pieceAsk = null; return false }
         this.closeVideo()
         this.playPiece(this.pieceNext || 0)
+        return true
     }
 
     // a piece on the piano: the recording and its key motion (both fetched on the first play)
@@ -906,6 +908,8 @@ export class Room
     close()
     {
         const g = this.game, P = g.portal
+        // at the piano's keys: back to the room's view, the music playing on
+        if(this.state === 'piano') { this.state = 'back'; this.t = 0; this.back.hidden = true; return }
         if(this.state !== 'orbit' || this.busy || (P && P.busy)) return
         this.setHover(null)
         this.back.hidden = true
@@ -927,7 +931,7 @@ export class Room
         const g = this.game, v = g.view
         this.state = 'off'
         if(g.cameraOverride === this.cam) g.cameraOverride = null
-        g.chase && g.chase.reset()           // outside again: the chase starts behind you (or on the clear side of the door) at its own distance
+        g.chase && g.chase.reset(false)      // outside again: the chase starts behind you (or on the clear side of the door) at its own distance
         for(const c of [ v.camera, v.defaultCamera ]) { c.fov = this.fov || c.fov; c.updateProjectionMatrix() }
         this.sunAt = null; this.bg = null
         this.hud.classList.remove('in-room')
@@ -960,7 +964,7 @@ export class Room
         const cv = this.game.canvasElement
         cv.addEventListener('pointerdown', e =>
         {
-            if(this.state !== 'orbit') return
+            if(this.state !== 'orbit' && this.state !== 'piano') return
             this.down = { x: e.clientX, y: e.clientY, tx: this.drag.tx, ty: this.drag.ty, t: performance.now(), moved: false }
         })
         cv.addEventListener('pointerenter', () => { this.overCanvas = true })
@@ -983,6 +987,9 @@ export class Room
         addEventListener('pointerup', e =>
         {
             const d = this.down; this.down = null
+            // a click at the piano's keys: the second click, it stops, and the camera comes back
+            if(d && this.state === 'piano' && e.target === cv && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6 && performance.now() - d.t < 500)
+            { this.stopMusic(); this.pieceAsk = null; this.close(); return }
             if(!d || this.state !== 'orbit' || d.moved || performance.now() - d.t > 500 || e.target !== cv) return
             this.pointer = e; this.pick()
             if(this.hover) this.use(this.hover)
@@ -1020,8 +1027,8 @@ export class Room
         if(t.exit) { this.close(); return }
         if(t.id === 'computer' && (S.pc || S.screen)) { this.useComputer(); return }
         if(t.music === 'guitar') { this.guitar(t); return }
-        if(t.piano) { this.piano(); return }
-        if(S.id !== 'room' && !this.action(t)) return
+        if(t.piano) { if(!this.piano()) return }                       // playing: the camera goes to the keys (state 'piano')
+        else if(S.id !== 'room' && !this.action(t)) return
         this.current = t
         this.from = this.orbitPose(); this.to = this.pose(t)
         this.state = 'dive'; this.t = 0; this.back.hidden = true; this.marks.classList.remove('on')
@@ -1151,12 +1158,15 @@ export class Room
     pose(t)
     {
         const g = this.game, asp = g.viewport.width / g.viewport.height, tan = Math.tan(FOV * Math.PI / 360)
-        const c = t.box.getCenter(new THREE.Vector3()), n = new THREE.Vector3(...t.normal).normalize()
+        // the piano: its keys (PianoKeys), in the middle of the view, nothing beside them
+        const keys = t.piano && t.meshes[1] ? new THREE.Box3().setFromObject(t.meshes[1]) : null
+        const c = (keys && !keys.isEmpty() ? keys : t.box).getCenter(new THREE.Vector3()), n = new THREE.Vector3(...t.normal).normalize()
         // wide screens: the panel docks right (world.css) and the thing sits in the middle of the left half;
         // narrow ones: the panel is centred and the thing sits in the top third, above it
         const wide = innerWidth >= 900
-        const dist = (wide ? Math.max(t.fit, t.fit * 1.2 / (asp * 0.5)) : Math.max(t.fit, t.fit * 1.2 / asp)) / (2 * tan) * 1.15
+        const dist = (t.piano ? Math.max(t.fit, t.fit * 1.1 / asp) : wide ? Math.max(t.fit, t.fit * 1.2 / (asp * 0.5)) : Math.max(t.fit, t.fit * 1.2 / asp)) / (2 * tan) * 1.15
         const pos = c.clone().addScaledVector(n, dist), aim = c.clone()
+        if(t.piano) return { pos, quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(pos, aim, new THREE.Vector3(0, 1, 0))) }
         if(wide) aim.addScaledVector(new THREE.Vector3().subVectors(c, pos).normalize().cross(new THREE.Vector3(0, 1, 0)).normalize(), dist * tan * asp * 0.48)
         else aim.y -= dist * tan * 0.62
         return { pos, quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(pos, aim, new THREE.Vector3(0, 1, 0))) }
@@ -1171,7 +1181,7 @@ export class Room
         }
         else
         {
-            const p = this.state === 'panel' || this.state === 'page' ? this.to : this.orbitPose(ORBIT)
+            const p = this.state === 'panel' || this.state === 'page' || this.state === 'piano' ? this.to : this.orbitPose(ORBIT)
             cam.position.copy(p.pos); cam.quaternion.copy(p.quat)
         }
         const v = this.game.view
@@ -1247,7 +1257,8 @@ export class Room
                 if(this.state === 'dive')
                 {
                     const t = this.current
-                    if(S.id === 'room' && t.id === 'phone' && this.game.mailbox) { this.state = 'back'; this.t = 0; this.game.mailbox.open() }
+                    if(t.piano) { this.state = 'piano'; this.back.hidden = false }      // the keys while it plays; Back, Esc, E or a click return
+                    else if(S.id === 'room' && t.id === 'phone' && this.game.mailbox) { this.state = 'back'; this.t = 0; this.game.mailbox.open() }
                     else if(this.action(t) === 'page') { this.state = 'page'; this.page(t) }
                     else { this.state = 'panel'; if(this.panel(t) === false) { this.state = 'back'; this.t = 0 } }
                 }
