@@ -52,12 +52,14 @@
   const row = (it, sec) => {
     const href = plain && /^world\//.test(it.href || '') ? '' : it.href;      // the computer inside the world does not open the world again
     const lead = it.lead ? (href ? `<a class="lead" href="${esc(href)}"${tgt(href)}>${esc(it.lead)}</a>` : `<b>${esc(it.lead)}</b>`) : '';
-    const own = it.room && it.room !== roomOf(sec) ? go(it.room, 'visit') : '';
-    return `<li><span class="when">${esc(it.when || '')}</span><div>${lead}${lead && it.text ? ' ' : ''}${esc(it.text || '')}${own ? ' ' + own : ''}</div></li>`;
+    return `<li><span class="when">${esc(it.when || '')}</span><div>${lead}${lead && it.text ? ' ' : ''}${esc(it.text || '')}</div></li>`;
   };
   const sections = (H.education ? [ H.education ] : []).concat(H.sections || []);
-  const sec = s => `<section class="cv-sec" id="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}"><div class="sh"><h3 id="h-${esc(s.id)}"><a href="#${esc(s.id)}">${esc(s.title)}</a></h3>${go(roomOf(s), 'more')}</div><ul class="rows">` +
-    (s.items || []).map(it => it.sub ? `<li class="sub">${esc(it.sub)}</li>` : row(it, s)).join('') + '</ul></section>';
+  // education: the school, then one line each (major, minor, ...)
+  const edu = s => `<div class="edu"><span class="when">${esc(s.when || '')}</span><div><p class="edu-school"><b>${esc(s.school)}</b><span>${esc(s.place || '')}</span></p>${s.note ? `<p class="edu-note">${esc(s.note)}</p>` : ''}` +
+    `<dl>${(s.lines || []).map(([ k, v ]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>`;
+  const sec = s => `<section class="cv-sec" id="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}"><div class="sh"><h3 id="h-${esc(s.id)}"><a href="#${esc(s.id)}">${esc(s.title)}</a></h3>${go(roomOf(s), 'more')}</div>` +
+    (s.lines ? edu(s) : '<ul class="rows">' + (s.items || []).map(it => it.sub ? `<li class="sub">${esc(it.sub)}</li>` : row(it, s)).join('') + '</ul>') + '</section>';
   cv.innerHTML = `<h2 class="blk">${esc(tabs.cv)}</h2>` +
     `<nav class="index" aria-label="${esc(tabs.cv)}">${sections.map(s => `<a href="#${esc(s.id)}">${esc(s.title)}</a>`).join(' &middot; ')}</nav>` +
     `<form class="find" role="search" onsubmit="return false"><label>${esc(H.filter)} <input type="search" autocomplete="off" spellcheck="false" placeholder="${esc(H.filterHint || '')}"></label>` +
@@ -108,7 +110,9 @@
       s.hidden = !!q && !hits;
       if (hits) any = true;
     });
-    pj.querySelectorAll('.pj-list>li').forEach(li => { const ok = !q || li.textContent.toLowerCase().includes(q); li.hidden = !ok; if (ok && q) any = true; });
+    let pjHits = 0;
+    pj.querySelectorAll('.pj-list>li').forEach(li => { const ok = !q || li.textContent.toLowerCase().includes(q); li.hidden = !ok; if (ok) pjHits++; if (ok && q) any = true; });
+    pj.hidden = !!q && !pjHits;
     $('.none', cv).hidden = any || !q;
   };
   input.addEventListener('input', () => { clearTimeout(ft); ft = setTimeout(apply, 80); });

@@ -114,6 +114,14 @@ html.past .me{opacity:1;transform:none;pointer-events:auto}
 .rows .lead{font-weight:650;color:var(--hi)}
 .when{display:block;font:13px/1.5 var(--mono);color:var(--tx-2);letter-spacing:-.01em}
 .rows>li.sub{margin:26px 0 0;font-size:15px;font-weight:650;color:var(--tx-2)}
+.edu{margin:14px 0 0}
+.edu-school{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.edu-school b{font-size:18px;font-weight:650;color:var(--hi)}
+.edu-school span{font-size:14px;color:var(--tx-2)}
+.edu-note{margin:4px 0 0;font-weight:600;color:var(--hi)}
+.edu dl{margin:10px 0 0;display:grid;grid-template-columns:7.5em 1fr;gap:6px 16px}
+.edu dt{font:13px/1.7 var(--mono);color:var(--tx-2)}
+.edu dd{margin:0;color:var(--tx)}
 
 .pj{margin:72px 0 0}
 .pj-list{list-style:none;margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
@@ -139,6 +147,8 @@ html.past .me{opacity:1;transform:none;pointer-events:auto}
 @media (min-width:980px){
   .rows>li:not(.sub){position:relative}
   .rows>li>.when{position:absolute;right:calc(100% + 22px);top:.25em;width:8.4em;text-align:right}
+  .edu{position:relative}
+  .edu>.when{position:absolute;right:calc(100% + 22px);top:.35em;width:8.4em;text-align:right}
 }
 /* wider: the projects take a column beside the CV */
 @media (min-width:1180px){

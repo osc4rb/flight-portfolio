@@ -54,7 +54,7 @@ window.FLIGHT_SITE = {
       { num: "02.", tag: "FIELD",    title: "NASA ULI Drone Telemetry", text: "Onboard Pi logger for instrumented UAVs: synced position, IMU, wind and battery." },
       { num: "03.", tag: "SHIPPED",  title: "Zero-Touch Cadet Tooling", text: "Falcon Bullets and an automated honors-program matcher, used by real cadets." },
     ],
-    skills: ["Python", "MATLAB", "C/C++", "PX4 / MAVLink", "Raspberry Pi", "SDR / RF", "scikit-learn", "Supabase", "Power Automate", "Git", "TS/SCI clearance"],
+    skills: ["Python", "MATLAB", "C/C++", "PX4 / MAVLink", "Raspberry Pi", "SDR / RF", "scikit-learn", "Supabase", "Power Automate", "Git"],
   },
 
   about: {
@@ -62,7 +62,7 @@ window.FLIGHT_SITE = {
     title: "Background & Philosophy",
     paragraphs: [
       "I am Oscar Basaula — an Electrical & Computer Engineering cadet at the **United States Air Force Academy**, Class of 2029. I arrived with one Python course and no hardware background; within a semester I was the person on a NASA-funded capstone finding the defects nobody else had measured.",
-      "My interests sit where **radio, flight and machine learning** overlap: drones that keep navigating when GPS is denied, receivers that can tell a real aircraft from a spoofed one, and loggers that time-stamp reality to the millisecond. I would rather build the first ugly version myself and explain every figure than assemble frameworks I do not understand.",
+      "My interests sit where **radio, flight and machine learning** overlap: receivers that can tell a real aircraft from a spoofed one, and loggers that time-stamp reality to the millisecond. I would rather build the first ugly version myself and explain every figure than assemble frameworks I do not understand.",
     ],
     quote: "“Publish small, ship real, and carry the hard part yourself — then scale up.”",
     principles: [
@@ -97,7 +97,7 @@ window.FLIGHT_SITE = {
     cards: [
       { tag: "FIELD // AEROSPACE", title: "NASA ULI — Drone Flight-Data Logger",
         text: "Onboard Raspberry Pi logger for instrumented UAVs on a NASA University Leadership Initiative capstone: synchronized position, IMU, wind and battery telemetry for energy-consumption modeling.",
-        bullets: ["PX4 / MAVLink telemetry over serial", "Found mislabeled IMU units and a frozen RTC in the legacy logs", "Timestamp-sync target of 10 ms"],
+        bullets: ["PX4 / MAVLink telemetry over serial", "Delta wing, quadcopter and hexacopter", "Timestamp-sync target of 10 ms"],
         chips: ["Raspberry Pi", "PX4", "Python"] },
       { tag: "SHIPPED // CADET TOOLING", title: "Falcon Bullets — Accomplishment Tracker",
         text: "A private accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so writing evaluations takes minutes instead of a weekend.",
@@ -116,7 +116,6 @@ window.FLIGHT_SITE = {
     intro: "Everything else on the bench: research directions, side systems and experiments.",
     allLabel: "All Systems",
     items: [
-      { category: "RF & Navigation",    id: "#SYS-01", title: "LEO Doppler Navigation for GPS-Denied Drones", text: "Low-cost satellite navigation from Iridium/Orbcomm Doppler on an RTL-SDR or HackRF, fused with the drone IMU. The cheap-oscillator drift of consumer SDRs is the core problem.", chips: ["HackRF", "RTL-SDR", "IMU fusion"], status: "In progress" },
       { category: "RF & Navigation",    id: "#SYS-02", title: "Wi-Fi CSI Sensing on ESP32",                   text: "Channel-state-information experiments on commodity ESP32 radios for low-cost sensing and device fingerprinting.", chips: ["ESP32", "CSI", "DSP"], status: "Exploring" },
       { category: "Autonomous Systems", id: "#SYS-03", title: "Flight-Log Verifier",                           text: "Data-QA script for UAV logs: timestamp granularity, duplicate rows, unit sanity and sensor liveness, run before a flight is accepted.", chips: ["Python", "pandas"], status: "In progress" },
       { category: "Autonomous Systems", id: "#SYS-04", title: "Battery Telemetry Bench Test",                  text: "Bench verification of a custom ADS1115 battery-sense board against the autopilot power module; found both channels floating and traced the fix.", chips: ["ADS1115", "I2C", "Bench test"], status: "Done" },
@@ -135,8 +134,8 @@ window.FLIGHT_SITE = {
     line: "Class of 2029 Cadet at the United States Air Force Academy",
     study: "Major in Electrical and Computer Engineering · Minor in Chinese",
   // the CV opens with education (home/front.js); its own block so the world's five people keep home.sections[0..4]
-  education: { id: "education", title: "Education", items: [
-    { when: "2025–2029", lead: "United States Air Force Academy.", text: "B.S. in Electrical and Computer Engineering, minor in Chinese. Class of 2029." } ] },
+  education: { id: "education", title: "Education", school: "United States Air Force Academy", place: "Colorado Springs, Colorado", when: "2025–2029",
+    lines: [ [ "Major", "Electrical and Computer Engineering, B.S." ], [ "Minor", "Chinese" ] ] },
     enter: "Fly in",
     read: "Read the CV",
     // short names for the contact links, by site
@@ -156,51 +155,50 @@ window.FLIGHT_SITE = {
     // each project: tag, title, text, optional chips and href
     projects: [
       { tag: "Solo paper · accepted, AICAP 2027", title: "ADS-B position verification", text: "A receiver-side spoof detector that fuses learned signal-strength maps with sparse TDOA, so it still works when only one receiver hears the aircraft. Signal strength alone catches 90% of far spoofs at a 1% false-alarm rate on the public LocaRDS data.", chips: [ "Python", "scikit-learn", "TDOA" ] },
-      { tag: "Flagship · in progress", title: "Satellite navigation without GPS", text: "A cheap receiver that finds its position from Iridium satellite Doppler on an SDR, for small drones when GPS is jammed. Aimed at the ION GNSS+ 2027 student paper competition.", chips: [ "SDR", "Doppler", "IMU fusion" ] },
       { tag: "NASA ULI · Task 1B", title: "Drone flight-data logger", text: "A Raspberry Pi Zero wired into the aircraft, a MAVLink radio link to the ground, and checks on every recorded log for NASA's electric-aircraft energy models.", chips: [ "Raspberry Pi", "MAVLink", "Python" ] },
-      { tag: "NASA SUITS · team", title: "Spacesuit AR display", text: "Proposal submitted for NASA's challenge to build an augmented-reality display for spacesuits; selection is expected in December, and testing at NASA Johnson in spring 2027." },
+      { tag: "NASA SUITS · team", title: "Spacesuit AR display", text: "Proposal submitted for NASA's challenge to build an augmented-reality display for spacesuits; selection is expected in December, and a demo at NASA's Johnson Space Center in May 2027." },
       { tag: "Shipped", title: "Falcon Bullets", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", chips: [ "JavaScript", "Supabase" ], href: "https://osc4rb.github.io/squad-tools/bullets/" },
-      { tag: "Shipped", title: "Honors coaching matcher", text: "Pairs upper-class coaches with underclass cadets from a form, 146 sign-ups so far, then opens the group chats on match day by itself.", chips: [ "TypeScript", "Power Automate" ], href: "https://github.com/osc4rb/martinson-coaching-match" },
+      { tag: "Shipped", title: "Honors coaching matcher", text: "Pairs upper-class coaches with underclass cadets from a form, 146 sign-ups so far, then creates the Teams group chats.", chips: [ "TypeScript", "Power Automate" ], href: "https://github.com/osc4rb/martinson-coaching-match" },
       { tag: "In use", title: "CS-37 squadron site", text: "One site for my squadron's 100+ cadets: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
       { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: a timed flight course, a lap leaderboard, and a jet, hangar and project rooms I modelled in Blender.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
     ],
     sections: [
-      { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper was accepted at AICAP 2027. It flags spoofed aircraft from signal strength alone.", "Next: finding position from Iridium satellite Doppler, for drones when GPS is jammed.", "In the old logs he found a battery board that wasn't reading the battery.", "41% of the rows in those logs were duplicates. He counted.", "The only sophomore on that team, with five seniors and two juniors.", "NASA SUITS: an AR display for spacesuits. Selection is in December."],
+      { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper was accepted at AICAP 2027. It flags spoofed aircraft from signal strength alone.", "He works under Dr. Stan Baek on that NASA project.", "He helps build the team's delta-wing drone and wires Pi Zeros into it, the quadcopter and the hexacopter.", "The only sophomore on that team, with five seniors and two juniors.", "NASA SUITS: an AR display for spacesuits. Selection is in December."],
         heard: { crash: ["I saw that jet come down. Someone should check the flight log."], boom: ["Was that a crate? I'm logging it."], truck: ["You drove here? It's a small island."] },
         items: [
-        { when: "2026–now", lead: "NASA University Leadership Initiative, Task 1B.", room: "garage", text: "ECE 499, on a $200K+ multi-university NASA project that models how much energy electric aircraft need, from flight data that doesn't exist yet. I wire the Raspberry Pi Zero into the aircraft, set up the MAVLink radio link to the ground, verify the recorded data and write the team's technical documentation. In the legacy logs I found a battery board that wasn't reading the battery, 100 ms timestamps with 41% duplicate rows, mislabeled IMU units and a frozen clock. Now bringing up the onboard logger on the team's delta wing. The only sophomore, alongside five seniors and two juniors." },
-        { when: "2026", lead: "ADS-B position verification, solo paper.", room: "lab", text: "Accepted at AICAP 2027, Singapore, January 2027. A receiver-side spoof detector that fuses learned signal-strength maps with sparse TDOA, so it still works when only one receiver hears the aircraft. Signal strength alone catches 90% of far spoofs at a 1% false-alarm rate on the public LocaRDS data." },
-        { when: "2026–now", lead: "Satellite navigation without GPS.", room: "lab", text: "My flagship: a cheap receiver that finds its position from Iridium satellite Doppler on an SDR, for small drones when GPS is jammed. Aimed at the ION GNSS+ 2027 student paper competition." },
-        { when: "2026", lead: "NASA SUITS, team.", room: "mission", text: "A 23-page proposal for NASA's augmented-reality spacesuit display challenge, with students from Wisconsin–Madison and Berkeley: 12 machine-learning models that predict the oxygen, battery and time a spacewalker has left, and a heads-up display that hands the next astronaut the unfinished work. Selection in December; if chosen, a HoloLens 2 build and a demo at NASA Johnson in May 2027." },
-        { when: "Nov 2026", lead: "National Collegiate Research Conference 2027, Harvard.", room: "room", text: "\u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d, submitted to the conference, 22–24 January 2027." },
-        { when: "Nov 2026", lead: "National Conference on Undergraduate Research 2027, Grand Rapids.", room: "lab", text: "The ADS-B paper submitted as a poster for April 2027." },
-        { when: "Apr 2026", lead: "Western Regional Honors Conference, UNLV.", room: "room", text: "Selected to present at the honors conference for western colleges: \u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d. Presented the research to the conference, defended it in questions, and helped the team build the poster." },
+        { when: "2026–now", lead: "NASA University Leadership Initiative, Task 1B.", room: "garage", text: "ECE 499 under Dr. Stan Baek, on a $200K+ NASA project with other universities: collecting the flight data needed to model how much electricity electric aircraft will use, data that doesn't exist yet. I help build the team's fixed delta-wing drone, connect Raspberry Pi Zero boards to it and to the quadcopter and hexacopter, set up the MAVLink radio link that sends data to the ground, verify that the recorded data is accurate, and help write the team's technical documentation, and document my own work so future groups can replicate it. The team's only sophomore, alongside five seniors and two juniors." },
+        { when: "2026", lead: "ADS-B position verification, solo paper.", room: "lab", text: "Accepted at AICAP 2027, Singapore, January 2027. ADS-B positions are mostly checked by ground receivers, many of them homemade, with little true verification. I built a path-loss model with a gradient-boosting correction that predicts the signal strength a receiver should see, then combined predicted and measured strength with Fisher's method, calibrated on eight days of real flights from the open LocaRDS data. The learned signal maps detect 90% of faked positions 100–400 km away, at a 1% false-alarm rate." },
+        { when: "2026", lead: "NASA SUITS: LUNARIS ECHO.", room: "mission", text: "Submitted LUNARIS ECHO, a 23-page proposal to NASA's challenge for an augmented-reality spacesuit display, with a fellow cadet and students from Wisconsin–Madison and UC Berkeley. Astronauts on a spacewalk are limited by oxygen, battery and time, and whoever goes out next often picks up the work with little context. We built 12 machine-learning models that predict the suit's remaining resources, to set time limits and suggest the next task, and a heads-up display that shows the next astronaut what was finished and how to continue. Selection in December 2026; if chosen, a Microsoft HoloLens 2 build and a demo at Johnson Space Center in May 2027." },
+        { when: "2026", lead: "National Collegiate Research Conference 2027, Harvard.", room: "room", text: "\u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d, the WRHC poster, revised and submitted for 22–24 January 2027. Decision expected 21 December 2026." },
+        { when: "2026", lead: "National Conference on Undergraduate Research 2027, Grand Rapids.", room: "lab", text: "The ADS-B paper submitted as a poster for April 2027. Decision expected January 2027." },
+        { when: "2026", lead: "Western Regional Honors Conference, UNLV.", room: "room", text: "Selected with my team to present a quasi-experimental study of permitless carry laws and U.S. firearm mortality. I learned the team's statistical methods, did much of the work on the poster, and presented and defended the findings at the conference." },
         { sub: "Before the Academy" },
-        { when: "2024", lead: "Journal of Student Research.", text: "Author. Published in volume 13, issue 2: a paper on hydrocephalus and cranial nerve dysfunction: how they are diagnosed and treated, and what they cost worldwide.", href: "https://doi.org/10.47611/jsrhs.v13i2.6746" },
+        { when: "2024", lead: "Journal of Student Research.", text: "Published in volume 13, issue 2 (May 2024). I reviewed how hydrocephalus and cranial nerve dysfunction are diagnosed and treated, analysed what hydrocephalus costs worldwide, and drew new connections between the two. Mentored by Dr. Prahlad Parajuli of Wayne State University's neurosurgery department. Also listed on ResearchGate and SciSpace.", href: "https://doi.org/10.47611/jsrhs.v13i2.6746" },
       ] },
-      { id: "building", title: "Building", say: ["Falcon Bullets turns a cadet's year into rated bullets in minutes.", "The coaching matcher pairs cadets and opens the group chats on match day by itself.", "Evaluations in minutes instead of a weekend. That's the whole pitch.", "The CS-37 site: the staff-summary builder, the strat scorer and Falcon Bullets.", "He built this island too. Try the race: there's a lap leaderboard."],
+      { id: "building", title: "Building", say: ["Falcon Bullets turns a cadet's year into rated bullets in minutes.", "The coaching matcher pairs cadets, then creates the Teams group chats.", "Evaluations in minutes instead of a weekend. That's the whole pitch.", "The CS-37 site: the staff-summary builder, the strat scorer and Falcon Bullets.", "He built this island too. Try the race: there's a lap leaderboard."],
         heard: { crash: ["That jet crash? I'd file it as a bug report."], boom: ["Crates again. Someone should build a tool for that."], truck: ["Nice driving. Mind the fence."] },
         items: [
         { when: "2026–now", lead: "Falcon Bullets.", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", href: "https://osc4rb.github.io/squad-tools/bullets/" },
-        { when: "2026", lead: "Honors coaching matcher.", text: "Pairs upper-class coaches with underclass cadets from a form, 146 sign-ups so far, then opens the group chats on match day by itself.", href: "https://github.com/osc4rb/martinson-coaching-match" },
+        { when: "2026", lead: "Honors coaching matcher.", text: "Pairs upper-class coaches with underclass cadets from a form, 146 sign-ups so far, then creates the Teams group chats.", href: "https://github.com/osc4rb/martinson-coaching-match" },
         { when: "2026–now", lead: "CS-37 squadron site.", text: "One site for my squadron's 100+ cadets: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
         { when: "2026–now", lead: "This site.", room: "studio", text: "The résumé you're reading, plus a 3D island of it you can walk, drive and fly around. I modelled the jet, hangar and project rooms in Blender; the world also has a timed flight course with a lap leaderboard, and the résumé on a computer inside it.", href: "world/index.html" },
       ] },
       { id: "leadership", room: "room", title: "Leadership", say: ["Class of 2029 representative on the Martinson honors council.", "He mentors a Class of 2030 cadet and co-writes the squadron newsletter.", "He represents a class of about 80 on the honors council.", "Study nights and socials for the honors program: he plans those too.", "He co-writes the Skyraider Scoop for 100+ cadets in his squadron."],
         heard: { crash: ["Everyone walk away from that jet? Good."], boom: ["That's going in the newsletter."], truck: ["Park it straight, please."] },
         items: [
-        { when: "2026–now", lead: "Class of 2029 Representative, Martinson Cadet Leadership.", room: "room", text: "Represent my class of about 80 on the honors program's council, link it to the council's leadership, and plan the study nights and socials that bring it together." },
-        { when: "2026–now", lead: "Cadet Supervisor, Cadet Squadron 37.", room: "room", text: "Mentor and supervise a Class of 2030 cadet through their freshman year and their adjustment to Academy life." },
+        { when: "2026–now", lead: "Class of 2029 Representative, Martinson Cadet Leadership.", room: "room", text: "Represent my class of 80+ on the Martinson Honors Program council and link it to the council's leadership; plan study nights and class socials. Built the program's coach matching: 146 sign-ups so far, pairing the Class of 2027 with 2029 and 2028 with 2030, so advice on scholarships and graduate programs passes down two years." },
+        { when: "2026–now", lead: "Cadet Supervisor, Cadet Squadron 37.", room: "room", text: "Mentor and supervise a Class of 2030 cadet through their freshman year and their adjustment to Academy life. Hosted an Arnold Air Society cadet and a Falcon Visitation Experience visitor for a weekend each." },
         { when: "2026–now", lead: "Skyraider Scoop, Cadet Squadron 37.", room: "room", text: "Write and publish the bimonthly squadron newsletter for 100+ cadets with two others: current events and squadron news." },
         { when: "2026–now", lead: "Public Affairs Officer, USAFA Forensics.", room: "room", text: "Run the team's media, photography, achievements, alumni tracking and gear. Designed the team's merch and got the quotes from suppliers." },
       ] },
       { id: "honors", room: "room", title: "Honors", say: ["Dean's List both semesters, and national champions with USAFA Forensics.", "Before the Academy: an NROTC national scholarship, AIME, and USABO national top 50.", "The Astronaut Scholarship Foundation: past the first stage.", "Second place, novice, at the Loyola Invitational, in his first year on the circuit.", "Coca-Cola Scholars semifinalist: one of 1,336 from more than 105,000."],
         heard: { crash: ["No medal for that landing."], boom: ["Loud. Still not a podium finish."], truck: ["No trophies for parking, sorry."] },
         items: [
+        { when: "2026–now", lead: "Martinson Honors Program Scholar, U.S. Air Force Academy.", room: "room", text: "Selected by invitation and application after the first semester: one of about 80 from the 1,112 cadets of the Class of 2029. Discussion-based Scholars sections in place of core courses, interdisciplinary research, colloquia with outside experts, and program funding for research, travel and outside programs." },
+        { when: "2025–26", lead: "Dean's List.", room: "room", text: "Fall 2025 and Spring 2026." },
         { when: "2026", lead: "Astronaut Scholarship Foundation.", room: "mission", text: "Advanced past the first stage." },
-        { when: "2025–26", lead: "Dean's List, USAFA.", room: "room", text: "Fall 2025 and spring 2026." },
         { when: "2025–26", lead: "YODL National Champions.", room: "room", text: "Scored points for USAFA Forensics, first overall and first in points for 2025–26 on the Yaatly Online Debate League, the largest national college circuit for British Parliamentary debate." },
-        { when: "Feb 2026", lead: "Second place, novice, Loyola Invitational.", room: "room", text: "Individual placing in my first year on the national circuit, British Parliamentary with a partner." },
+        { when: "2026", lead: "Second place, novice, Loyola Invitational.", room: "room", text: "Individual placing in my first year on the national circuit, British Parliamentary with a partner." },
         { sub: "Before the Academy" },
         { when: "2025", lead: "Marine Option NROTC four-year national scholarship.", room: "room", text: "Full tuition, fees, books and a monthly stipend, about $180,000 at the school of my choice. Selected through Marine Corps screening (academic, physical, essays) and a national board." },
         { when: "2025", lead: "AIME qualifier.", room: "room", text: "Top 5% on the AMC 12." },
@@ -208,13 +206,13 @@ window.FLIGHT_SITE = {
         { when: "2024", lead: "National Merit Commended Scholar.", room: "room", text: "Top 2–3% of about 1.5 million PSAT/NMSQT takers." },
         { when: "2024", lead: "USA Biology Olympiad, national top 50.", room: "room", text: "Of about 12,000 competitors, on the open and semifinal exams." },
       ] },
-      { id: "life", room: "room", title: "Outside the classroom", say: ["British Parliamentary debate on the national circuit, and tutoring for the Wing.", "A decade of classical piano under Dr. Andreas Werz. Guitar now too.", "Summer 2026: the Space Force's Azimuth program and special-operations field training.", "Wing Tutor: Computer Science 110, Chemistry 100, ECE and Law 220.", "Azimuth ended with finding satellites on the Academy's telescopes.", "Every week: an interfaith group on AI, money, emotions and power."],
+      { id: "life", room: "room", title: "Outside the classroom", say: ["British Parliamentary debate on the national circuit, and tutoring for the Wing.", "A decade of classical piano under Dr. Andreas Werz. Guitar now too.", "Summer 2026: the Space Force's Azimuth program and special-operations field training.", "Wing Tutor: Computer Science 110, ECE and Law 220.", "Azimuth ended with finding satellites on the Academy's telescopes.", "Every week: an interfaith group on AI, money, emotions and power."],
         heard: { crash: ["Walked away from a jet crash. Field training would call that a non-assisted recovery."], boom: ["Electronic warfare was louder. Barely."], truck: ["Field training taught him to walk. You drove."] },
         items: [
         { when: "2025–now", lead: "USAFA Forensics.", room: "room", text: "The Academy's nationally competitive speech and debate team. British Parliamentary debate at tournaments across the country." },
-        { when: "2026–now", lead: "Wing Tutor.", room: "room", text: "On the Wing roster for Computer Science 110, Chemistry 100, ECE, Law 220 and behavioral sciences: sessions before graded reviews, and a point of contact for questions." },
-        { when: "Jun–Jul 2026", lead: "Cadet Warfighter Advanced Course.", room: "room", text: "Field training under instructors from the Green Berets, MARSOC, Rangers, Airborne, SEALs, AFSOC and SERE: weapons handling, reconnaissance and tracking, ending in a five-day field exercise on limited resources with a non-assisted recovery." },
-        { when: "Jun 2026", lead: "Azimuth.", room: "mission", text: "The Space Force program: briefings, base visits and industry pitches; a space-domain-awareness physics elective that ended with finding satellites and star clusters on the Academy's one-meter and half-meter telescopes; and Apollo Dagger, the closing exercise in electronic warfare, orbital warfare and missile warning. Granted a TS/SCI clearance." },
+        { when: "2026–now", lead: "Wing Tutor.", room: "room", text: "On the Wing roster for Computer Science 110, ECE, Law 220 and behavioral sciences: sessions before graded reviews, and a point of contact for questions." },
+        { when: "2026", lead: "Cadet Warfighter Advanced Course.", room: "room", text: "Field training under instructors from the Green Berets, MARSOC, Rangers, Airborne, SEALs, AFSOC and SERE: weapons handling, reconnaissance and tracking, ending in a five-day field exercise on limited resources with a non-assisted recovery." },
+        { when: "2026", lead: "Azimuth.", room: "mission", text: "The Space Force program: base visits, industry visits, a space-domain-awareness physics elective that ended with finding satellites and star clusters on the Academy's one-meter and half-meter telescopes, and Apollo Dagger, the closing exercise in electronic warfare, orbital warfare and missile warning, including classified briefings." },
         { when: "2014–now", lead: "Music.", room: "room", text: "Piano for as long as I can remember: a decade of classical study and competition under Dr. Andreas Werz, artistic director of Fresno State's Philip Lorenz International Keyboard Concerts. Now piano and guitar on my own." },
         { when: "2025–now", lead: "Discovery of South Asia.", room: "room", text: "South Asian and Hindu cultural and festival events, and most of the weekly Hindu services at the Academy." },
         { when: "2026–now", lead: "One Light Many Flames.", room: "room", text: "A weekly interfaith group comparing religious and philosophical views on questions such as AI, money, emotions and power." },
@@ -331,7 +329,6 @@ window.FLIGHT_SITE = {
         board:    { label: "Hangar",     page: "sites/hangar.html" } } },
       lab: { title: "RF lab", things: {
         monitor: { label: "Lab",        page: "sites/lab.html" },
-        board:   { label: "Navigation", project: "Satellite navigation without GPS" },
         rack:    { label: "ADS-B",      project: "ADS-B position verification" } } },
       garage: { title: "Garage", things: {
         drone:   { label: "Drone",      project: "Drone flight-data logger", record: [ "NASA University Leadership Initiative, Task 1B." ] },
@@ -360,7 +357,7 @@ window.FLIGHT_SITE = {
         links: [ { label: "GitHub", href: "https://github.com/osc4rb/martinson-coaching-match" } ] },
       lab: { title: "RF lab",
         palette: { bg: "#111416", panel: "#1b2329", line: "#2e3b44", ink: "#e6ecee", mu: "#94a3ab", ac: "#b6f04a" },
-        projects: [ "ADS-B position verification", "Satellite navigation without GPS" ],
+        projects: [ "ADS-B position verification" ],
         pipeline: true,
         bench: [ "Wi-Fi CSI Sensing on ESP32" ],
         links: [ { label: "LocaRDS dataset", href: "https://doi.org/10.5281/zenodo.4298998" } ] },
@@ -383,7 +380,7 @@ window.FLIGHT_SITE = {
     // pages, which say both in a line or two under the title
     sites: {
       // research by altitude: each home.sections research item sits at the height of what it studies (at = metres:
-      // 400 ft is the small-drone ceiling, 35,000 ft airliner cruise, Iridium's orbit about 780 km, the Moon's mean
+      // 400 ft is the small-drone ceiling, 35,000 ft airliner cruise, the Moon's mean
       // distance 384,400 km: NASA SUITS is for Artemis spacewalks on the Moon)
       research: { hint: "Scroll up", jump: "Jump", ft: "ft", km: "km",
         about: "Oscar Basaula's research, each piece at the height of what it studies.",
@@ -392,8 +389,7 @@ window.FLIGHT_SITE = {
           { at: 121.92, name: "Small-drone ceiling", items: [ "NASA University Leadership Initiative, Task 1B." ] },
           { at: 10668, name: "Airliner cruise", items: [ "ADS-B position verification, solo paper." ] },
           { at: 100000, name: "Kármán line" },
-          { at: 780000, name: "Iridium orbit", items: [ "Satellite navigation without GPS." ] },
-          { at: 384400000, name: "The Moon", items: [ "NASA SUITS, team." ] } ] },
+          { at: 384400000, name: "The Moon", items: [ "NASA SUITS: LUNARIS ECHO." ] } ] },
       // the papers on the room's shelf (world.room.papers) as sheets in a pile; body = the sheet's text ("" for none), or
       // project = the home.projects title whose text it shows; kind = how each is set: paper
       // (a two-column conference paper), abstract (a conference submission), poster, journal. JSR's title, authors and
@@ -418,7 +414,7 @@ window.FLIGHT_SITE = {
       // the room's board as a lobby directory letter board: every home.projects title and the door it lives behind
       // (world.doors id; the hangar's things repeat the flight work, so each project is listed at its own room)
       projects: { cols: [ "Project", "Door" ], open: "Open",
-        where: { "ADS-B position verification": "lab", "Satellite navigation without GPS": "lab", "Drone flight-data logger": "garage",
+        where: { "ADS-B position verification": "lab", "Drone flight-data logger": "garage",
           "Spacesuit AR display": "mission", "Falcon Bullets": "bullets", "Honors coaching matcher": "matcher", "CS-37 squadron site": "cs37", "The island": "studio" } },
       // outside the classroom as a player-piano roll: one lane per home.sections life item, perforated where it ran
       outside: { play: "Play", stop: "Stop", now: "now",
@@ -426,7 +422,7 @@ window.FLIGHT_SITE = {
       // the garage: the Flight-Log Verifier (matrix) run against the drone's legacy logs. Each check is one finding from
       // home.sections research (NASA ULI) with what checks or fixed it (matrix: Flight-Log Verifier, Battery Telemetry
       // Bench Test; flagships card: the 10 ms target). title = the matrix item it runs; log = what it runs against
-      garage: { title: "Flight-Log Verifier", log: "Legacy logs, NASA ULI drone", run: "Run", again: "Run again", fail: "Fail", fixed: "Fix",
+      garage: { title: "Flight-Log Verifier", log: "Flight log, NASA ULI drone", run: "Run", again: "Run again", fail: "Fail", fixed: "Fix",
         logged: "Logged", target: "Target", ms: [ 100, 10 ], dup: 41, rows: "rows", dupLabel: "duplicate",
         about: "Oscar Basaula's checks on the flight logs of the drone in NASA's electric-aircraft project.",
         findings: [
@@ -438,8 +434,6 @@ window.FLIGHT_SITE = {
       // it the band's own structure as text, from the protocol or band plan only (no measured traces):
       //   1090  an ADS-B extended squitter: 8 µs preamble, 112 bits pulse-position coded (0.5 µs pulses). The frame is the
       //         public textbook example 8D4840D6202CC371C32CE0576098, decoded on the page; it is not from Oscar's data
-      //   1621  Iridium's L-band (1616–1626.5 MHz) and the Doppler shift of one overhead pass, computed on the page for a
-      //         circular 780 km orbit (it comes to about ±36 kHz)
       //   2441  the 2.4 GHz ISM band (2400–2483.5 MHz): Wi-Fi channels 1–13 (centres 2412 + 5n MHz, 20 MHz wide) and the
       //         64 subcarriers of a 20 MHz 802.11n channel (pilots at ±7 and ±21), the grid a CSI reading reports
       // project = home.projects title, record = its home.sections lead, bench = matrix title
@@ -453,10 +447,6 @@ window.FLIGHT_SITE = {
               ME: [ "ME", "Message" ], PI: [ "PI", "Parity" ] },
             me: { tc: "Type", call: "Callsign" }, bits: "bits",
             links: [ { label: "LocaRDS dataset", href: "https://doi.org/10.5281/zenodo.4298998" } ] },
-          { key: "1621", name: "Iridium", project: "Satellite navigation without GPS", record: "Satellite navigation without GPS.",
-            f: 1621.25, alt: 780, hint: "The Doppler shift of one satellite passing overhead, computed for a 780 km circular orbit.",
-            read: [ [ "Band", "1616–1626.5 MHz" ], [ "Orbit", "780 km" ], [ "Shift", "±36 kHz" ] ],
-            axis: { khz: "kHz", rise: "Rise", over: "Overhead", set: "Set", min: "min" } },
           { key: "2441", name: "Wi-Fi CSI", bench: "Wi-Fi CSI Sensing on ESP32", hint: "Channels 1–13, then channel 6's subcarriers.",
             read: [ [ "Band", "2400–2483.5 MHz" ], [ "Channels", "1–13" ], [ "Subcarriers", "64" ] ],
             ch: "Channel", sub: "Subcarrier", legend: { data: "data", pilot: "pilot", nul: "null" } } ] },
@@ -464,15 +454,16 @@ window.FLIGHT_SITE = {
       // from that item's own text; done = it has happened
       mission: { cover: "Cuff checklist", note: "Note", contents: "Contents",
         pages: [
-          { tab: "SUITS", record: "NASA SUITS, team.", steps: [
+          { tab: "SUITS", record: "NASA SUITS: LUNARIS ECHO.", steps: [
             { t: "Proposal submitted", when: "2026", done: true },
             { t: "Selection", when: "Expected December" },
-            { t: "Testing at NASA Johnson", when: "Spring 2027" } ] },
+            { t: "Demo at Johnson Space Center", when: "May 2027" } ] },
           { tab: "Azimuth", record: "Azimuth.", steps: [
-            { t: "Briefings, base visits and industry pitches", when: "Jun 2026", done: true },
+            { t: "Base visits and industry visits", when: "Jun 2026", done: true },
             { t: "Space-domain-awareness physics elective", when: "Jun 2026", done: true },
             { t: "Satellites and star clusters on the one-meter and half-meter telescopes", when: "Jun 2026", done: true },
-            { t: "Apollo Dagger: electronic warfare, orbital warfare, missile warning", when: "Jun 2026", done: true } ] },
+            { t: "Apollo Dagger: electronic warfare, orbital warfare, missile warning", when: "Jun 2026", done: true },
+            { t: "Classified briefings", when: "Jun 2026", done: true } ] },
           { tab: "ASF", record: "Astronaut Scholarship Foundation.", steps: [
             { t: "First stage", when: "2026", done: true } ] } ] },
       // the studio as a large-letter postcard: each letter of `place` filled with a real render; the back carries the
@@ -519,7 +510,7 @@ window.FLIGHT_SITE = {
     // the frame a door opens inside the world (Room.js): its button back
     portal: { back: "← Back to the island" },
     // the hangar's own page (world/hangar.html): the flight work, picked by title from home.projects
-    hangar: { title: "Hangar", open: "Open the door", back: "← Back to the island", projects: [ "ADS-B position verification", "Satellite navigation without GPS", "Drone flight-data logger", "Spacesuit AR display" ] },
+    hangar: { title: "Hangar", open: "Open the door", back: "← Back to the island", projects: [ "ADS-B position verification", "Drone flight-data logger", "Spacesuit AR display" ] },
     returned: "Back on the island",
     // the 24 tokens hidden round the island (world/game/Tokens.js). lines[n - 1] shows when you pick up your n-th
     // token (whichever one it is); `all` shows after the 24th, when the last token appears (a beam of light marks it).
@@ -557,9 +548,9 @@ window.FLIGHT_SITE = {
         eyebrow: "Early access",
         // a placeholder until the owner names the product; a code shows only when set
         title: "Something I'm building",
-        // the company line as on a LinkedIn profile for a stealth startup: a black logo square, the name, the status
-        org: { logo: "STEALTH", name: "Stealth Startup", sub: "Building now" },
-        text: "You found all 25. I'm building something I can't show yet. Email me and you're first in when it opens.",
+        // the company line as on a LinkedIn profile: the Stealth Startup logo (its LinkedIn page, corners filled black), the name, the status
+        org: { img: "rooms/screens/stealth-logo.webp", name: "Stealth Startup", sub: "Building now" },
+        text: "You found all 25. I'm building something I can't show yet. Email me at obasaula@gmail.com and you're first in when it opens.",
         code: "",
         cta: "Get on the list",
         href: "mailto:obasaula@gmail.com?subject=Early%20access",
@@ -666,13 +657,12 @@ window.FLIGHT_SITE = {
     eyebrow: "DIRECT CONNECT",
     title: "Let's Build Something Extraordinary.",
     text: "Open to research collaborations, summer internships and hard problems in drones, RF and autonomy.",
-    email: "obasaula@gmail.com",
-    schoolEmail: "c29oscar.basaula@afacademy.af.edu",
+    email: "c29oscar.basaula@afacademy.af.edu",
     copyLabel: "Copy Email Address",
     links: [
       { label: "github.com/osc4rb", href: "https://github.com/osc4rb" },
       { label: "LinkedIn",          href: "https://www.linkedin.com/in/oscar-basaula-33015731a/" },
-      { label: "Email me",          href: "mailto:obasaula@gmail.com" },
+      { label: "Email me",          href: "mailto:c29oscar.basaula@afacademy.af.edu" },
     ],
     footer: ["© 2026 Oscar Basaula."],
   },

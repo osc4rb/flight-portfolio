@@ -332,6 +332,7 @@ body .st-wipe .st-wipe-name{font:400 clamp(40px,9vw,120px)/.9 var(--display);let
 #hud .tk-card h2{margin:8px 0 10px;font:400 30px/.95 var(--display);color:var(--ink)}
 #hud .tk-org{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
 #hud .tk-org i{flex:none;display:grid;place-items:center;width:48px;height:48px;background:#000;color:#fff;font:800 8.5px/1 var(--text);font-style:normal;letter-spacing:.14em;box-shadow:0 0 0 2px var(--ink)}
+#hud .tk-org i img{display:block;width:100%;height:100%}
 #hud .tk-org span{display:flex;flex-direction:column;gap:3px}
 #hud .tk-org b{font:700 15px/1.2 var(--text);color:var(--ink)}
 #hud .tk-org em{font:400 13px/1.2 var(--text);font-style:normal;color:var(--ink-2)}
