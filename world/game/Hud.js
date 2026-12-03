@@ -106,7 +106,8 @@ export class Hud
             if(typing(e)) return
             if(e.code === 'KeyO' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !this.covered && !this.mapOpen && !this.el.classList.contains('in-room')) this.sheet(!this.sheetOpen)
             if(e.code === 'Escape' && this.sheetOpen) this.sheet(false)
-            if((e.key === 'Escape' || e.code === 'KeyE') && !this.$('h-panel').hidden) this.closePanel()
+            // not the E that just opened it (Modes.interact runs first, on the same keydown)
+            if((e.key === 'Escape' || e.code === 'KeyE') && !this.$('h-panel').hidden && performance.now() - this.panelAt > 250) this.closePanel()
         })
         this.gd = { on: false, x: - 1, y: - 1, w: 0, key: null, target: null, ct: 0, cols: [], colsAt: 0 }
     }
@@ -261,6 +262,7 @@ export class Hud
         p.innerHTML = `<div class="h-card" style="--c:${color}"><header><h2 id="h-ptitle">${esc(section.title)}</h2><button type="button" class="h-x" data-close aria-label="${esc(N.close)}">${ICON.x}</button></header>
           <ul${section.plain ? ' class="plain"' : ''}>${items}</ul><footer><a href="../index.html#${esc(section.id)}">${esc(N.onPage)}</a><button type="button" class="h-btn" data-close>${esc(back || N.panelBack)} <kbd>E</kbd></button></footer></div>`
         p.hidden = false
+        this.panelAt = performance.now()
         p.classList.remove('in'); void p.offsetWidth; p.classList.add('in')
         this.game.sound && (this.game.sound.pop(true), this.game.sound.whoosh())
         this.say(null)
