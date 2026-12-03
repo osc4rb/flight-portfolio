@@ -10,6 +10,7 @@
    slid open; each thing is 'Thing_<key>' with its picture surface 'Screen_<key>' (tools/blender-scripts/bake_models.py
    garage()). */
 import * as THREE from 'three/webgpu'
+import { texture, uniform } from 'three/tsl'
 
 const LEAF = /^(door|stripe)\d*$/      // the parts that slide
 const SHELL = /^(roof|gable|rib)\d*$/  // the parts that shade the inside
@@ -21,6 +22,7 @@ const ARCH = { r: 8, k: 0.72, n: 10 }   // the arched shell: y = k * sqrt(r² - 
 const INSIDE = { x: 7.9, z: LINE, y: 6.5 }
 const USE_AT = { foot: 2.6, drive: 4.5 } // m from a thing's front: E uses it
 const V = new THREE.Vector3()                // scratch, every frame
+const NIGHT_GLOW = 0.55                 // the pictures' own light at full night, added to the moonlit colour
 const POSTER = [ 1024, 756 ], COVER = [ 512, 716 ]   // canvas sizes, in the proportions of the surfaces (1.22 x 0.90, 0.30 x 0.42 m)
 
 // the parts the truck and the walker meet: [ size, centre ] in the model's metres. Both ends are open between the leaves
@@ -131,6 +133,7 @@ export class HangarDoors
     {
         const W = ((this.game.site.world || {}).hangar || {}).things || {}, o = this.obj
         this.things = []
+        this.night = uniform(0)
         for(const key of Object.keys(W))
         {
             const node = o.getObjectByName('Thing_' + key), screen = o.getObjectByName('Screen_' + key); if(!node || !screen) continue
@@ -186,6 +189,15 @@ export class HangarDoors
         const m = new THREE.MeshStandardMaterial({ map: tex, color: '#ffffff', vertexColors: !!(old && old.vertexColors), roughness: 0.9 })
         m.userData.fade = true                            // dithers with the rest of the building (Stage.place, Look)
         t.screen.material = m
+        // at night the picture glows a little (this.night follows Look's nightUniform: Look is made after the room), so it
+        // reads in the dark; a copy laid over it, added on top, leaves the material itself to Look and to Juice's hover glow
+        const gm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+        gm.fog = false
+        gm.colorNode = texture(tex).rgb.mul(this.night.mul(NIGHT_GLOW))
+        const glow = new THREE.Mesh(t.screen.geometry, gm)
+        glow.name = 'ScreenGlow_' + t.key; glow.userData.keepMaterial = true; glow.userData.noSnow = true
+        glow.castShadow = glow.receiveShadow = false; glow.raycast = () => {}
+        t.screen.add(glow)
     }
 
     // the thing E would use from p: inside, at its front (in the truck, a little farther)
@@ -221,6 +233,7 @@ export class HangarDoors
     {
         const g = this.game, r = this.room
         if(!g.modes || (r.state && r.state !== 'off')) return
+        if(g.look) this.night.value = g.look.nightUniform.value
         const p = g.modes.activePosition(), air = g.mode === 'fly' || g.mode === 'glide'
         const L = this.obj.worldToLocal(p.clone())
         this.inside = !air && Math.abs(L.x) < INSIDE.x && Math.abs(L.z) < INSIDE.z && L.y < INSIDE.y && L.y > - 2
