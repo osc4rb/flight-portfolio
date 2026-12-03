@@ -1,17 +1,17 @@
 /* Weather.js — the island's time of day and weather, set from the Menu's Weather page (words: site.js → world.weather).
    - City: any city or town, worldwide; matches from Open-Meteo's geocoder (keyless) show while typing. With a city, Auto time follows that
-     city's clock, sunrise and sunset, and Auto weather its current conditions, refreshed every 15 minutes.
+     city's clock, sunrise and sunset, and Auto weather its current conditions, fetched again just after each quarter hour.
    - Time of day: Auto (default) follows the clock, keyed to sunrise and sunset (dawn peaks at sunrise, dusk at sunset,
      full night from an hour after sunset to an hour and a half before sunrise). Without a city it is the visitor's own
      clock, with sunrise and sunset worked out on the page from the date and a latitude guessed from the time zone's
      daylight saving; no request. Day, Dusk and Night hold the hour.
    - Weather: Auto (default) is the city's weather, and clear without a city. Clear, Cloud, Fog, Rain, Storm and Snow are fixed.
    The Time and Weather choices are kept on this device (localStorage); the city is not kept anywhere. The only requests
-   go to Open-Meteo, carrying the typed text or coordinates rounded to 0.1° (about 11 km), and only while typing a city or once one is set.
+   go to Open-Meteo, carrying the typed text or the chosen city's coordinates (a GPS fix rounded to 0.1°, about 11 km), and only while typing a city or once one is set.
    What the weather changes: cloud greys and dims the light, fog pulls the fog in, rain and snow fall as his RainLines
    (folio-2025, Bruno Simon, MIT: the geometry and vertex shader are his, the snow is his short slow lines), snow lies
-   in levels by the city's snow depth (patches, then full cover, then roofs, rocks and crowns) and melts after, rain wets
-   the ground, a storm adds lightning, and dark rain turns the lamps on.
+   in levels by the city's snow depth (patches, then full cover, then roofs, rocks and crowns) and clears within seconds when
+   there is less, rain wets the ground, a storm adds lightning, and dark rain turns the lamps on.
    squall() lays a short storm over all of this when the last token drops (Tokens.js); it is never saved.
    URL (testing, not kept): ?sky=off (Look's 8-minute cycle), ?sky=gps (the browser's position as the city, its own
    prompt), ?weather=clear|cloud|fog|drizzle|rain|storm|snow, ?weather=live (the time zone's city), ?clock=HH:MM,
@@ -26,7 +26,8 @@ import { HANGAR } from './Stage.js'
 const API = 'https://api.open-meteo.com/v1/forecast'
 const GEO = 'https://geocoding-api.open-meteo.com/v1/search'
 const KEY = 'world-sky'
-const REFRESH = 15 * 60 * 1000
+const REFRESH = 15 * 60 * 1000                             // Open-Meteo's current conditions change on the quarter hour
+const AFTER = 2 * 60 * 1000                                // fetched this long after each quarter hour
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const UP = new THREE.Vector3(0, 1, 0)
 const remap = (v, a, b, c, d) => c + (d - c) * clamp01((v - a) / (b - a))
@@ -165,7 +166,7 @@ export class Weather
     // ---------------------------------------------------------------- place and weather (Open-Meteo, keyless)
     async goLive()
     {
-        if(!this.timer) this.timer = setInterval(() => this.refresh(), REFRESH)
+        this.schedule()
         if(this.place) return this.refresh()
         if(this.guessed) return this.refresh()
         try
@@ -186,7 +187,8 @@ export class Weather
                 if(!hit) return
                 lat = hit.latitude; lon = hit.longitude
             }
-            this.guessed = [ Math.round(lat * 10) / 10, Math.round(lon * 10) / 10 ]
+            const k = this.gps ? 10 : 100                          // a GPS fix only to about 11 km; a city at its centre
+            this.guessed = [ Math.round(lat * k) / k, Math.round(lon * k) / k ]
             await this.refresh()
         }
         catch(e) { /* no place, no weather: the clock alone */ }
@@ -216,9 +218,9 @@ export class Weather
     async usePlace(h)
     {
         this.suggest([])
-        this.place = { name: h.name, coords: [ Math.round(h.lat * 10) / 10, Math.round(h.lon * 10) / 10 ], offset: null, rise: this.sun.rise, set: this.sun.set }
+        this.place = { name: h.name, coords: [ Math.round(h.lat * 100) / 100, Math.round(h.lon * 100) / 100 ], offset: null, rise: this.sun.rise, set: this.sun.set }
         if(this.page) this.page.querySelector('input').value = ''
-        if(!this.timer) this.timer = setInterval(() => this.refresh(), REFRESH)
+        this.schedule()
         await this.refresh()
         this.setTime('auto'); this.setKind('auto')                 // a city brings its own hour and weather
     }
@@ -229,8 +231,21 @@ export class Weather
     clearPlace()
     {
         this.place = null; this.live = {}
-        clearInterval(this.timer); this.timer = null
+        clearTimeout(this.timer); this.timer = null
         this.setKind(this.kind, false)
+    }
+
+    // the next fetch: just after the next quarter hour, when Open-Meteo has new current conditions; a tab coming back
+    // into view after a missed one fetches at once
+    schedule()
+    {
+        clearTimeout(this.timer)
+        const now = Date.now(), next = Math.floor((now - AFTER) / REFRESH) * REFRESH + REFRESH + AFTER
+        this.timer = setTimeout(() => { this.refresh(); this.schedule() }, next - now)
+        if(!this.onShow) document.addEventListener('visibilitychange', this.onShow = () =>
+        {
+            if(document.visibilityState === 'visible' && this.timer && Date.now() - (this.fetched || 0) > REFRESH) { this.refresh(); this.schedule() }
+        })
     }
 
     async refresh()
@@ -242,6 +257,7 @@ export class Weather
         {
             const r = await fetch(url).then(r => r.json()), c = r.current || {}
             const w = fromCode(c.weather_code ?? 0)
+            this.fetched = Date.now()
             this.live = {
                 cloud: Math.max(w.cloud || 0, (c.cloud_cover ?? 0) / 100 * 0.9),
                 fog: Math.max(w.fog || 0, c.visibility != null ? remap(c.visibility, 5000, 500, 0, 1) : 0),
@@ -444,13 +460,17 @@ export class Weather
             R.incline.value = remap(wind, 0, 1, 0.1, 0.4) * (1 - snowy * 0.5)
             R.localTime.value += dt * R.speed
         }
-        // the snow level (Look.setTerrain draws it): at least the snow lying in the city; falling snow builds it up to its
-        // own strength over about a minute (light snow a dusting, heavy snow onto the roofs), and it melts back over two
-        const ground = this.now.ground, cap = snow > 0.2 ? Math.max(ground, snow * 0.9) : ground
-        this.cover = clamp01(Math.max(ground, this.cover < cap ? Math.min(cap, this.cover + dt / 40 * snow) : Math.max(cap, this.cover - dt / 120)))
-        // rain wets the ground within seconds; it dries over a few minutes
+        // the snow level (Look.setTerrain draws it): the snow lying in the city, within a few seconds of a new city or
+        // choice; falling snow builds it up past that to its own strength over about 30 s (light snow a dusting, heavy snow
+        // onto the roofs). Less snow than is lying (the snow stopped, another city, another choice) clears in a few seconds
+        const ground = this.target.ground || 0, cap = snow > 0.2 ? Math.max(ground, snow * 0.9) : ground, ease = 1 - Math.exp(- dt / 1.2)
+        if(this.cover < ground) this.cover += (ground - this.cover) * ease
+        else if(this.cover < cap) this.cover = Math.min(cap, this.cover + dt / 40 * snow)
+        else this.cover += (cap - this.cover) * ease
+        this.cover = clamp01(this.cover)
+        // rain wets the ground within seconds, and it dries as fast when the rain stops
         const wetGoal = clamp01(rain * 1.3)
-        this.wet = this.wet < wetGoal ? Math.min(wetGoal, this.wet + dt / 8) : Math.max(wetGoal, this.wet - dt / 180)
+        this.wet = this.wet < wetGoal ? Math.min(wetGoal, this.wet + dt / 8) : this.wet + (wetGoal - this.wet) * ease
         if(S) { this.cover = S.cover; this.wet = S.wet + (Math.max(S.wet, 0.8) - S.wet) * env }   // a squall leaves the ground as it found it
         look.terrain.snow.value = inRoom ? 0 : this.cover
         look.terrain.wet.value = inRoom ? 0 : this.wet * (1 - this.cover)

@@ -421,7 +421,7 @@ kept read-only in `../vendor/folio-2025/` for reference.
   Night) and Weather (Auto, Clear, Cloud, Fog, Rain, Storm, Snow) as two dropdowns. Auto time follows the visitor's clock (dawn at sunrise, dusk at sunset,
   both worked out on the page; no request), or a typed city's clock and day. Auto weather is that city's current
   conditions from Open-Meteo (keyless), and clear without a city. Cloud greys and dims the light, fog pulls the fog in,
-  rain and snow fall as his RainLines, snow lies in levels by the city's snow depth (a dusting in patches from 1 cm, the whole ground by about 6 cm, roads and paths later, roofs, rocks and tree crowns from about 7 cm, white all over by about 25 cm) and melts after, rain wets the ground, a storm adds lightning.
+  rain and snow fall as his RainLines, snow lies in levels by the city's snow depth (a dusting in patches from 1 cm, the whole ground by about 6 cm, roads and paths later, roofs, rocks and tree crowns from about 7 cm, white all over by about 25 cm) and clears within seconds when there is less, rain wets the ground and dries as fast, a storm adds lightning.
   Time and Weather are kept in localStorage (`world-sky`); the city is not kept. Requests go only to Open-Meteo, and
   only while a city is typed or set. Testing: `?sky=off`, `?sky=gps`, `?weather=clear|cloud|fog|drizzle|rain|storm|snow|live`,
   `?clock=HH:MM`, `?sunrise=HH:MM&sunset=HH:MM`.
