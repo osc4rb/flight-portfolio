@@ -406,13 +406,14 @@ kept read-only in `../vendor/folio-2025/` for reference.
   is the deep sea's colour. His ice and rain splashes need his weather, which we don't have.
 - `Foliage.js`: a port of his `World/Foliage.js`. Tree crowns are three blobs of leaf cards with normals bent to
   the blob's sphere, a canvas-drawn leaf-cluster alpha, wind-turned cut-outs, and a lit/shadow side mix.
-- `Weather.js` and the Menu's Weather page (words: `site.js` → `world.weather`): City, Time of day (Auto, Day,
-  Night) and Weather (Auto, Clear, Rain, Snow). Auto time follows the visitor's clock (dawn at sunrise, dusk at sunset,
+- `Weather.js` and the Menu's Weather page (words: `site.js` → `world.weather`): City (any place worldwide,
+  matches listed while typing from Open-Meteo's geocoder; "City, State" narrows them), Time of day (Auto, Day, Dusk,
+  Night) and Weather (Auto, Clear, Cloud, Fog, Rain, Storm, Snow) as two dropdowns. Auto time follows the visitor's clock (dawn at sunrise, dusk at sunset,
   both worked out on the page; no request), or a typed city's clock and day. Auto weather is that city's current
   conditions from Open-Meteo (keyless), and clear without a city. Cloud greys and dims the light, fog pulls the fog in,
   rain and snow fall as his RainLines, snow settles white on the grass and sand and melts after, a storm adds lightning.
   Time and Weather are kept in localStorage (`world-sky`); the city is not kept. Requests go only to Open-Meteo, and
-  only once a city is set. Testing: `?sky=off`, `?sky=gps`, `?weather=clear|cloud|fog|drizzle|rain|storm|snow|live`,
+  only while a city is typed or set. Testing: `?sky=off`, `?sky=gps`, `?weather=clear|cloud|fog|drizzle|rain|storm|snow|live`,
   `?clock=HH:MM`, `?sunrise=HH:MM&sunset=HH:MM`.
 - `Ambience.js` (ideas from his WindLines, Leaves, Flowers and PoleLights; the code is ours):
   - six white wind streaks that sweep past near the camera and sometimes curl, all ribbons of one mesh (one draw; a
