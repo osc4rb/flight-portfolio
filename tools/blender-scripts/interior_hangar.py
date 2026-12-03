@@ -9,7 +9,7 @@ receiver rack; the GPS-free navigation receiver on a tripod; the board of the pr
 Light: one soft warm key (ceiling panel), daylight from the window onto the apron, one desk lamp. No coloured pools.
 Palette: cream walls, one ochre accent wall, light wood, grey steel, one ochre accent on props.
 Nodes: Thing_board (printouts on the wall board), Thing_drone, Thing_helmet, Thing_rack, Thing_receiver, Exit (left wall),
-Focus, Static, Screen_site-hangar / Screen_airfield / Screen_site-garage / Screen_site-lab (board), Screen_island (rack laptop).
+Focus, Static, Screen_site-hangar / Screen_airfield / Screen_site-lab (board; the garage poster was replaced by a plain sheet), Screen_island (rack laptop).
 References (airfield context, no interior photo of the room was found to download or view):
   https://www.usafa.af.mil/About-Us/Flight-Operations/   https://www.usafa.af.mil/US-Air-Force-Academy-News/News-View/Article/2719588/academy-cadets-soar-through-summer/
   Layout pattern: interior_garage.py (e300165) and world/rooms/myroom.
@@ -190,9 +190,12 @@ with Thing('Thing_board') as bd:
     for k, c in enumerate(('#e0a82e', '#e4e3dc', '#3a3d44')):                  # pencils on the ledge
         cy('pen', 0.007, 0.13, (BXc + 0.06, BY - 0.5 + k * 0.05, BZ0), M(c, 0.4, kind='plastic'), rot=AY, verts=8, bev=0)
     prints = [('site-hangar', -0.4, 1.66, 0.72, 0.45, 0.012), ('airfield', 0.4, 1.66, 0.72, 0.405, -0.014),
-              ('site-garage', -0.4, 1.13, 0.72, 0.45, -0.01), ('site-lab', 0.4, 1.13, 0.72, 0.45, 0.016)]
+              (None, -0.4, 1.13, 0.72, 0.45, -0.01), ('site-lab', 0.4, 1.13, 0.72, 0.45, 0.016)]   # None: a plain sheet, no picture
     for i, (key, dy, z, w, h, tilt) in enumerate(prints):
-        o = R.screen(key, w, h, (X0 + 0.074, BY + dy, z), '+X', glow=0.35)
+        if key is None:
+            o = bx('sheet', (0.006, w, h), (X0 + 0.072, BY + dy, z), M('#efeadb', 0.9, kind='paper'), bev=0.001)
+        else:
+            o = R.screen(key, w, h, (X0 + 0.074, BY + dy, z), '+X', glow=0.35)
         spin(o, tilt, (X0 + 0.074, BY + dy, z), 'X')
         for sx in (-1, 1):
             cy('pin', 0.011, 0.012, (X0 + 0.085, BY + dy + sx * (w / 2 - 0.03), z + h / 2 - 0.03), (acc, white, acc, white)[i], rot=AX, verts=12, bev=0.002)

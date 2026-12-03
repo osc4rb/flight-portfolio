@@ -177,8 +177,11 @@ for o in g_exit.objs:
 # ------------------------------------------------------------------------------------------------ window with blinds
 wx, wz = (WIN[0] + WIN[1]) / 2, (WIN[2] + WIN[3]) / 2
 ww, wh = WIN[1] - WIN[0], WIN[3] - WIN[2]
-night = M('#cfe1ee', 1.0, emit=1.6, emit_color='#dbe9f2')
-B('__night', (ww + 0.2, 0.02, wh + 0.2), (wx, Y1 + 0.9, wz), night, b=0)
+# the sky behind the glass: a real, baked thin slab inside the wall (an object named __ is dropped from the export and the panes read black)
+night = M('#cfe1ee', 1.0, emit=1.1, emit_color='#e6edf2')
+B('sky', (ww, 0.01, wh), (wx, Y1 + 0.1, wz), night, b=0)
+sky_low = M('#f1e3c8', 1.0, emit=1.0, emit_color='#f3e4c6')
+B('skyglow', (ww, 0.01, 0.35), (wx, Y1 + 0.095, WIN[2] + 0.175), sky_low, b=0)
 frm = M('#f4ece0', 0.45)
 for z in (WIN[2] - 0.02, WIN[3] + 0.02):
     B('wframe', (ww + 0.12, 0.1, 0.05), (wx, Y1 + 0.02, z), frm, b=0.005)

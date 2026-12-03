@@ -141,10 +141,18 @@ box('floor', (5.0, 4.5, 0.12), (0, 0, -0.06), floor_m, bevel=0.012)
 box('wallB', (5.0 + WT, WT, H), (-WT / 2, Y1 + WT / 2, H / 2), wall_b, bevel=0.01)
 box('wallL', (WT, 4.5 + WT, H), (X0 - WT / 2, WT / 2, H / 2), wall_l, bevel=0.01)
 seam = M('#8f6c48', 0.8)
-for k in range(1, 18):
-    box('plank', (5.0, 0.008, 0.002), (0, Y0 + k * 4.5 / 18, 0.001), seam, bevel=0)
-    for j in range(4):
-        box('plankend', (0.008, 4.5 / 18, 0.002), (-2.2 + ((j + k * 2) % 5) * 1.0 + 0.3, Y0 + (k - 0.5) * 4.5 / 18, 0.001), seam, bevel=0)
+PH = 4.5 / 18
+tones = [M(h, 0.7, kind='plastic') for h in ('#c29a6e', '#b78d61', '#c9a276', '#bb9367')]
+for k in range(1, 19):                                  # 18 rows; the back row (k = 18) used to have no end seams or tones
+    if k < 18:
+        box('plank', (5.0, 0.008, 0.002), (0, Y0 + k * PH, 0.001), seam, bevel=0)
+    ends = sorted(set(-2.2 + ((j + k * 2) % 5) * 1.0 + 0.3 for j in range(4)))
+    for xe in ends:
+        box('plankend', (0.008, PH, 0.002), (xe, Y0 + (k - 0.5) * PH, 0.001), seam, bevel=0)
+    cuts = [X0] + ends + [X1]
+    for n in range(len(cuts) - 1):                      # one board per run, each its own tone
+        a, b = cuts[n] + 0.006, cuts[n + 1] - 0.006
+        box('board', (b - a, PH - 0.012, 0.003), ((a + b) / 2, Y0 + (k - 0.5) * PH, 0.0025), tones[(k * 3 + n * 5) % 4], bevel=0)
 box('baseB', (5.0, 0.02, 0.09), (0, Y1 - 0.01, 0.045), skirt, bevel=0.004)
 box('baseL', (0.02, 4.5, 0.09), (X0 + 0.01, 0, 0.045), skirt, bevel=0.004)
 box('__ceil', (5.1, 4.6, 0.05), (0, 0, H + 0.03), M('#efe6d6', 0.9), bevel=0)
