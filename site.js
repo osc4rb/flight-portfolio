@@ -19,11 +19,11 @@ window.FLIGHT_SITE = {
   intro: "Four landmarks hold my work and radio beacons in the sky carry single projects. Fly close and they call you. Short on time? The map opens everything.",
   takeControls: "Take the controls",
 
-  // the four landmarks; section = about | flagships | matrix | contact
+  // the four landmarks; section = about | flagships | side | contact
   places: [
     { section: "about",     name: "The Tower",        line: "Who I am and how I work" },
     { section: "flagships", name: "Radar Hill",       line: "Flagship research and systems" },
-    { section: "matrix",    name: "The Antenna Farm", line: "Everything else on the bench" },
+    { section: "side",      name: "The Antenna Farm", line: "Side projects" },
     { section: "contact",   name: "The Lighthouse",   line: "Get in touch" },
   ],
 
@@ -52,10 +52,10 @@ window.FLIGHT_SITE = {
     ],
     highlights: [
       { num: "01.", tag: "RESEARCH", title: "ADS-B Spoof Detection",    text: "Learned RSS radio maps + sparse TDOA on open LocaRDS data. Solo paper, accepted at AICAP 2027." },
-      { num: "02.", tag: "FIELD",    title: "NASA ULI Drone Telemetry", text: "Onboard Pi logger for instrumented UAVs: synced position, IMU, wind and battery." },
+      { num: "02.", tag: "FIELD",    title: "NASA ULI Drone Telemetry", text: "Pi Zero boards on the team's drones, logging the autopilot's position, IMU and battery data." },
       { num: "03.", tag: "SHIPPED",  title: "Zero-Touch Cadet Tooling", text: "Falcon Bullets and an automated honors-program matcher, used by real cadets." },
     ],
-    skills: ["Python", "MATLAB", "C/C++", "PX4 / MAVLink", "Raspberry Pi", "SDR / RF", "scikit-learn", "Supabase", "Power Automate", "Git"],
+    skills: ["Python", "MATLAB", "C/C++", "ArduPilot / MAVLink", "Raspberry Pi", "SDR / RF", "scikit-learn", "Supabase", "Power Automate", "Git"],
   },
 
   about: {
@@ -97,9 +97,9 @@ window.FLIGHT_SITE = {
     },
     cards: [
       { tag: "FIELD // AEROSPACE", title: "NASA ULI — Drone Flight-Data Logger",
-        text: "Onboard Raspberry Pi logger for instrumented UAVs on a NASA University Leadership Initiative capstone: synchronized position, IMU, wind and battery telemetry for energy-consumption modeling.",
-        bullets: ["PX4 / MAVLink telemetry over serial", "Delta wing, quadcopter and hexacopter", "Timestamp-sync target of 10 ms"],
-        chips: ["Raspberry Pi", "PX4", "Python"] },
+        text: "Raspberry Pi Zero 2 W boards on the drones of a NASA University Leadership Initiative project, logging the autopilot's position, IMU and battery data and two battery temperatures for energy-use models.",
+        bullets: ["ArduPilot / MAVLink telemetry over serial", "Delta wing, quadcopter and hexacopter", "Timestamp target of 10 ms"],
+        chips: ["Raspberry Pi", "ArduPilot", "Python"] },
       { tag: "SHIPPED // CADET TOOLING", title: "Falcon Bullets — Accomplishment Tracker",
         text: "A private accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so writing evaluations takes minutes instead of a weekend.",
         bullets: ["Single-file web app on GitHub Pages", "Supabase auth with row-level security", "Academy-email-only signup"],
@@ -111,17 +111,8 @@ window.FLIGHT_SITE = {
     ],
   },
 
-  matrix: {
-    eyebrow: "ENGINEERING INDEX",
-    title: "The Systems Matrix",
-    intro: "Everything else on the bench: research directions, side systems and experiments.",
-    allLabel: "All Systems",
-    items: [
-      { category: "Autonomous Systems", id: "#SYS-03", title: "Flight-Log Verifier",                           text: "Data-QA script for UAV logs: timestamp granularity, duplicate rows, unit sanity and sensor liveness, run before a flight is accepted.", chips: ["Python", "pandas"], status: "In progress" },
-      { category: "Autonomous Systems", id: "#SYS-04", title: "Battery Telemetry Bench Test",                  text: "Bench verification of a custom ADS1115 battery-sense board against the autopilot power module; found both channels floating and traced the fix.", chips: ["ADS1115", "I2C", "Bench test"], status: "Done" },
-      { category: "Tooling",            id: "#SYS-05", title: "Two-PC Sync Hub",                               text: "USB-drive based project sync between two machines with a secrets-redaction list, so work moves without touching the cloud.", chips: ["PowerShell", "Git"], status: "Daily use" },
-    ],
-  },
+  // the classic flight's fourth landmark: the side projects, their words taken from world.hangar.things
+  side: { title: "Side projects", things: [ "sync", "memory", "simba" ] },
 
   // the home page = the résumé (also ?plain=1). Structure after husam.world/facts, dates set like henrp's portfolio.
   // Each item: when, lead (bold start), text, optional href. { sub: "..." } starts a small sub-heading.
@@ -155,7 +146,7 @@ window.FLIGHT_SITE = {
     // each project: tag, title, text, optional chips and href
     projects: [
       { tag: "Solo paper · accepted, AICAP 2027", title: "ADS-B position verification", text: "A receiver-side spoof detector that fuses learned signal-strength maps with sparse TDOA, so it still works when only one receiver hears the aircraft. Signal strength alone catches 90% of far spoofs at a 1% false-alarm rate on the public LocaRDS data.", chips: [ "Python", "scikit-learn", "TDOA" ] },
-      { tag: "NASA ULI · Task 1B", title: "Drone flight-data logger", text: "A Raspberry Pi Zero wired into the aircraft, a MAVLink radio link to the ground, and checks on every recorded log for NASA's electric-aircraft energy models.", chips: [ "Raspberry Pi", "MAVLink", "Python" ] },
+      { tag: "NASA ULI · Task 1B", title: "Drone flight-data logger", text: "Raspberry Pi Zero boards wired into the drones' autopilots, a MAVLink radio link to the ground, and checks on the recorded logs, for NASA's electric-aircraft energy models.", chips: [ "Raspberry Pi", "MAVLink", "Python" ] },
       { tag: "Shipped", title: "Falcon Bullets", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", chips: [ "JavaScript", "Supabase" ], href: "https://osc4rb.github.io/squad-tools/bullets/" },
       { tag: "Shipped", title: "Honors coaching matcher", text: "Pairs upper-class coaches with underclass cadets from a form, 146 sign-ups so far, then creates the Teams group chats.", chips: [ "TypeScript", "Power Automate" ], href: "https://github.com/osc4rb/martinson-coaching-match" },
       { tag: "In use", title: "CS-37 squadron site", text: "One site for my squadron's 100+ cadets: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
@@ -165,7 +156,7 @@ window.FLIGHT_SITE = {
       { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper was accepted at AICAP 2027. It flags spoofed aircraft from signal strength alone.", "He works under Dr. Stan Baek on that NASA project.", "He helps build the team's delta-wing drone and wires Pi Zeros into it, the quadcopter and the hexacopter.", "The only sophomore on that team, with five seniors and two juniors."],
         heard: { crash: ["I saw that jet come down. Someone should check the flight log."], boom: ["Was that a crate? I'm logging it."], truck: ["You drove here? It's a small island."] },
         items: [
-        { when: "2026–now", lead: "NASA University Leadership Initiative, Task 1B.", room: "garage", text: "ECE 499 under Dr. Stan Baek, on a $200K+ NASA project with other universities: collecting the flight data needed to model how much electricity electric aircraft will use, data that doesn't exist yet. I help build the team's fixed delta-wing drone, connect Raspberry Pi Zero boards to it and to the quadcopter and hexacopter, set up the MAVLink radio link that sends data to the ground, verify that the recorded data is accurate, and help write the team's technical documentation, and document my own work so future groups can replicate it. The team's only sophomore, alongside five seniors and two juniors." },
+        { when: "2026–now", lead: "NASA University Leadership Initiative, Task 1B.", room: "garage", text: "ECE 499 under Dr. Stan Baek, on a $200K+ NASA project with other universities: collecting the flight data needed to model how much electricity electric aircraft will use, data that doesn't exist yet. I help build the team's fixed delta-wing drone and connect Raspberry Pi Zero boards to it and to the quadcopter and hexacopter: the Pi wired to the Pixhawk autopilot, support for the battery temperature sensors, and a script that rebuilds a Pi in one command. I set up the MAVLink and Microhard radio links that send data to the ground, check that the recorded data is accurate (a review of the April test-flight logs and a log checker), and write the team's technical documentation: the Pi setup and install guides, the flight-logger reference and the ground-station guide. The team's only sophomore, alongside five seniors and two juniors." },
         { when: "2026", lead: "ADS-B position verification, solo paper.", room: "lab", text: "Accepted at AICAP 2027, Singapore, January 2027. ADS-B positions are mostly checked by ground receivers, many of them homemade, with little true verification. I built a path-loss model with a gradient-boosting correction that predicts the signal strength a receiver should see, then combined predicted and measured strength with Fisher's method, calibrated on eight days of real flights from the open LocaRDS data. The learned signal maps detect 90% of faked positions 100–400 km away, at a 1% false-alarm rate." },
         { when: "2026", lead: "National Collegiate Research Conference 2027, Harvard.", room: "room", text: "\u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d, the WRHC poster, revised and submitted for 22–24 January 2027. Decision expected 21 December 2026." },
         { when: "2026", lead: "National Conference on Undergraduate Research 2027, Grand Rapids.", room: "lab", text: "The ADS-B paper submitted as a poster for April 2027. Decision expected January 2027." },
@@ -361,7 +352,7 @@ window.FLIGHT_SITE = {
         board:   { label: "Studio",     page: "sites/studio.html" } } },
     },
     // the places behind doors 3 and 6-9 (world/place.html?id=<id>). Each picks its content by title or lead from this file:
-    // projects = home.projects titles, record = home.sections item leads, bench = matrix.items titles,
+    // projects = home.projects titles, record = home.sections item leads,
     // pipeline: true = the ADS-B detection pipeline (flagships.feature), links = real outside pages.
     // Palettes after the real spaces:
     //   lab     an RF lab: carbon-loaded absorber foam (near black), an ESD bench mat, a yellow-green analyzer trace
@@ -382,8 +373,7 @@ window.FLIGHT_SITE = {
       garage: { title: "Garage",
         palette: { bg: "#e4e1da", panel: "#f4f2ee", line: "#c9c4ba", ink: "#1d1d1f", mu: "#5f5b54", ac: "#c8102e" },
         projects: [ "Drone flight-data logger" ],
-        record: [ "NASA University Leadership Initiative, Task 1B." ],
-        bench: [ "Flight-Log Verifier", "Battery Telemetry Bench Test" ] },
+        record: [ "NASA University Leadership Initiative, Task 1B." ] },
       mission: { title: "Mission control",
         palette: { bg: "#06142f", panel: "#0a1c45", line: "#1d3d7c", ink: "#f2f5fb", mu: "#9fb0d0", ac: "#fc3d21" },
         record: [ "Azimuth.", "Astronaut Scholarship Foundation." ] },
@@ -433,22 +423,22 @@ window.FLIGHT_SITE = {
       // outside the classroom as a player-piano roll: one lane per home.sections life item, perforated where it ran
       outside: { play: "Play", stop: "Stop", now: "now",
         about: "What Oscar Basaula does outside class, from 2014 to now." },
-      // the garage: the Flight-Log Verifier (matrix) run against the drone's legacy logs. Each check is one finding from
-      // home.sections research (NASA ULI) with what checks or fixed it (matrix: Flight-Log Verifier, Battery Telemetry
-      // Bench Test; flagships card: the 10 ms target). title = the matrix item it runs; log = what it runs against
-      garage: { title: "Flight-Log Verifier", log: "Flight log, NASA ULI drone", run: "Run", again: "Run again", fail: "Fail", fixed: "Fix",
-        logged: "Logged", target: "Target", ms: [ 100, 10 ], dup: 41, rows: "rows", dupLabel: "duplicate",
-        about: "Oscar Basaula's checks on the flight logs of the drone in NASA's electric-aircraft project.",
+      // the garage: Oscar's review of the logs of two test flights (Tarot 450 quadcopter, 8 April 2026), as a run report.
+      // Each finding is one he wrote up in the flight-logger documentation (Known issues); next = what has happened since or
+      // is planned ('' for nothing yet). ms = [ logged step, target step ]; dup = duplicate rows per 100 (1,085 of 2,648)
+      garage: { title: "Flight-log review", log: "Two test flights, quadcopter, 8 April 2026", run: "Review", again: "Review again", fail: "Fail", fixed: "Next",
+        logged: "Logged", target: "Target", ms: [ 100, 10 ], dup: 41, rows: "rows", dupLabel: "repeat the timestamp before them",
+        about: "Oscar Basaula's review of the flight logs in NASA's electric-aircraft project.",
         findings: [
-          { check: "Battery sense", text: "A battery board that wasn't reading the battery.", fix: "Bench test of the ADS1115 battery-sense board against the autopilot power module: both channels were floating. Traced the fix." },
-          { check: "Timestamps and duplicate rows", text: "100 ms timestamps with 41% duplicate rows.", fix: "Flight-Log Verifier checks timestamp granularity and duplicate rows before a flight is accepted. Timestamp-sync target: 10 ms." },
-          { check: "Units", text: "Mislabeled IMU units.", fix: "Flight-Log Verifier checks units." },
-          { check: "Sensor liveness", text: "A frozen clock.", fix: "Flight-Log Verifier checks that every sensor is alive." } ] },
+          { check: "Battery sense", text: "The battery board read a flat 10.9 V while the autopilot read 16.0 V falling to 14.1 V. Both channels sat near 0.576 V.", fix: "A bench test and a multimeter check are planned. The delta wing reads the battery from the autopilot's power module." },
+          { check: "Timestamps", text: "Steps of 100 ms against the 10 ms target: 1,085 of 2,648 rows (41%) repeat the timestamp before them.", fix: "A log checker now flags missing, empty and out-of-range columns and prints each log's row rate." },
+          { check: "Clock", text: "The real-time clock column took only two values across the flight.", fix: "" },
+          { check: "Units", text: "The IMU columns were labelled in units the autopilot does not send, so accelerations plotted about 2% high.", fix: "The flight-logger documentation now has a unit reference for every column." } ] },
       // the lab as bands: each band's frequency in MHz is its code, drawn big in characters and filled with binary; below
       // it the band's own structure as text, from the protocol or band plan only (no measured traces):
       //   1090  an ADS-B extended squitter: 8 µs preamble, 112 bits pulse-position coded (0.5 µs pulses). The frame is the
       //         public textbook example 8D4840D6202CC371C32CE0576098, decoded on the page; it is not from Oscar's data
-      // project = home.projects title, record = its home.sections lead, bench = matrix title
+      // project = home.projects title, record = its home.sections lead
       lab: { bands: "Bands", now: "Now showing", mhz: "MHz",
         about: "Oscar Basaula's radio work, by frequency.",
         presets: [
@@ -529,6 +519,16 @@ window.FLIGHT_SITE = {
         vibrnet: { label: "VIBRNET", title: "VIBRNET", section: null, when: "Summer 2026", lead: "Independent project. Software for low-cost vibration sensors dropped by a drone.",
           text: "In combat, noise everywhere makes it hard to track enemy movement when no assets are in the area. My idea was to drop small vibration sensors from a drone, each under $20, so hundreds could be used without straining a budget. I wrote the sensor software, the radio gateway, the live display and the code that releases the sensors from the drone. This work led to my spot on the ECE 499 team.",
           poster: [ "VIBRNET: Drone-Dropped Vibration Sensors", "Independent project · Summer 2026" ] },
+        // side projects (cleared by Oscar, 3 Dec 2026): things he works on for himself, each on a lectern (HangarDoors SPOTS)
+        sync: { label: "Sync", title: "Two-PC sync", section: null, when: "2026–now", lead: "Personal project.",
+          text: "Keeps my projects, AI chats and notes the same on my two PCs through Git and an external drive. Nothing goes to the cloud, and secrets stay out.",
+          cover: [ "Two-PC sync", "Personal project" ] },
+        memory: { label: "Memory", title: "Memory system", section: null, when: "2026–now", lead: "Personal project.",
+          text: "Each project keeps its state, decisions and next steps in its own files, so any session on either PC picks up where the last one stopped.",
+          cover: [ "Memory system", "Personal project" ] },
+        simba: { label: "Simba", title: "Simba", section: null, when: "2026–now", lead: "Personal project. A voice assistant.",
+          text: "A voice assistant for my own desktop: spoken commands in, actions on the PC, a spoken answer back.",
+          cover: [ "Simba", "Voice assistant" ] },
         ncrc: { label: "NCRC", title: "NCRC 2027, Harvard", when: "Jan 2027", lead: "“Permitless Carry Laws and Firearm Mortality in the United States”.",
           text: "The WRHC poster, revised and submitted to the National Collegiate Research Conference, 22–24 January 2027.",
           poster: [ "Permitless Carry Laws and Firearm Mortality in the United States", "National Collegiate Research Conference 2027 · Harvard" ] },

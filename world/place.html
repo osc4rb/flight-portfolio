@@ -109,7 +109,6 @@ a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
   const projects = (D.projects || []).map(t => (home.projects || []).find(p => p.title === t)).filter(Boolean)
   const items = (home.sections || []).flatMap(s => s.items || [])
   const record = (D.record || []).map(t => items.find(i => i.lead === t)).filter(Boolean)
-  const bench = (D.bench || []).map(t => ((S.matrix || {}).items || []).find(m => m.title === t)).filter(Boolean)
   const F = D.pipeline && S.flagships && S.flagships.feature
   const html = []
 
@@ -126,10 +125,6 @@ a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 
   if(record.length) html.push(`<section><ul class="record">${record.map(i => `<li><time>${esc(i.when)}</time>
       <p>${link(i.href, `<strong>${esc(i.lead)}</strong>`)} ${bold(i.text)}</p></li>`).join('')}</ul></section>`)
-
-  if(bench.length) html.push(`<section><div class="grid">${bench.map(m => `<article class="card">
-      <p class="tag">${esc(m.status || m.category)}</p><h3>${esc(m.title)}</h3>
-      <p class="text">${bold(m.text)}</p>${chips(m.chips)}</article>`).join('')}</div></section>`)
 
   if((D.links || []).length) html.push(`<section><div class="links">${D.links.filter(l => l.href).map(l => `<a href="${esc(url(l.href))}"${out(url(l.href))}>${esc(l.label)}</a>`).join('')}</div></section>`)
 

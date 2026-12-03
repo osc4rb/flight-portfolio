@@ -22,9 +22,12 @@ const ARCH = { r: 8, k: 0.72, n: 10 }   // the arched shell: y = k * sqrt(r² - 
 const INSIDE = { x: 7.9, z: LINE, y: 6.5 }
 const USE_AT = { foot: 2.6, drive: 4.5 } // m from a thing's front: E uses it
 const V = new THREE.Vector3()                // scratch, every frame
-// a thing in site.js with no stand in the model gets a copy of the NCRC easel, moved dz metres along the hangar (one
-// spare spot: the front left, across the aisle from the workbench)
-const SPARE = { from: 'ncrc', dz: [ - 2.7 ] }
+// the spare spots: a thing in site.js with no stand in the model gets, in order, a copy of the stand `from`, turned to
+// the other side of the aisle (turn: half a turn round the hangar's centre) and moved dz metres along it (model z):
+// the NCRC easel at the front left (VIBRNET), then the lectern between the right-hand stands, between the left-hand
+// stands, and at the front right by the workbench (the side projects)
+const SPARE = [ { from: 'ncrc', dz: - 2.7 }, { from: 'echo', dz: 1.5 }, { from: 'echo', turn: true, dz: - 1.7 }, { from: 'echo', dz: - 2.7 } ]
+const HALF_TURN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI)
 const NIGHT_GLOW = 0.55                 // the pictures' own light at full night, added to the moonlit colour
 const POSTER = [ 1024, 756 ], COVER = [ 512, 716 ]   // canvas sizes, in the proportions of the surfaces (1.22 x 0.90, 0.30 x 0.42 m)
 
@@ -41,7 +44,10 @@ const PARTS = [
     [ [ 0.9, 2.2, 1.4 ], [ - 5.35, 1.1, 1.4 ] ],
     [ [ 0.9, 2.2, 1.4 ], [ 5.35, 1.1, 1.4 ] ],
     [ [ 0.7, 1.3, 0.8 ], [ 5.0, 0.65, - 1.6 ] ],
-    [ [ 0.9, 2.2, 1.4 ], [ - 5.35, 1.1, - 4.3 ] ],      // the spare easel (SPARE), across from the workbench
+    [ [ 0.9, 2.2, 1.4 ], [ - 5.35, 1.1, - 4.3 ] ],      // the spare stands (SPARE): the easel across from the workbench,
+    [ [ 0.7, 1.3, 0.8 ], [ 5.0, 0.65, - 0.1 ] ],         // and the three lecterns
+    [ [ 0.7, 1.3, 0.8 ], [ - 5.0, 0.65, - 0.1 ] ],
+    [ [ 0.7, 1.3, 0.8 ], [ 5.0, 0.65, - 4.3 ] ],
     [ [ 0.8, 0.9, 2.2 ], [ 6.2, 0.65, - 4.3 ] ],         // the workbench and the crates by the back
     [ [ 1.2, 1.2, 1.2 ], [ - 5.5, 0.8, 4.5 ] ],
     [ [ 1.0, 1.0, 1.0 ], [ - 4.2, 0.7, 4.6 ] ],
@@ -139,7 +145,7 @@ export class HangarDoors
         this.things = []
         this.night = uniform(0)
         let spare = 0
-        for(const key of Object.keys(W)) if(!o.getObjectByName('Thing_' + key) && spare < SPARE.dz.length) this.copyStand(key, SPARE.dz[spare++])
+        for(const key of Object.keys(W)) if(!o.getObjectByName('Thing_' + key) && spare < SPARE.length) this.copyStand(key, SPARE[spare++])
         for(const key of Object.keys(W))
         {
             const node = o.getObjectByName('Thing_' + key), screen = o.getObjectByName('Screen_' + key); if(!node || !screen) continue
@@ -156,14 +162,16 @@ export class HangarDoors
         }
     }
 
-    // a copy of the SPARE easel and its picture surface for key, moved dz metres along the hangar (model z)
-    copyStand(key, dz)
+    // a copy of a SPARE spot's stand and its picture surface for key: turned across the aisle, then moved dz along it
+    copyStand(key, { from, turn, dz })
     {
         const o = this.obj
         for(const kind of [ 'Thing_', 'Screen_' ])
         {
-            const src = o.getObjectByName(kind + SPARE.from); if(!src) return
-            const c = src.clone(); c.name = kind + key; c.position.z += dz
+            const src = o.getObjectByName(kind + from); if(!src) return
+            const c = src.clone(); c.name = kind + key
+            if(turn) { c.position.x *= - 1; c.position.z *= - 1; c.quaternion.premultiply(HALF_TURN) }
+            c.position.z += dz
             c.traverse(m => { if(m !== c && m.name) m.name += '_' + key })   // no second part under the original's names
             src.parent.add(c)
         }

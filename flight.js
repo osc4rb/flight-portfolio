@@ -23,10 +23,12 @@
   const COARSE = matchMedia('(pointer: coarse)').matches;
   if (COARSE) document.documentElement.classList.add('coarse');
   const RM_OS = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const H = S.pilot || {}, A = S.about || {}, FG = S.flagships || {}, M = S.matrix || {}, C = S.contact || {};
+  const H = S.pilot || {}, A = S.about || {}, FG = S.flagships || {}, SD = S.side || {}, C = S.contact || {};
+  // the side projects: their words are the runway hangar's cards (world.hangar.things)
+  const HT = ((S.world || {}).hangar || {}).things || {}, SIDE = (SD.things || []).map(k => HT[k]).filter(Boolean);
   const AVATAR = S.avatar || 'assets/portrait.svg';   // owner rule: GitHub avatar only
   const DOOR = S.door || {}, CALL = S.callsign || '', NAME = S.name || '';
-  const PLACES = (FL.places && FL.places.length ? FL.places : ['about', 'flagships', 'matrix', 'contact'].map(s => ({ section: s, name: s, line: '' })))
+  const PLACES = (FL.places && FL.places.length ? FL.places : ['about', 'flagships', 'side', 'contact'].map(s => ({ section: s, name: s, line: '' })))
     .map((p, i) => Object.assign({ i, color: ['#f2c94c', '#5fb3cf', '#9fe0b7', '#d9533f'][i % 4] }, p));
   const PLANES = FP.planes || {};
 
@@ -221,13 +223,11 @@
           <div class="layer" id="layer">${layerHTML(L[0])}</div>` : ''}</section>
         <span class="bar">Deployments</span><div class="tickets">${(FG.cards || []).map(ticket).join('')}</div></div>`;
     }
-    if (id === 'matrix') {
-      const items = M.items || [], cats = Array.from(new Set(items.map(i => i.category).filter(Boolean)));
-      return `<p class="eyebrow">${esc(M.eyebrow)} · flight progress strips</p><h2 class="disp" id="sheet-title">${esc(M.title)}</h2><p>${md(M.intro)}</p>
-        <div class="stages">${[M.allLabel || 'All'].concat(cats).map((c, i) => `<button type="button" class="tab" data-cat="${i ? esc(c) : ''}" aria-pressed="${i === 0}">${esc(c)}</button>`).join('')}</div>
-        <div class="strips" id="mx">${items.map(it => `<article class="strip" data-c="${esc(it.category)}" style="--band:${CAT_COL[Math.max(0, cats.indexOf(it.category)) % CAT_COL.length]}">
-          <div class="band"></div><div class="s-id">${esc(it.id)}<small>${esc(it.category)}</small></div><div class="s-main"><h3>${esc(it.title)}</h3><p>${md(it.text)}</p>${chips(it.chips)}</div>
-          <div class="s-stat">${esc(it.status || '')}</div></article>`).join('')}</div>`;
+    if (id === 'side') {
+      return `<h2 class="disp" id="sheet-title">${esc(SD.title)}</h2>
+        <div class="strips">${SIDE.map(it => `<article class="strip" style="--band:${CAT_COL[0]}">
+          <div class="band"></div><div class="s-id">${esc(it.label)}</div><div class="s-main"><h3>${esc(it.title)}</h3><p>${md(it.text)}</p></div>
+          <div class="s-stat">${esc(it.when || '')}</div></article>`).join('')}</div>`;
     }
     if (id === 'contact') {
       const links = (C.links || []).filter(l => l.href);
@@ -413,7 +413,7 @@
     const m = Math.pow(clamp(fbm(x * 0.00042 + 3.1, z * 0.00042 + 1.7) * 1.3 - 0.2, 0, 1), 1.7);
     return -150 + land * (165 + m * 1150) + (fbm(x * 0.0035, z * 0.0035) - 0.45) * 50 * land;
   }
-  const SPOTS = { about: [220, 1250], flagships: [-1700, -1100], matrix: [2100, -1500], contact: [-3700, 1700] };
+  const SPOTS = { about: [220, 1250], flagships: [-1700, -1100], side: [2100, -1500], contact: [-3700, 1700] };
   const FLAT = [
     { x: 0, z: 1500, rx: 300, rz: 1550, h: 30 },
     { x: -1700, z: -1100, rx: 150, rz: 150, h: Math.max(hNat(-1700, -1100), 380) },
@@ -522,7 +522,7 @@
     const LM = FP.landmarks || {}, animated = [], places = [];
     const put = (obj, x, z, rotY) => { if (!obj) return null; obj.group.position.set(x, ground(x, z), z); if (rotY) obj.group.rotation.y = rotY; scene.add(obj.group); if (obj.update) animated.push(obj); return obj; };
     if (LM.airbase) put(LM.airbase(T, { length: 2600, width: 45 }), 0, 1500);
-    const BUILD = { about: LM.tower, flagships: LM.radar, matrix: LM.antennas, contact: LM.lighthouse };
+    const BUILD = { about: LM.tower, flagships: LM.radar, side: LM.antennas, contact: LM.lighthouse };
     PLACES.forEach(p => {
       const [x, z] = SPOTS[p.section] || [0, 0], gy = ground(x, z);
       const obj = BUILD[p.section] ? put(BUILD[p.section](T), x, z) : null;
@@ -534,7 +534,7 @@
 
     // radio beacons: one per project item, circling the landmark it belongs to
     const pools = {
-      about: (H.highlights || []).concat(A.principles || []), flagships: FG.cards || [], matrix: M.items || [],
+      about: (H.highlights || []).concat(A.principles || []), flagships: FG.cards || [], side: SIDE,
       contact: (C.links || []).filter(l => l.href).map(l => ({ title: l.label, text: l.href.replace(/^mailto:/, ''), href: l.href })),
     };
     const RB = rng(5), bGeo = new T.OctahedronGeometry(16, 0), beacons = [];

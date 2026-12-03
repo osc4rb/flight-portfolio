@@ -6,10 +6,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../../assets/favicon.svg">
 <title>Garage</title>
-<!-- Sources: a data-QA run report as an engineer prints it (IBM Plex, black on white paper, one red for a failure),
+<!-- Oscar's review of two April 2026 test-flight logs (written up in the flight-logger documentation), set as
+     Sources: a data-QA run report as an engineer prints it (IBM Plex, black on white paper, one red for a failure),
      set like a printed test sheet: the check list numbered down the left, the status in its own column, the finding and
-     the corrective action under each failed check. The timing strip and the row strip are drawn from the numbers in
-     site.js only: ticks every 100 ms as logged against the 10 ms target, and 100 rows of which 41 are duplicates.
+     what has happened since under each failed check. The timing strip and the row strip are drawn from the numbers in
+     site.js only: ticks every 100 ms as logged against the 10 ms target, and 100 rows of which 41 repeat the timestamp before them.
      Words: site.js → world.sites.garage, world.doors (garage), home.projects, home.sections (research, NASA ULI). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -183,7 +184,7 @@ svg.rows{display:block;width:100%;height:72px}
     var o = el('div', 'out')
     var p1 = el('p', 'found', f.text || '')
     var p2 = el('p', 'fix'); p2.appendChild(el('b', '', G.fixed || '')); p2.appendChild(document.createTextNode(f.fix || ''))
-    o.appendChild(p1); o.appendChild(p2); c.appendChild(o)
+    o.appendChild(p1); if(f.fix) o.appendChild(p2); c.appendChild(o)   // no 'Next' line for a finding with nothing done or planned yet
     $('checks').appendChild(c)
     return { c: c, st: st, p1: p1, p2: p2 }
   })
@@ -216,7 +217,7 @@ svg.rows{display:block;width:100%;height:72px}
     p.then(function(){ running = false; $('run').disabled = false; $('runLabel').textContent = G.again || G.run || '' })
   })
 
-  // written out: the project (the ULI record's text lists the same four faults as the checks, so it is left off)
+  // written out: the project (the ULI record is on the CV and the garage destination, so it is left off)
   var proj = ((S.home || {}).projects || []).filter(function(p){ return p.title === 'Drone flight-data logger' })[0]
   if(proj){
     var a = el('article'); a.appendChild(el('h2', '', proj.title)); a.appendChild(el('p', 'tag', proj.tag || ''))

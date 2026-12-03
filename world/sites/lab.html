@@ -13,7 +13,7 @@
      the ADS-B extended squitter (RTCA DO-260B: 8 µs preamble, 112 bits, pulse-position coded) on the public example
      frame 8D4840D6202CC371C32CE0576098, decoded here; the Doppler shift of an overhead Iridium pass, computed for a
      circular 780 km orbit.
-     Words: site.js → world.sites.lab, world.destinations.lab, home.projects, home.sections, matrix. -->
+     Words: site.js → world.sites.lab, world.destinations.lab, home.projects, home.sections. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;800&display=swap" rel="stylesheet">
@@ -109,7 +109,6 @@ function clamp(v, a, b){ return v < a ? a : v > b ? b : v }
 
 var leads = []; (H.sections || []).forEach(function(s){ (s.items || []).forEach(function(i){ if(i.lead) leads.push(i) }) })
 function project(t){ return (H.projects || []).filter(function(p){ return p.title === t })[0] }
-function bench(t){ return ((S.matrix || {}).items || []).filter(function(m){ return m.title === t })[0] }
 function record(l){ return leads.filter(function(i){ return i.lead === l })[0] }
 
 doc.title = D.title || doc.title
@@ -442,14 +441,14 @@ P.forEach(function(p, i){
   })
   li.appendChild(b); codes.appendChild(li); btns.push(b)
 })
-function what(p){ return p.project ? project(p.project) : bench(p.bench) }
+function what(p){ return project(p.project) }
 var out = $('#out'), blocks = []
 P.forEach(function(p, i){
   var it = what(p) || {}, rec = p.record ? record(p.record) : null
   var d = el('div', 'band')
   d.appendChild(el('p', 'code', p.key + ' ' + (L.mhz || '') + ' · ' + (p.name || '')))
-  d.appendChild(el('h2', '', it.title || p.project || p.bench || ''))
-  d.appendChild(el('p', 'tag', it.tag || it.status || ''))
+  d.appendChild(el('h2', '', it.title || p.project || ''))
+  d.appendChild(el('p', 'tag', it.tag || ''))
   d.appendChild(el('p', 't', (rec && rec.text) || it.text || ''))
   if(it.chips && it.chips.length) d.appendChild(el('p', 'chips', it.chips.join(' · ')))
   var links = (p.links || []).slice(); if(it.href) links.push({ label: it.href.replace(/^https?:\/\//, ''), href: it.href })
@@ -464,7 +463,7 @@ P.forEach(function(p, i){
 })
 function readout(){
   var p = P[sel], it = what(p) || {}
-  $('#now').textContent = it.title || p.project || p.bench || ''
+  $('#now').textContent = it.title || p.project || ''
   var dl = $('#read'); dl.textContent = ''
   ;(p.read || []).forEach(function(r){ var dv = el('div'); dv.appendChild(el('dt', '', r[0])); dv.appendChild(el('dd', '', r[1])); dl.appendChild(dv) })
   info()
