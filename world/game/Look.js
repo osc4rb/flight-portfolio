@@ -291,7 +291,7 @@ export class Look
     update()
     {
         const g = this.game
-        if(this.pinned === null) this.progress = (0.08 + (performance.now() - this.start) / 1000 / DAY) % 1
+        if(this.pinned === null) this.progress = this.clock ? this.clock() : (0.08 + (performance.now() - this.start) / 1000 / DAY) % 1     // clock: Weather.js (?sky=local)
         let a = KEYS[0], b = KEYS[1]
         for(let i = 0; i < KEYS.length - 1; i++) if(this.progress >= KEYS[i][1] && this.progress <= KEYS[i + 1][1]) { a = KEYS[i]; b = KEYS[i + 1]; break }
         const t = b[1] > a[1] ? THREE.MathUtils.smoothstep(this.progress, a[1], b[1]) : 0, pa = PRESETS[a[0]], pb = PRESETS[b[0]]

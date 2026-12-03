@@ -406,6 +406,11 @@ kept read-only in `../vendor/folio-2025/` for reference.
   is the deep sea's colour. His ice and rain splashes need his weather, which we don't have.
 - `Foliage.js`: a port of his `World/Foliage.js`. Tree crowns are three blobs of leaf cards with normals bent to
   the blob's sphere, a canvas-drawn leaf-cluster alpha, wind-turned cut-outs, and a lit/shadow side mix.
+- `Weather.js` (prototype, off by default; loaded only with `?sky=local`, `?sky=gps`, `?weather=` or `?clock=`): the
+  visitor's local time drives `Look.progress` (dawn at sunrise, dusk at sunset), and Open-Meteo's current conditions
+  (keyless; the place is the time zone's city, no prompt) grey and dim the light for cloud, pull the fog in, and drop
+  his RainLines as rain or snow; a storm adds lightning. `?weather=clear|cloud|fog|drizzle|rain|storm|snow` and
+  `?clock=HH:MM` force it for testing. Nothing is stored; only a city name or rounded coordinates go to Open-Meteo.
 - `Ambience.js` (ideas from his WindLines, Leaves, Flowers and PoleLights; the code is ours):
   - six white wind streaks that sweep past near the camera and sometimes curl, all ribbons of one mesh (one draw; a
     hidden one is collapsed to a point)

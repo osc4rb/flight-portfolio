@@ -178,6 +178,8 @@ export class Game
         this.stations = new Stations()
         this.grass.setMap()                        // again, now that the station houses stand
         this.ambience = new Ambience()
+        // the visitor's time of day and weather (?sky=local, or a forced ?weather= / ?clock=): off by default, loaded only then
+        if(/[?&](sky|weather|clock)=/.test(location.search)) import('../game/Weather.js').then(m => { this.weather = new m.Weather() })
         this.lanterns = new Lanterns()             // knock-over lanterns by the doors, the people and the plaza (his Lanterns.js)
         this.modes = new Modes()
         this.cars = new Cars()                     // every parked car can be driven (wraps modes.action and modes.leave)
