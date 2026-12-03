@@ -45,7 +45,7 @@ const FORCED = {
     fog:     { cloud: 0.6, fog: 1 },
     drizzle: { cloud: 0.85, rain: 0.3, wind: 0.2 },
     rain:    { cloud: 0.95, rain: 0.75, wind: 0.45 },
-    storm:   { cloud: 1, rain: 1, storm: 1, wind: 0.85 },
+    storm:   { cloud: 1, fog: 0.45, rain: 1, storm: 1, wind: 0.85 },     // a storm is dark as night and foggier than rain
     snow:    { cloud: 0.85, snow: 0.8, wind: 0.2 },
 }
 
@@ -62,7 +62,7 @@ function fromCode(code)
     if(code >= 71 && code <= 77) return { cloud: 0.85, snow: { 71: 0.4, 73: 0.7, 75: 1, 77: 0.3 }[code] ?? 0.5 }
     if(code >= 80 && code <= 82) return { cloud: 0.9, rain: [ 0.5, 0.75, 1 ][code - 80] }
     if(code === 85 || code === 86) return { cloud: 0.9, snow: code === 85 ? 0.5 : 0.9 }
-    if(code >= 95) return { cloud: 1, rain: 0.9, storm: 1 }
+    if(code >= 95) return { cloud: 1, fog: 0.4, rain: 0.9, storm: 1 }
     return {}
 }
 
@@ -432,12 +432,12 @@ export class Weather
         // cloud: the light dims and loses its colour, shadows go soft, the sky greys
         const grey = (c, a, dark) => { const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722; c.lerp(new THREE.Color(l, l, l * 1.04).multiplyScalar(dark), a) }
         const wet = Math.max(rain, snow * 0.5)
-        L.intensityUniform.value *= 1 - 0.3 * cloud - 0.15 * wet
+        L.intensityUniform.value *= (1 - 0.3 * cloud - 0.15 * wet) * (1 - 0.5 * storm)      // a storm darkens it to near night
         grey(L.colorUniform.value, 0.65 * cloud, 1)
         // shade = colour × shadowColor, lit = colour × light × intensity: an overcast sky brings the two together (soft shadows)
         L.shadowColor.value.lerp(L.colorUniform.value.clone().multiplyScalar(L.intensityUniform.value * 0.8), 0.7 * cloud)
-        grey(F.colorA.value, 0.75 * cloud, 1 - 0.25 * wet + 0.1 * snow)
-        grey(F.colorB.value, 0.75 * cloud, 1 - 0.3 * wet + 0.1 * snow)
+        grey(F.colorA.value, 0.75 * cloud, (1 - 0.25 * wet + 0.1 * snow) * (1 - 0.6 * storm))
+        grey(F.colorB.value, 0.75 * cloud, (1 - 0.3 * wet + 0.1 * snow) * (1 - 0.6 * storm))
 
         // fog: the far edge comes in to a few tens of metres; the colour pales
         if(fog > 0.001)
@@ -446,12 +446,12 @@ export class Weather
             const far = look.flying ? 140 : d + 22, near = look.flying ? 20 : d * 0.55
             F.far.value = THREE.MathUtils.lerp(F.far.value, far, fog)
             F.near.value = THREE.MathUtils.lerp(F.near.value, near, fog)
-            const pale = (c) => { const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722; c.lerp(new THREE.Color(l, l, l).multiplyScalar(1.15), 0.6 * fog) }
+            const pale = (c) => { const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722; c.lerp(new THREE.Color(l, l, l).multiplyScalar(1.15 * (1 - 0.6 * storm)), 0.6 * fog) }
             pale(F.colorA.value); pale(F.colorB.value)
         }
 
         // dark rain or a storm turns the lamps (and the truck and jet lights) on
-        look.nightUniform.value = Math.max(look.nightUniform.value, clamp01(cloud * wet * 0.8 + storm * 0.3))
+        look.nightUniform.value = Math.max(look.nightUniform.value, clamp01(cloud * wet * 0.8 + storm * 0.85))
 
         // lightning: a double flicker every 5 to 18 s in a storm
         if(storm > 0.5)
@@ -465,7 +465,12 @@ export class Weather
                 // rarely, a near strike hits you instead: 1 near flash in 40 (on average once in 20 min of storm), and never
                 // again for 30 min after a hit, so a visitor may go a whole storm without one
                 const due = performance.now() > (this.zapNext || 0)
-                if(!(km < 1.5 && due && Math.random() < 0.025 && this.strike())) g.sound && g.sound.thunder(km)
+                if(!(km < 1.5 && due && Math.random() < 0.025 && this.strike()))
+                {
+                    g.sound && g.sound.thunder(km)
+                    // a near flash shows its bolt somewhere on the map, 30 to 90 m away, in front of the camera so it is seen
+                    if(km < 1.5 && !(g.room && g.room.bg)) { const f = g.view.focusPoint.smoothedPosition, c = g.view.camera.position, a = Math.atan2(f.z - c.z, f.x - c.x) + (Math.random() - 0.5) * 2.2, r = 30 + Math.random() * 60, x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r; this.bolt(new THREE.Vector3(x, g.stage.height(x, z), z), 0.6) }
+                }
             }
             if(this.second > 0 && (this.second -= dt) <= 0) this.flash = Math.max(this.flash, this.peak * 0.8)
         }
@@ -513,7 +518,7 @@ export class Weather
     }
 
     // a jagged bolt from about 80 m up down to `at`, with two short forks
-    bolt(at)
+    bolt(at, r = 0.24)
     {
         const g = this.game
         if(!this.boltGroup)
@@ -539,8 +544,8 @@ export class Weather
             m.position.copy(a); m.scale.set(r, d.length(), r); m.quaternion.setFromUnitVectors(UP, d.normalize())
             m.frustumCulled = false; G.add(m)
         }
-        for(let i = 0; i < N; i++) seg(pts[i], pts[i + 1], 0.24)
-        for(const i of [ 4, 8 ]) seg(pts[i], pts[i].clone().add(new THREE.Vector3((Math.random() - 0.5) * 14, - 9 - Math.random() * 6, (Math.random() - 0.5) * 14)), 0.12)
+        for(let i = 0; i < N; i++) seg(pts[i], pts[i + 1], r)
+        for(const i of [ 4, 8 ]) seg(pts[i], pts[i].clone().add(new THREE.Vector3((Math.random() - 0.5) * 14, - 9 - Math.random() * 6, (Math.random() - 0.5) * 14)), r / 2)
         G.visible = true; this.boltT = 0.45
     }
 }
