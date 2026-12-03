@@ -1,5 +1,5 @@
-/* Weather.js — the island's sky follows the visitor's own: ?sky=local. Off by default (Game.js loads it only with the flag
-   or a debug param below).
+/* Weather.js — the island's sky follows the visitor's own. On by default; ?sky=off keeps Look's 8-minute cycle (Game.js),
+   ?time= still pins the hour.
    - Clock: the visitor's local time sets Look's progress, keyed to the day's sunrise and sunset (dawn peaks at sunrise,
      dusk at sunset, full night from an hour after sunset to an hour and a half before sunrise).
    - Place, without a prompt: the time zone's city (Intl, e.g. America/Denver → Denver) is looked up on Open-Meteo's
@@ -59,7 +59,7 @@ export class Weather
     constructor()
     {
         this.game = Game.getInstance()
-        const sky = param('sky')
+        const sky = param('sky') || 'local'
         this.forced = FORCED[param('weather')] || null
         this.clockOverride = hhmm(param('clock'))
         // sunrise and sunset in local minutes; a mid-latitude guess until the forecast gives the real ones

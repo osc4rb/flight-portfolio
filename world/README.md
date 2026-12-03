@@ -406,7 +406,7 @@ kept read-only in `../vendor/folio-2025/` for reference.
   is the deep sea's colour. His ice and rain splashes need his weather, which we don't have.
 - `Foliage.js`: a port of his `World/Foliage.js`. Tree crowns are three blobs of leaf cards with normals bent to
   the blob's sphere, a canvas-drawn leaf-cluster alpha, wind-turned cut-outs, and a lit/shadow side mix.
-- `Weather.js` (prototype, off by default; loaded only with `?sky=local`, `?sky=gps`, `?weather=` or `?clock=`): the
+- `Weather.js` (on by default; `?sky=off` keeps the 8-minute cycle, `?sky=gps` asks the browser for the place): the
   visitor's local time drives `Look.progress` (dawn at sunrise, dusk at sunset), and Open-Meteo's current conditions
   (keyless; the place is the time zone's city, no prompt) grey and dim the light for cloud, pull the fog in, and drop
   his RainLines as rain or snow; a storm adds lightning. `?weather=clear|cloud|fog|drizzle|rain|storm|snow` and
