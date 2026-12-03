@@ -3,7 +3,7 @@
    fills the screen, and the place behind it fades in).
    - every entry of site.js → world.doors is a real building in its district (Stage.HIDDEN_SPOTS), found by going near:
      the cabin (no href) leads into Oscar's room; each project has a building of its own (bake_places.py); the
-     hangar's page is the side door on the hangar's back wall; every town house has a door into a lived-in room
+     hangar's page is the runway hangar's own sliding doors (HangarDoors.js); every town house has a door into a lived-in room
    - the rooms (RoomKit.js), each loaded the first time it is wanted (in the background after the opening, or at the
      door: the white light holds until it is in), far under the island, with a fixed orbit camera you nudge with a
      drag or the wheel:
@@ -22,6 +22,7 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../engine/Game.js'
 import { HIDDEN_SPOTS } from './Stage.js'
+import { HangarDoors } from './HangarDoors.js'
 import { myRoom, cvRoom, bakedRoom, neonSign, pianoKeys } from './RoomKit.js'
 
 const ROOM = new THREE.Vector3(- 91.5, - 400, - 107)                // far under the island: never in view from it
@@ -35,7 +36,7 @@ const STEP = 80
 const CV_DEPTH = INTERIORS.length + 1                               // the computer room: under the last project room
 const HOUSE_ROOMS = [ 'matcher', 'bullets', 'studio', 'cs37', 'garage', 'lab', 'mission', 'hangar' ]   // a town house: one of the rooms, without its project things
 const CABIN = { x: HIDDEN_SPOTS.cabin[0], z: HIDDEN_SPOTS.cabin[1], yaw: HIDDEN_SPOTS.cabin[2], scale: 1.4 }   // on the town's corner
-const HANGAR_DOOR = HIDDEN_SPOTS.hangarDoor || [ - 18, - 89.4, 0 ]  // the hangar page's side door, on the hangar's back wall
+const HANGAR_DOOR = HIDDEN_SPOTS.hangarDoor || [ - 60, - 82.2, 0 ]  // in front of the runway hangar's doors
 const DOORWAY = { scale: 1.05, yaw: Math.PI / 4 }
 const YAW = Math.PI / 4                                             // every door faces the play camera's corner
 const NEAR = 3.2                                                    // m from a door's front: the sign shows
@@ -439,7 +440,7 @@ export class Room
         for(const d of list)
         {
             if(!d.href) { this.setCabin(d); continue }
-            if(d.id === 'hangar') { this.setDoorway(d, HANGAR_DOOR[0], HANGAR_DOOR[1], HANGAR_DOOR[2]); continue }
+            if(d.id === 'hangar') { this.setHangar(d); continue }
             const p = HIDDEN_SPOTS.doors[d.id]; if(!p) continue
             if(!(PLACES[d.id] && this.setPlace(d, p[0], p[1], p[2]))) this.setDoorway(d, p[0], p[1], p[2])
         }
@@ -483,6 +484,16 @@ export class Room
             leaf.parent.add(dark); obj.updateMatrixWorld(true)
         }
         this.door({ ...d, room: true }, obj, [ 0, 2.18 ], 1.12, 4.0)
+    }
+
+    // the runway hangar's own doors (HangarDoors.js); without the hangar, a doorway where its front would be
+    setHangar(d)
+    {
+        const S = this.game.stage, h = S.houses && S.houses[S.hangarIndex]
+        if(!h) { this.setDoorway(d, HANGAR_DOOR[0], HANGAR_DOOR[1], HANGAR_DOOR[2]); return }
+        const door = { ...d }
+        this.hangarDoors = new HangarDoors(this, door, h.obj)
+        this.doors.push(door)
     }
 
     setDoorway(d, x, z, yaw)

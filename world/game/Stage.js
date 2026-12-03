@@ -36,7 +36,7 @@ const MODELS = {
     jet: 'models/jet.glb',
     starthangar: 'models/starthangar.glb',
     letters: 'models/letters.glb',                 // the name's letters, Archivo Black (Letters.js); the block font is the fallback
-    garage: 'models/garage.glb',                   // the runway hangar at the road's first stop (the hangar page's door is on its back wall)
+    garage: 'models/garage.glb',                   // the runway hangar at the road's first stop (its doors lead to the hangar page's room)
     cabin: 'models/cabin.glb',
     doorway: 'models/doorway.glb',
     chest: 'models/chest.glb',
@@ -102,6 +102,7 @@ export const PALETTE = { grass: '#b8b62e', grass2: '#a9a828', hill: '#b8b62e', s
 // check them; everything the other modules read from here is re-exported
 import { HANGAR, START_SPOT, START_TRUCK, START_DOOR, R_LAND, coastR, TE, SEG, rng, vnoise, ROAD, ROAD_W, roadAt, nearestRoad, roadY,
     STOPS, STOP, OLD_HANGAR, HIDDEN_SPOTS, STATION_SPOTS, PLAZA, MAILBOX_SPOT, front, FLAT, PADS, AREAS, SIDE, HILL, grassMask, height, terrainSource } from './Layout.js'
+import { hangarWalls } from './HangarDoors.js'
 export { HANGAR, START_SPOT, START_TRUCK, START_DOOR, R_LAND, coastR, rng, ROAD, ROAD_W, roadAt, nearestRoad, roadY, STOPS, STOP, OLD_HANGAR,
     HIDDEN_SPOTS, STATION_SPOTS, PLAZA, MAILBOX_SPOT, front, PADS, AREAS, SIDE, HILL, grassMask, height, terrainSource }
 
@@ -337,7 +338,7 @@ export class Stage
     }
 
     // a placed copy of a model, scaled so its footprint (or height) matches `size`, sitting on the ground
-    place(name, x, z, { size = 6, by = 'width', rotation = 0, collide = true, y = null, round = false } = {})
+    place(name, x, z, { size = 6, by = 'width', rotation = 0, collide = true, y = null, round = false, block = true } = {})
     {
         const src = this.models[name]; if(!src) return null
         const obj = src.scene.clone(true)
@@ -355,7 +356,7 @@ export class Stage
             this.occluders.push({ obj, sphere, fade: 1 })
             this.houses.push({ obj, x, z, r: Math.min(sphere.radius * 0.7, size * 0.6) })
         }
-        if(collide)
+        if(collide && block)
         {
             obj.updateMatrixWorld(true)
             const wb = new THREE.Box3().setFromObject(obj), ws = wb.getSize(new THREE.Vector3()), wc = wb.getCenter(new THREE.Vector3())
@@ -375,7 +376,8 @@ export class Stage
         this.place('fountain', PLAZA.x, PLAZA.z, { size: 9, round: true })
         this.setStreet()
         this.hangarIndex = this.houses.length                                                      // the old runway hangar
-        this.place('garage', OLD_HANGAR.x, OLD_HANGAR.z, { size: 19.4, rotation: 0 })             // our hangar with its annex, at 1:1, doors at the runway's edge
+        const hangar = this.place('garage', OLD_HANGAR.x, OLD_HANGAR.z, { size: 19.4, rotation: OLD_HANGAR.yaw, block: false })   // our hangar with its annex, at 1:1, open toward the pad
+        if(hangar) hangarWalls(this.game, hangar)                                                  // walls only: you walk in between the doors
     }
 
     // ---------------------------------------------------------------- his benches and fences, bushes and flowers, round the square and the places
