@@ -456,6 +456,8 @@ kept read-only in `../vendor/folio-2025/` for reference.
 ## Art
 - `bruno/`: folio-2025 art we run (palette, terrain, floor, foliage, trees, bushes, flowers, fences, benches, lanterns,
   interactive-point icons and more), from his repo under its MIT licence (`engine/LICENSE-folio-2025.md`).
+- `models/token-glyphs.png` (the tokens' face symbols) is his achievement glyphs from folio-2025, same MIT licence;
+  `img/token-icon.png` and `img/token-final-icon.png` (the HUD counter) are renders of our token cube with those glyphs.
 - `rooms/`: baked room scenes with their textures and sounds. `rooms/cv/` (the hangar computer's desk room) is from
   henryjeff/portfolio-website, MIT, licence in `rooms/cv/LICENSE-henry-portfolio.md`. `rooms/myroom/` is the My Room
   in 3D scene that Oscar's room uses. Its repo declares `"license": "UNLICENSED"` and ships no licence file. It is used
