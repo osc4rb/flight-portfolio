@@ -85,14 +85,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .h-tabs-r>button.h-truckbtn::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M1.5 16.2v-3.6l1.7-.7 2.4-4.6c.3-.6.9-1 1.6-1H13c.6 0 1 .4 1 1v4.1h6.4c1.2 0 2.1.9 2.1 2.1v2.7c0 .6-.4 1-1 1h-1.1a3.1 3.1 0 0 0-6 0H9.6a3.1 3.1 0 0 0-6 0H2.5c-.6 0-1-.4-1-1zM7.4 8.1l-1.8 3.4h6.6V8.1z'/%3E%3Ccircle cx='6.6' cy='17.6' r='2.3'/%3E%3Ccircle cx='17.4' cy='17.6' r='2.3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M1.5 16.2v-3.6l1.7-.7 2.4-4.6c.3-.6.9-1 1.6-1H13c.6 0 1 .4 1 1v4.1h6.4c1.2 0 2.1.9 2.1 2.1v2.7c0 .6-.4 1-1 1h-1.1a3.1 3.1 0 0 0-6 0H9.6a3.1 3.1 0 0 0-6 0H2.5c-.6 0-1-.4-1-1zM7.4 8.1l-1.8 3.4h6.6V8.1z'/%3E%3Ccircle cx='6.6' cy='17.6' r='2.3'/%3E%3Ccircle cx='17.4' cy='17.6' r='2.3'/%3E%3C/svg%3E") center/contain no-repeat}
 /* the token count: the cube and n/24, from the first one; blue once the last is found */
 .h-tabs-l>.h-tokens{height:40px;gap:7px;font-size:14px}
-/* the marker is the map's pin (.a-pin i): a diamond, ink inside a cream ring; gold, blue for the last one */
-.h-tokens .tk-pin{flex:none;width:16px;height:16px;margin:0 3px;background:var(--c,#f2c230);box-shadow:inset 0 0 0 3.1px var(--ink,#23262e),inset 0 0 0 4.9px var(--cream,#f5f0e1);transform:rotate(45deg)}
+/* the marker is a picture of the real token (img/token-icon.png); the final token's (blue) while 0/1 and once found */
+.h-tokens .tk-ico{flex:none;display:block;width:20px;height:20px;margin:0 1px 0 0}
 .h-tokens.done{background:var(--blue);color:#fff}
-.h-tokens.done .tk-pin{--c:#3f78ff}
 .h-tokens.pop{animation:tpop .9s linear}
 @keyframes tpop{0%{scale:1}22%{scale:1.14}42%{scale:.96}62%{scale:1.03}100%{scale:1}}
 /* 0/1 while the last token is out there: the marker glows blue */
-.h-tokens.hunt .tk-pin{--c:#3f78ff;filter:drop-shadow(0 0 2px #7fa6ff) drop-shadow(0 0 6px rgba(127,166,255,.9));animation:tglow 2.2s ease-in-out infinite}
+.h-tokens.hunt .tk-ico{filter:drop-shadow(0 0 2px #7fa6ff) drop-shadow(0 0 6px rgba(127,166,255,.9));animation:tglow 2.2s ease-in-out infinite}
 @keyframes tglow{50%{filter:drop-shadow(0 0 1px #7fa6ff) drop-shadow(0 0 3px rgba(127,166,255,.5))}}
 /* the 24th: 24/24 crackles like a lightning strike (flashes and a jitter), then reads 0/1 (Hud.crackle) */
 .h-tokens.crackle{animation:tk-tone 1s steps(1,end) both,tk-jit 1s linear both}
