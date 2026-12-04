@@ -262,8 +262,9 @@ window.FLIGHT_SITE = {
       city: "Sync weather to any city or town", synced: "Synced", set: "Set", clear: "Remove city", none: "Not found", busy: "Searching…",
       // Open-Meteo's terms (CC BY 4.0): a credit linked to open-meteo.com beside the weather
       credit: "Weather data by Open-Meteo.com", creditUrl: "https://open-meteo.com/" },
-    // the Menu's Guide page (world/game/Hud.js), its first page: [place or thing, what a visitor finds or does there]
-    guide: { tab: "Guide",
+    // the help at the top of Oscar's thread (world/game/Quests.js), opened from his name tab: [place or thing, what a
+    // visitor finds or does there]. cue: the bubble beside the tab until the thread is first opened
+    guide: { cue: "Info here",
       groups: [
         { title: "Places", rows: [
           [ "Start hangar", "You start in its office. The truck, the jet and the computer with the résumé are downstairs." ],
@@ -281,8 +282,7 @@ window.FLIGHT_SITE = {
           [ "Jet race", "Fly through the yellow ring over the runway, then the gates. Fastest laps go on a board." ],
           [ "Truck race", "The track inside the road loop, in the truck only." ],
           [ "Tokens", "24 gold tokens round the island. Walk, drive or fly into them." ],
-          [ "Achievements", "Listed on the Achievements page." ],
-          [ "Messages", "The thread under the top-left tabs says what to try next." ],
+          [ "Achievements", "Listed in the Menu." ],
           [ "Map · M", "Pick a place to go there." ] ] } ] },
     // the Menu's Controls page (world/game/Hud.js): [key, what it does]; keys joined by " / " show as separate caps
     help: {

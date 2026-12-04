@@ -5,11 +5,13 @@
    goal that is not an achievement (e.g. "door": a project's door opened, Room.js), when a module calls mark(goal);
    those are kept in localStorage `oscar-world-steps`.
    A step with `at: "jet"` and an `away` line tells you the jet is beside you; once you are more than NEAR m from it (on
-   foot, in the truck, after a respawn or the map), that message turns into its `away` line, and back when you return. */
+   foot, in the truck, after a respawn or the map), that message turns into its `away` line, and back when you return.
+   The thread opens with the help (site.js world.guide: each place and what to do there) above the messages. Until it
+   has been opened once on this device (localStorage `world-help-seen`), a bubble beside the tab says so (guide.cue). */
 import { Game } from '../engine/Game.js'
 import { faceURL } from './Face.js'
 
-const KEY = 'oscar-world-steps'
+const KEY = 'oscar-world-steps', SEEN = 'world-help-seen'
 const NEAR = 25                                         // m from the jet's door: past this, "beside you" is not true
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
@@ -23,21 +25,29 @@ export class Quests
         this.list = W.quests || []
         this.from = W.from || ''
         this.doneText = W.done || ''
-        if(!this.list.length) return
+        const G = W.guide || {}
+        if(!this.list.length && !G.groups) return
         const face = faceURL('happy', 64)
+        const guide = (G.groups || []).map(gr => `<h3>${esc(gr.title)}</h3><ul>${(gr.rows || []).map(([ k, t ]) => `<li><b>${esc(k)}</b><span>${esc(t)}</span></li>`).join('')}</ul>`).join('')
 
         this.el = document.createElement('div'); this.el.className = 'h-msgs'
-        this.el.innerHTML = `<button type="button" class="h-msghead" aria-expanded="true">${face ? `<img src="${esc(face)}" alt="" width="24" height="24">` : ''}<b>${esc(this.from)}</b><i class="h-unread" hidden></i></button><ol class="h-thread" aria-live="polite"></ol>`
+        this.el.innerHTML = `<div class="h-msgrow"><button type="button" class="h-msghead" aria-expanded="true">${face ? `<img src="${esc(face)}" alt="" width="24" height="24">` : ''}<b>${esc(this.from)}</b><i class="h-unread" hidden></i></button>${G.cue ? `<button type="button" class="h-cue" hidden>${esc(G.cue)}</button>` : ''}</div>${guide ? `<div class="h-guidecard">${guide}</div>` : ''}<ol class="h-thread" aria-live="polite"></ol>`
         ;(document.getElementById('h-left') || document.getElementById('hud')).appendChild(this.el)
         this.thread = this.el.querySelector('.h-thread')
         this.toggle(false)                                  // folded at the start: a dot says a message is waiting
         this.el.querySelector('.h-msghead').addEventListener('click', () => this.toggle())
+        this.cue = this.el.querySelector('.h-cue')
+        let seen = false; try { seen = !!localStorage.getItem(SEEN) } catch(e) {}
+        if(this.cue && !seen)
+        {
+            this.cue.addEventListener('click', () => this.toggle(true))
+            this.game.reveal.then(() => setTimeout(() => { if(this.el.classList.contains('closed') && this.cue) { this.cue.hidden = false; this.el.querySelector('.h-unread').hidden = false } }, 4000))
+        }
         this.step = this.list.findIndex(q => !this.isDone(q.goal))
         // the first message once the world is up; nothing if every step is already done on this device
         // started away from the jet (?go=, #from-, ?skip=1): a step's `away` line instead of its text
         const first = q => (this.game.reveal.skip && q.away) || q.text
         if(this.step >= 0) this.game.reveal.then(() => setTimeout(() => this.say(first(this.list[this.step]), false, this.list[this.step].goal), 1500))
-        else this.el.hidden = true
         this.game.ticker.events.on('tick', () => this.where())
     }
 
@@ -67,7 +77,11 @@ export class Quests
     {
         this.el.classList.toggle('closed', !open)
         this.el.querySelector('.h-msghead').setAttribute('aria-expanded', open)
-        if(open) this.el.querySelector('.h-unread').hidden = true
+        if(open)
+        {
+            this.el.querySelector('.h-unread').hidden = true
+            if(this.cue) { this.cue.remove(); this.cue = null; try { localStorage.setItem(SEEN, '1') } catch(e) {} }
+        }
     }
 
     // typing dots for a moment, then the message; only the last three stay in view

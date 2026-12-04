@@ -161,9 +161,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hs-keys li:last-child{border-bottom:0}
 .hs-keys li span:first-child{flex:none;display:flex;gap:4px}
 .hs-keys li span:last-child{text-align:right}
-.hs-guide li{display:block}
-.hs-guide li b{display:block;font:600 14px/1.3 var(--text)}
-.hs-guide li span:last-child{display:block;text-align:left;color:var(--ink-2);font-size:14px}
 .hs-keys kbd{min-width:22px;text-align:center;font-size:13px;padding:3px 6px 2px}
 /* achievements: his sticker cards, white and askew once got, dashed outlines until then */
 .hs-stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0 4px;padding:0;list-style:none}
@@ -311,6 +308,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .h-msghead b{font-weight:400}
 .h-unread{width:10px;height:10px;margin-left:2px;background:var(--red);box-shadow:0 0 0 2px var(--ink);transform:rotate(45deg);animation:unread 1.6s ease-in-out infinite}
 @keyframes unread{50%{transform:rotate(45deg) scale(1.25)}}
+.h-msgrow{display:flex;align-items:center;gap:14px}
+.h-cue{position:relative;height:32px;padding:0 12px;border:0;background:#fff;color:var(--ink);box-shadow:var(--slab4);font:600 14px/1 var(--text);white-space:nowrap;cursor:pointer;animation:msgIn .45s var(--spring)}
+.h-cue::before{content:"";position:absolute;left:-7px;top:50%;width:10px;height:10px;background:#fff;transform:translateY(-50%) rotate(45deg)}
+.h-guidecard{width:100%;max-height:min(46vh,380px);overflow:auto;padding:4px 13px 8px;box-sizing:border-box;background:#fff;color:var(--ink);box-shadow:var(--slab4);animation:msgIn .45s var(--spring)}
+.h-msgs.closed .h-guidecard{display:none}
+.h-guidecard h3{margin:10px 0 2px;font:400 15px/1 var(--display)}
+.h-guidecard ul{margin:0;padding:0;list-style:none}
+.h-guidecard li{padding:6px 0;border-bottom:1.5px dashed rgba(35,38,46,.28);font:500 13.5px/1.35 var(--text);color:var(--ink-2)}
+.h-guidecard li:last-child{border-bottom:0}
+.h-guidecard li b{display:block;font-weight:600;color:var(--ink)}
 .h-thread{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .h-msgs.closed .h-thread{display:none}
 .h-thread li{position:relative;max-width:100%;padding:9px 13px 8px;background:#fff;color:var(--ink);box-shadow:var(--slab4);font:600 14.5px/1.35 var(--text);animation:msgIn .45s var(--spring)}
