@@ -1,12 +1,12 @@
 /* Application.js — the easter egg for staying too long (owner, 1 Dec: the clip that cuts to black and white and a job
-   application). After 6 minutes of active play (input in the last 45 s, the tab in view), once per visit (Oscar, 2026-12-03): the frame
+   application). After 30 minutes of active play (Oscar, 2026-12-04; was 6) (input in the last 45 s, the tab in view), once per visit (Oscar, 2026-12-03): the frame
    freezes, the screen goes black and white, the sound stops, and a plain paper application form comes up. Submit
    stamps it and gives the colour back; Return (or Esc) closes it. Showing it unlocks the 'hired' achievement.
    Words: site.js → world.application. Preview: world/?debug=1&apply=1 (opens 3 s into play, every time). */
 import { Game } from '../engine/Game.js'
 
 const KEY = 'world-application'           // set once it has been shown: not again until the tab is closed (sessionStorage)
-const AFTER = 6 * 60                      // s of active play
+const AFTER = 30 * 60                     // s of active play
 const IDLE = 45000                         // ms without input before the clock stops
 const CSS = `
 .apply{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:grayscale(1) contrast(1.08);backdrop-filter:grayscale(1) contrast(1.08);overflow:auto}

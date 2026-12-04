@@ -241,7 +241,7 @@ window.FLIGHT_SITE = {
     summon: { near: "Truck nearby", far: "Truck on its way", blocked: "No room here" },
     // T or the Truck button (world/game/TruckCall.js): the truck drives itself to you along the road
     truck: { call: "Truck", callTitle: "Call the truck (T)", calling: "Truck on its way" },
-    // after 6 minutes of play, once per visit (world/game/Application.js): the screen goes black and white and this form comes
+    // after 30 minutes of play, once per visit (world/game/Application.js): the screen goes black and white and this form comes
     // up; badge and badgeHow are its achievement
     application: { form: "Form OB-12", rev: "Rev. 12/2026", title: "Application for employment", place: "Oscar's island",
       fields: { name: "Name", years: "Years spent on this island", date: "Date", reason: "Reason for still being here", signature: "Signature" },
