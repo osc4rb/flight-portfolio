@@ -657,13 +657,14 @@ window.FLIGHT_SITE = {
       neonVideo: "p7p72OchGV0",
       neonStart: 0,
       strum: "rooms/music/strum.mp3",
+      strumCredit: { text: "Guitar chord: Silcon, Wikimedia Commons, ", licence: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0/" },
       sign: "osc4rb",
       labels: { guitar: "Neon", piano: "Piano" },
       close: "Close",
       piano: [
-        { title: "Scherzo No. 1, Op. 20", by: "Chopin", file: "rooms/music/chopin-scherzo-1.mp3", keys: "rooms/music/chopin-scherzo-1.keys.json" },
-        { title: "Liebestraum No. 3", by: "Liszt", file: "rooms/music/liszt-liebestraum-3.mp3", keys: "rooms/music/liszt-liebestraum-3.keys.json" },
-        { title: "Sonata Op. 2 No. 2", by: "Beethoven · I. Allegro vivace", file: "rooms/music/beethoven-op2-no2.mp3", keys: "rooms/music/beethoven-op2-no2.keys.json" },
+        { title: "Scherzo No. 1, Op. 20", by: "Chopin", file: "rooms/music/chopin-scherzo-1.mp3", keys: "rooms/music/chopin-scherzo-1.keys.json", credit: { text: "Alice Hwang, Musopen, ", licence: "CC0 1.0", url: "https://creativecommons.org/publicdomain/zero/1.0/" } },
+        { title: "Liebestraum No. 3", by: "Liszt", file: "rooms/music/liszt-liebestraum-3.mp3", keys: "rooms/music/liszt-liebestraum-3.keys.json", credit: { text: "Martha Goldstein, Wikimedia Commons, excerpt trimmed and faded, ", licence: "CC BY-SA 2.0", url: "https://creativecommons.org/licenses/by-sa/2.0/" } },
+        { title: "Sonata Op. 2 No. 2", by: "Beethoven · I. Allegro vivace", file: "rooms/music/beethoven-op2-no2.mp3", keys: "rooms/music/beethoven-op2-no2.keys.json", credit: { text: "Piano samples: FreePats, from the Zenph Studios Yamaha Disklavier Pro samples, ", licence: "CC BY 3.0", url: "https://creativecommons.org/licenses/by/3.0/" } },
       ],
     },
     // what the robot says when something happens (world/game/Walker.js react): a few short lines each, picked at

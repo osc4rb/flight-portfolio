@@ -30,6 +30,7 @@ class CheapDOFNode extends Node
 			const strength = uv().y.sub(0.5).abs().smoothstep(this.start, this.end)
 			// return vec4(vec3(strength), 1)
 
+			// hashBlur: from three.js, MIT, Copyright © 2010-2026 three.js authors (https://github.com/mrdoob/three.js/blob/dev/LICENSE)
 			// Hash blur: three's hashBlur (examples/jsm/tsl/display/hashBlur.js), the same taps, but [world patch] only where
 			// the blur shows: the middle band (strength 0, about 40% of the screen) skips its taps. The taps read level 0
 			// (the pass has no mipmaps, so it is what a plain sample reads) because a branch may not take derivatives.

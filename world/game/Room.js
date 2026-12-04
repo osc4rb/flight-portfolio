@@ -602,6 +602,8 @@ export class Room
         const at = c.currentTime + 0.03
         src.start(at)
         const P = this.player = { ...info, src, gain: g, at, length: buf.duration }
+        const M = this.world.music || {}
+        this.showCredit(info.kind === 'piano' ? (M.piano[info.index] || {}).credit : info.kind === 'strum' ? M.strumCredit : null)
         src.onended = () =>
         {
             if(this.player !== P) return
@@ -624,6 +626,7 @@ export class Room
     // a piece ended: every key up again; Oscar's recording ended: the sign goes out soon after
     release(kind)
     {
+        this.showCredit(null)
         const K = this.space && this.space.keys; if(K) K.held = null
         const S = this.space && this.space.sign; if(S && S.want && kind === 'neon') S.until = (this.game.ticker.elapsed || 0) + 1.2
     }
@@ -647,6 +650,21 @@ export class Room
             else if(M.strum) { const buf = await this.audio(M.strum); if(this.space === S) this.playBuffer(buf, { kind: 'strum' }, 0.8) }
         }
         catch(e) {}
+    }
+
+    // the playing recording's credit, small plain text bottom left while it plays: { text, licence, url } from site.js
+    showCredit(c)
+    {
+        let el = this.credit
+        if(!c || this.video) { if(el) el.hidden = true; return }
+        if(!el) { el = this.credit = document.createElement('div'); el.className = 'r-credit'; this.hud.appendChild(el) }
+        el.textContent = c.text || ''
+        if(c.licence)
+        {
+            const a = document.createElement('a'); a.href = c.url || '#'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.licence
+            el.appendChild(a)
+        }
+        el.hidden = false
     }
 
     // the official live video, for listening: a small player in the corner that keeps playing after you leave the room;

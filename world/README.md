@@ -10,6 +10,7 @@ stops hold the five parts of the résumé (`site.js` → `home.sections`); press
 next to one to read it. Coins are for fun. R respawns, Esc or E closes a panel.
 
 ## Engine: Bruno Simon's folio-2025 (MIT)
+`decoders/draco/` (Google Draco decoder) and `decoders/basis/` (Binomial Basis Universal transcoder): copied unchanged from folio-2025's `static/`, Apache-2.0, licence and notice files beside them.
 `engine/` holds files from https://github.com/brunosimon/folio-2025 (`sources/Game/`), licence in
 `engine/LICENSE-folio-2025.md`. They run without a build: `index.html` has an import map that points every package
 they import at jsDelivr:
@@ -464,15 +465,11 @@ kept read-only in `../vendor/folio-2025/` for reference.
   by the owner's decision (2026-11-30). The other
   folders (`lab`, `garage`, `mission`, `studio`, `bullets`, `matcher`, `cs37`, `hangar`) are Oscar's own project rooms.
 
-Kenney starter kits on GitHub, CC0. They are loaded at runtime from jsDelivr at pinned commits:
-- Starter-Kit-Racing `2f2e5f2` (trucks, tents)
-- Starter-Kit-City-Builder `4535092` (garage, fountain)
-- Starter-Kit-3D-Platformer `3fa8a04` (character, coin, brick, flag, cloud)
+Kenney's Starter-Kit-3D-Platformer (CC0, github.com/KenneyNL/Starter-Kit-3D-Platformer at commit `3fa8a04`) is the only kit still loaded at runtime, through jsDelivr: the character model (`Stage.js`). The Racing and City Builder kits and KayKit City Builder Bits are no longer loaded.
 
-KayKit City Builder Bits 1.0 by Kay Lousberg (www.kaylousberg.com), CC0, loaded from
-`github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0` at commit `6397691` through jsDelivr (about 1 MB):
-- the eight town buildings, scaled by height to 8–10.5 m
-- benches, hydrants, bins, a dumpster, the water tower and four parked cars
+Ground textures in `textures/` (grass, sand, rock, asphalt) are Poly Haven photographs, CC0 (see `game/Detail.js`).
+
+The front page and the world's UI follow the layout of husam.world (Husam Sokar); no files from it are used.
 
 The leaf-card bushes (`Foliage.js` → `bushGeometry`) are ours.
 
@@ -524,4 +521,4 @@ multiplies it in.
 They replace Kenney's fountain, truck and garage, and the `planes.js` jet. The desk and the arches fall back to the code-built versions if a
 file is missing.
 
-Nothing is downloaded into the repo. Trees, roads, terrain, the jets, the course rock and the desk are built in code.
+Folio-2025's art is copied into `bruno/` and the Draco and Basis decoders into `engine/decoders/`; the character model above is fetched at runtime. Trees, roads, terrain, the jets, the course rock and the desk are built in code.
