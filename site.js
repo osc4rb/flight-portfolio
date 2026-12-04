@@ -262,6 +262,28 @@ window.FLIGHT_SITE = {
       city: "Sync weather to any city or town", synced: "Synced", set: "Set", clear: "Remove city", none: "Not found", busy: "Searching…",
       // Open-Meteo's terms (CC BY 4.0): a credit linked to open-meteo.com beside the weather
       credit: "Weather data by Open-Meteo.com", creditUrl: "https://open-meteo.com/" },
+    // the Menu's Guide page (world/game/Hud.js), its first page: [place or thing, what a visitor finds or does there]
+    guide: { tab: "Guide",
+      groups: [
+        { title: "Places", rows: [
+          [ "Start hangar", "You start in its office. The truck, the jet and the computer with the résumé are downstairs." ],
+          [ "Hangar · Exit 1", "Posters of past and side projects. Walk up to one and press E." ],
+          [ "Garage · Exit 2", "The NASA drone work and its flight-data logger." ],
+          [ "RF lab · Exit 3", "The ADS-B research." ],
+          [ "Mission control · Exit 4", "Space programs and training." ],
+          [ "CS-37, Bullets, Matcher · Exits 5–6", "Tools built for the cadet squadron, each open to use." ],
+          [ "Studio · Exit 7", "How this island was made." ],
+          [ "My room · Exit 9", "Projects, papers, honors and life outside class." ],
+          [ "The five people", "Stops along the road, each with one part of the résumé." ],
+          [ "Mailbox", "Send a message." ],
+          [ "Blimp", "Fly close for the links." ] ] },
+        { title: "Things to do", rows: [
+          [ "Jet race", "Fly through the yellow ring over the runway, then the gates. Fastest laps go on a board." ],
+          [ "Truck race", "The track inside the road loop, in the truck only." ],
+          [ "Tokens", "24 gold tokens round the island. Walk, drive or fly into them." ],
+          [ "Achievements", "Listed on the Achievements page." ],
+          [ "Messages", "The thread under the top-left tabs says what to try next." ],
+          [ "Map · M", "Pick a place to go there." ] ] } ] },
     // the Menu's Controls page (world/game/Hud.js): [key, what it does]; keys joined by " / " show as separate caps
     help: {
       groups: [
@@ -465,7 +487,7 @@ window.FLIGHT_SITE = {
       // the studio as a large-letter postcard: each letter of `place` filled with a real render; the back carries the
       // features as the message and the site's address
       studio: { greeting: "Greetings from the", place: "Island", turn: "Turn over", front: "Front", postcard: "Post card",
-        address: [ "osc4rb.github.io", "/flight-portfolio" ], fly: "Fly in",
+        address: [ "osc4rb.github.io", "/flight-portfolio" ], fly: "Open the island", back: "Back to the island",
         stills: [ "img/still-town.webp", "img/still-plaza.webp", "img/still-airfield.webp", "../../assets/world-hero-1200.webp" ],
         featuresLabel: "Features",
         features: [ "Walk, drive the truck and fly the jet anywhere on the island.", "A timed flight course through sea arches and gates, with a lap leaderboard.",

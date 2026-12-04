@@ -54,11 +54,13 @@ export class Hud
               <button type="button" class="hs-sound" id="h-sound" aria-pressed="true" title="${esc(nav.soundTitle)}">${ICON.sound}<span>${esc(nav.sound)}</span><b></b></button>
               <button type="button" class="hs-x" data-sheet-close aria-label="${esc(nav.close)}">${ICON.x}</button>
               <div class="hs-tabs" role="tablist">
-                <button type="button" role="tab" class="hs-tab" data-page="keys" aria-selected="true">${esc(nav.controls)}</button>
+                <button type="button" role="tab" class="hs-tab" data-page="guide" aria-selected="true">${esc((W.guide || {}).tab)}</button>
+                <button type="button" role="tab" class="hs-tab" data-page="keys" aria-selected="false">${esc(nav.controls)}</button>
                 <button type="button" role="tab" class="hs-tab" data-page="ach" aria-selected="false">${esc(nav.achievements)} <span id="h-achn"></span></button>
               </div>
             </div>
             <div class="hs-body">
+              <div class="h-help h-guidebox" id="h-guidebox" data-page="guide" hidden>${this.guideHtml(W.guide || {})}</div>
               <div class="h-help" id="h-helpbox" data-page="keys" hidden>${this.helpHtml(W.help || {})}</div>
               <div class="h-achbox" id="h-achbox" data-page="ach" hidden></div>
             </div>
@@ -76,7 +78,7 @@ export class Hud
           <div class="h-links" id="h-links" hidden></div>
           <div class="h-wipe" id="h-wipe"></div>`
         this.$ = id => document.getElementById(id)
-        this.sheetPage = 'keys'
+        this.sheetPage = 'guide'
 
         // a monitor, a room screen or a panel is the page: the tabs step aside; so do they while the map is open
         this.game.ticker.events.on('tick', () =>
@@ -112,6 +114,12 @@ export class Hud
         this.gd = { on: false, x: - 1, y: - 1, w: 0, key: null, target: null, ct: 0, cols: [], colsAt: 0 }
     }
 
+    // the guide page: each place and what a visitor finds or does there (site.js → world.guide)
+    guideHtml(G)
+    {
+        return (G.groups || []).map(gr => `<h3 class="hs-t">${esc(gr.title)}</h3><ul class="hs-keys hs-guide">${(gr.rows || []).map(([ k, t ]) => `<li><b>${esc(k)}</b><span>${esc(t)}</span></li>`).join('')}</ul>`).join('')
+    }
+
     // the controls page: his key list, one row per key (site.js → world.help)
     helpHtml(H)
     {
@@ -127,7 +135,7 @@ export class Hud
         this.readyAt = performance.now()
     }
 
-    // the menu sheet (his .setp): Controls and Achievements; the pages are [hidden] while it is shut (Minimap.js reads that)
+    // the menu sheet (his .setp): Guide, Controls, Achievements and Weather; the pages are [hidden] while it is shut (Minimap.js reads that)
     sheet(on)
     {
         on = !!on

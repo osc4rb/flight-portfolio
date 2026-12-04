@@ -3,11 +3,14 @@
    message on white; a tick when it is done, then the next one.
    The words are in site.js → world; each step ends when its `goal` achievement unlocks (Achievements.js), or, for a
    goal that is not an achievement (e.g. "door": a project's door opened, Room.js), when a module calls mark(goal);
-   those are kept in localStorage `oscar-world-steps`. */
+   those are kept in localStorage `oscar-world-steps`.
+   A step with `at: "jet"` and an `away` line tells you the jet is beside you; once you are more than NEAR m from it (on
+   foot, in the truck, after a respawn or the map), that message turns into its `away` line, and back when you return. */
 import { Game } from '../engine/Game.js'
 import { faceURL } from './Face.js'
 
 const KEY = 'oscar-world-steps'
+const NEAR = 25                                         // m from the jet's door: past this, "beside you" is not true
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
 export class Quests
@@ -33,8 +36,20 @@ export class Quests
         // the first message once the world is up; nothing if every step is already done on this device
         // started away from the jet (?go=, #from-, ?skip=1): a step's `away` line instead of its text
         const first = q => (this.game.reveal.skip && q.away) || q.text
-        if(this.step >= 0) this.game.reveal.then(() => setTimeout(() => this.say(first(this.list[this.step])), 1500))
+        if(this.step >= 0) this.game.reveal.then(() => setTimeout(() => this.say(first(this.list[this.step]), false, this.list[this.step].goal), 1500))
         else this.el.hidden = true
+        this.game.ticker.events.on('tick', () => this.where())
+    }
+
+    // the jet step's message follows where you are: its text beside the jet, its away line anywhere else
+    where()
+    {
+        const g = this.game, q = this.list[this.step], li = this.current
+        if(!li || !q || q.at !== 'jet' || !q.away || li.dataset.goal !== q.goal || !g.jet || !g.modes) return
+        if(g.mode !== 'foot' && g.mode !== 'drive') return
+        const me = g.modes.activePosition(), d = g.jet.door
+        const text = Math.hypot(me.x - d.x, me.z - d.z) > NEAR ? q.away : q.text
+        if(li.textContent !== text) li.textContent = text
     }
 
     isDone(id) { return this.marks.has(id) || !!(this.game.achievements && this.game.achievements.done.has(id)) }
@@ -56,7 +71,7 @@ export class Quests
     }
 
     // typing dots for a moment, then the message; only the last three stay in view
-    say(text, done = false)
+    say(text, done = false, goal = null)
     {
         const typing = document.createElement('li'); typing.className = 'typing'; typing.innerHTML = '<span></span><span></span><span></span>'
         this.thread.appendChild(typing)
@@ -65,6 +80,7 @@ export class Quests
             typing.remove()
             const li = document.createElement('li'); li.textContent = text
             if(done) li.classList.add('last')
+            if(goal) li.dataset.goal = goal
             this.thread.appendChild(li)
             while(this.thread.children.length > 3) this.thread.firstElementChild.remove()
             this.current = li
@@ -80,6 +96,6 @@ export class Quests
         if(!this.el || this.step < 0 || this.step >= this.list.length || this.list[this.step].goal !== id) return
         if(this.current) this.current.classList.add('ok')
         this.step = this.list.findIndex((q, i) => i > this.step && !this.isDone(q.goal))
-        setTimeout(() => this.step >= 0 ? this.say(this.list[this.step].text) : this.doneText && this.say(this.doneText, true), 1400)
+        setTimeout(() => this.step >= 0 ? this.say(this.list[this.step].text, false, this.list[this.step].goal) : this.doneText && this.say(this.doneText, true), 1400)
     }
 }

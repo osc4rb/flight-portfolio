@@ -161,6 +161,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hs-keys li:last-child{border-bottom:0}
 .hs-keys li span:first-child{flex:none;display:flex;gap:4px}
 .hs-keys li span:last-child{text-align:right}
+.hs-guide li{display:block}
+.hs-guide li b{display:block;font:600 14px/1.3 var(--text)}
+.hs-guide li span:last-child{display:block;text-align:left;color:var(--ink-2);font-size:14px}
 .hs-keys kbd{min-width:22px;text-align:center;font-size:13px;padding:3px 6px 2px}
 /* achievements: his sticker cards, white and askew once got, dashed outlines until then */
 .hs-stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0 4px;padding:0;list-style:none}

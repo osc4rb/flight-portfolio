@@ -166,9 +166,9 @@ button{font:inherit;color:inherit}
   card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(!card.classList.contains('flip')) } })
   turn.addEventListener('click', function(){ flip(!card.classList.contains('flip')) })
 
-  // fly in: on its own the page opens the island; inside the island it closes the frame
+  // its button: on its own the page opens the island (W.fly); inside the island it closes the frame (W.back)
   var framed = window.parent !== window || new URLSearchParams(location.search).get('framed') === '1'
-  $('fly').textContent = (W.fly || '') + ' →'
+  $('fly').textContent = ((framed && window.parent !== window ? W.back : W.fly) || '') + ' →'
   $('fly').addEventListener('click', function(e){ if(framed && window.parent !== window){ e.preventDefault(); window.parent.postMessage({ type: 'portal-close' }, '*') } })
 
   // the project, written out (the features are on the card's back)
