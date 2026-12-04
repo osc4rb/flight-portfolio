@@ -14,12 +14,12 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
 const typing = e => { const t = e.target && e.target.tagName; return t === 'INPUT' || t === 'TEXTAREA' || (e.target && e.target.isContentEditable) }
 
-// his tab icons (index.html lines 775-777), the token cube, and the sheet's close cross
+// his tab icons (index.html lines 775-777), the token marker (the map's diamond pin), and the sheet's close cross
 const ICON = {
     back: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg>',
     menu: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 4h20M0 10h20M0 16h20"/></svg>',
     map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s-6.5-6.2-6.5-11.3a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10.2" r="2.4"/><path d="M4 21.5h16"/></svg>',
-    token: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 17.8 6v8L10 18.5 2.2 14V6z" fill="currentColor" opacity=".3"/><path d="M10 1.5 17.8 6 10 10.5 2.2 6z" fill="currentColor"/><path d="M10 1.5 17.8 6v8L10 18.5 2.2 14V6zM10 10.5v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    token: '<i class="tk-pin" aria-hidden="true"></i>',
     sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
     x: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16"/></svg>',
 }
@@ -326,7 +326,7 @@ export class Hud
     {
         const el = this.$('h-race'); if(!el) return
         const show = !!r && (r.time !== undefined || !!r.count) && (this.game.mode === 'fly' || this.game.mode === 'drive')
-        if(el.hidden === show) { el.hidden = !show; this.el.classList.toggle('racing', show); if(!show) this.el.classList.remove('race-keys') }
+        if(el.hidden === show) { el.hidden = !show; this.el.classList.toggle('racing', show); if(!show) { this.el.classList.remove('race-keys'); if(this.raceParts) this.raceParts[3].hidden = true } }   // keys hidden too, so the next race sets race-keys again (the toast drops below them)
         if(!show) return
         if(!this.raceParts)
         {

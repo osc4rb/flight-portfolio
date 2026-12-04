@@ -215,7 +215,9 @@ button{font:inherit;color:inherit}
   function layout(){
     var vh = window.innerHeight, gh = ground.offsetHeight
     // the first screen: the title's sky above the whole ground when the ground fits in half the screen
-    G = Math.max(Math.min(320, Math.round(vh * 0.36)), vh - gh); D = Math.max(560, Math.round(vh * 0.95))
+    // and never less than the title's own height, so a short window never puts the ground over the subtitle
+    title.style.height = 'auto'; var need = title.offsetHeight + 40
+    G = Math.max(Math.min(320, Math.round(vh * 0.36)), vh - gh, need); D = Math.max(560, Math.round(vh * 0.95))
     KN = [[0, 0]]
     blocks.forEach(function(b){
       var z = KN[KN.length - 1], l = L(b.lv.at)
