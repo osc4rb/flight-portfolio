@@ -59,7 +59,7 @@ export class Mailbox
             <button type="button" class="h-x" data-close aria-label="${esc(W.close)}">×</button>
             ${face ? `<img class="l-face" src="${face}" alt="" width="72" height="72">` : ''}
             <h2 id="h-ltitle">${esc(W.title)}</h2>
-            <div class="l-mail"><a href="mailto:${esc(C.email)}">${esc(C.email)}</a><button type="button" class="l-copy">${esc(W.copy)}</button></div>
+            <div class="l-mail"><a href="mailto:${esc(C.email)}"><span>${esc(C.email)}</span></a><button type="button" class="l-copy">${esc(W.copy)}</button></div>
             ${links ? `<div class="l-links">${links}</div>` : ''}</div>`
         document.getElementById('hud').appendChild(this.el)
         this.el.addEventListener('click', e => { if(e.target === this.el || e.target.closest('[data-close]')) this.close() })

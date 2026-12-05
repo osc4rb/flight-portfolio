@@ -166,3 +166,6 @@ html.past .me{opacity:1;transform:none;pointer-events:auto}
 html.plain .bar,html.plain .hero,html.plain .pj,html.plain .contact,html.plain .h-wipe{display:none!important}
 html.plain .cv,html.plain .cv-sec{scroll-margin-top:16px}
 html.plain .page{display:block;width:min(100% - 32px,650px);padding:28px 0 48px}
+
+/* the [at] and [dot] in an address (site.js wraps them) */
+.fm-sep{color:var(--link)}

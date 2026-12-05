@@ -724,10 +724,34 @@ window.FLIGHT_SITE = {
 
 // Every address in this file is written "name [at] domain [dot] com", so the plain address is in no page. FLIGHT_MAIL
 // turns one back (the copy buttons use it), and a click on a mailto link written that way opens mail with the real
-// address, keeping its subject and body.
+// address, keeping its subject and body. Wherever an address shows, its [at] and [dot] are wrapped in
+// <span class="fm-sep"> as they reach the page, so each stylesheet can colour them (front.css, flight.css, world.css).
 window.FLIGHT_MAIL = s => String(s == null ? '' : s).replace(/\s*\[at\]\s*/gi, '@').replace(/\s*\[dot\]\s*/gi, '.');
 document.addEventListener('click', e => {
   const a = e.target && e.target.closest && e.target.closest('a[href^="mailto:"]'); if (!a) return;
   const h = a.getAttribute('href'); if (!/\[at\]/i.test(h)) return;
   e.preventDefault(); location.href = window.FLIGHT_MAIL(h);
 }, true);
+(function () {
+  const SKIP = 'script,style,textarea,.fm-sep';
+  const one = t => {
+    const p = t.parentNode; if (!p || !/\[at\]/i.test(t.data) || (p.closest && p.closest(SKIP))) return;
+    const f = document.createDocumentFragment();
+    for (const part of t.data.split(/(\[(?:at|dot)\])/i)) {
+      if (/^\[(at|dot)\]$/i.test(part)) { const s = document.createElement('span'); s.className = 'fm-sep'; s.textContent = part; f.appendChild(s); }
+      else if (part) f.appendChild(document.createTextNode(part));
+    }
+    p.replaceChild(f, t);
+  };
+  const scan = n => {
+    if (!n) return;
+    if (n.nodeType === 3) return one(n);
+    if (n.nodeType !== 1 || !/\[at\]/i.test(n.textContent || '')) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    while (w.nextNode()) if (/\[at\]/i.test(w.currentNode.data)) list.push(w.currentNode);
+    list.forEach(one);
+  };
+  new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? scan(m.target) : m.addedNodes.forEach(scan)))
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  if (document.body) scan(document.body);
+})();

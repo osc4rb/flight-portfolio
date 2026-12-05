@@ -549,3 +549,7 @@ html.plain-mode body{background:#100f0f}
 .rs-rooms .rm i{font-style:normal;font-weight:500;font-size:12.5px;color:var(--r-mu)}
 .rs-rooms .rm .arw{transition:transform .2s}.rs-rooms .rm:hover .arw{transform:translateX(3px)}
 @media print{.rs-rooms{display:none}}
+
+/* the [at] and [dot] in an address (site.js wraps them): sky on the dark cards, blue on white and cream */
+.fm-sep{color:var(--sky)}
+.copyrow .fm-sep,.freq .fm-sep,#toast .fm-sep{color:var(--blue)}

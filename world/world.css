@@ -466,3 +466,6 @@ body .st-wipe .st-wipe-name{font:400 clamp(40px,9vw,120px)/.9 var(--display);let
 }
 @media (prefers-reduced-motion:reduce){.js-canvas.zap{animation:zap-tone 1.05s steps(1,end) both!important}}
 @media (prefers-reduced-motion:reduce){#hud .h-tokens.crackle{animation:tk-tone 1s steps(1,end) both!important}}
+
+/* the [at] and [dot] in an address (site.js wraps them) */
+.fm-sep{color:var(--red,#d9533f)}
