@@ -66,7 +66,7 @@ export class Mailbox
         const copy = this.el.querySelector('.l-copy')
         copy.addEventListener('click', async () =>
         {
-            try { await navigator.clipboard.writeText(C.email) } catch(e) {}
+            try { await navigator.clipboard.writeText(window.FLIGHT_MAIL ? window.FLIGHT_MAIL(C.email) : C.email) } catch(e) {}
             copy.textContent = W.copied; clearTimeout(this.copyT); this.copyT = setTimeout(() => { copy.textContent = W.copy }, 1600)
         })
     }

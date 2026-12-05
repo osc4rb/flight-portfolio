@@ -23,8 +23,9 @@
 
   /* copy the email; the button says so for a moment */
   const copy = async btn => {
-    try { await navigator.clipboard.writeText(C.email); }
-    catch (e) { const t = document.createElement('textarea'); t.value = C.email; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (er) {} t.remove(); }
+    const mail = window.FLIGHT_MAIL ? window.FLIGHT_MAIL(C.email) : C.email;
+    try { await navigator.clipboard.writeText(mail); }
+    catch (e) { const t = document.createElement('textarea'); t.value = mail; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (er) {} t.remove(); }
     if (!btn) return;
     const was = btn.dataset.label || (btn.dataset.label = btn.textContent);
     btn.textContent = H.copied || was;

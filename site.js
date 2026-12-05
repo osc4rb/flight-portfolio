@@ -315,7 +315,7 @@ window.FLIGHT_SITE = {
       names: { long: "10 characters at most", chars: "Letters, numbers, spaces, - and _ only", bad: "Choose another name" }, lap: "Lap", best: "best", newBest: "new best" },
     // a lap under the record time (Course.js RECORD, Circuit.js RECORD for the truck): a link on the result card opens an
     // email to Oscar; {time} and {date} are filled in, the visitor adds a name and sends it
-    record: { text: "Record lap. Email it to me", href: "mailto:obasaula@gmail.com", subject: "Record lap",
+    record: { text: "Record lap. Email it to me", href: "mailto:obasaula [at] gmail [dot] com", subject: "Record lap",
       body: "Jet lap: {time} s\nDate: {date}\nName: ", subjectCar: "Record lap, truck",
       bodyCar: "Truck lap: {time} s\nDate: {date}\nName: " },
     car: { board: "Fastest laps, truck", start: "Start", started: "Race started", lap: "Lap", best: "best", newBest: "new best", respawn: "Back at the checkpoint", restarted: "Race restarted" },
@@ -601,10 +601,10 @@ window.FLIGHT_SITE = {
         title: "Something I'm building",
         // the company line as on a LinkedIn profile: the Stealth Startup logo (its LinkedIn page, corners filled black), the name, the status
         org: { img: "rooms/screens/stealth-logo.webp", name: "Stealth Startup", sub: "Building now" },
-        text: "You found all 25. I'm building something I can't show yet. Email me at obasaula@gmail.com and you're first in when it opens.",
+        text: "You found all 25. I'm building something I can't show yet. Email me at obasaula [at] gmail [dot] com and you're first in when it opens.",
         code: "",
         cta: "Get on the list",
-        href: "mailto:obasaula@gmail.com?subject=Early%20access",
+        href: "mailto:obasaula [at] gmail [dot] com?subject=Early%20access",
         close: "Back to the island",
       },
     },
@@ -711,13 +711,23 @@ window.FLIGHT_SITE = {
     eyebrow: "DIRECT CONNECT",
     title: "Let's Build Something Extraordinary.",
     text: "Open to research collaborations, summer internships and hard problems in drones, RF and autonomy.",
-    email: "c29oscar.basaula@afacademy.af.edu",
+    email: "c29oscar [dot] basaula [at] afacademy [dot] af [dot] edu",
     copyLabel: "Copy Email Address",
     links: [
       { label: "github.com/osc4rb", href: "https://github.com/osc4rb" },
       { label: "LinkedIn",          href: "https://www.linkedin.com/in/oscar-basaula-33015731a/" },
-      { label: "Email me",          href: "mailto:c29oscar.basaula@afacademy.af.edu" },
+      { label: "Email me",          href: "mailto:c29oscar [dot] basaula [at] afacademy [dot] af [dot] edu" },
     ],
     footer: ["© 2026 Oscar Basaula."],
   },
 };
+
+// Every address in this file is written "name [at] domain [dot] com", so the plain address is in no page. FLIGHT_MAIL
+// turns one back (the copy buttons use it), and a click on a mailto link written that way opens mail with the real
+// address, keeping its subject and body.
+window.FLIGHT_MAIL = s => String(s == null ? '' : s).replace(/\s*\[at\]\s*/gi, '@').replace(/\s*\[dot\]\s*/gi, '.');
+document.addEventListener('click', e => {
+  const a = e.target && e.target.closest && e.target.closest('a[href^="mailto:"]'); if (!a) return;
+  const h = a.getAttribute('href'); if (!/\[at\]/i.test(h)) return;
+  e.preventDefault(); location.href = window.FLIGHT_MAIL(h);
+}, true);

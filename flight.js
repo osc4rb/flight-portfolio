@@ -49,8 +49,8 @@
     const el = $('#toast'); el.textContent = msg; el.classList.toggle('gold', !!gold); el.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600);
   }
-  function copy(text) {
-    const done = () => toast('Copied ' + text);
+  function copy(shown) {
+    const text = window.FLIGHT_MAIL ? window.FLIGHT_MAIL(shown) : shown, done = () => toast('Copied ' + shown);
     const legacy = () => { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast(text); } t.remove(); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, legacy); else legacy();
   }
