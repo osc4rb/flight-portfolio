@@ -184,6 +184,7 @@ window.FLIGHT_SITE = {
         heard: { crash: ["No medal for that landing."], boom: ["Loud. Still not a podium finish."], truck: ["No trophies for parking, sorry."] },
         items: [
         { when: "2026–now", lead: "Martinson Honors Program Scholar, U.S. Air Force Academy.", room: "room", text: "Selected by invitation and application after the first semester: one of about 80 from the 1,112 cadets of the Class of 2029. Discussion-based Scholars sections in place of core courses, interdisciplinary research, colloquia with outside experts, and program funding for research, travel and outside programs." },
+        { when: "2026", lead: "Outstanding Group 4 C3C.", room: "room", text: "Top third-class cadet (sophomore) in Cadet Group 4, chosen by the Group 4 board for contributions to my squadron and the group." },
         { when: "2025–26", lead: "Dean's List.", room: "room", text: "Fall 2025 and Spring 2026." },
         { when: "2026", lead: "Astronaut Scholarship Foundation.", room: "mission", text: "Advanced to the endorsement stage." },
         { when: "2025–26", lead: "YODL National Champions.", room: "room", text: "Scored points for USAFA Forensics, first overall and first in points for 2025–26 on the Yaatly Online Debate League, the largest national college circuit for British Parliamentary debate." },
