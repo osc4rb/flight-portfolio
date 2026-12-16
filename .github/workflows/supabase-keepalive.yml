@@ -1,0 +1,15 @@
+name: supabase-keepalive
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read one lap
+        run: |
+          url=$(grep -o 'url: *"https://[a-z0-9]*\.supabase\.co"' site.js | head -1 | sed 's/.*"\(.*\)"/\1/')
+          key=$(sed -n '/leaderboard: {/,/}/p' site.js | grep -o 'key: *"[^"]*"' | head -1 | sed 's/.*"\(.*\)"/\1/')
+          curl -fsS -m 30 -H "apikey: $key" -H "Authorization: Bearer $key" "$url/rest/v1/laps?select=time&limit=1"
