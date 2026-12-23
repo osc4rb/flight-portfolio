@@ -158,9 +158,8 @@ window.FLIGHT_SITE = {
         items: [
         { when: "2026–now", lead: "NASA University Leadership Initiative, Task 1B.", room: "garage", text: "ECE 499 under Dr. Stan Baek, on a $200K+ NASA project with other universities: collecting the flight data needed to model how much electricity electric aircraft will use, data that doesn't exist yet. I help build the team's fixed delta-wing drone and connect Raspberry Pi Zero boards to it and to the quadcopter and hexacopter: the Pi wired to the Pixhawk autopilot, support for the battery temperature sensors, and a script that rebuilds a Pi in one command. I set up the MAVLink and Microhard radio links that send data to the ground, check that the recorded data is accurate (a review of the April test-flight logs and a log checker), and write the team's technical documentation: the Pi setup and install guides, the flight-logger reference and the ground-station guide. The team's only sophomore, alongside five seniors and two juniors." },
         { when: "2026", lead: "ADS-B position verification, solo paper.", room: "lab", text: "Accepted at AICAP 2027, Singapore, January 2027. ADS-B positions are mostly checked by ground receivers, many of them homemade, with little true verification. I built a path-loss model with a gradient-boosting correction that predicts the signal strength a receiver should see, then combined predicted and measured strength with Fisher's method, calibrated on eight days of real flights from the open LocaRDS data. The learned signal maps detect 90% of faked positions 100–400 km away, at a 1% false-alarm rate." },
-        { when: "2026", lead: "National Collegiate Research Conference 2027, Harvard.", room: "room", text: "\u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d, the WRHC poster, revised and submitted for 22–24 January 2027. Decision expected 21 December 2026." },
         { when: "2026", lead: "National Conference on Undergraduate Research 2027, Grand Rapids.", room: "lab", text: "The ADS-B paper submitted as a poster for April 2027. Decision expected January 2027." },
-        { when: "2026", lead: "Western Regional Honors Conference, UNLV.", room: "room", text: "Selected with my team to present a quasi-experimental study of permitless carry laws and U.S. firearm mortality. I learned the team's statistical methods, did much of the work on the poster, and presented and defended the findings at the conference." },
+        { when: "2026", lead: "Western Regional Honors Conference, UNLV.", room: "room", text: "Selected with my team to present a quasi-experimental study of permitless carry laws and U.S. firearm mortality. I learned the team's statistical methods, did much of the work on the poster, and presented and defended the findings at the conference. The revised poster was also accepted to the National Collegiate Research Conference 2027 at Harvard, which I am not attending." },
         { sub: "Before the Academy" },
         { when: "2024", lead: "Journal of Student Research.", text: "Published in volume 13, issue 2 (May 2024). I reviewed how hydrocephalus and cranial nerve dysfunction are diagnosed and treated, analysed what hydrocephalus costs worldwide, and drew new connections between the two. Mentored by Dr. Prahlad Parajuli of Wayne State University's neurosurgery department. Also listed on ResearchGate and SciSpace.", href: "https://doi.org/10.47611/jsrhs.v13i2.6746" },
       ] },
@@ -413,7 +412,7 @@ window.FLIGHT_SITE = {
       research: { hint: "Scroll up", jump: "Jump", ft: "ft", km: "km",
         about: "Oscar Basaula's research, each piece at the height of what it studies.",
         levels: [
-          { at: 0, name: "Ground level", items: [ "Journal of Student Research.", "Western Regional Honors Conference, UNLV.", "National Collegiate Research Conference 2027, Harvard." ] },
+          { at: 0, name: "Ground level", items: [ "Journal of Student Research.", "Western Regional Honors Conference, UNLV." ] },
           { at: 121.92, name: "Small-drone ceiling", items: [ "NASA University Leadership Initiative, Task 1B." ] },
           { at: 10668, name: "Airliner cruise", items: [ "ADS-B position verification, solo paper." ] },
           { at: 100000, name: "Kármán line" } ] },
@@ -424,7 +423,6 @@ window.FLIGHT_SITE = {
       papers: { affiliation: "U.S. Air Force Academy", submitted: "Submitted", accepted: "Accepted", presented: "Poster and talk",
         pages: [
           { lead: "ADS-B position verification, solo paper.", kind: "paper", status: "accepted", title: "Verifying ADS-B Position Claims with Learned Signal-Strength Maps", authors: [ "Oscar Basaula" ], venue: "AICAP 2027, Singapore", project: "ADS-B position verification" },
-          { lead: "National Collegiate Research Conference 2027, Harvard.", kind: "abstract", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "National Collegiate Research Conference 2027 · Harvard · 22–24 January 2027", body: "" },
           { lead: "Western Regional Honors Conference, UNLV.", kind: "poster", title: "Permitless Carry Laws and Firearm Mortality in the United States", authors: [], venue: "Western Regional Honors Conference · UNLV", body: "Presented the research to the conference, defended it in questions, and helped the team build the poster." },
           { lead: "Journal of Student Research.", kind: "journal", title: "Hydrocephalus: Current State of Diagnostics and Treatment", authors: [ "Oscar Basaula" ], venue: "Journal of Student Research", issue: "Volume 13, Issue 2 · May 2024", doi: "10.47611/jsrhs.v13i2.6746", body: "Hydrocephalus and cranial nerve dysfunction, and their socio-economic impact worldwide." } ] },
       // in home.sections → building order: each tool's picture (a real screenshot) and its repo for the commit days (tools/commit_days.py)
@@ -554,9 +552,6 @@ window.FLIGHT_SITE = {
         simba: { label: "Simba", title: "Simba", section: null, when: "2026–now", lead: "Personal project.",
           text: "A voice assistant for my own desktop, like JARVIS but for my personal use: I speak, it works out what I want, carries it out on the PC and answers out loud.",
           cover: [ "Simba", "Voice assistant" ] },
-        ncrc: { label: "NCRC", title: "NCRC 2027, Harvard", when: "Jan 2027", lead: "“Permitless Carry Laws and Firearm Mortality in the United States”.",
-          text: "The WRHC poster, revised and submitted to the National Collegiate Research Conference, 22–24 January 2027.",
-          poster: [ "Permitless Carry Laws and Firearm Mortality in the United States", "National Collegiate Research Conference 2027 · Harvard" ] },
         ncur: { label: "NCUR", title: "NCUR 2027, Grand Rapids", when: "Apr 2027", lead: "ADS-B position verification.",
           text: "The ADS-B paper submitted as a poster to the National Conference on Undergraduate Research, April 2027.",
           poster: [ "ADS-B Position Verification", "National Conference on Undergraduate Research 2027 · Grand Rapids" ] },
@@ -644,7 +639,6 @@ window.FLIGHT_SITE = {
       pages: { board: "sites/projects.html", shelf: "sites/papers.html", laptop: "sites/building.html", trophy: "sites/honors.html", jet: "sites/hangar.html", poster: "sites/studio.html" },
       papers: [
         "ADS-B position verification, solo paper.",
-        "National Collegiate Research Conference 2027, Harvard.",
         "Western Regional Honors Conference, UNLV.",
         "Journal of Student Research.",
       ],
