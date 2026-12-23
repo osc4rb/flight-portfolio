@@ -8,6 +8,8 @@ import { Game } from '../engine/Game.js'
 const NAME = 'world-race-name'
 // The lap changed on 2 Dec 2026 (Course.js: the woven lap): laps of the first lap stay in the table but are not shown
 const SINCE = '2026-12-02T05:00:00Z'
+// Laps named only 'test' or 'test' and a number (either track) stay in the table but are not shown
+const TESTS = '&name=not.imatch.' + encodeURIComponent('^(c[.])?test ?[0-9]*$')
 
 // ---------------------------------------------------------------- names (Oscar, 2026-12-03: at most 10 characters, no
 // profanity or slurs, nor ways around the check). A name is at most MAX characters of letters, digits, space, - and _.
@@ -92,7 +94,7 @@ export class Leaderboard
         if(!this.on) return null
         try
         {
-            const f = track === 'car' ? '&name=like.c.*' : '&name=not.like.c.*'
+            const f = (track === 'car' ? '&name=like.c.*' : '&name=not.like.c.*') + TESTS
             const r = await fetch(`${this.url}/rest/v1/laps?select=name,time&created_at=gte.${SINCE}${f}&order=time.asc&limit=${n}`, { headers: this.headers() })
             return r.ok ? (await r.json()).map(x => ({ name: track === 'car' ? String(x.name).slice(2) : x.name, time: +x.time })) : null
         }
