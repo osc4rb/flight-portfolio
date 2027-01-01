@@ -1,15 +1,30 @@
+# Supabase pauses a free project that gets too few database requests over 7 days; "a few" each day keep it running
+# (supabase.com/docs/guides/platform/free-project-pausing). This reads the lap board 18 times a day.
 name: supabase-keepalive
 on:
   schedule:
-    - cron: "17 6 * * *"
+    - cron: "17 */4 * * *"
   workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
+      # GitHub switches a schedule off after 60 days without a commit; switching it on again restarts the count
+      - name: Keep this schedule on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/supabase-keepalive.yml/enable"
       - uses: actions/checkout@v4
-      - name: Read one lap
+      - name: Read the lap board
         run: |
           url=$(grep -o 'url: *"https://[a-z0-9]*\.supabase\.co"' site.js | head -1 | sed 's/.*"\(.*\)"/\1/')
           key=$(sed -n '/leaderboard: {/,/}/p' site.js | grep -o 'key: *"[^"]*"' | head -1 | sed 's/.*"\(.*\)"/\1/')
-          curl -fsS -m 30 -H "apikey: $key" -H "Authorization: Bearer $key" "$url/rest/v1/laps?select=time&limit=1"
+          for n in 1 2 3; do
+            curl -fsS -m 30 --retry 3 --retry-delay 10 --retry-all-errors -H "apikey: $key" -H "Authorization: Bearer $key" \
+              "$url/rest/v1/laps?select=id,time&order=time.asc&limit=$n"
+            echo; sleep 5
+          done
