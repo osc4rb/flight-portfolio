@@ -80,11 +80,10 @@ window.FLIGHT_SITE = {
     feature: {
       tag: "● CORE RESEARCH",
       title: "ADS-B Position Verification — RSS Maps + Sparse TDOA",
-      text: "A receiver-side spoof detector for air-traffic broadcasts. Per-receiver log-distance and gradient-boosted signal-strength maps are fused with median-referenced TDOA through calibrated p-values, so it still works when only one receiver hears the aircraft. Evaluated on the public **LocaRDS** crowdsourced dataset.",
+      text: "A receiver-side spoof detector for air-traffic broadcasts. Per-receiver log-distance and gradient-boosted signal-strength maps are fused with median-referenced TDOA through calibrated p-values, so signal strength still gives a check when fewer than two synchronized receivers hear the aircraft. Evaluated on the public **LocaRDS** crowdsourced dataset.",
       stats: [
-        { value: "90%", label: "Far spoofs caught, RSS only, 1% FA" },
+        { value: "90%", label: "Simulated far false positions caught, RSS only, 1% FA" },
         { value: "4",   label: "LocaRDS test sets" },
-        { value: "1",   label: "Receiver needed" },
         { value: "8",   label: "Pages, IEEE format" },
       ],
       layersTitle: "DETECTION PIPELINE",
@@ -145,19 +144,104 @@ window.FLIGHT_SITE = {
     visit: { room: "Visit my room", lab: "Visit the RF lab", garage: "Visit the garage", mission: "Visit mission control", studio: "Visit the studio", bullets: "Visit Falcon Bullets", matcher: "Visit the matcher", cs37: "Visit the ready room", hangar: "Visit the hangar" },
     // each project: tag, title, text, optional chips and href
     projects: [
-      { tag: "Solo paper · accepted, AICAP 2027", title: "ADS-B position verification", text: "A receiver-side spoof detector that fuses learned signal-strength maps with sparse TDOA, so it still works when only one receiver hears the aircraft. Signal strength alone catches 90% of far spoofs at a 1% false-alarm rate on the public LocaRDS data.", chips: [ "Python", "scikit-learn", "TDOA" ] },
-      { tag: "NASA ULI · Task 1B", title: "Drone flight-data logger", text: "Raspberry Pi Zero boards wired into the drones' autopilots, a MAVLink radio link to the ground, and checks on the recorded logs, for NASA's electric-aircraft energy models.", chips: [ "Raspberry Pi", "MAVLink", "Python" ] },
-      { tag: "Shipped", title: "Falcon Bullets", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", chips: [ "JavaScript", "Supabase" ], href: "https://osc4rb.github.io/squad-tools/bullets/" },
-      { tag: "Shipped", title: "Honors coaching matcher", text: "Pairs upper-class coaches with underclass cadets from a form, 146 sign-ups so far, then creates the Teams group chats.", chips: [ "TypeScript", "Power Automate" ], href: "https://github.com/osc4rb/martinson-coaching-match" },
-      { tag: "In use", title: "CS-37 squadron site", text: "One site for my squadron's 100+ cadets: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
-      { tag: "This site", title: "The island", text: "This résumé as a 3D island you can walk, drive and fly around: a timed flight course, a lap leaderboard, and a jet, hangar and project rooms I modelled in Blender.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
+      { tag: "Solo paper · accepted, AICAP 2027", title: "ADS-B position verification", page: "adsb", text: "Checks reported aircraft positions with learned signal-strength maps and sparse arrival-time differences (TDOA). Signal strength alone catches 90% of simulated false positions 100–400 km away at a 1% false-alarm rate, on the public LocaRDS recordings.", chips: [ "Python", "scikit-learn", "TDOA" ] },
+      { tag: "NASA ULI · Task 1B", title: "Drone flight-data logger", page: "logger", text: "Raspberry Pi Zero boards wired into the drones' autopilots, a MAVLink radio link to the ground, and checks on the recorded logs, for NASA's electric-aircraft energy models.", chips: [ "Raspberry Pi", "MAVLink", "Python" ] },
+      { tag: "Shipped", title: "Falcon Bullets", page: "bullets", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form and fills the form.", chips: [ "JavaScript", "Supabase" ], href: "https://osc4rb.github.io/squad-tools/bullets/" },
+      { tag: "Shipped", title: "Honors coaching matcher", page: "matcher", text: "Pairs upper-class coaches with underclass cadets from a form, 146 sign-ups so far, then creates the Teams group chats.", chips: [ "TypeScript", "Power Automate" ], href: "https://github.com/osc4rb/martinson-coaching-match" },
+      { tag: "In use", title: "CS-37 squadron site", page: "cs37", text: "One site for my squadron's 100+ cadets: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
+      { tag: "This site", title: "The island", page: "island", text: "This résumé as a 3D island you can walk, drive and fly around: a timed flight course, a lap leaderboard, and a jet, hangar and project rooms I modelled in Blender.", chips: [ "three.js", "Rapier", "Blender" ], href: "world/index.html" },
     ],
+    // the project pages (projects/<page>.html, drawn by home/case.js): page = the `page` of a home.projects item.
+    // problem; did = the list; result (optional); figure = { img, w, h, alt, caption } or { table: [ [check, found], ... ] };
+    // limits = what does not work yet; links = [ label, href ]
+    caseWords: { problem: "Problem", did: "What I did", result: "Result", limits: "What doesn’t work yet", back: "Projects", next: "Next", more: "Read more", open: "Open it" },
+    cases: {
+      adsb: {
+        problem: "Aircraft broadcast their GPS position over ADS-B with no authentication, so a receiver accepts a false position as readily as a true one. The strongest check compares arrival times at receivers with GPS-synchronized clocks. In the public LocaRDS recordings I tested on, 83% of position reports reach fewer than two such receivers, so that check can’t run.",
+        did: [
+          "Trained a signal-strength map for each receiver on 10.8 million receptions: a path-loss line plus a gradient-boosted correction for its antenna and terrain.",
+          "Compared the strength each receiver measured with what its map predicts at the reported position, and added arrival times wherever two or more synchronized receivers heard the message.",
+          "Calibrated both checks on real flights before combining them with Fisher’s method. The standard chi-square version fails on this data: rare timing glitches on real aircraft use up the false alarms.",
+          "Used eight one-hour recordings from different days: three for training, one for tuning and four for testing.",
+          "Simulated the false positions: real messages with only the reported latitude and longitude moved, and the recorded signal strengths and times kept." ],
+        result: "With no synchronized receiver and a 1% false-alarm rate, the learned maps catch 90% of simulated false positions 100–400 km away. In the mix of traffic a deployed system would see, signal strength alone catches 68% of the far ones and the combined check 69%.",
+        figure: { rows: [
+            { check: "100–400 km", text: "90% caught with the learned map, 84% with the path-loss line alone" },
+            { check: "50 km", text: "18% and 6%" },
+            { check: "20 km", text: "5% and 1%" } ],
+          caption: "How far the position was moved, and the share caught by signal strength alone, with 1% false alarms. Four test days. All false positions are simulated. Numbers from the paper." },
+        limits: [
+          "Signal strength can’t see small moves: below about 20 km it is no better than chance. Those still need synchronized receivers.",
+          "A 1% rate per message is 44 alerts per aircraft-hour. Alerting only on 5 flagged messages in 30 seconds cuts that to 1.5, and then catches 70% of the far false tracks.",
+          "An attacker who knows the maps can pick a 5 km move that gets past the combined check 80% of the time with two synchronized receivers.",
+          "No false message was transmitted. The data is one region, Central Europe, and eight hours." ],
+        links: [ [ "LocaRDS data", "https://zenodo.org/records/4739276" ] ] },
+      logger: {
+        problem: "NASA’s electric-aircraft project needs flight data to model how much electricity electric aircraft will use, data that doesn’t exist yet. The drones’ recorded logs have to be right first.",
+        did: [
+          "Wired Raspberry Pi Zero boards to the Pixhawk autopilots on the team’s delta wing, quadcopter and hexacopter.",
+          "Wrote a script that rebuilds a Pi in one command.",
+          "Set up the MAVLink and Microhard radio links that send data to the ground.",
+          "Reviewed the logs of two April 2026 quadcopter flights and wrote a log checker that flags missing, empty and out-of-range columns.",
+          "Wrote the setup and install guides, the flight-logger reference and the ground-station guide." ],
+        figure: { table: "garage", caption: "What the review of the two flights, 8 April 2026, found." },
+        limits: [
+          "A bench test and a multimeter check of the battery board are planned." ],
+        links: [] },
+      bullets: {
+        problem: "Cadets are rated on a performance form in four areas. Each accomplishment has to be written as a short bullet and filed in the right one.",
+        did: [
+          "Built a log that takes the action, the impact and the result, joins them into one bullet and counts its length against a limit the cadet sets.",
+          "Filed every bullet under one of the four areas, which the cadet picks, with search.",
+          "Filled the real form in the browser and matched the text layout to Acrobat’s.",
+          "Put each cadet’s log behind their own sign-in, with an Academy email." ],
+        figure: { img: "../world/sites/img/bullets.jpg", w: 800, h: 506, alt: "Falcon Bullets: the form for a new bullet on the left, with fields for area, short name, action, impact and result; an empty log on the right.", caption: "The log, before the first entry." },
+        limits: [
+          "There is no password reset in the app yet.",
+          "Sign-up asks for an Academy email, so there is no public demo." ],
+        links: [ [ "Falcon Bullets", "https://osc4rb.github.io/squad-tools/bullets/" ], [ "Code", "https://github.com/osc4rb/squad-tools" ] ] },
+      matcher: {
+        problem: "The Martinson Honors Program pairs upper-class coaches with underclass cadets. Matching by hand means reading every coach’s answers against every cadet’s.",
+        did: [
+          "Scored each coach and cadet by how much their form answers overlap. Coaching focus, major and research count most.",
+          "Used the Hungarian algorithm to find the pairing with the highest total for the whole group. Every coach gets one cadet before anyone gets two.",
+          "Built a Power Automate flow that opens one Teams group chat per coach and posts the introduction. Nothing is sent until the pairs are reviewed.",
+          "Checked the pairing step against every possible pairing on 200 random groups of six; it found the best one every time." ],
+        figure: { img: "../world/sites/img/matcher.jpg", w: 800, h: 506, alt: "The matcher page: a button to open the form responses, which classes coach and which are coached, the introduction message, and counts of coaches and coachees.", caption: "The matcher on its built-in sample data. The cadets in it are made up." },
+        limits: [
+          "Teams adds the account that runs the flow to every chat, and the standard connector can’t remove it.",
+          "It hasn’t been tested with several hundred sign-ups." ],
+        links: [ [ "Matcher", "https://osc4rb.github.io/martinson-coaching-match/" ], [ "Code", "https://github.com/osc4rb/martinson-coaching-match" ] ] },
+      cs37: {
+        problem: "A staff summary sheet is an Air Force PDF with up to ten routing lines and a five-part summary in set wording. The squadron also ranks cadets on their accomplishment bullets, and had no common scale for it.",
+        did: [
+          "Built a staff-summary builder that asks for the details, writes the summary in the squadron’s wording and fills the real PDF. The original form is left unchanged; the filled values are added at the end of the file.",
+          "Built a strat scorer: three factual questions per bullet, and a board to compare a flight or the staff.",
+          "Kept both in the browser. No sheet or score is uploaded.",
+          "Put them and Falcon Bullets behind one sign-in." ],
+        figure: { img: "../world/sites/img/cs37.jpg", w: 440, h: 462, alt: "The staff-summary builder: a button to choose the blank form, then fields for name, class, squadron, phone, dates and subject.", caption: "The staff-summary builder." },
+        limits: [
+          "Signing a filled sheet with a CAC, the military ID card, is untested.",
+          "The strat scale hasn’t been tried on real bullets." ],
+        links: [ [ "CS-37 site", "https://osc4rb.github.io/squad-tools/" ], [ "Code", "https://github.com/osc4rb/squad-tools" ] ] },
+      island: {
+        problem: "I wanted the résumé as a place to walk, drive and fly around that opens in a browser with nothing to install.",
+        did: [
+          "Built it on an open-source three.js world engine and its art, with Rapier for the physics.",
+          "Modelled the jet, the hangar and the project rooms in Blender.",
+          "Wrote the jet’s flight and landing, the walker and the chase camera.",
+          "Built a timed flight course for the jet, placed the engine’s truck circuit on the island, and added a shared lap leaderboard." ],
+        figure: { img: "../assets/og-cover.jpg", w: 1200, h: 630, alt: "The start hangar from above on a dark grid: the jet, the truck, the robot, the desk with the résumé on its screen, and an office upstairs.", caption: "The start hangar, rendered in the world on 30 November 2026." },
+        limits: [ "The first visit downloads about 10 MB.",
+          "It needs a recent browser. I tested it with WebGPU." ],
+        links: [ [ "Fly in", "../world/index.html?start=1" ], [ "Code", "https://github.com/osc4rb/flight-portfolio" ] ] },
+    },
     sections: [
       { id: "research", room: "room", title: "Research", say: ["Right now: flight data for NASA's electric-aircraft project, from a Pi Zero wired into the drone.", "His solo ADS-B paper was accepted at AICAP 2027. It flags spoofed aircraft from signal strength alone.", "He works under Dr. Stan Baek on that NASA project.", "He helps build the team's delta-wing drone and wires Pi Zeros into it, the quadcopter and the hexacopter.", "The only sophomore on that team, with five seniors and two juniors."],
         heard: { crash: ["I saw that jet come down. Someone should check the flight log."], boom: ["Was that a crate? I'm logging it."], truck: ["You drove here? It's a small island."] },
         items: [
         { when: "2026–now", lead: "NASA University Leadership Initiative, Task 1B.", room: "garage", text: "ECE 499 under Dr. Stan Baek, on a $200K+ NASA project with other universities: collecting the flight data needed to model how much electricity electric aircraft will use, data that doesn't exist yet. I help build the team's fixed delta-wing drone and connect Raspberry Pi Zero boards to it and to the quadcopter and hexacopter: the Pi wired to the Pixhawk autopilot, support for the battery temperature sensors, and a script that rebuilds a Pi in one command. I set up the MAVLink and Microhard radio links that send data to the ground, check that the recorded data is accurate (a review of the April test-flight logs and a log checker), and write the team's technical documentation: the Pi setup and install guides, the flight-logger reference and the ground-station guide. The team's only sophomore, alongside five seniors and two juniors." },
-        { when: "2026", lead: "ADS-B position verification, solo paper.", room: "lab", text: "Accepted at AICAP 2027, Singapore, January 2027. ADS-B positions are mostly checked by ground receivers, many of them homemade, with little true verification. I built a path-loss model with a gradient-boosting correction that predicts the signal strength a receiver should see, then combined predicted and measured strength with Fisher's method, calibrated on eight days of real flights from the open LocaRDS data. The learned signal maps detect 90% of faked positions 100–400 km away, at a 1% false-alarm rate." },
+        { when: "2026", lead: "ADS-B position verification, solo paper.", room: "lab", text: "Accepted at AICAP 2027, Singapore, January 2027. ADS-B positions are mostly checked by ground receivers, many of them homemade, with little true verification. I built a path-loss model with a gradient-boosting correction that predicts the signal strength a receiver should see, then combined the signal-strength check with the arrival-time check using Fisher's method, each calibrated on real flights from eight days of the open LocaRDS data. The learned signal maps detect 90% of simulated false positions 100–400 km away, at a 1% false-alarm rate." },
         { when: "2026", lead: "National Collegiate Research Conference 2027, Harvard.", room: "room", text: "Accepted: \u201cPermitless Carry Laws and Firearm Mortality in the United States\u201d, revised UNLV poster." },
         { when: "2026", lead: "National Conference on Undergraduate Research 2027, Grand Rapids.", room: "lab", text: "The ADS-B paper submitted as a poster for April 2027. Decision expected January 2027." },
         { when: "2026", lead: "Western Regional Honors Conference, UNLV.", room: "room", text: "Selected with my team to present a quasi-experimental study of permitless carry laws and U.S. firearm mortality. I learned the team's statistical methods, did much of the work on the poster, and presented and defended the findings at the conference." },
@@ -167,7 +251,7 @@ window.FLIGHT_SITE = {
       { id: "building", title: "Building", say: ["Falcon Bullets turns a cadet's year into rated bullets in minutes.", "The coaching matcher pairs cadets, then creates the Teams group chats.", "Evaluations in minutes instead of a weekend. That's the whole pitch.", "The CS-37 site: the staff-summary builder, the strat scorer and Falcon Bullets.", "He built this island too. Try the race: there's a lap leaderboard."],
         heard: { crash: ["That jet crash? I'd file it as a bug report."], boom: ["Crates again. Someone should build a tool for that."], truck: ["Nice driving. Mind the fence."] },
         items: [
-        { when: "2026–now", lead: "Falcon Bullets.", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form, so evaluations take minutes instead of a weekend.", href: "https://osc4rb.github.io/squad-tools/bullets/" },
+        { when: "2026–now", lead: "Falcon Bullets.", text: "An accomplishment log for cadets that sorts bullets into the rated areas of the performance form and fills the form.", href: "https://osc4rb.github.io/squad-tools/bullets/" },
         { when: "2026", lead: "Honors coaching matcher.", text: "Pairs upper-class coaches with underclass cadets from a form, 146 sign-ups so far, then creates the Teams group chats.", href: "https://github.com/osc4rb/martinson-coaching-match" },
         { when: "2026–now", lead: "CS-37 squadron site.", text: "One site for my squadron's 100+ cadets: the staff-summary builder, the strat scorer and Falcon Bullets.", href: "https://osc4rb.github.io/squad-tools/" },
         { when: "2026–now", lead: "This site.", room: "studio", text: "The résumé you're reading, plus a 3D island of it you can walk, drive and fly around. I modelled the jet, hangar and project rooms in Blender; the world also has a timed flight course with a lap leaderboard, and the résumé on a computer inside it.", href: "world/index.html" },

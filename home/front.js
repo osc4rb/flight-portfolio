@@ -84,10 +84,14 @@
     };
     const item = p => {
       const href = p.href ? (ext(p.href) ? p.href : p.href.replace(/^\/+/, '')) : '';
-      const title = href ? `<a href="${esc(href)}"${tgt(href)}>${esc(p.title)}</a>` : esc(p.title);
+      const page = p.page && (H.cases || {})[p.page] ? 'projects/' + p.page + '.html' : '';      // its project page, else the live thing
+      const main = page || href;
+      const title = main ? `<a href="${esc(main)}"${tgt(main)}>${esc(p.title)}</a>` : esc(p.title);
       const room = roomFor(p.title);
       return `<li><span class="tag">${esc(p.tag)}</span><h3>${title}</h3><p class="text">${esc(p.text)}</p>` +
         (p.chips && p.chips.length ? `<p class="chips">${p.chips.map(esc).join(' · ')}</p>` : '') +
+        (page ? `<a class="visit" href="${esc(page)}" aria-label="${esc((H.caseWords || {}).more + ': ' + p.title)}">${esc((H.caseWords || {}).more)}</a>` : '') +
+        (page && ext(href) ? `<a class="visit" href="${esc(href)}"${tgt(href)} aria-label="${esc((H.caseWords || {}).open + ': ' + p.title)}">${esc((H.caseWords || {}).open)}</a>` : '') +
         (room && visit[room] ? `<a class="visit" href="${esc(world(room))}">${esc(visit[room])}</a>` : '') + '</li>';
     };
     pj.innerHTML = `<h2 class="blk">${esc(tabs.projects)}</h2><ul class="pj-list">${(H.projects || []).map(item).join('')}</ul>`;

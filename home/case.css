@@ -1,0 +1,26 @@
+/* home/case.css: a project page (projects/<page>.html). Order of parts after al-folio's project page (MIT,
+   github.com/alshedivat/al-folio): title, text, figure with its caption, text, links. Look: home/front.css. */
+.case{width:min(100% - 32px,650px);margin:0 auto;padding:104px 0 72px}
+.case .up{font-size:15px;color:var(--tx-2);text-decoration:none}
+.case .up:hover{color:var(--link)}
+.case h1{margin:18px 0 0;font-size:clamp(32px,6vw,44px);font-weight:600;line-height:1.1;letter-spacing:-.03em;color:var(--hi);text-wrap:balance}
+.case .tag{margin:10px 0 0;font-size:15px;color:var(--tx-2)}
+.case h2{margin:40px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:20px;font-weight:650;color:var(--hi)}
+.case p{margin:14px 0 0}
+.case ul{margin:14px 0 0;padding:0 0 0 1.15em}
+.case li{margin:8px 0 0}
+.case li::marker{color:var(--tx-2)}
+.case figure{margin:32px 0 0}
+.case figure img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;border-radius:6px}
+.case figcaption{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--tx-2)}
+.case table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+.case th,.case td{padding:10px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.case th{width:8.5em;padding-right:16px;font-weight:650;color:var(--hi)}
+.case tr:last-child>*{border-bottom:1px solid var(--line)}
+.case .out{display:flex;flex-wrap:wrap;gap:6px 22px;margin:36px 0 0}
+.case .next{margin:56px 0 0;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;color:var(--tx-2);font-size:15px}
+.case .next a{color:var(--hi)}
+html.case-page .me{opacity:1;transform:none;pointer-events:auto}
+@media (pointer:coarse){.case .up,.case .out a,.case .next a{padding:8px 0}}
+@media (max-width:400px){.case th{width:6.5em;padding-right:10px}}
+@media print{.bar,.case .up,.case .next{display:none}.case{padding-top:0}}

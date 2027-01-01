@@ -132,7 +132,7 @@ html.past .me{opacity:1;transform:none;pointer-events:auto}
 .pj h3 a:hover{text-decoration:underline}
 .pj .text{margin:4px 0 0;font-size:15px;line-height:1.55}
 .pj .chips{margin:4px 0 0;font-size:13px;color:var(--tx-2)}
-.pj .visit{display:inline-block;margin:4px 0 0;font-size:14px}
+.pj .visit{display:inline-block;margin:4px 14px 0 0;font-size:14px}
 
 .contact{margin:88px 0 0;padding-bottom:56px}
 .contact .mail{margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
